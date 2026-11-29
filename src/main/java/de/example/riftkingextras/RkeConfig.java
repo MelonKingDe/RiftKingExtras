@@ -51,6 +51,7 @@ public final class RkeConfig {
 
     public static volatile boolean storageOverlay = true; // the storage overlay (all pages, search)
     public static volatile boolean customMenus = true; // chest menus (SkyBlock menu, sacks, skills ...) in the RiftKingExtras style
+    public static volatile boolean mushroomEnabled = true; // the mushroom helper
     public static volatile boolean customInventory = true; // the inventory screen (E) in the RiftKingExtras style
     public static volatile boolean abilityTimers = true; // cooldown timers on hotbar items with an ability
     public static final String[] equipmentJson = {"", "", "", ""};     // the 4 equipment items outside the Rift, as JSON text
@@ -100,6 +101,7 @@ public final class RkeConfig {
         float invScale = 1.0f;
         boolean invEnabled = true, invOnlySkyBlock = true, hideHotbar = true, hideVanillaBars = true, rarityBorders = true;
         boolean abilityTimers = true, customInventory = true, customMenus = true, storageOverlay = true, showTracker = true;
+        boolean mushroomEnabled = true;
         int socX = -1, socY = 150, socialRank = 0, storageGuiScale = 0, glowSeconds = 6;
         boolean glowEnabled = false, glowOuter = true;
         String glowColor = "#B060FF";
@@ -133,7 +135,7 @@ public final class RkeConfig {
                     if (d.timewarpMessage != null && !d.timewarpMessage.isBlank()) timewarpMessage = d.timewarpMessage;
                     invX = d.invX; invY = d.invY; invEnabled = d.invEnabled; invOnlySkyBlock = d.invOnlySkyBlock;
                     hideHotbar = d.hideHotbar; hideVanillaBars = d.hideVanillaBars; rarityBorders = d.rarityBorders;
-                    abilityTimers = d.abilityTimers; customInventory = d.customInventory; customMenus = d.customMenus; storageOverlay = d.storageOverlay; showTracker = d.showTracker;
+                    abilityTimers = d.abilityTimers; customInventory = d.customInventory; customMenus = d.customMenus; storageOverlay = d.storageOverlay; showTracker = d.showTracker; mushroomEnabled = d.mushroomEnabled;
                     storageGuiScale = Math.max(0, Math.min(6, d.storageGuiScale));
                     glowEnabled = d.glowEnabled; glowOuter = d.glowOuter;
                     if (d.glowColor != null) glowColor = d.glowColor;
@@ -196,7 +198,7 @@ public final class RkeConfig {
             d.invX = invX; d.invY = invY; d.invScale = invScale; d.invEnabled = invEnabled;
             d.invOnlySkyBlock = invOnlySkyBlock; d.hideHotbar = hideHotbar; d.hideVanillaBars = hideVanillaBars;
             d.rarityBorders = rarityBorders;
-            d.abilityTimers = abilityTimers; d.customInventory = customInventory; d.customMenus = customMenus; d.storageOverlay = storageOverlay; d.showTracker = showTracker; d.storageGuiScale = storageGuiScale;
+            d.abilityTimers = abilityTimers; d.customInventory = customInventory; d.customMenus = customMenus; d.storageOverlay = storageOverlay; d.showTracker = showTracker; d.mushroomEnabled = mushroomEnabled; d.storageGuiScale = storageGuiScale;
             d.glowEnabled = glowEnabled; d.glowOuter = glowOuter; d.glowColor = glowColor; d.glowSeconds = glowSeconds;
             d.glowDisabled = new ArrayList<>(glowDisabled);
             socialTotal = SocialXp.DATA.total();

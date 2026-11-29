@@ -104,7 +104,7 @@ public class RiftKingExtrasClient implements ClientModInitializer {
 
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             while (openSettings.consumeClick()) {
-                client.gui.setScreen(new SettingsScreen(client.gui.screen()));
+                client.gui.setScreen(new ClientSettingsScreen(client.gui.screen()));
             }
             CollectionTracker.tick(client);
             ScoreboardHud.tick(client);
@@ -205,7 +205,8 @@ public class RiftKingExtrasClient implements ClientModInitializer {
     private void registerCommands() {
         ClientCommandRegistrationCallback.EVENT.register((dispatcher, registryAccess) ->
                 dispatcher.register(ClientCommands.literal("rke")
-                        .executes(ctx -> openScreen(SettingsScreen::new))
+                        .executes(ctx -> openScreen(ClientSettingsScreen::new))
+                        .then(ClientCommands.literal("classic").executes(ctx -> openScreen(SettingsScreen::new)))
                         .then(ClientCommands.literal("version").executes(ctx -> {
                             ctx.getSource().sendFeedback(Component.literal("RiftKingExtras " + version()));
                             return 1;

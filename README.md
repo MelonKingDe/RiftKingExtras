@@ -165,6 +165,14 @@ Extras for Hypixel SkyBlock:
   feature can be switched off separately: tracker, Timewarp HUD, scoreboard, inventory HUD, music, Social XP, race,
   inventory screen, menus and the storage overlay. Settings: `/rke glow` ("Glow border..." in the settings). It is
   off by default.
+- **Settings screen in the style of a client** (like Lunar Client or NoRisk Client): press **H** or type `/rke`. A sidebar
+  with the categories (HUDs, Inventory, Tools, Visuals) and the logo, a grid of **module cards** with animated switches,
+  and a **settings page for every module** (click a card or "Settings"): switches, selectors (click the left or right half
+  to go back or forward), color swatches and buttons such as "Move HUD". There is a search for modules, the mouse wheel
+  scrolls, Escape goes back from a module to the grid. Bigger things (the list of collections, the race, the scoreboard
+  lines) open their own pages from the buttons. The older menu is still there as `/rke classic`. The screen has the glow
+  border too ("Settings screen" in the glow list).
+  The **mushroom helper** has its own switch now ("Tools"), it is on by default like before.
 - **Tracked players:** add up to 6 player names (`/rke players`). The HUD shows a table with each player's collection,
   amount and rank and how much more (+) or less (-) you have than them. **Every player has his own collection**: click
   the collection button of a player to switch it, so player 1 can be on Timite while player 2 is on Agaricus Cap. A newly

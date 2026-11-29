@@ -14,9 +14,9 @@ import java.util.Map;
 final class GlowBorder {
     /** Feature keys and the names shown in the glow settings. */
     static final String[] FEATURES = {"tracker", "timewarp", "scoreboard", "inventory", "music", "social", "race",
-            "invscreen", "menus", "storage"};
+            "invscreen", "menus", "storage", "settings"};
     static final String[] LABELS = {"Tracker HUD", "Timewarp HUD", "Scoreboard", "Inventory HUD", "Music HUD",
-            "Social XP HUD", "Collection race HUD", "Inventory screen", "Menus", "Storage overlay"};
+            "Social XP HUD", "Collection race HUD", "Inventory screen", "Menus", "Storage overlay", "Settings screen"};
 
     private static final Map<Long, int[][]> PERIMETER = new HashMap<>();
 
