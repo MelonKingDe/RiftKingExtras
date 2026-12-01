@@ -337,6 +337,7 @@ public class RiftKingExtrasClient implements ClientModInitializer {
                                 })))
                         .then(ClientCommands.literal("race")
                                 .executes(ctx -> openScreen(RacePage::new))
+                                .then(ClientCommands.literal("graph").executes(ctx -> openScreen(RaceGraphScreen::new)))
                                 .then(ClientCommands.literal("refresh").executes(ctx -> {
                                     CollectionApi.raceRefreshNow();
                                     ctx.getSource().sendFeedback(Component.literal("Collection race update started."));

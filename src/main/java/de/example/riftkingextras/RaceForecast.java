@@ -71,6 +71,13 @@ final class RaceForecast {
         }
     }
 
+    /** A copy of all stored points for this race (oldest first). */
+    static synchronized List<Sample> samples(String board, String rival) {
+        if (board == null || board.isEmpty() || rival == null) return List.of();
+        List<Sample> list = history().get(key(board, rival));
+        return list == null ? List.of() : new ArrayList<>(list);
+    }
+
     /** Speed per day by a straight line through the points (least squares). */
     private static double perDay(List<Sample> list, boolean mine) {
         int n = list.size();
