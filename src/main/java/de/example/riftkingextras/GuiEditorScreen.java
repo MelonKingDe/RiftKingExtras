@@ -73,6 +73,7 @@ public class GuiEditorScreen extends Screen {
 
     private final Screen parent;
     private Item dragging = null;
+    private Item selected = null; // last clicked: the arrow keys move it
     private double grabX, grabY;
     private boolean snapX = false, snapY = false;
 
@@ -140,7 +141,7 @@ public class GuiEditorScreen extends Screen {
                 // a HUD without data still gets its frame below
             }
             int w = e.w(), h = e.h();
-            boolean active = hover != null && hover.same(e);
+            boolean active = hover != null && hover.same(e) || selected != null && selected.same(e);
             if (active) TrackerHud.rect(g, x, y, x + w, y + h, 0x22B060FF);
             TrackerHud.border(g, x - 1, y - 1, x + w + 1, y + h + 1, active ? ACCENT : 0x66FFFFFF);
         }
@@ -159,7 +160,7 @@ public class GuiEditorScreen extends Screen {
 
         // help at the bottom
         String help = list.isEmpty() ? "No HUD is switched on. Switch HUDs on in the settings."
-                : "Drag to move  |  Mouse wheel to resize  |  Right click to reset  |  Esc to finish";
+                : "Drag to move  |  Arrow keys: 1 px (Shift: 10)  |  Mouse wheel to resize  |  Right click to reset  |  Esc to finish";
         int hw = this.font.width(help) + 12, hx = (this.width - hw) / 2, hy = this.height - 22;
         TrackerHud.rrect(g, hx, hy, hx + hw, hy + 16, 0xD0141018);
         TrackerHud.border(g, hx, hy, hx + hw, hy + 16, 0x55B060FF);
@@ -179,6 +180,7 @@ public class GuiEditorScreen extends Screen {
         }
         if (event.button() == 0) {
             dragging = e;
+            selected = e;
             grabX = event.x() - x(e);
             grabY = event.y() - y(e);
             return true;
@@ -236,8 +238,34 @@ public class GuiEditorScreen extends Screen {
         return true;
     }
 
+    /** Arrow keys move the selected HUD (or the one under the mouse) by 1 pixel, with Shift by 10. */
     @Override
     public boolean keyPressed(KeyEvent event) {
+        int key = event.key();
+        int dx = key == 262 ? 1 : key == 263 ? -1 : 0;   // right, left
+        int dy = key == 264 ? 1 : key == 265 ? -1 : 0;   // down, up
+        if (dx != 0 || dy != 0) {
+            Item target = selected;
+            if (target == null) {
+                double mx = this.minecraft.mouseHandler.xpos() * this.width / Math.max(1, this.minecraft.getWindow().getScreenWidth());
+                double my = this.minecraft.mouseHandler.ypos() * this.height / Math.max(1, this.minecraft.getWindow().getScreenHeight());
+                target = at(mx, my);
+            }
+            if (target != null) {
+                // the same item again (the list is built fresh every frame)
+                for (Item i : shown()) if (i.same(target)) target = i;
+                long win = this.minecraft.getWindow().handle();
+                boolean shift = org.lwjgl.glfw.GLFW.glfwGetKey(win, org.lwjgl.glfw.GLFW.GLFW_KEY_LEFT_SHIFT) == org.lwjgl.glfw.GLFW.GLFW_PRESS
+                        || org.lwjgl.glfw.GLFW.glfwGetKey(win, org.lwjgl.glfw.GLFW.GLFW_KEY_RIGHT_SHIFT) == org.lwjgl.glfw.GLFW.GLFW_PRESS;
+                int step = shift ? 10 : 1;
+                int nx = Math.max(0, Math.min(x(target) + dx * step, this.width - target.w()));
+                int ny = Math.max(0, Math.min(y(target) + dy * step, this.height - target.h()));
+                target.moveTo(nx, ny);
+                selected = target;
+                save();
+                return true;
+            }
+        }
         return super.keyPressed(event);
     }
 
