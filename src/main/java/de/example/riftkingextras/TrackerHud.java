@@ -69,6 +69,13 @@ public final class TrackerHud {
     }
 
     /** Rectangle with rounded corners (radius 2), built from non-overlapping parts so translucent colors stay even. */
+    /** The "RIFTKING EXTRAS" brand with the crystal in front, as in every HUD header; x, y = its top left. */
+    static void brand(GuiGraphicsExtractor g, Font font, int x, int y) {
+        int textX = Logo.crystal(g, x - 1, y - 1, 9);
+        g.text(font, "RIFTKING", textX, y, 0xFFFFFFFF, false);
+        g.text(font, "EXTRAS", textX + font.width("RIFTKING "), y, 0xFFB060FF, false);
+    }
+
     static void rrect(GuiGraphicsExtractor g, int x1, int y1, int x2, int y2, int color) {
         rect(g, x1 + 2, y1, x2 - 2, y1 + 1, color);
         rect(g, x1 + 1, y1 + 1, x2 - 1, y1 + 2, color);
@@ -146,8 +153,7 @@ public final class TrackerHud {
         GlowBorder.decorate(g, 0, 0, w, h, "tracker");
 
         // header
-        g.text(font, "RIFTKING", 8, 4, 0xFFFFFFFF, false);
-        g.text(font, "EXTRAS", 8 + font.width("RIFTKING "), 4, 0xFFB060FF, false);
+        brand(g, font, 8, 4);
         long cal = CollectionTracker.lastSyncMs();
         String sync = cal == 0 ? "syncing..." : "synced " + ((System.currentTimeMillis() - cal) / 60000) + "m ago";
         right(g, font, sync, w - 8, 4, MUTED);

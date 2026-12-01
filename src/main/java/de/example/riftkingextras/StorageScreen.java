@@ -4,6 +4,7 @@ import de.example.riftkingextras.mixin.SlotAccessor;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.EditBox;
+import net.minecraft.client.gui.navigation.ScreenRectangle;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
@@ -49,6 +50,7 @@ public class StorageScreen extends AbstractContainerScreen<AbstractContainerMenu
     private boolean revealed = false;
     private String previousQuery = "";
     private ItemStack hoverStack = null;
+    private ScreenRectangle itemScissor = null;
 
     public StorageScreen(AbstractContainerMenu menu, Inventory inventory, Component title) {
         // a huge size: nothing on the screen counts as "outside", so a click on an empty spot never drops the carried item
@@ -157,6 +159,7 @@ public class StorageScreen extends AbstractContainerScreen<AbstractContainerMenu
             acc.riftkingextras$setY(origY[i]);
         }
         lastQuery = searchBox == null ? lastQuery : searchBox.getValue();
+        StorageItemCache.clear();
         super.removed();
     }
 
@@ -192,7 +195,7 @@ public class StorageScreen extends AbstractContainerScreen<AbstractContainerMenu
             if (!query.isEmpty()) {
                 for (int i = 0; i < keys.length; i++) {
                     StoragePage p = StorageCache.peek(keys[i]);
-                    if (p != null && p.matches(query) > 0) {
+                    if (p != null && matchCounts.getOrDefault(p, p.matches(query)) > 0) {
                         scroll = rowTop(rowHeights, i / l.cols());
                         break;
                     }
@@ -210,9 +213,11 @@ public class StorageScreen extends AbstractContainerScreen<AbstractContainerMenu
         for (Slot s : this.menu.slots) place(s, -10000, -10000);
         hoverStack = null;
         int viewTop = l.vy0(), viewBottom = l.vy1();
-        int loadBudget = 1; // one saved page is read per frame, so opening the screen does not stutter
+        StorageCache.buildParsed(Minecraft.getInstance(), 4_000_000L); // finish loading saved pages, at most 4 ms per frame
+        updateMatchCounts(query);
 
         g.enableScissor(l.vx0() - 2, viewTop, l.vx1() + 2, viewBottom);
+        itemScissor = new ScreenRectangle(l.vx0() - 2, viewTop, l.vx1() - l.vx0() + 4, viewBottom - viewTop);
         for (int i = 0; i < keys.length; i++) {
             String key = keys[i];
             int row = i / l.cols(), col = i % l.cols();
@@ -223,10 +228,6 @@ public class StorageScreen extends AbstractContainerScreen<AbstractContainerMenu
 
             boolean isSelected = selected != null && key.equals(selected.key());
             StoragePage page = StorageCache.peek(key);
-            if (page == null && !isSelected && loadBudget > 0 && StorageCache.needsLoad(key)) {
-                page = StorageCache.load(Minecraft.getInstance(), key);
-                loadBudget--;
-            }
             boolean hover = mouseX >= tx && mouseX < tx + TILE_W && mouseY >= Math.max(ty, viewTop)
                     && mouseY < Math.min(ty + th, viewBottom);
 
@@ -243,7 +244,7 @@ public class StorageScreen extends AbstractContainerScreen<AbstractContainerMenu
             String status = "";
             int statusColor = TrackerHud.MUTED;
             if (!query.isEmpty() && page != null) {
-                int found = page.matches(query);
+                int found = matchCounts.getOrDefault(page, 0);
                 status = found == 0 ? "-" : found + " found";
                 statusColor = found == 0 ? TrackerHud.MUTED : ACCENT;
             } else if (page != null && !isSelected) {
@@ -254,15 +255,16 @@ public class StorageScreen extends AbstractContainerScreen<AbstractContainerMenu
 
             int rows = rowsOf(key);
             if (page == null && !isSelected) {
-                String text = "Not opened yet - click to open";
+                String text = StorageCache.loading() ? "Loading..." : "Not opened yet - click to open";
                 g.text(this.font, text, tx + (TILE_W - this.font.width(text)) / 2, ty + HEADER + rows * CELL / 2 - 4, TrackerHud.MUTED, false);
                 continue;
             }
 
             for (int idx = 0; idx < rows * 9; idx++) {
                 int sx = tx + PAD + (idx % 9) * CELL, sy = ty + HEADER + (idx / 9) * CELL;
+                if (sy + CELL <= viewTop || sy >= viewBottom) continue; // outside the view: nothing to draw
                 boolean fullyVisible = sy >= viewTop && sy + CELL <= viewBottom;
-                TrackerHud.rrect(g, sx, sy, sx + CELL, sy + CELL, SLOT_BG);
+                TrackerHud.rect(g, sx + 1, sy + 1, sx + CELL - 1, sy + CELL - 1, SLOT_BG);
 
                 int src = idx + 9; // the first row of the menu (the buttons) is skipped
                 ItemStack stack = isSelected && src < pageSlots.size() ? pageSlots.get(src).getItem()
@@ -272,8 +274,12 @@ public class StorageScreen extends AbstractContainerScreen<AbstractContainerMenu
                 if (isSelected && src < pageSlots.size() && fullyVisible) {
                     place(pageSlots.get(src), sx + 1, sy + 1); // the real slot sits here
                 } else if (!stack.isEmpty()) {
-                    g.item(stack, sx + 1, sy + 1);
-                    g.itemDecorations(this.font, stack, sx + 1, sy + 1);
+                    if (isSelected) { // the open page shows the live items
+                        g.item(stack, sx + 1, sy + 1);
+                        g.itemDecorations(this.font, stack, sx + 1, sy + 1);
+                    } else {
+                        StorageItemCache.draw(g, stack, sx + 1, sy + 1, itemScissor);
+                    }
                     if (!query.isEmpty() && !match) TrackerHud.rect(g, sx, sy, sx + CELL, sy + CELL, 0xB00E0E14); // dim
                     if (mouseX >= sx && mouseX < sx + CELL && mouseY >= Math.max(sy, viewTop) && mouseY < Math.min(sy + CELL, viewBottom)) {
                         hoverStack = stack;
@@ -295,6 +301,23 @@ public class StorageScreen extends AbstractContainerScreen<AbstractContainerMenu
         }
 
         drawBottom(g, l, mouseX, mouseY);
+    }
+
+    // how many slots of each page match the search; computed again only when the text or a page changes
+    private final java.util.IdentityHashMap<StoragePage, Integer> matchCounts = new java.util.IdentityHashMap<>();
+    private String countedQuery = null;
+
+    private void updateMatchCounts(String query) {
+        if (!query.equals(countedQuery)) {
+            countedQuery = query;
+            matchCounts.clear();
+        }
+        if (query.isEmpty()) return;
+        for (String key : keys) {
+            StoragePage p = StorageCache.peek(key);
+            if (p != null && !matchCounts.containsKey(p)) matchCounts.put(p, p.matches(query));
+        }
+        if (matchCounts.size() > 64) matchCounts.clear(); // old copies of pages that changed
     }
 
     private int selectedIndex() {

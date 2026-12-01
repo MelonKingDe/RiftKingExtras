@@ -60,8 +60,7 @@ public final class TimewarpHud {
         GlowBorder.decorate(g, 0, 0, w, h, "timewarp");
 
         // header
-        g.text(font, "RIFTKING", 8, 4, 0xFFFFFFFF, false);
-        g.text(font, "EXTRAS", 8 + font.width("RIFTKING "), 4, 0xFFB060FF, false);
+        TrackerHud.brand(g, font, 8, 4);
         TrackerHud.right(g, font, "TIMEWARP", w - 8, 4, TrackerHud.MUTED);
         TrackerHud.rect(g, 6, TrackerHud.HEADER_H - 2, w - 6, TrackerHud.HEADER_H - 1, 0x22FFFFFF);
 
