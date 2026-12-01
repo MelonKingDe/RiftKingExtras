@@ -44,6 +44,14 @@ public final class MiscFeatures {
     private MiscFeatures() {}
 
     static void init() {
+        // the custom main menu replaces the vanilla one before it is drawn even once
+        ScreenEvents.BEFORE_INIT.register((client, screen, width, height) -> {
+            try {
+                RkeTitleScreen.replace(client, screen);
+            } catch (RuntimeException ignored) {
+                // the tick check is the fallback
+            }
+        });
         ScreenEvents.AFTER_INIT.register((client, screen, width, height) -> {
             try {
                 afterInit(client, screen);

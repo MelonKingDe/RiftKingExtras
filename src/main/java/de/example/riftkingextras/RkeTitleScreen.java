@@ -360,7 +360,13 @@ public class RkeTitleScreen extends Screen {
         return super.mouseClicked(event, doubleClick);
     }
 
-    /** Replaces the vanilla title screen (called every tick). */
+    /** Called when a screen is about to be set up: the vanilla title screen is swapped before its first frame. */
+    static void replace(Minecraft mc, Screen screen) {
+        if (!MiscConfig.customTitleScreen || showVanillaOnce) return;
+        if (screen instanceof TitleScreen && !(screen instanceof RkeTitleScreen)) mc.gui.setScreen(new RkeTitleScreen());
+    }
+
+    /** Replaces the vanilla title screen (called every tick, fallback). */
     static void tick(Minecraft mc) {
         if (!MiscConfig.customTitleScreen) return;
         if (mc.gui.screen() instanceof TitleScreen) {
