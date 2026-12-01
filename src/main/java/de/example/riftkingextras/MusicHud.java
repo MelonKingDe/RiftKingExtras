@@ -78,7 +78,7 @@ public final class MusicHud {
     static void render(GuiGraphicsExtractor graphics) {
         Minecraft mc = Minecraft.getInstance();
         if (!MusicConfig.enabled || mc.player == null || !MusicState.get().active()) return;
-        if (mc.gui.screen() instanceof HudEditScreen e && e.kind() == HudKind.MUSIC) return; // preview instead
+        if (HudEditScreen.previewing(mc, HudKind.MUSIC)) return; // preview instead
         int sw = mc.getWindow().getGuiScaledWidth();
         int sh = mc.getWindow().getGuiScaledHeight();
         draw(graphics, HudKind.MUSIC.clampX(sw, MusicConfig.x), HudKind.MUSIC.clampY(sh, MusicConfig.y));

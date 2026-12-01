@@ -128,7 +128,7 @@ public final class ScoreboardHud {
         Minecraft mc = Minecraft.getInstance();
         ScoreboardModel.Snapshot live = snapshot;
         if (live == null || mc.player == null || !ScoreboardConfig.enabled || F3Hud.hideSidebarNow()) return;
-        if (mc.gui.screen() instanceof HudEditScreen e && e.kind() == HudKind.SCOREBOARD) return; // preview instead
+        if (HudEditScreen.previewing(mc, HudKind.SCOREBOARD)) return; // preview instead
         if (ScoreboardConfig.hideWhenTab && mc.options.keyPlayerList.isDown()) return;
         if (ScoreboardConfig.hideWhenChat && mc.gui.screen() instanceof ChatScreen) return;
         if (ScoreboardConfig.hideWhenF3 && mc.debugEntries.isOverlayVisible()) return;

@@ -28,7 +28,7 @@ public final class TimewarpHud {
     static void render(GuiGraphicsExtractor graphics) {
         Minecraft mc = Minecraft.getInstance();
         if (mc.player == null || !RkeConfig.showTimewarp) return;
-        if (mc.gui.screen() instanceof HudEditScreen e && e.kind() == HudKind.TIMEWARP) return; // preview instead
+        if (HudEditScreen.previewing(mc, HudKind.TIMEWARP)) return; // preview instead
         int sw = mc.getWindow().getGuiScaledWidth();
         int sh = mc.getWindow().getGuiScaledHeight();
         draw(graphics, HudKind.TIMEWARP.clampX(sw, RkeConfig.twX), HudKind.TIMEWARP.clampY(sh, RkeConfig.twY));

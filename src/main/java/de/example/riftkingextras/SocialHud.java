@@ -37,7 +37,7 @@ public final class SocialHud {
     static void render(GuiGraphicsExtractor graphics) {
         Minecraft mc = Minecraft.getInstance();
         if (!RkeConfig.showSocial || mc.player == null) return;
-        if (mc.gui.screen() instanceof HudEditScreen e && e.kind() == HudKind.SOCIAL) return; // preview instead
+        if (HudEditScreen.previewing(mc, HudKind.SOCIAL)) return; // preview instead
         int sw = mc.getWindow().getGuiScaledWidth();
         int sh = mc.getWindow().getGuiScaledHeight();
         draw(graphics, HudKind.SOCIAL.clampX(sw, RkeConfig.socX), HudKind.SOCIAL.clampY(sh, RkeConfig.socY));

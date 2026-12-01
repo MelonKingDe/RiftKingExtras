@@ -609,6 +609,12 @@ public class ClientSettingsScreen extends Screen {
             });
         }
 
+        // GUI editor: all HUDs at once, drag and drop, mouse wheel to resize
+        int gy = Math.max(y + 62 + CATEGORIES.length * 24 + 4, y + f.ph() - 30);
+        boolean gh = inside(mouseX, mouseY, x + 6, gy, SIDEBAR_W - 12, 20);
+        drawButton(g, x + 6, gy, SIDEBAR_W - 12, 20, "GUI EDITOR", gh);
+        hit(x + 6, gy, SIDEBAR_W - 12, 20, false, () -> this.minecraft.gui.setScreen(new GuiEditorScreen(this)));
+
         int by = y + f.ph() - 26;
         boolean hover = inside(mouseX, mouseY, x + 10, by, SIDEBAR_W - 20, 16);
         drawButton(g, x + 10, by, SIDEBAR_W - 20, 16, "Done", hover);

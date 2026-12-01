@@ -26,7 +26,7 @@ public final class StalkHud {
     static void render(GuiGraphicsExtractor graphics) {
         Minecraft mc = Minecraft.getInstance();
         if (!StalkConfig.enabled || mc.player == null) return;
-        if (mc.gui.screen() instanceof HudEditScreen e && e.kind() == HudKind.STALK) return;
+        if (HudEditScreen.previewing(mc, HudKind.STALK)) return;
         int sw = mc.getWindow().getGuiScaledWidth(), sh = mc.getWindow().getGuiScaledHeight();
         draw(graphics, HudKind.STALK.clampX(sw, StalkConfig.x), HudKind.STALK.clampY(sh, StalkConfig.y));
     }

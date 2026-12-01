@@ -25,6 +25,12 @@ public class HudEditScreen extends Screen {
         return kind;
     }
 
+    /** True while an editor shows this HUD as a preview (then the normal HUD is not drawn). */
+    static boolean previewing(net.minecraft.client.Minecraft mc, HudKind k) {
+        Screen s = mc.gui.screen();
+        return s instanceof GuiEditorScreen || s instanceof HudEditScreen e && e.kind() == k;
+    }
+
     @Override
     protected void init() {
         // a default position (negative) becomes a real one, so the sliders can start from it

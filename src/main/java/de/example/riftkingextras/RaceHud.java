@@ -33,7 +33,7 @@ public final class RaceHud {
     static void render(GuiGraphicsExtractor graphics) {
         Minecraft mc = Minecraft.getInstance();
         if (!RaceConfig.enabled || mc.player == null) return;
-        if (mc.gui.screen() instanceof HudEditScreen e && e.kind() == HudKind.RACE) return; // preview instead
+        if (HudEditScreen.previewing(mc, HudKind.RACE)) return; // preview instead
         int sw = mc.getWindow().getGuiScaledWidth();
         int sh = mc.getWindow().getGuiScaledHeight();
         draw(graphics, HudKind.RACE.clampX(sw, RaceConfig.x), HudKind.RACE.clampY(sh, RaceConfig.y));

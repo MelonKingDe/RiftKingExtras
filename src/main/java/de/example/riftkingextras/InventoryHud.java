@@ -219,7 +219,7 @@ public final class InventoryHud {
     static void render(GuiGraphicsExtractor graphics) {
         Minecraft mc = Minecraft.getInstance();
         if (!isShowing()) return;
-        if (mc.gui.screen() instanceof HudEditScreen e && e.kind() == HudKind.INVENTORY) return; // preview instead
+        if (HudEditScreen.previewing(mc, HudKind.INVENTORY)) return; // preview instead
         int sw = mc.getWindow().getGuiScaledWidth();
         int sh = mc.getWindow().getGuiScaledHeight();
         draw(graphics, HudKind.INVENTORY.clampX(sw, RkeConfig.invX), HudKind.INVENTORY.clampY(sh, RkeConfig.invY));
