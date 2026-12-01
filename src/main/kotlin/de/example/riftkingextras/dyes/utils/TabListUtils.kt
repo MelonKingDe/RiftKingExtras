@@ -1,0 +1,33 @@
+package de.example.riftkingextras.dyes.utils
+
+import de.example.riftkingextras.dyes.DyeAddons
+import de.example.riftkingextras.dyes.utils.ChatUtils.removeFormatting
+import net.minecraft.network.chat.Component
+
+object TabListUtils {
+    /**
+     * Get the TabList line after the specified startsWith string. No formatting preserved.
+     * E.g. getLineAfter("Area:") will return the trimmed text after the "Area:" string.
+     * @param startsWith The string to search for.
+     * @returns {String} The line after the specified startsWith string.
+     */
+    fun getLineAfter(startsWith: String): String {
+        val networkHandler = DyeAddons.mc.connection ?: return ""
+        val playerList = networkHandler.listedOnlinePlayers
+
+        for (entry in playerList) {
+            val displayName = entry.tabListDisplayName ?: entry.profile.name.let { Component.literal(it) }
+            val text = displayName.string
+
+            if (text.contains(startsWith)) {
+                val entryIndex = text.indexOf(startsWith)
+                if (entryIndex != -1) {
+                    val value = text.substring(entryIndex + startsWith.length).removeFormatting().trim()
+                    return value.ifEmpty { "" }
+                }
+            }
+        }
+
+        return ""
+    }
+}

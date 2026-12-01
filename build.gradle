@@ -1,6 +1,7 @@
 plugins {
     id 'net.fabricmc.fabric-loom' version "${loom_version}"
     id 'maven-publish'
+    id 'org.jetbrains.kotlin.jvm' version '2.3.21'
 }
 
 version = project.mod_version
@@ -12,12 +13,19 @@ base {
 
 repositories {
     mavenCentral()
+    maven { url = 'https://maven.teamresourceful.com/repository/maven-public/' }
+    maven { url = 'https://maven.terraformersmc.com/' }
 }
 
 dependencies {
     minecraft "com.mojang:minecraft:${project.minecraft_version}"
     implementation "net.fabricmc:fabric-loader:${project.loader_version}"
     implementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_version}"
+
+    // DyeAddons (by Anlg, Apache 2.0) is built in: it needs Kotlin and Resourceful Config
+    implementation "net.fabricmc:fabric-language-kotlin:${project.fabric_kotlin_version}"
+    include(implementation("com.teamresourceful.resourcefulconfig:resourcefulconfig-fabric-26.2:${project.resourcefulconfig_version}"))
+    include(implementation("com.teamresourceful.resourcefulconfigkt:resourcefulconfigkt-26.1-rc-1:${project.resourcefulconfigkt_version}"))
 }
 
 processResources {
@@ -54,6 +62,12 @@ tasks.register("buildMusicHelper", Exec) {
 
 tasks.withType(JavaCompile).configureEach {
     options.release = 25
+}
+
+kotlin {
+    compilerOptions {
+        jvmTarget = org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_25
+    }
 }
 
 java {

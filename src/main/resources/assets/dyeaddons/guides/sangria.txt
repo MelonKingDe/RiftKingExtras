@@ -1,0 +1,8 @@
+Author: Anlg
+How to obtain:
+Sangria dye rolls from the Riftstalker Bloodfiend slayer boss.
+Sangria dye's base chance depends on the tier of the boss. At tier 5, the dye has a base 1/5,000 chance of dropping and is affected by magic find.
+There is a rng meter for this dye to guarantee a dye after 500,000 progress.
+
+Method:
+For this you can either do T4 or T5 vampires. T4 vampires are easier and faster, but you are more likely to drop the dye before meter if you do T5 vampires.

@@ -332,6 +332,7 @@ public class RiftKingExtrasClient implements ClientModInitializer {
                                 })))
                         .then(ClientCommands.literal("f3").executes(ctx -> openScreen(F3Page::new)))
                         .then(ClientCommands.literal("keybinds").executes(ctx -> openScreen(KeybindsPage::new)))
+                        .then(ClientCommands.literal("dyes").executes(ctx -> openScreen(de.example.riftkingextras.dyes.RkeDyes::menu)))
                         .then(ClientCommands.literal("stalk")
                                 .executes(ctx -> openScreen(StalkPage::new))
                                 .then(ClientCommands.literal("refresh").executes(ctx -> {

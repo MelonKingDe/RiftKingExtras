@@ -374,3 +374,8 @@ The music HUD is modeled after the SpotifyOverlay mod (CC0, public domain); `Mus
 
 The scoreboard feature set is modeled after the CustomScoreboard mod by meowdding (LGPL 2.1), used with its author's
 friend's permission for personal use. RiftKingExtras contains its own implementation and no code from that mod.
+
+## Credits
+The dye features are based on [DyeAddons](https://github.com/AlexanderMartens/DyeAddons) by Anlg, licensed under the
+Apache License 2.0 (see `LICENSE-DyeAddons`). The code was moved into the package `de.example.riftkingextras.dyes`
+and adapted for RiftKingExtras.

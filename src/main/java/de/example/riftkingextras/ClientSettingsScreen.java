@@ -342,6 +342,11 @@ public class ClientSettingsScreen extends Screen {
                 })));
 
         // ---- Tools ----
+        modules.add(new Module("dyes", 2, "Dyes", "Dye tracking from DyeAddons: drops, progress, rotation, calculators, guides and statistics for every dye. Also /dyeaddons.", null, null).with(
+                openScreen("Your dyes with progress, guide, calculator and statistics", "Dye menu", de.example.riftkingextras.dyes.RkeDyes::menu),
+                openScreen("All dye settings (overlays, messages, sounds, QoL timers)", "Settings", de.example.riftkingextras.dyes.RkeDyes::settings),
+                new ActionOpt("Position of the dye overlays", "Move overlays",
+                        () -> this.minecraft.gui.setScreen(de.example.riftkingextras.dyes.RkeDyes.moveOverlays()))));
         modules.add(new Module("keybinds", 2, "Command Keybinds", "Press a key to run commands like /wardrobe or /warp garden.",
                 () -> KeybindConfig.enabled, v -> KeybindConfig.enabled = v).with(
                 openScreen("Your keybinds (" + KeybindConfig.binds.size() + ")", "Edit keybinds...", KeybindsPage::new),

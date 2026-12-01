@@ -1,0 +1,22 @@
+{
+  "required": true,
+  "package": "de.example.riftkingextras.dyes.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": [
+    "ConnectionMixin",
+    "EntityAccessor",
+    "SoundEngineMixin",
+    "SynchedEntityDataMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  },
+  "overwrites": {
+    "requireAnnotations": true
+  },
+  "client": [
+    "AbstractContainerScreenMixin",
+    "EntityRendererMixin",
+    "MultiPlayerGameModeMixin"
+  ]
+}

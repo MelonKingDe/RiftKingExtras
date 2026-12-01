@@ -1,0 +1,50 @@
+Author: Sykkiic (Edited by Anlg for outdated information)
+How to obtain:
+Carmine dye drops from any magmatic mob. This encompasses all lava sea creatures. The person who spawns the sea creature rolls the dye at full odds, anyone who gets lootshare rolls the dye at 1/5 odds like normal loot.
+Carmine dye's drop rate varies from 1/10,000,000 from common mobs, to 1/25,000 from mythic mobs.
+As a dye dropped from a mob, carmine dye is affected by magic find.
+
+Method:
+There are 2 efficient options here:
+Regular Crimson Isle Fishing (cish) for better xp + profit rates & stacking Treasure + Cyclamen dyes.
+Hotspot Crimson Isle Fishing (hs cish) for max Carmine chance (scuttlers hard carry).
+
+Gear:
+Prioritize Double Hook Chance, Magic Find and Tracking.
+Having Bloodshot on your belt will increase your rates, especially for Scuttlers as you can roll for cocoon on each single scuttler.
+Put your beacon on Tracking, nothing comes close to it for value if you're fishing 🥺
+Hyperion >>> Flaming Flay, it's simply better but it's fine if you use flay.
+EQ should be Magma Lord Necklace + Gillsplash Cloak + Bloodshot Implosion belt/Gillsplash Belt + Manti-core Gauntlet.
+Swap to Clover Helmet before killing legendary and mythic sea creatures.
+Consult the wiki to check if you have all sources for these stats.
+Make sure to use hotspot hook, hotspot bait, and hotspot mixin
+
+Pet: Flying Fish w souvenir/seaweed swap to Hermit Crab or Precursor Drone w Burnt Texts
+
+Tech:
+Fish between 12am-3pm UTC for better tps (insane tech, no need to thank me for this)
+Pet swapping: Equipping a pet after casting your rod let's you benefit from the FS + higher Flash chance from Flying Fish, in addition to gaining the stats and perks of another pet & negating the -50fs loss from Burnt Texts while gaining +5dhc.
+use a Precursor Drone for a chance at Treasure dye or Blaze for more Tracking, alternatively a Hermit Crab for hotspots.
+Some pets' base stats get doubled during certain events, which means that some pet items' effects are also get doubled. Very broken meta to abuse with pet swapping :P
+
+Tips:
+Ideally you would want to fish far enough from others to not get your mobs griefed.
+Try your best to not die to rare sc to not alert griefers.
+A Sea Creature/Hour tracker is good for measuring efficiency and can help you stay locked in (aim for 1100+ sc/h cish, 900+ sc/h hs cish).
+For Thunder: you have 5.4s to kill them before they jump and land on you on the 6s, and don't bother collecting their sparks.
+For Jawbus: always stay moving and avoid standing behind or on the same block as someone else, learn to slide while hyping if you can't deal enough dmg before he starts shooting, and if he does then just atov 20+ blocks away to force him to stop. (also for the love of god DO NOT AFK infront of a jawbus in trophy hunter armour... this is just griefing for the love of griefing... unless you wanna get others killed to steal the final hit 😭 )
+Fishing in the Hellwisp ponds can boost your chances for cyclamen.
+I'm unsure if this is meta solo as you lose a lot of sc/h, but @columbo  pointed out that hellwisps have 2 pairs of ponds that they can spawn in, so if you're duo or quad, you could occupy a pair of ponds to negate the downtime.
+For hotspots:
+Use a melee loadout for Ragnaroks.
+If your hs radar directs you to a shitty location then aotv across the map and use it again.
+
+Mods:
+RiccioFishingUtils: dedicated fishing mod, has a party finder system and other cool features
+Skyhanni: has most of the features that you'll need for fishing
+
+yes you can drop dyes from cocooned mobs
+yes you can drop dyes from fero/venom/fire aspect dmg
+
+It would take you on avg 2.8k to drop a Treasure dye from Precursor Drone
+It would take you on avg 400h to drop Cyclamen dye from duo/quad fishing on top of Hellwisps

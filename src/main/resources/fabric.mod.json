@@ -3,22 +3,37 @@
   "id": "riftkingextras",
   "version": "${version}",
   "name": "RiftKingExtras",
-  "description": "Client-side extras for Hypixel SkyBlock: multi-collection tracker HUD with player comparison and a mushroom helper.",
+  "description": "Client-side extras for Hypixel SkyBlock in the RiftKing style. Includes the dye tracking of DyeAddons by Anlg (Apache 2.0).",
   "license": "MIT",
   "environment": "client",
   "mixins": [
-    "riftkingextras.mixins.json"
+    "riftkingextras.mixins.json",
+    "riftkingextras-dyes.mixins.json"
   ],
   "entrypoints": {
     "client": [
-      "de.example.riftkingextras.RiftKingExtrasClient"
+      "de.example.riftkingextras.RiftKingExtrasClient",
+      {
+        "value": "de.example.riftkingextras.dyes.DyeAddons",
+        "adapter": "kotlin"
+      }
+    ],
+    "skyblockapi:imc/pv-profile": [
+      "de.example.riftkingextras.dyes.api.PvListener::onPvLoad"
     ]
   },
   "depends": {
     "fabricloader": ">=0.19.1",
     "minecraft": "~26.2",
     "java": ">=25",
-    "fabric-api": "*"
+    "fabric-api": "*",
+    "fabric-language-kotlin": "*"
   },
-  "icon": "assets/riftkingextras/icon.png"
+  "icon": "assets/riftkingextras/icon.png",
+  "breaks": {
+    "dyeaddons": "*"
+  },
+  "contributors": [
+    "Anlg (DyeAddons)"
+  ]
 }

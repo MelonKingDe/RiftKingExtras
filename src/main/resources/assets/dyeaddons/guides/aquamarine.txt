@@ -1,0 +1,21 @@
+Author: Anlg
+How to Obtain:
+Aquamarine dye drops from any aquatic mob. This encompasses all water sea creatures, including event sea creatures. The person who spawns the sea creature rolls the dye at full odds, anyone who gets lootshare rolls the dye at 1/5 odds like normal loot.
+Aquamarine dye's drop rate varies from 1/10,000,000 from common mobs, to 1/25,000 from mythic mobs.
+As a dye dropped from a mob, aquamarine dye is affected by magic find.
+
+Method 1: Puddle Jumpers
+The fastest way to get this dye solo is to fish Puddle Jumpers in the Lotus Atoll. The puddle jumper hook multiplies the weight of puddle jumpers by 5, which makes this area have the highest rate of legendary+ sea creatures. You do not need to hook your own puddle jumpers.
+Lootsharing puddle jumpers is probably not worth the 4-6 seconds of downtime for 1/5th of the chance to get the dye.
+
+Method 2: Abyssal Miners
+Abyssal miners is the best way to get the dye with a party because you can easily lootshare everything with frozen blaze armor. Build an area around a row of water with a pit behind you to catch the sea creatures. Using frozen blaze with a party doubles your overall chance at the dye. Remember to move around every few seconds to make frozen blaze armor work.
+
+Gear:
+- Full Magma Lord/Frozen Blaze Armor w/ Bobbin' Time 5
+- Giant Rod or Rod of the Sea w/ Looting 7
+- Whale Bait
+- Puddle Jumper Hook
+- Magma Lord Necklace, Gillsplash Cloak, Bloodshot Gillsplash Belt, Gillsplash Glove
+- Ammonite Pet with Burnt Texts or Hephaestus Relic
+Note: If you are using Giant Rod, it might be hard to reach max fishing stats, you might need to use Hephaestus Relic instead of Burnt Texts for more fishing speed or sea creature chance.
