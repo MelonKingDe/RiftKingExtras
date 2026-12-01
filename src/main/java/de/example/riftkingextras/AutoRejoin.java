@@ -32,6 +32,8 @@ final class AutoRejoin {
     private static Phase phase = Phase.IDLE;
     private static long phaseUntil = 0;            // when the current wait is over
     private static int ticks = 0;
+    private static long offSince = 0;              // since when you are really outside SkyBlock (lobby or Limbo)
+    private static final long OFF_CONFIRM_MS = 6_000L; // warps and server switches are shorter than this
 
     // reconnect
     private static String lastIp = null;
@@ -61,6 +63,14 @@ final class AutoRejoin {
                 || (first.equals("play") && !c.contains("skyblock") && !c.equals("play sb"));
         if (leave) {
             wasInSkyBlock = false;
+            rejoining = false;
+            phase = Phase.IDLE;
+            status = "";
+        }
+        // you warp somewhere yourself: a pending warp of the rejoin is cancelled
+        boolean ownWarp = first.equals("warp") || first.equals("is") || first.equals("hub") || first.equals("visit")
+                || first.equals("garden") || first.equals("home") || first.equals("warpforge");
+        if (ownWarp && (phase == Phase.WAIT_WARP || phase == Phase.WAIT_ARRIVAL || rejoining)) {
             rejoining = false;
             phase = Phase.IDLE;
             status = "";
@@ -106,6 +116,7 @@ final class AutoRejoin {
         if (board != null) inLimbo = false; // Limbo has no scoreboard
 
         if (inSkyBlock) {
+            offSince = 0;
             if (!wasInSkyBlock) wasInSkyBlock = true;
             if (phase == Phase.WAIT_SKYBLOCK || phase == Phase.WAIT_LOBBY || phase == Phase.WAIT_PLAY) {
                 sound(mc); // back on SkyBlock
@@ -118,6 +129,15 @@ final class AutoRejoin {
 
         // not on SkyBlock
         if (!wasInSkyBlock) return;
+        // while warping or switching servers there is briefly no scoreboard: only a real lobby (a scoreboard of
+        // another game) or Limbo counts, and only when it lasts a few seconds
+        boolean reallyOff = inLimbo || board != null;
+        if (!reallyOff) {
+            if (phase == Phase.IDLE || phase == Phase.WAIT_WARP || phase == Phase.WAIT_ARRIVAL) offSince = 0;
+            return;
+        }
+        if (offSince == 0) offSince = now;
+        if (now - offSince < OFF_CONFIRM_MS && (phase == Phase.IDLE || phase == Phase.WAIT_WARP || phase == Phase.WAIT_ARRIVAL)) return;
         switch (phase) {
             case IDLE, WAIT_WARP, WAIT_ARRIVAL -> {
                 rejoining = true;
