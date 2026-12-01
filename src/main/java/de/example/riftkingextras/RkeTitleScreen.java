@@ -260,6 +260,11 @@ public class RkeTitleScreen extends Screen {
         Matrix3x2fStack pose = g.pose();
         String sub = "RiftKingExtras v" + RiftKingExtrasClient.version();
         g.text(this.font, sub, sx + (sideW - this.font.width(sub)) / 2, y, TrackerHud.MUTED, false);
+        String update = AutoUpdater.banner();
+        if (update != null) {
+            y += 11;
+            g.text(this.font, update, sx + (sideW - this.font.width(update)) / 2, y, 0xFFC890FF, false);
+        }
         y += 18;
 
         int bx = sx + 14, bwid = sideW - 28, bh = 24, step = 28;

@@ -53,6 +53,8 @@ public class RiftKingExtrasClient implements ClientModInitializer {
         F3Config.load();
         InvButtonsConfig.load();
         MiscFeatures.init();
+        MotesPrices.init();
+        AutoUpdater.init();
 
         HudElementRegistry.attachElementBefore(VanillaHudElements.CHAT,
                 Identifier.fromNamespaceAndPath(MOD_ID, "tracker"),
@@ -136,6 +138,7 @@ public class RiftKingExtrasClient implements ClientModInitializer {
             safe("CollectionTracker", () -> CollectionTracker.tick(client));
             safe("ScoreboardHud", () -> ScoreboardHud.tick(client));
             safe("SkyBlockState", () -> SkyBlockState.tick(client));
+            safe("AutoUpdater", () -> AutoUpdater.tick(client));
             safe("StatsTracker", () -> StatsTracker.tick(client));
             safe("ActionBarReader", () -> ActionBarReader.tick(client));
             safe("NetStats", () -> NetStats.tick(client));

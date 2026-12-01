@@ -342,6 +342,13 @@ public class ClientSettingsScreen extends Screen {
                 })));
 
         // ---- Tools ----
+        modules.add(new Module("motes", 2, "Motes prices", "The Motes Grubber price in the item tooltip (per item and for the stack). Prices from the Hypixel item list, refreshed every 6 hours.",
+                () -> MiscConfig.motesTooltip, v -> MiscConfig.motesTooltip = v).with(
+                new SliderOpt("McGrubber Burgers eaten (+5 % each)", 0, 5, () -> MiscConfig.motesBurgers, v -> MiscConfig.motesBurgers = v, "")));
+        modules.add(new Module("updater", 2, "Auto updater", "Looks for a new RiftKingExtras release on GitHub when the game starts. With automatic install the new version is downloaded and active after the next restart.",
+                () -> MiscConfig.updateCheck, v -> MiscConfig.updateCheck = v).with(
+                toggle("Install updates automatically", () -> MiscConfig.updateInstall, v -> MiscConfig.updateInstall = v),
+                new ActionOpt("Check now (and install)", "Check", () -> AutoUpdater.check(true))));
         modules.add(new Module("dyes", 2, "Dyes", "Dye tracking from DyeAddons: drops, progress, rotation, calculators, guides and statistics for every dye. Also /dyeaddons.", null, null).with(
                 openScreen("Your dyes with progress, guide, calculator and statistics", "Dye menu", de.example.riftkingextras.dyes.RkeDyes::menu),
                 openScreen("All dye settings (overlays, messages, sounds, QoL timers)", "Settings", de.example.riftkingextras.dyes.RkeDyes::settings),
