@@ -19,14 +19,18 @@ import java.util.Locale;
  * need per day to catch up before the deadline, the days left and your progress.
  */
 public final class RaceHud {
-    private static final int W = 190, H = 116;
+    private static final int W = 190;
+
+    private static int h() {
+        return RaceConfig.forecast ? 141 : 116;
+    }
     private static final DateTimeFormatter TIME = DateTimeFormatter.ofPattern("HH:mm").withZone(ZoneId.systemDefault());
     private static final int PURPLE = 0xFFB060FF;
 
     private RaceHud() {}
 
     static int width() { return W; }
-    static int height() { return H; }
+    static int height() { return h(); }
     static int scaledWidth() { return (int) Math.ceil(width() * RaceConfig.scale); }
     static int scaledHeight() { return (int) Math.ceil(height() * RaceConfig.scale); }
 
@@ -47,7 +51,7 @@ public final class RaceHud {
         pose.scale(s, s);
         FunFeatures.racePre(pose);
         drawContent(g);
-        FunFeatures.racePost(g, W, H);
+        FunFeatures.racePost(g, W, h());
         pose.popMatrix();
     }
 
@@ -83,7 +87,7 @@ public final class RaceHud {
 
     private static void drawContent(GuiGraphicsExtractor g) {
         Font font = Minecraft.getInstance().font;
-        final int w = W, h = H, pad = 6, headerH = 18, rowH = font.lineHeight + 3, cardH = font.lineHeight * 2 + 9;
+        final int w = W, h = h(), pad = 6, headerH = 18, rowH = font.lineHeight + 3, cardH = font.lineHeight * 2 + 9;
 
         // ---- values ----
         CollectionRace.View view = CollectionRace.view();
@@ -162,6 +166,23 @@ public final class RaceHud {
         if (progress > 0) {
             int filled = Math.max(4, (int) Math.round(iw * progress));
             TrackerHud.rrect(g, cx, cy, cx + filled, cy + 4, PURPLE);
+        }
+
+        // ---- rival forecast ----
+        if (RaceConfig.forecast) {
+            int fy = cy + 9;
+            RaceForecast.Result f;
+            if (view == null && Minecraft.getInstance().gui.screen() != null) {
+                f = new RaceForecast.Result("Overtake in 12.4 d (14.12.)", 0xFF55FF55, 1402, 980);
+            } else {
+                f = RaceForecast.compute(view != null ? view.boardId() : "", rivalName, mine, rivalAmount, passed ? 0 : days);
+            }
+            TrackerHud.rect(g, cx, fy - 3, cx + iw, fy - 2, 0x22FFFFFF);
+            g.text(font, cut(f.text(), 34), cx, fy, f.color(), false);
+            if (f.myPerDay() >= 0) {
+                String rates = "You " + fmt(Math.round(f.myPerDay())) + "/d  \u2022  " + cut(rivalName, 12) + " " + fmt(Math.round(f.rivalPerDay())) + "/d";
+                g.text(font, rates, cx, fy + rowH - 1, 0xFF9AA0AA, false);
+            }
         }
 
         // ---- only when something is wrong: a short note over the bottom ----

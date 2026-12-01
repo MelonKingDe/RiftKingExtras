@@ -19,6 +19,7 @@ public final class RaceConfig {
 
     public static int x = 8, y = 190;
     public static volatile float scale = 1.0f;
+    public static volatile boolean forecast = true;       // rival forecast lines in the HUD
 
     private static final Path FILE = FabricLoader.getInstance().getConfigDir().resolve("riftkingextras-race.json");
     private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
@@ -29,6 +30,7 @@ public final class RaceConfig {
         String collection = "Timite", rival = "top", deadline = "";
         int x = 8, y = 190;
         float scale = 1.0f;
+        boolean forecast = true;
     }
 
     private RaceConfig() {}
@@ -42,7 +44,7 @@ public final class RaceConfig {
                     if (d.collection != null && !d.collection.isBlank()) collection = d.collection;
                     if (d.rival != null) rival = d.rival;
                     if (d.deadline != null) deadline = d.deadline;
-                    x = d.x; y = d.y;
+                    x = d.x; y = d.y; forecast = d.forecast;
                     if (d.scale >= 0.25f && d.scale <= 2.0f) scale = d.scale;
                 }
             }
@@ -57,7 +59,7 @@ public final class RaceConfig {
         try {
             Data d = new Data();
             d.enabled = enabled; d.collection = collection; d.rival = rival; d.deadline = deadline;
-            d.x = x; d.y = y; d.scale = scale;
+            d.x = x; d.y = y; d.scale = scale; d.forecast = forecast;
             Files.writeString(FILE, GSON.toJson(d));
         } catch (Exception ignored) {}
     }

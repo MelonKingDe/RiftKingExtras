@@ -37,6 +37,7 @@ final class CollectionRace {
             String title = board.collection() != null ? board.collection() : board.title() != null ? board.title() : board.id();
             view = new View(title, board.id(), Math.round(mine.amount()), mine.rank(), rival.ign(),
                     Math.round(rival.amount()), rival.rank(), System.currentTimeMillis(), null);
+            RaceForecast.record(board.id(), rival.ign(), Math.round(mine.amount()), Math.round(rival.amount()));
         } catch (Exception e) {
             String message = e.getMessage() == null ? e.getClass().getSimpleName() : e.getMessage();
             view = old == null

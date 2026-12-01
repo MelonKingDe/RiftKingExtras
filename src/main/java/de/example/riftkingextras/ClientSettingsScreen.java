@@ -256,7 +256,8 @@ public class ClientSettingsScreen extends Screen {
         }).with(
                 move(HudKind.RACE),
                 openScreen("Collection, rival and goal date", "Race settings...", RacePage::new),
-                new ActionOpt("Ask Elite again", "Update now", CollectionApi::raceRefreshNow)));
+                new ActionOpt("Ask Elite again", "Update now", CollectionApi::raceRefreshNow),
+                toggle("Rival forecast (when you overtake, from the speed of the last 7 days)", () -> RaceConfig.forecast, v -> { RaceConfig.forecast = v; RaceConfig.save(); })));
 
         modules.add(new Module("stalk", 0, "Stalking", "Shows if players are online and on which island. Needs a Hypixel API key.",
                 () -> StalkConfig.enabled, v -> {
