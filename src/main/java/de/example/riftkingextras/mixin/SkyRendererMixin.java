@@ -29,4 +29,10 @@ public class SkyRendererMixin {
     private void riftkingextras$noSunMoon(CallbackInfo ci) {
         if (RiftSky.hideSunMoonStars()) ci.cancel();
     }
+
+    /** The black disc below the horizon would cover the lower half of the rift sky (the void). */
+    @Inject(method = "renderDarkDisc", at = @At("HEAD"), cancellable = true, require = 0)
+    private void riftkingextras$noDarkDisc(CallbackInfo ci) {
+        if (RiftSky.hideSunrise()) ci.cancel();
+    }
 }
