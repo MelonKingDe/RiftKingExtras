@@ -46,6 +46,8 @@ public final class RiftSky {
     private static final long START = System.nanoTime();
     private static volatile long lastDrawMs = 0;
     private static volatile float dayFactor = 1f;
+    /** True in a dimension without the normal sky, where the mod switched the sky on (the Rift, the End ...). */
+    public static volatile boolean forced = false;
 
     private RiftSky() {}
 
