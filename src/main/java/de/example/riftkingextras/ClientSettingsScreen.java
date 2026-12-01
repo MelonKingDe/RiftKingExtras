@@ -429,6 +429,10 @@ public class ClientSettingsScreen extends Screen {
                 toggle("Text shadow", () -> F3Config.shadow, v -> F3Config.shadow = v),
                 toggle("Slide animation", () -> F3Config.animations, v -> F3Config.animations = v)));
 
+        modules.add(new Module("hudstyle", 3, "HUD style", "The look of all RKE HUDs: Original, Void (deep space with twinkling stars and a light running around the border), Rift Tear (a pulsing glowing crack with glitches) or Aurora (flowing northern lights).",
+                null, null).with(
+                intCycle("Style", new int[]{0, 1, 2, 3}, () -> MiscConfig.hudStyle, v -> MiscConfig.hudStyle = v, i -> HudStyle.NAMES[i]),
+                toggle("Also on menus, storage and settings", () -> MiscConfig.hudStyleMenus, v -> MiscConfig.hudStyleMenus = v)));
         modules.add(new Module("rifttransition", 3, "Rift transition", "After every warp the screen opens like a rift: a glowing crack tears the purple open until the world is visible again.",
                 () -> MiscConfig.funTransition, v -> MiscConfig.funTransition = v));
         modules.add(new Module("rifttrail", 3, "Rift trail", "Purple rift splinters follow you (and other RKE users). Only on your screen, nobody else sees them.",
