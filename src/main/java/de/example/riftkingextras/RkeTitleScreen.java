@@ -228,11 +228,12 @@ public class RkeTitleScreen extends Screen {
         int w = this.width, h = this.height;
         float fade = Math.min(1f, (System.currentTimeMillis() - opened) / 600f);
 
-        // dark veil, stronger on the left where the menu is
-        for (int i = 0; i < 8; i++) {
-            int x1 = i * w / 8, x2 = (i + 1) * w / 8;
-            int alpha = (int) ((0xC8 - i * 18) * fade);
-            TrackerHud.rect(g, x1, 0, x2, h, Math.max(0x30, alpha) << 24 | 0x0A0A10);
+        // dark veil, stronger on the left where the menu is: a smooth gradient in thin strips (no visible steps)
+        for (int x = 0; x < w; x += 2) {
+            float t = (float) x / Math.max(1, w);
+            t = t * t * (3f - 2f * t); // ease, so the change is soft over the whole width
+            int alpha = (int) ((0xEE - t * (0xEE - 0xA8)) * fade);
+            TrackerHud.rect(g, x, 0, Math.min(w, x + 2), h, Math.max(0x40, alpha) << 24 | 0x08080D);
         }
 
         // drifting particles
@@ -311,6 +312,7 @@ public class RkeTitleScreen extends Screen {
         String left = "Minecraft " + gameVersion() + "  |  " + FabricLoader.getInstance().getAllMods().size() + " mods loaded";
         g.text(this.font, left, sx + sideW + 8, barY + 4, TrackerHud.MUTED, false);
         String right = LocalTime.now().format(CLOCK) + "  |  Copyright Mojang AB. Do not distribute!";
+        if (sx + sideW + 8 + this.font.width(left) + 16 > w - 8 - this.font.width(right)) right = LocalTime.now().format(CLOCK);
         g.text(this.font, right, w - 8 - this.font.width(right), barY + 4, TrackerHud.MUTED, false);
     }
 
