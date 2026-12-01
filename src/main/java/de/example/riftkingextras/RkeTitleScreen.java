@@ -64,31 +64,67 @@ public class RkeTitleScreen extends Screen {
 
     // ------------------------------------------------------------------ opening other screens
 
-    /** Creates a screen by class name; the constructor is matched by the argument types. */
+    /**
+     * Creates a screen by class name. The given arguments are matched to the constructor parameters
+     * in order; parameters with no matching argument (e.g. the newer {@code boolean inWorld} of the
+     * options screen) are filled with defaults (false / 0 / null).
+     */
     private Screen create(String[] classNames, Object... args) {
         for (String name : classNames) {
             try {
                 Class<?> c = Class.forName(name);
-                for (Constructor<?> k : c.getConstructors()) {
-                    Class<?>[] types = k.getParameterTypes();
-                    if (types.length != args.length) continue;
-                    boolean fits = true;
-                    for (int i = 0; i < types.length; i++) {
-                        if (args[i] != null && !wrap(types[i]).isInstance(args[i])) fits = false;
-                    }
-                    if (fits) return (Screen) k.newInstance(args);
+                Constructor<?>[] ks = c.getConstructors();
+                // exact match first, then the most parameters filled
+                Constructor<?> best = null;
+                Object[] bestArgs = null;
+                int bestScore = -1;
+                for (Constructor<?> k : ks) {
+                    Object[] filled = fill(k.getParameterTypes(), args);
+                    if (filled == null) continue;
+                    int score = k.getParameterCount() == args.length ? 1000 : 100 - k.getParameterCount();
+                    if (score > bestScore) { best = k; bestArgs = filled; bestScore = score; }
                 }
-            } catch (ReflectiveOperationException | RuntimeException | LinkageError ignored) {
-                // try the next name
+                if (best != null) return (Screen) best.newInstance(bestArgs);
+            } catch (ReflectiveOperationException | RuntimeException | LinkageError e) {
+                System.err.println("[RKE] could not open " + name + ": " + e);
             }
         }
         return null;
+    }
+
+    /** Assigns every argument to the next fitting parameter; the rest get defaults. Null if an argument is left over. */
+    private static Object[] fill(Class<?>[] types, Object[] args) {
+        Object[] out = new Object[types.length];
+        boolean[] set = new boolean[types.length];
+        int p = 0;
+        for (Object a : args) {
+            while (p < types.length && !(a == null ? !types[p].isPrimitive() : wrap(types[p]).isInstance(a))) p++;
+            if (p >= types.length) return null;
+            out[p] = a;
+            set[p] = true;
+            p++;
+        }
+        for (int i = 0; i < types.length; i++) {
+            if (set[i]) continue;
+            Class<?> t = types[i];
+            if (t == boolean.class) out[i] = false;
+            else if (t == int.class) out[i] = 0;
+            else if (t == float.class) out[i] = 0f;
+            else if (t == double.class) out[i] = 0d;
+            else if (t == long.class) out[i] = 0L;
+            else if (t.isPrimitive()) return null;
+            else return null; // unknown object parameter: don't guess
+        }
+        return out;
     }
 
     private static Class<?> wrap(Class<?> c) {
         if (!c.isPrimitive()) return c;
         if (c == boolean.class) return Boolean.class;
         if (c == int.class) return Integer.class;
+        if (c == float.class) return Float.class;
+        if (c == double.class) return Double.class;
+        if (c == long.class) return Long.class;
         return c;
     }
 
