@@ -89,6 +89,7 @@ public class RiftKingExtrasClient implements ClientModInitializer {
 
         // Commands you type (auto rejoin: leaving SkyBlock on purpose)
         ClientSendMessageEvents.COMMAND.register(AutoRejoin::onCommand);
+        ClientSendMessageEvents.COMMAND.register(Wrapped::onCommand);
 
         // Auto rejoin countdown
         HudElementRegistry.attachElementBefore(VanillaHudElements.CHAT,
@@ -126,6 +127,7 @@ public class RiftKingExtrasClient implements ClientModInitializer {
                 TimewarpTracker.onChat(message.getString());
                 AutoRejoin.onChat(message.getString());
                 MiscFeatures.onChat(message.getString());
+                Wrapped.onChat(message.getString());
             }
         });
 
@@ -144,6 +146,7 @@ public class RiftKingExtrasClient implements ClientModInitializer {
             safe("SkyBlockState", () -> SkyBlockState.tick(client));
             safe("AutoUpdater", () -> AutoUpdater.tick(client));
             safe("FunFeatures", () -> FunFeatures.tick(client));
+            safe("Wrapped", () -> Wrapped.tick(client));
             safe("StatsTracker", () -> StatsTracker.tick(client));
             safe("ActionBarReader", () -> ActionBarReader.tick(client));
             safe("NetStats", () -> NetStats.tick(client));
@@ -161,6 +164,7 @@ public class RiftKingExtrasClient implements ClientModInitializer {
             safe("InventoryHud", () -> InventoryHud.tick(client));
             safe("MushroomBreaker", () -> MushroomBreaker.tick(client));
         });
+        ClientLifecycleEvents.CLIENT_STOPPING.register(client -> Wrapped.save());
         ClientLifecycleEvents.CLIENT_STOPPING.register(client -> {
             CollectionTracker.persist();
             MusicManager.stop(); // closes the Windows helper
@@ -340,6 +344,7 @@ public class RiftKingExtrasClient implements ClientModInitializer {
                                 })))
                         .then(ClientCommands.literal("f3").executes(ctx -> openScreen(F3Page::new)))
                         .then(ClientCommands.literal("keybinds").executes(ctx -> openScreen(KeybindsPage::new)))
+                        .then(ClientCommands.literal("wrapped").executes(ctx -> openScreen(WrappedScreen::new)))
                         .then(ClientCommands.literal("dyes").executes(ctx -> openScreen(de.example.riftkingextras.dyes.RkeDyes::menu)))
                         .then(ClientCommands.literal("stalk")
                                 .executes(ctx -> openScreen(StalkPage::new))

@@ -342,6 +342,9 @@ public class ClientSettingsScreen extends Screen {
                 })));
 
         // ---- Tools ----
+        modules.add(new Module("wrapped", 2, "RKE Wrapped", "Your year in SkyBlock as a story (like Spotify Wrapped): playtime, favorite places and warps, collections, music, drops. Ready from 31.12., or look at your year so far at any time. All data stays on your computer.",
+                () -> MiscConfig.wrappedCollect, v -> MiscConfig.wrappedCollect = v).with(
+                openScreen("Your year so far", "Open", WrappedScreen::new)));
         modules.add(new Module("motes", 2, "Motes prices", "The Motes Grubber price in the item tooltip (per item and for the stack). Prices from the Hypixel item list, refreshed every 6 hours.",
                 () -> MiscConfig.motesTooltip, v -> MiscConfig.motesTooltip = v).with(
                 new SliderOpt("McGrubber Burgers eaten (+5 % each)", 0, 5, () -> MiscConfig.motesBurgers, v -> MiscConfig.motesBurgers = v, "")));

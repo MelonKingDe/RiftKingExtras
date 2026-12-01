@@ -33,6 +33,7 @@ public final class MiscConfig {
     public static volatile boolean customTitleScreen = true; // the main menu in the client style
     public static volatile boolean keepServerPacks = true; // no reload of server packs that did not change
     public static volatile boolean solidTooltips = true;   // item tooltips without the see-through background
+    public static volatile boolean wrappedCollect = true;  // collect the data for RKE Wrapped
     public static volatile boolean noLoadingScreen = true; // no "Loading terrain" screen on servers
     public static volatile boolean funTransition = true;   // rift transition after a warp
     public static volatile boolean funTrail = false;       // purple splinter trail
@@ -70,7 +71,7 @@ public final class MiscConfig {
         boolean keepServerPacks = true, customTitleScreen = true, solidTooltips = true;
         boolean nametagIcon = true, motesTooltip = true, updateCheck = true, updateInstall = true;
         int motesBurgers = 0;
-        boolean noLoadingScreen = true;
+        boolean noLoadingScreen = true, wrappedCollect = true;
         boolean funTransition = true, funTrail = false, funTrailOthers = true, funPanic = true, funPanicSound = true, funHeadBob = true;
         int funTrailDensity = 2, funPanicPercent = 10, funBpm = 110;
         boolean riftSky = true, riftSkyHideSun = false, riftSkyFollowDay = true, riftSkyFog = true;
@@ -94,7 +95,7 @@ public final class MiscConfig {
                     solidTooltips = d.solidTooltips;
                     nametagIcon = d.nametagIcon; motesTooltip = d.motesTooltip; updateCheck = d.updateCheck; updateInstall = d.updateInstall;
                     motesBurgers = Math.max(0, Math.min(5, d.motesBurgers));
-                    noLoadingScreen = d.noLoadingScreen;
+                    noLoadingScreen = d.noLoadingScreen; wrappedCollect = d.wrappedCollect;
                     funTransition = d.funTransition; funTrail = d.funTrail; funTrailOthers = d.funTrailOthers;
                     funPanic = d.funPanic; funPanicSound = d.funPanicSound; funHeadBob = d.funHeadBob;
                     funTrailDensity = Math.max(1, Math.min(3, d.funTrailDensity));
@@ -128,7 +129,7 @@ public final class MiscConfig {
             d.joinHypixelButton = joinHypixelButton; d.keepServerPacks = keepServerPacks; d.customTitleScreen = customTitleScreen; d.solidTooltips = solidTooltips;
             d.nametagIcon = nametagIcon; d.motesTooltip = motesTooltip; d.motesBurgers = motesBurgers;
             d.updateCheck = updateCheck; d.updateInstall = updateInstall;
-            d.noLoadingScreen = noLoadingScreen;
+            d.noLoadingScreen = noLoadingScreen; d.wrappedCollect = wrappedCollect;
             d.funTransition = funTransition; d.funTrail = funTrail; d.funTrailOthers = funTrailOthers; d.funTrailDensity = funTrailDensity;
             d.funPanic = funPanic; d.funPanicSound = funPanicSound; d.funPanicPercent = funPanicPercent;
             d.funHeadBob = funHeadBob; d.funBpm = funBpm;
