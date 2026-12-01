@@ -5,6 +5,7 @@ import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.client.gui.screens.inventory.InventoryScreen;
+import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.network.chat.Component;
@@ -114,10 +115,10 @@ public class RiftInventoryScreen extends AbstractContainerScreen<InventoryMenu> 
         TrackerHud.rrect(g, l, t, l + W, t + H, PANEL);
         TrackerHud.border(g, l, t, l + W, t + H, 0x55FFFFFF);
         GlowBorder.decorate(g, l, t, W, H, "invscreen");
-        g.text(this.font, "RIFTKING", l + 8, t + 4, 0xFFFFFFFF, false);
-        g.text(this.font, "EXTRAS", l + 8 + this.font.width("RIFTKING "), t + 4, ACCENT, false);
+        TrackerHud.brand(g, this.font, l + 8, t + 4);
         String label = "INVENTORY";
-        g.text(this.font, label, l + W - 8 - this.font.width(label), t + 4, TrackerHud.MUTED, false);
+        int labelRight = l + W - 8 - (InvButtonsConfig.enabled ? 12 : 0); // room for the edit button
+        g.text(this.font, label, labelRight - this.font.width(label), t + 4, TrackerHud.MUTED, false);
         TrackerHud.rect(g, l + 6, t + TrackerHud.HEADER_H - 2, l + W - 6, t + TrackerHud.HEADER_H - 1, 0x22FFFFFF);
 
         // the two button columns
@@ -152,6 +153,8 @@ public class RiftInventoryScreen extends AbstractContainerScreen<InventoryMenu> 
     public void extractRenderState(GuiGraphicsExtractor g, int mouseX, int mouseY, float delta) {
         super.extractRenderState(g, mouseX, mouseY, delta);
         int l = this.leftPos, t = this.topPos;
+        InvButtons.render(g, this.font, l, t, W, H, mouseX, mouseY);
+        drawEditToggle(g, l, t, mouseX, mouseY);
 
         // equipment items (they are no real slots)
         ItemStack[] equipment = InventoryHud.equipment();
@@ -277,6 +280,11 @@ public class RiftInventoryScreen extends AbstractContainerScreen<InventoryMenu> 
         double mx = event.x(), my = event.y();
         int button = event.button(); // 0 = left, 1 = right
         int l = this.leftPos, t = this.topPos;
+        if (InvButtonsConfig.enabled && button == 0 && hit(mx, my, l + W - 15, t + 3, 11, 11)) {
+            InvButtons.editMode = !InvButtons.editMode; // the small pencil in the corner
+            return true;
+        }
+        if (InvButtons.click(mx, my, button, l, t, W, H)) return true;
 
         for (Btn b : buttons) {
             if (hit(mx, my, l + b.x(), t + b.y(), BTN, BTN)) {
@@ -301,6 +309,47 @@ public class RiftInventoryScreen extends AbstractContainerScreen<InventoryMenu> 
             }
         }
         return super.mouseClicked(event, doubleClick);
+    }
+
+    /** The small button in the top right corner that switches the edit mode of the inventory buttons. */
+    private void drawEditToggle(GuiGraphicsExtractor g, int l, int t, int mouseX, int mouseY) {
+        if (!InvButtonsConfig.enabled) return;
+        int x = l + W - 15, y = t + 3;
+        boolean over = hit(mouseX, mouseY, x, y, 11, 11);
+        boolean on = InvButtons.editMode;
+        TrackerHud.rrect(g, x, y, x + 11, y + 11, on ? 0xFF6A4C93 : over ? BTN_BG_HOVER : BTN_BG);
+        TrackerHud.border(g, x, y, x + 11, y + 11, on || over ? ACCENT : BTN_BORDER);
+        int c = on || over ? 0xFFFFFFFF : 0xFFC9B4F0;
+        TrackerHud.rect(g, x + 5, y + 3, x + 6, y + 8, c); // a plus
+        TrackerHud.rect(g, x + 3, y + 5, x + 8, y + 6, c);
+        if (over) {
+            g.setTooltipForNextFrame(this.font, Component.literal(on ? "Done editing the inventory buttons"
+                    : "Edit the inventory buttons"), mouseX, mouseY);
+        }
+    }
+
+    @Override
+    public boolean mouseDragged(MouseButtonEvent event, double dragX, double dragY) {
+        if (InvButtons.drag(event.x(), event.y())) return true;
+        return super.mouseDragged(event, dragX, dragY);
+    }
+
+    @Override
+    public boolean mouseReleased(MouseButtonEvent event) {
+        if (InvButtons.release(this.minecraft)) return true;
+        return super.mouseReleased(event);
+    }
+
+    @Override
+    public boolean mouseScrolled(double mouseX, double mouseY, double scrollX, double scrollY) {
+        if (InvButtons.scroll(scrollY)) return true;
+        return super.mouseScrolled(mouseX, mouseY, scrollX, scrollY);
+    }
+
+    @Override
+    public boolean keyPressed(KeyEvent event) {
+        if (InvButtons.key(event.key())) return true;
+        return super.keyPressed(event);
     }
 
     private static void send(String command) {

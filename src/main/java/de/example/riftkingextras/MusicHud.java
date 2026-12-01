@@ -154,8 +154,7 @@ public final class MusicHud {
         GlowBorder.decorate(g, 0, 0, w, h, "music");
 
         // header: brand, and on the right the state (paused, volume, or MUSIC)
-        g.text(font, "RIFTKING", 8, 4, 0xFFFFFFFF, false);
-        g.text(font, "EXTRAS", 8 + font.width("RIFTKING "), 4, 0xFFB060FF, false);
+        TrackerHud.brand(g, font, 8, 4);
         String right;
         int rightColor = TrackerHud.MUTED;
         if (!s.playing() && !demo) {

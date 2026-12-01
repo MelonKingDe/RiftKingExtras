@@ -9,6 +9,7 @@ import java.util.Locale;
 final class SkyBlockState {
     static volatile boolean onSkyBlock = false;
     static volatile boolean inRift = false;
+    static volatile boolean inGarden = false;
     private static int ticks = 0;
 
     private SkyBlockState() {}
@@ -22,10 +23,11 @@ final class SkyBlockState {
         try {
             ScoreboardReader.Board board = mc.level == null ? null : ScoreboardReader.read(mc);
             onSkyBlock = board != null && board.title().getString().toUpperCase(Locale.ROOT).contains("SKYBLOCK");
-            boolean rift = false;
+            boolean rift = false, garden = false;
             if (onSkyBlock) {
                 for (Component line : board.lines()) {
                     String plain = ScoreboardModel.plain(line);
+                    if (plain.contains("The Garden") || plain.contains("Plot -")) garden = true;
                     if (plain.startsWith("\u0444") || plain.contains("The Rift")) {
                         rift = true;
                         break;
@@ -34,9 +36,11 @@ final class SkyBlockState {
                 if (!rift) rift = StatsTracker.riftFresh();
             }
             inRift = rift;
+            inGarden = garden;
         } catch (RuntimeException e) {
             onSkyBlock = false;
             inRift = false;
+            inGarden = false;
         }
     }
 }

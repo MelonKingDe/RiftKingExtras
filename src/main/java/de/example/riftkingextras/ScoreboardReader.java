@@ -20,9 +20,24 @@ final class ScoreboardReader {
 
     private ScoreboardReader() {}
 
+    // several features ask for the sidebar; it is read at most every 50 ms and shared
+    private static Board cached = null;
+    private static long cachedAt = 0;
+    private static Object cachedLevel = null;
+
     /** Returns the sidebar content or null if the server shows no sidebar. */
     static Board read(Minecraft mc) {
         if (mc.level == null) return null;
+        long now = System.nanoTime();
+        if (mc.level == cachedLevel && now - cachedAt < 50_000_000L) return cached;
+        Board board = readNow(mc);
+        cached = board;
+        cachedAt = now;
+        cachedLevel = mc.level;
+        return board;
+    }
+
+    private static Board readNow(Minecraft mc) {
         Scoreboard scoreboard = mc.level.getScoreboard();
         Objective objective = scoreboard.getDisplayObjective(DisplaySlot.SIDEBAR);
         if (objective == null) return null;

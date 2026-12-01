@@ -8,6 +8,7 @@ import net.fabricmc.fabric.api.client.command.v2.ClientCommandRegistrationCallba
 import net.fabricmc.fabric.api.client.command.v2.ClientCommands;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientLifecycleEvents;
 import net.fabricmc.fabric.api.client.message.v1.ClientReceiveMessageEvents;
+import net.fabricmc.fabric.api.client.message.v1.ClientSendMessageEvents;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
@@ -45,6 +46,13 @@ public class RiftKingExtrasClient implements ClientModInitializer {
         MusicConfig.load();
         SocialXp.init();
         RaceConfig.load();
+        StalkConfig.load();
+        KeybindConfig.load();
+        ViewmodelConfig.load();
+        MiscConfig.load();
+        F3Config.load();
+        InvButtonsConfig.load();
+        MiscFeatures.init();
 
         HudElementRegistry.attachElementBefore(VanillaHudElements.CHAT,
                 Identifier.fromNamespaceAndPath(MOD_ID, "tracker"),
@@ -74,6 +82,21 @@ public class RiftKingExtrasClient implements ClientModInitializer {
                 n -> n.equals("HEALTH_BAR") || n.equals("ARMOR_BAR") || n.equals("FOOD_BAR") || n.equals("MOUNT_HEALTH")
                         || n.equals("INFO_BAR") || n.equals("EXPERIENCE_LEVEL") || n.equals("OVERLAY_MESSAGE"),
                 InventoryHud::hidesStatusBars));
+        hookVanilla(n -> n.contains("EFFECT"), () -> MiscConfig.hideStatusEffects);
+        hookVanilla(n -> n.contains("BOSS"), F3Hud::hideBossbarNow);
+
+        // Commands you type (auto rejoin: leaving SkyBlock on purpose)
+        ClientSendMessageEvents.COMMAND.register(AutoRejoin::onCommand);
+
+        // Auto rejoin countdown
+        HudElementRegistry.attachElementBefore(VanillaHudElements.CHAT,
+                Identifier.fromNamespaceAndPath(MOD_ID, "rejoin"),
+                (graphics, tracker) -> AutoRejoin.render(graphics));
+
+        // Stalking HUD
+        HudElementRegistry.attachElementBefore(VanillaHudElements.CHAT,
+                Identifier.fromNamespaceAndPath(MOD_ID, "stalk"),
+                (graphics, tracker) -> StalkHud.render(graphics));
 
         // Collection race HUD
         HudElementRegistry.attachElementBefore(VanillaHudElements.CHAT,
@@ -93,7 +116,11 @@ public class RiftKingExtrasClient implements ClientModInitializer {
         // Game messages: action bar (overlay) feeds the stats bars, normal chat feeds the Time Warp countdown
         ClientReceiveMessageEvents.GAME.register((message, overlay) -> {
             if (overlay) StatsTracker.onActionBar(ScoreboardModel.plain(message));
-            else TimewarpTracker.onChat(message.getString());
+            else {
+                TimewarpTracker.onChat(message.getString());
+                AutoRejoin.onChat(message.getString());
+                MiscFeatures.onChat(message.getString());
+            }
         });
 
         // Key to open the settings (default: H, changeable under Options > Controls)
@@ -106,35 +133,25 @@ public class RiftKingExtrasClient implements ClientModInitializer {
             while (openSettings.consumeClick()) {
                 client.gui.setScreen(new ClientSettingsScreen(client.gui.screen()));
             }
-            CollectionTracker.tick(client);
-            ScoreboardHud.tick(client);
-            SkyBlockState.tick(client);
-            StatsTracker.tick(client);
-            ActionBarReader.tick(client);
-            NetStats.tick(client);
-            // storage: remember the pages you open; the "Storage" menu and every page open as the storage overlay
-            StorageCache.tick(client);
-            StorageGuiScale.tick(client);
-            if (RkeConfig.storageOverlay && client.player != null && client.gui.screen() instanceof ContainerScreen storage
-                    && ((AbstractContainerScreenAccessor) storage).riftkingextras$getMenu() instanceof ChestMenu storageMenu) {
-                String storageTitle = ScoreboardModel.plain(storage.getTitle());
-                if (StorageTitles.isOverview(storageTitle) || StorageTitles.parse(storageTitle) != null) {
-                    client.gui.setScreen(new StorageScreen(storageMenu, client.player.getInventory(), storage.getTitle()));
-                }
-            }
-            // chest menus (SkyBlock Menu, Skills, Sacks ...) get the same style as the inventory screen
-            if (RkeConfig.customMenus && client.player != null && client.gui.screen() instanceof ContainerScreen chest
-                    && ((AbstractContainerScreenAccessor) chest).riftkingextras$getMenu() instanceof ChestMenu menu) {
-                client.gui.setScreen(new RiftContainerScreen(menu, client.player.getInventory(), chest.getTitle()));
-            }
-            // the inventory screen (E) becomes the RiftKingExtras one
-            if (RkeConfig.customInventory && client.player != null
-                    && client.gui.screen() instanceof InventoryScreen) {
-                client.gui.setScreen(new RiftInventoryScreen(client.player));
-            }
-            MusicKeybinds.tick();
-            InventoryHud.tick(client);
-            MushroomBreaker.tick(client);
+            safe("CollectionTracker", () -> CollectionTracker.tick(client));
+            safe("ScoreboardHud", () -> ScoreboardHud.tick(client));
+            safe("SkyBlockState", () -> SkyBlockState.tick(client));
+            safe("StatsTracker", () -> StatsTracker.tick(client));
+            safe("ActionBarReader", () -> ActionBarReader.tick(client));
+            safe("NetStats", () -> NetStats.tick(client));
+            safe("StorageCache", () -> StorageCache.tick(client)); // remembers the storage pages you open
+            safe("AutoRejoin", () -> AutoRejoin.tick(client));
+            safe("CommandKeybinds", () -> CommandKeybinds.tick(client));
+            safe("Viewmodel", () -> Viewmodel.tick(client));
+            safe("MiscFeatures", () -> MiscFeatures.tick(client));
+            safe("F3Hud", () -> F3Hud.tick(client));
+            safe("RkeTitleScreen", () -> RkeTitleScreen.tick(client));
+            safe("Stalker", () -> Stalker.tick(client));
+            safe("StorageGuiScale", () -> StorageGuiScale.tick(client));
+            safe("screens", () -> replaceScreens(client));
+            safe("MusicKeybinds", MusicKeybinds::tick);
+            safe("InventoryHud", () -> InventoryHud.tick(client));
+            safe("MushroomBreaker", () -> MushroomBreaker.tick(client));
         });
         ClientLifecycleEvents.CLIENT_STOPPING.register(client -> {
             CollectionTracker.persist();
@@ -146,6 +163,38 @@ public class RiftKingExtrasClient implements ClientModInitializer {
         MusicManager.applyEnabled();
         CollectionApi.startScheduler();
         registerCommands();
+    }
+
+    /** Replaces vanilla screens with the RiftKingExtras ones (storage overlay, chest menus, inventory). */
+    private static void replaceScreens(Minecraft client) {
+        if (client.player == null) return;
+        if (RkeConfig.storageOverlay && client.gui.screen() instanceof ContainerScreen storage
+                && ((AbstractContainerScreenAccessor) storage).riftkingextras$getMenu() instanceof ChestMenu storageMenu) {
+            String storageTitle = ScoreboardModel.plain(storage.getTitle());
+            if (StorageTitles.isOverview(storageTitle) || StorageTitles.parse(storageTitle) != null) {
+                client.gui.setScreen(new StorageScreen(storageMenu, client.player.getInventory(), storage.getTitle()));
+            }
+        }
+        // chest menus (SkyBlock Menu, Skills, Sacks ...) get the same style as the inventory screen
+        if (RkeConfig.customMenus && client.gui.screen() instanceof ContainerScreen chest
+                && ((AbstractContainerScreenAccessor) chest).riftkingextras$getMenu() instanceof ChestMenu menu) {
+            client.gui.setScreen(new RiftContainerScreen(menu, client.player.getInventory(), chest.getTitle()));
+        }
+        // the inventory screen (E) becomes the RiftKingExtras one
+        if (RkeConfig.customInventory && client.gui.screen() instanceof InventoryScreen) {
+            client.gui.setScreen(new RiftInventoryScreen(client.player));
+        }
+    }
+
+    // a feature that throws must not crash the game or stop the others; each error is logged once
+    private static final java.util.Set<String> FAILED = java.util.concurrent.ConcurrentHashMap.newKeySet();
+
+    private static void safe(String name, Runnable task) {
+        try {
+            task.run();
+        } catch (RuntimeException e) {
+            if (FAILED.add(name)) System.err.println("[RiftKingExtras] " + name + " failed: " + e);
+        }
     }
 
     /**
@@ -206,7 +255,6 @@ public class RiftKingExtrasClient implements ClientModInitializer {
         ClientCommandRegistrationCallback.EVENT.register((dispatcher, registryAccess) ->
                 dispatcher.register(ClientCommands.literal("rke")
                         .executes(ctx -> openScreen(ClientSettingsScreen::new))
-                        .then(ClientCommands.literal("classic").executes(ctx -> openScreen(SettingsScreen::new)))
                         .then(ClientCommands.literal("version").executes(ctx -> {
                             ctx.getSource().sendFeedback(Component.literal("RiftKingExtras " + version()));
                             return 1;
@@ -214,11 +262,11 @@ public class RiftKingExtrasClient implements ClientModInitializer {
                         .then(ClientCommands.literal("hud")
                                 .executes(ctx -> openScreen(p -> new HudEditScreen(p, HudKind.TRACKER))))
                         .then(ClientCommands.literal("collections")
-                                .executes(ctx -> openScreen(CollectionsScreen::new)))
+                                .executes(ctx -> openScreen(CollectionsPage::new)))
                         .then(ClientCommands.literal("players")
-                                .executes(ctx -> openScreen(TrackedPlayersScreen::new)))
+                                .executes(ctx -> openScreen(PlayersPage::new)))
                         .then(ClientCommands.literal("scoreboard")
-                                .executes(ctx -> openScreen(ScoreboardScreen::new))
+                                .executes(ctx -> openScreen(p -> new ClientSettingsScreen(p, "scoreboard")))
                                 .then(ClientCommands.literal("status").executes(ctx -> {
                                     ctx.getSource().sendFeedback(Component.literal("Vanilla sidebar: " + ScoreboardHud.hookInfo()
                                             + " | hidden now: " + ScoreboardHud.hidesVanilla()));
@@ -260,7 +308,7 @@ public class RiftKingExtrasClient implements ClientModInitializer {
                                     return 1;
                                 })))
                         .then(ClientCommands.literal("music")
-                                .executes(ctx -> openScreen(MusicScreen::new))
+                                .executes(ctx -> openScreen(p -> new ClientSettingsScreen(p, "music")))
                                 .then(ClientCommands.literal("hud")
                                         .executes(ctx -> openScreen(p -> new HudEditScreen(p, HudKind.MUSIC))))
                                 .then(ClientCommands.literal("status").executes(ctx -> {
@@ -276,13 +324,22 @@ public class RiftKingExtrasClient implements ClientModInitializer {
                                     return 1;
                                 })))
                         .then(ClientCommands.literal("race")
-                                .executes(ctx -> openScreen(RaceScreen::new))
+                                .executes(ctx -> openScreen(RacePage::new))
                                 .then(ClientCommands.literal("refresh").executes(ctx -> {
                                     CollectionApi.raceRefreshNow();
                                     ctx.getSource().sendFeedback(Component.literal("Collection race update started."));
                                     return 1;
                                 })))
-                        .then(ClientCommands.literal("glow").executes(ctx -> openScreen(GlowScreen::new)))
+                        .then(ClientCommands.literal("f3").executes(ctx -> openScreen(F3Page::new)))
+                        .then(ClientCommands.literal("keybinds").executes(ctx -> openScreen(KeybindsPage::new)))
+                        .then(ClientCommands.literal("stalk")
+                                .executes(ctx -> openScreen(StalkPage::new))
+                                .then(ClientCommands.literal("refresh").executes(ctx -> {
+                                    Stalker.refreshNow();
+                                    ctx.getSource().sendFeedback(Component.literal("Checking the stalked players..."));
+                                    return 1;
+                                })))
+                        .then(ClientCommands.literal("glow").executes(ctx -> openScreen(p -> new ClientSettingsScreen(p, "glow"))))
                         .then(ClientCommands.literal("storage")
                                 .executes(ctx -> openScreen(p -> {
                                     LocalPlayer me = Minecraft.getInstance().player;
@@ -290,7 +347,7 @@ public class RiftKingExtrasClient implements ClientModInitializer {
                                             : new StorageScreen(me.inventoryMenu, me.getInventory(), Component.literal("Storage"));
                                 })))
                         .then(ClientCommands.literal("inventory")
-                                .executes(ctx -> openScreen(InventoryHudScreen::new))
+                                .executes(ctx -> openScreen(p -> new ClientSettingsScreen(p, "invhud")))
                                 .then(ClientCommands.literal("hud")
                                         .executes(ctx -> openScreen(p -> new HudEditScreen(p, HudKind.INVENTORY)))))
                         .then(ClientCommands.literal("stats").executes(ctx -> {

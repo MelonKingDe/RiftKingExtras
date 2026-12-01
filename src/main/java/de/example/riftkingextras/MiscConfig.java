@@ -1,0 +1,92 @@
+package de.example.riftkingextras;
+
+import com.google.gson.Gson;
+import com.google.gson.GsonBuilder;
+import net.fabricmc.loader.api.FabricLoader;
+
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.concurrent.CopyOnWriteArrayList;
+
+/** Small fixes and interface options, stored in config/riftkingextras-misc.json. */
+public final class MiscConfig {
+    public static volatile boolean keepCursor = true;
+    public static volatile int cursorSeconds = 1;
+    public static volatile boolean hideRecipeBook = true;
+    public static volatile boolean hideShortbowCooldown = true;
+    public static volatile boolean hideStatusEffects = false;
+    public static volatile boolean hideButtons = false;
+    public static final List<String> hiddenButtons = new CopyOnWriteArrayList<>();
+    public static final List<String> seenButtons = new CopyOnWriteArrayList<>();
+    public static volatile boolean hideDeadEntities = false;
+    public static volatile boolean hideGlitchMobs = false;
+    public static volatile boolean hideBuggedNameplates = false;
+    public static volatile boolean noCropRotation = false;
+    public static volatile int cropLocation = 0;   // 0 = only in the Garden, 1 = everywhere
+    public static volatile boolean deathSound = false;
+    public static volatile int deathVolume = 50;   // percent
+    public static volatile int deathSoundType = 0; // 0 = Anvil, 1 = Wither, 2 = Ghast, 3 = Blaze
+    public static volatile boolean centeredCrosshair = true;
+    public static volatile boolean joinHypixelButton = true;
+    public static volatile boolean customTitleScreen = true; // the main menu in the client style
+    public static volatile boolean keepServerPacks = true; // no reload of server packs that did not change
+
+    static final String[] DEFAULT_BUTTONS = {"Singleplayer", "Multiplayer", "Minecraft Realms", "Mods", "Options...",
+            "Quit Game", "Language", "Accessibility", "Back to Game", "Advancements", "Statistics", "Give Feedback",
+            "Report Bugs", "Server Links", "Player Reporting", "Open to LAN", "Friends", "Disconnect"};
+
+    private static final Path FILE = FabricLoader.getInstance().getConfigDir().resolve("riftkingextras-misc.json");
+    private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
+
+    private static class Data {
+        boolean keepCursor = true, hideRecipeBook = true, hideShortbowCooldown = true, hideStatusEffects = false;
+        boolean hideButtons = false, hideDeadEntities = false, hideGlitchMobs = false, hideBuggedNameplates = false;
+        boolean noCropRotation = false, deathSound = false, centeredCrosshair = true, joinHypixelButton = true;
+        boolean keepServerPacks = true, customTitleScreen = true;
+        int cursorSeconds = 1, cropLocation = 0, deathVolume = 50, deathSoundType = 0;
+        List<String> hiddenButtons = new ArrayList<>(), seenButtons = new ArrayList<>();
+    }
+
+    private MiscConfig() {}
+
+    public static void load() {
+        try {
+            if (Files.exists(FILE)) {
+                Data d = GSON.fromJson(Files.readString(FILE), Data.class);
+                if (d != null) {
+                    keepCursor = d.keepCursor; hideRecipeBook = d.hideRecipeBook; hideShortbowCooldown = d.hideShortbowCooldown;
+                    hideStatusEffects = d.hideStatusEffects; hideButtons = d.hideButtons; hideDeadEntities = d.hideDeadEntities;
+                    hideGlitchMobs = d.hideGlitchMobs; hideBuggedNameplates = d.hideBuggedNameplates;
+                    noCropRotation = d.noCropRotation; deathSound = d.deathSound; centeredCrosshair = d.centeredCrosshair;
+                    joinHypixelButton = d.joinHypixelButton; keepServerPacks = d.keepServerPacks; customTitleScreen = d.customTitleScreen;
+                    cursorSeconds = Math.max(1, Math.min(5, d.cursorSeconds));
+                    cropLocation = Math.max(0, Math.min(1, d.cropLocation));
+                    deathVolume = Math.max(0, Math.min(100, d.deathVolume));
+                    deathSoundType = Math.max(0, Math.min(3, d.deathSoundType));
+                    hiddenButtons.clear();
+                    if (d.hiddenButtons != null) hiddenButtons.addAll(d.hiddenButtons);
+                    seenButtons.clear();
+                    if (d.seenButtons != null) seenButtons.addAll(d.seenButtons);
+                }
+            }
+        } catch (Exception ignored) {}
+        for (String b : DEFAULT_BUTTONS) if (!seenButtons.contains(b)) seenButtons.add(b);
+    }
+
+    public static synchronized void save() {
+        try {
+            Data d = new Data();
+            d.keepCursor = keepCursor; d.hideRecipeBook = hideRecipeBook; d.hideShortbowCooldown = hideShortbowCooldown;
+            d.hideStatusEffects = hideStatusEffects; d.hideButtons = hideButtons; d.hideDeadEntities = hideDeadEntities;
+            d.hideGlitchMobs = hideGlitchMobs; d.hideBuggedNameplates = hideBuggedNameplates;
+            d.noCropRotation = noCropRotation; d.deathSound = deathSound; d.centeredCrosshair = centeredCrosshair;
+            d.joinHypixelButton = joinHypixelButton; d.keepServerPacks = keepServerPacks; d.customTitleScreen = customTitleScreen; d.cursorSeconds = cursorSeconds; d.cropLocation = cropLocation;
+            d.deathVolume = deathVolume; d.deathSoundType = deathSoundType;
+            d.hiddenButtons = new ArrayList<>(hiddenButtons);
+            d.seenButtons = new ArrayList<>(seenButtons);
+            Files.writeString(FILE, GSON.toJson(d));
+        } catch (Exception ignored) {}
+    }
+}

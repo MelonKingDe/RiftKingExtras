@@ -73,6 +73,7 @@ public final class ScoreboardHud {
 
     /** True while this HUD takes the place of the vanilla sidebar. */
     static boolean hidesVanilla() {
+        if (F3Hud.hideSidebarNow()) return true;
         return ScoreboardConfig.enabled && ScoreboardConfig.hideVanilla && snapshot != null;
     }
 
@@ -126,7 +127,7 @@ public final class ScoreboardHud {
     static void render(GuiGraphicsExtractor graphics) {
         Minecraft mc = Minecraft.getInstance();
         ScoreboardModel.Snapshot live = snapshot;
-        if (live == null || mc.player == null || !ScoreboardConfig.enabled) return;
+        if (live == null || mc.player == null || !ScoreboardConfig.enabled || F3Hud.hideSidebarNow()) return;
         if (mc.gui.screen() instanceof HudEditScreen e && e.kind() == HudKind.SCOREBOARD) return; // preview instead
         if (ScoreboardConfig.hideWhenTab && mc.options.keyPlayerList.isDown()) return;
         if (ScoreboardConfig.hideWhenChat && mc.gui.screen() instanceof ChatScreen) return;
@@ -154,6 +155,9 @@ public final class ScoreboardHud {
         g.text(font, text, x, y, 0xFFFFFFFF, shadow);
     }
 
+    /** Space the crystal takes in front of the title (icon + gap). */
+    static final int LOGO_W = 10;
+
     private static int alignedX(int mode, int boxWidth, int textWidth) {
         return switch (mode) {
             case 1 -> (boxWidth - textWidth) / 2;
@@ -172,8 +176,11 @@ public final class ScoreboardHud {
         TrackerHud.border(g, 0, 0, w, h, 0x33FFFFFF);
         GlowBorder.decorate(g, 0, 0, w, h, "scoreboard");
 
-        // header: the title, with an accent colored line below it
-        text(g, font, s.title(), alignedX(ScoreboardConfig.titleAlign, w, font.width(s.title())), 4, shadow);
+        // header: the title (with the crystal in front if wanted), with an accent colored line below it
+        int titleW = font.width(s.title()) + (ScoreboardConfig.showLogo ? LOGO_W : 0);
+        int titleX = alignedX(ScoreboardConfig.titleAlign, w, titleW);
+        if (ScoreboardConfig.showLogo) titleX = Logo.crystal(g, titleX, 3, 9);
+        text(g, font, s.title(), titleX, 4, shadow);
         TrackerHud.rect(g, 6, TrackerHud.HEADER_H - 2, w - 6, TrackerHud.HEADER_H - 1, TrackerHud.withAlpha(accent, 0x99));
 
         // lines

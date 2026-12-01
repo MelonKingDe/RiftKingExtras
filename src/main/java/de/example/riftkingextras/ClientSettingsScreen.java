@@ -32,8 +32,8 @@ public class ClientSettingsScreen extends Screen {
     private static final int OFF_TRACK = 0xFF3A3A44;
     private static final int BTN = 0xFF2A2533, BTN_HOVER = 0xFF3A3150, BTN_BORDER = 0xFF5B4B7A;
     private static final int SIDEBAR_W = 128;
-    private static final String[] CATEGORIES = {"HUDs", "Inventory", "Tools", "Visuals"};
-    private static final String[] CATEGORY_ICONS = {"COL", "STO", "CFT", "SKL"};
+    private static final String[] CATEGORIES = {"HUDs", "Inventory", "Tools", "Visuals", "Fixes"};
+    private static final String[] CATEGORY_ICONS = {"COL", "STO", "CFT", "SKL", "QST"};
 
     private static int lastCategory = 0;
     private static String lastSearch = "";
@@ -95,6 +95,33 @@ public class ClientSettingsScreen extends Screen {
         }
     }
 
+    private static final class SliderOpt extends Opt {
+        final int min, max;
+        final IntSupplier get;
+        final IntConsumer set;
+        final String suffix;
+        final int decimals; // the value is shown divided by 10^decimals
+
+        SliderOpt(String label, int min, int max, IntSupplier get, IntConsumer set, String suffix) {
+            this(label, min, max, get, set, suffix, 0);
+        }
+
+        SliderOpt(String label, int min, int max, IntSupplier get, IntConsumer set, String suffix, int decimals) {
+            super(label);
+            this.min = min;
+            this.max = max;
+            this.get = get;
+            this.set = set;
+            this.suffix = suffix;
+            this.decimals = decimals;
+        }
+
+        String shown(int value) {
+            if (decimals == 0) return value + suffix;
+            return String.format(java.util.Locale.US, "%." + decimals + "f", value / Math.pow(10, decimals)) + suffix;
+        }
+    }
+
     private static final class Module {
         final String id, name, description;
         final int category;
@@ -135,12 +162,32 @@ public class ClientSettingsScreen extends Screen {
     private record Hit(int x, int y, int w, int h, boolean scrolling, Runnable onClick) {}
 
     private final List<Hit> hits = new ArrayList<>();
+
+    /** The track of a slider in the last frame. */
+    private record SliderArea(int x, int y, int w, SliderOpt opt) {}
+
+    private final List<SliderArea> sliders = new ArrayList<>();
+    private SliderOpt dragging = null;
+    private int dragX = 0, dragW = 1;
     private int viewTop, viewBottom;
 
     public ClientSettingsScreen(Screen parent) {
+        this(parent, null);
+    }
+
+    /** Opens the screen with the settings page of one module already open (e.g. "glow"). */
+    public ClientSettingsScreen(Screen parent, String moduleId) {
         super(Component.literal("RiftKingExtras"));
         this.parent = parent;
         buildModules();
+        if (moduleId != null) {
+            for (Module m : modules) {
+                if (m.id.equals(moduleId)) {
+                    open = m;
+                    category = m.category;
+                }
+            }
+        }
     }
 
     // ------------------------------------------------------------------ the modules
@@ -150,6 +197,12 @@ public class ClientSettingsScreen extends Screen {
         ScoreboardConfig.save();
         MusicConfig.save();
         RaceConfig.save();
+        StalkConfig.save();
+        KeybindConfig.save();
+        ViewmodelConfig.save();
+        MiscConfig.save();
+        F3Config.save();
+        InvButtonsConfig.save();
     }
 
     private static int indexOf(int[] values, int value) {
@@ -184,8 +237,8 @@ public class ClientSettingsScreen extends Screen {
                 () -> RkeConfig.showTracker, v -> RkeConfig.showTracker = v).with(
                 toggle("Uptime / downtime timers", () -> RkeConfig.showTimers, v -> RkeConfig.showTimers = v),
                 move(HudKind.TRACKER),
-                openScreen("Tracked collections", "Collections...", CollectionsScreen::new),
-                openScreen("Players to compare with", "Players...", TrackedPlayersScreen::new)));
+                openScreen("Tracked collections", "Collections...", CollectionsPage::new),
+                openScreen("Players to compare with", "Players...", PlayersPage::new)));
 
         modules.add(new Module("timewarp", 0, "Minion Time Warp", "The 48 hour cooldown of the Enchanted Clock.",
                 () -> RkeConfig.showTimewarp, v -> RkeConfig.showTimewarp = v).with(
@@ -202,8 +255,18 @@ public class ClientSettingsScreen extends Screen {
             if (v) CollectionApi.raceRefreshNow();
         }).with(
                 move(HudKind.RACE),
-                openScreen("Collection, rival and goal date", "Race settings...", RaceScreen::new),
+                openScreen("Collection, rival and goal date", "Race settings...", RacePage::new),
                 new ActionOpt("Ask Elite again", "Update now", CollectionApi::raceRefreshNow)));
+
+        modules.add(new Module("stalk", 0, "Stalking", "Shows if players are online and on which island. Needs a Hypixel API key.",
+                () -> StalkConfig.enabled, v -> {
+            StalkConfig.enabled = v;
+            if (v) Stalker.refreshNow();
+        }).with(
+                openScreen("Players and API key", "Stalking settings...", StalkPage::new),
+                toggle("Chat message when something changes", () -> StalkConfig.chatOnChange, v -> StalkConfig.chatOnChange = v),
+                move(HudKind.STALK),
+                new ActionOpt("Check all players now", "Update now", Stalker::refreshNow)));
 
         modules.add(new Module("music", 0, "Music", "What is playing, with synced lyrics. Works with free Spotify.",
                 () -> MusicConfig.enabled, v -> {
@@ -230,12 +293,18 @@ public class ClientSettingsScreen extends Screen {
                 toggle("Hide while chat is open", () -> ScoreboardConfig.hideWhenChat, v -> ScoreboardConfig.hideWhenChat = v),
                 toggle("Hide with F3", () -> ScoreboardConfig.hideWhenF3, v -> ScoreboardConfig.hideWhenF3 = v),
                 toggle("Text shadow", () -> ScoreboardConfig.textShadow, v -> ScoreboardConfig.textShadow = v),
+                toggle("Show logo in front of the title", () -> ScoreboardConfig.showLogo, v -> ScoreboardConfig.showLogo = v),
                 intCycle("Numbers", new int[]{0, 1, 2}, () -> ScoreboardConfig.numberFormat, v -> ScoreboardConfig.numberFormat = v,
                         v -> new String[]{"As on Hypixel", "Short", "Long"}[v]),
                 intCycle("Text align", alignments, () -> ScoreboardConfig.textAlign, v -> ScoreboardConfig.textAlign = v, v -> alignNames[v]),
+                intCycle("Title align", alignments, () -> ScoreboardConfig.titleAlign, v -> ScoreboardConfig.titleAlign = v, v -> alignNames[v]),
+                new SliderOpt("Line spacing", 0, 6, () -> ScoreboardConfig.lineSpacing, v -> ScoreboardConfig.lineSpacing = v, " px"),
+                toggle("Hide separators at the top and bottom", () -> ScoreboardConfig.hideEdgeSeparators, v -> ScoreboardConfig.hideEdgeSeparators = v),
+                toggle("Condense double separators", () -> ScoreboardConfig.condenseSeparators, v -> ScoreboardConfig.condenseSeparators = v),
+                toggle("24-hour real time", () -> ScoreboardConfig.time24h, v -> ScoreboardConfig.time24h = v),
                 move(HudKind.SCOREBOARD),
-                new ActionOpt("Which lines, in which order", "Lines...", () -> this.minecraft.gui.setScreen(new ScoreboardLinesScreen(this, 0))),
-                openScreen("Title, footer and accent color", "Texts...", ScoreboardTextScreen::new)));
+                openScreen("Which lines, in which order", "Lines...", ScoreboardLinesPage::new),
+                openScreen("Title, footer and accent color", "Texts...", ScoreboardTextPage::new)));
 
         modules.add(new Module("invhud", 0, "Inventory HUD", "Health, mana, equipment, armor, inventory and hotbar.",
                 () -> RkeConfig.invEnabled, v -> RkeConfig.invEnabled = v).with(
@@ -249,6 +318,18 @@ public class ClientSettingsScreen extends Screen {
         // ---- Inventory ----
         modules.add(new Module("invscreen", 1, "Inventory screen", "The inventory (key E) with equipment and menu buttons.",
                 () -> RkeConfig.customInventory, v -> RkeConfig.customInventory = v));
+        modules.add(new Module("invbuttons", 1, "Inventory buttons", "Buttons around the inventory that run a command. Edit them with the + in the corner of the inventory.",
+                () -> InvButtonsConfig.enabled, v -> InvButtonsConfig.enabled = v).with(
+                new ActionOpt("Open the inventory in edit mode", "Edit buttons", () -> {
+                    if (this.minecraft.player != null) {
+                        InvButtons.editMode = true;
+                        this.minecraft.gui.setScreen(new RiftInventoryScreen(this.minecraft.player));
+                    }
+                }),
+                new ActionOpt("Delete all inventory buttons", "Delete all", () -> {
+                    InvButtonsConfig.buttons.clear();
+                    InvButtonsConfig.save();
+                })));
         modules.add(new Module("menus", 1, "Menus", "SkyBlock menu, sacks, skills and all chest menus in this style.",
                 () -> RkeConfig.customMenus, v -> RkeConfig.customMenus = v));
         modules.add(new Module("storage", 1, "Storage overlay", "All ender chest pages and backpacks in one scrollable screen.",
@@ -263,11 +344,95 @@ public class ClientSettingsScreen extends Screen {
         // ---- Tools ----
         modules.add(new Module("mushroom", 2, "Mushroom helper", "Clicks once when the mushroom you look at turns red. A macro: it can get you banned on Hypixel.",
                 () -> RkeConfig.mushroomEnabled, v -> RkeConfig.mushroomEnabled = v));
+        modules.add(new Module("keybinds", 2, "Command Keybinds", "Press a key to run commands like /wardrobe or /warp garden.",
+                () -> KeybindConfig.enabled, v -> KeybindConfig.enabled = v).with(
+                openScreen("Your keybinds (" + KeybindConfig.binds.size() + ")", "Edit keybinds...", KeybindsPage::new),
+                toggle("Allow all binds while a menu is open", () -> KeybindConfig.allowAllInGui, v -> KeybindConfig.allowAllInGui = v)));
+
+        modules.add(new Module("rejoin", 2, "Auto Rejoin", "Back to SkyBlock after a kick to lobby or Limbo, reconnect after a disconnect. A grey area of the Hypixel rules.",
+                () -> RkeConfig.rejoinEnabled, v -> RkeConfig.rejoinEnabled = v).with(
+                intCycle("After rejoining, go to", new int[]{0, 1, 2}, () -> RkeConfig.rejoinDestination,
+                        v -> RkeConfig.rejoinDestination = v, v -> new String[]{"Stay in the hub", "Garden", "Your island"}[v]),
+                toggle("Auto reconnect when kicked from the server", () -> RkeConfig.rejoinReconnect, v -> RkeConfig.rejoinReconnect = v),
+                toggle("Sound when back on SkyBlock", () -> RkeConfig.rejoinSound, v -> RkeConfig.rejoinSound = v),
+                new SliderOpt("Lobby delay (from Limbo, before /play skyblock)", 1, 30, () -> RkeConfig.rejoinLobbyDelay,
+                        v -> RkeConfig.rejoinLobbyDelay = v, " s"),
+                new SliderOpt("SkyBlock rejoin delay (after the kick)", 1, 60, () -> RkeConfig.rejoinSkyblockDelay,
+                        v -> RkeConfig.rejoinSkyblockDelay = v, " s"),
+                new SliderOpt("Island / Garden warp delay", 1, 30, () -> RkeConfig.rejoinWarpDelay,
+                        v -> RkeConfig.rejoinWarpDelay = v, " s"),
+                new SliderOpt("Reconnect delay (after a disconnect)", 5, 120, () -> RkeConfig.rejoinReconnectDelay,
+                        v -> RkeConfig.rejoinReconnectDelay = v, " s")));
+
         modules.add(new Module("elite", 2, "Elite data", "Collections, rank, Social XP and the race are updated every 5 minutes.", null, null).with(
                 new ActionOpt("Update everything now", "Sync now", CollectionApi::syncNow),
                 new ActionOpt("Clear the session gain and all timers", "Reset session", CollectionTracker::resetSession)));
 
+        // ---- Fixes ----
+        modules.add(new Module("cursor", 4, "Keep cursor position", "Keep the mouse where it was when Minecraft briefly closes and reopens an inventory.",
+                () -> MiscConfig.keepCursor, v -> MiscConfig.keepCursor = v).with(
+                new SliderOpt("Duration", 1, 5, () -> MiscConfig.cursorSeconds, v -> MiscConfig.cursorSeconds = v, " s")));
+        modules.add(new Module("vanillaui", 4, "Vanilla interface", "Hide the recipe book, Shortbow cooldowns and status effects.", null, null).with(
+                toggle("Hide the recipe book (inventory, on SkyBlock)", () -> MiscConfig.hideRecipeBook, v -> MiscConfig.hideRecipeBook = v),
+                toggle("Hide Shortbow cooldowns", () -> MiscConfig.hideShortbowCooldown, v -> MiscConfig.hideShortbowCooldown = v),
+                toggle("Hide status effects (top right)", () -> MiscConfig.hideStatusEffects, v -> MiscConfig.hideStatusEffects = v)));
+        modules.add(new Module("menubuttons", 4, "Menu buttons", "Hide buttons of the title screen and the pause menu, and add Join Hypixel.",
+                () -> MiscConfig.hideButtons, v -> MiscConfig.hideButtons = v).with(
+                openScreen("Which buttons are hidden", "Buttons...", HiddenButtonsPage::new),
+                toggle("\"Join Hypixel\" button on the title screen", () -> MiscConfig.joinHypixelButton, v -> MiscConfig.joinHypixelButton = v)));
+        modules.add(new Module("entities", 4, "Entity fixes", "Hide dead entities, glitch mobs and bugged nameplates on SkyBlock.", null, null).with(
+                toggle("Hide dead entities (death animation)", () -> MiscConfig.hideDeadEntities, v -> MiscConfig.hideDeadEntities = v),
+                toggle("Hide glitch mobs (mob player models without nameplate)", () -> MiscConfig.hideGlitchMobs, v -> MiscConfig.hideGlitchMobs = v),
+                toggle("Hide bugged nameplates (no mob under them)", () -> MiscConfig.hideBuggedNameplates, v -> MiscConfig.hideBuggedNameplates = v)));
+        modules.add(new Module("crops", 4, "No crop rotation", "Draw crops without the random offset and rotation based on their position.",
+                () -> MiscConfig.noCropRotation, v -> MiscConfig.noCropRotation = v).with(
+                intCycle("Location", new int[]{0, 1}, () -> MiscConfig.cropLocation, v -> MiscConfig.cropLocation = v,
+                        v -> v == 0 ? "Only in the Garden" : "Everywhere")));
+        modules.add(new Module("deathsound", 4, "Death sound", "Play a sound when you die on SkyBlock.",
+                () -> MiscConfig.deathSound, v -> MiscConfig.deathSound = v).with(
+                intCycle("Sound", new int[]{0, 1, 2, 3}, () -> MiscConfig.deathSoundType, v -> MiscConfig.deathSoundType = v,
+                        v -> new String[]{"Anvil", "Wither", "Ghast", "Blaze"}[v]),
+                new SliderOpt("Volume", 0, 100, () -> MiscConfig.deathVolume, v -> MiscConfig.deathVolume = v, ""),
+                new ActionOpt("Hear it", "Test", () -> MiscFeatures.playDeathSound(this.minecraft))));
+        modules.add(new Module("serverpacks", 4, "Keep server resource packs", "No loading screen when a server sends a pack you already have loaded; the SkyBlock pack stays loaded between servers.",
+                () -> MiscConfig.keepServerPacks, v -> MiscConfig.keepServerPacks = v));
+        modules.add(new Module("crosshair", 4, "Centered crosshair", "Fix the vanilla crosshair being slightly off-center.",
+                () -> MiscConfig.centeredCrosshair, v -> MiscConfig.centeredCrosshair = v));
+
         // ---- Visuals ----
+        modules.add(new Module("mainmenu", 3, "Main menu", "Replace the Minecraft main menu with a menu in the style of an own client.",
+                () -> MiscConfig.customTitleScreen, v -> MiscConfig.customTitleScreen = v));
+
+        modules.add(new Module("betterf3", 3, "Better F3", "A clearer, colored F3 screen with modules you can order, color and switch off (like BetterF3).",
+                () -> F3Config.enabled, v -> F3Config.enabled = v).with(
+                openScreen("Modules, colors, lines, animation", "F3 settings...", F3Page::new),
+                toggle("Open F3 when joining a world", () -> F3Config.autoF3, v -> F3Config.autoF3 = v),
+                toggle("Text shadow", () -> F3Config.shadow, v -> F3Config.shadow = v),
+                toggle("Slide animation", () -> F3Config.animations, v -> F3Config.animations = v)));
+
+        modules.add(new Module("viewmodel", 3, "Viewmodel", "Position, size, rotation and swing speed of the item in your hand.",
+                () -> ViewmodelConfig.enabled, v -> ViewmodelConfig.enabled = v).with(
+                toggle("No Haste (swing speed ignores Haste and Mining Fatigue)", () -> ViewmodelConfig.noHaste, v -> ViewmodelConfig.noHaste = v),
+                toggle("No equip animation", () -> ViewmodelConfig.noEquip, v -> ViewmodelConfig.noEquip = v),
+                new SliderOpt("Swing speed", 10, 300, () -> ViewmodelConfig.swingSpeed, v -> ViewmodelConfig.swingSpeed = v, " %"),
+                new SliderOpt("Offset X", -200, 200, () -> ViewmodelConfig.offX, v -> ViewmodelConfig.offX = v, "", 2),
+                new SliderOpt("Offset Y", -200, 200, () -> ViewmodelConfig.offY, v -> ViewmodelConfig.offY = v, "", 2),
+                new SliderOpt("Offset Z", -200, 200, () -> ViewmodelConfig.offZ, v -> ViewmodelConfig.offZ = v, "", 2),
+                new SliderOpt("Scale X", 10, 300, () -> ViewmodelConfig.scaleX, v -> ViewmodelConfig.scaleX = v, "", 2),
+                new SliderOpt("Scale Y", 10, 300, () -> ViewmodelConfig.scaleY, v -> ViewmodelConfig.scaleY = v, "", 2),
+                new SliderOpt("Scale Z", 10, 300, () -> ViewmodelConfig.scaleZ, v -> ViewmodelConfig.scaleZ = v, "", 2),
+                new SliderOpt("Rotation X", -1800, 1800, () -> ViewmodelConfig.rotX, v -> ViewmodelConfig.rotX = v, "", 1),
+                new SliderOpt("Rotation Y", -1800, 1800, () -> ViewmodelConfig.rotY, v -> ViewmodelConfig.rotY = v, "", 1),
+                new SliderOpt("Rotation Z", -1800, 1800, () -> ViewmodelConfig.rotZ, v -> ViewmodelConfig.rotZ = v, "", 1),
+                new ActionOpt("Back to the normal look", "Reset all", ViewmodelConfig::resetTransform)));
+
+        modules.add(new Module("afkanim", 3, "AFK animation", "After a few seconds without hitting, the item in your hand gets inspected, spun or flipped.",
+                () -> ViewmodelConfig.afkEnabled, v -> ViewmodelConfig.afkEnabled = v).with(
+                intCycle("Animation", new int[]{0, 1, 2}, () -> ViewmodelConfig.afkStyle, v -> ViewmodelConfig.afkStyle = v,
+                        v -> new String[]{"Inspect", "Spin", "Flip"}[v]),
+                new SliderOpt("Start after", 2, 60, () -> ViewmodelConfig.afkSeconds, v -> ViewmodelConfig.afkSeconds = v, " s"),
+                new SliderOpt("Animation speed", 25, 300, () -> ViewmodelConfig.afkSpeed, v -> ViewmodelConfig.afkSpeed = v, " %")));
+
         int[] presets = {0xB060FF, 0x4D7CFF, 0x2DD4BF, 0x7BD88F, 0xE8C468, 0xE0524B, 0xFF7BC8, 0xFFFFFF};
         Module glow = new Module("glow", 3, "Glow border", "A glowing light that runs along the border of every panel.",
                 () -> RkeConfig.glowEnabled, v -> RkeConfig.glowEnabled = v).with(
@@ -275,7 +440,7 @@ public class ClientSettingsScreen extends Screen {
                 intCycle("Speed", new int[]{10, 6, 3}, () -> RkeConfig.glowSeconds, v -> RkeConfig.glowSeconds = v,
                         v -> v >= 10 ? "Slow" : v >= 6 ? "Normal" : "Fast"),
                 new SwatchOpt("Color", presets, GlowBorder::rgb, v -> RkeConfig.glowColor = String.format("#%06X", v)),
-                openScreen("Any color as #RRGGBB", "Custom color...", GlowScreen::new));
+                openScreen("Any color as #RRGGBB", "Custom color...", GlowColorPage::new));
         for (int i = 0; i < GlowBorder.FEATURES.length; i++) {
             final String feature = GlowBorder.FEATURES[i];
             glow.options.add(toggle("On: " + GlowBorder.LABELS[i], () -> !RkeConfig.glowDisabled.contains(feature), v -> {
@@ -391,6 +556,7 @@ public class ClientSettingsScreen extends Screen {
         dt = lastFrame == 0 ? 0 : Math.min(0.25f, (now - lastFrame) / 1_000_000_000f);
         lastFrame = now;
         hits.clear();
+        sliders.clear();
         lastSearch = search == null ? lastSearch : search.getValue();
 
         Frame f = frame();
@@ -555,7 +721,8 @@ public class ClientSettingsScreen extends Screen {
             int y = y0 + i * rowH;
             if (y + rowH < viewTop || y > viewBottom) continue;
             TrackerHud.rrect(g, cx0, y, cx1, y + rowH - 3, CARD);
-            g.text(this.font, ellipsize(opt.label, (cx1 - cx0) / 2 - 8), cx0 + 8, y + 7, 0xFFFFFFFF, false);
+            int labelW = opt instanceof SliderOpt ? (cx1 - cx0) - 200 : (cx1 - cx0) / 2 - 8;
+            g.text(this.font, ellipsize(opt.label, Math.max(40, labelW)), cx0 + 8, y + 7, 0xFFFFFFFF, false);
             drawOption(g, opt, cx1, y, mouseX, mouseY);
         }
         g.disableScissor();
@@ -593,6 +760,37 @@ public class ClientSettingsScreen extends Screen {
             int w = Math.max(60, this.font.width(a.button) + 16), x = right - 8 - w;
             drawButton(g, x, y + 2, w, 16, a.button, inside(mouseX, mouseY, x, y + 2, w, 16) && visible);
             hit(x, y + 2, w, 16, true, a.run);
+        } else if (opt instanceof SliderOpt sl) {
+            int value = sl.get.getAsInt();
+            int boxW = 46, boxX = right - 8 - boxW;
+            int trackW = 120;
+            int trackX = boxX - 10 - trackW, trackY = y + 9;
+            float t = (value - sl.min) / (float) Math.max(1, sl.max - sl.min);
+            int knobX = trackX + Math.round(t * trackW);
+            TrackerHud.rrect(g, trackX, trackY - 1, trackX + trackW, trackY + 2, OFF_TRACK);
+            TrackerHud.rrect(g, trackX, trackY - 1, knobX, trackY + 2, ACCENT);
+            boolean hoverKnob = inside(mouseX, mouseY, knobX - 5, y + 3, 10, 12) && visible;
+            TrackerHud.rrect(g, knobX - 4, trackY - 4, knobX + 4, trackY + 5, dragging == sl || hoverKnob ? 0xFFFFFFFF : 0xFFE6E6EE);
+            sliders.add(new SliderArea(trackX, y, trackW, sl));
+
+            // value box: click the left half for -1, the right half for +1
+            boolean hoverBox = inside(mouseX, mouseY, boxX, y + 2, boxW, 16) && visible;
+            TrackerHud.rrect(g, boxX, y + 2, boxX + boxW, y + 18, hoverBox ? BTN_HOVER : BTN);
+            TrackerHud.border(g, boxX, y + 2, boxX + boxW, y + 18, hoverBox ? ACCENT : BTN_BORDER);
+            String text = sl.shown(value);
+            g.text(this.font, text, boxX + (boxW - this.font.width(text)) / 2, y + 6, 0xFFFFFFFF, false);
+            if (hoverBox) {
+                g.text(this.font, "-", boxX + 3, y + 6, 0xFFC9B4F0, false);
+                g.text(this.font, "+", boxX + boxW - 3 - this.font.width("+"), y + 6, 0xFFC9B4F0, false);
+            }
+            hit(boxX, y + 2, boxW / 2, 16, true, () -> {
+                sl.set.accept(Math.max(sl.min, sl.get.getAsInt() - 1));
+                saveAll();
+            });
+            hit(boxX + boxW / 2, y + 2, boxW - boxW / 2, 16, true, () -> {
+                sl.set.accept(Math.min(sl.max, sl.get.getAsInt() + 1));
+                saveAll();
+            });
         } else if (opt instanceof SwatchOpt s) {
             int x = right - 8 - s.colors.length * 15;
             int current = s.current.getAsInt();
@@ -615,6 +813,17 @@ public class ClientSettingsScreen extends Screen {
     public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
         if (super.mouseClicked(event, doubleClick)) return true; // the search box
         if (event.button() != 0) return false;
+        if (event.y() >= viewTop && event.y() < viewBottom) {
+            for (SliderArea a : sliders) {
+                if (event.x() >= a.x() - 5 && event.x() <= a.x() + a.w() + 5 && event.y() >= a.y() + 2 && event.y() < a.y() + 18) {
+                    dragging = a.opt();
+                    dragX = a.x();
+                    dragW = a.w();
+                    slideTo(event.x());
+                    return true;
+                }
+            }
+        }
         for (int i = hits.size() - 1; i >= 0; i--) {
             Hit h = hits.get(i);
             if (!inside(event.x(), event.y(), h.x(), h.y(), h.w(), h.h())) continue;
@@ -623,6 +832,31 @@ public class ClientSettingsScreen extends Screen {
             return true;
         }
         return false;
+    }
+
+    private void slideTo(double mouseX) {
+        if (dragging == null) return;
+        float t = (float) Math.max(0, Math.min(1, (mouseX - dragX) / Math.max(1, dragW)));
+        dragging.set.accept(dragging.min + Math.round(t * (dragging.max - dragging.min)));
+    }
+
+    @Override
+    public boolean mouseDragged(MouseButtonEvent event, double dragX, double dragY) {
+        if (dragging != null) {
+            slideTo(event.x());
+            return true;
+        }
+        return super.mouseDragged(event, dragX, dragY);
+    }
+
+    @Override
+    public boolean mouseReleased(MouseButtonEvent event) {
+        if (dragging != null) {
+            dragging = null;
+            saveAll();
+            return true;
+        }
+        return super.mouseReleased(event);
     }
 
     @Override

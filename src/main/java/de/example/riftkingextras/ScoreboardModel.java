@@ -271,7 +271,7 @@ final class ScoreboardModel {
         if (!ScoreboardConfig.useHypixelTitle && !ScoreboardConfig.customTitle.isBlank()) {
             title = AmpText.parse(ScoreboardConfig.customTitle);
         }
-        int width = Math.max(MIN_W, font.width(title) + 2 * SIDE_PAD);
+        int width = Math.max(MIN_W, font.width(title) + 2 * SIDE_PAD + (ScoreboardConfig.showLogo ? ScoreboardHud.LOGO_W : 0));
         int height = TrackerHud.HEADER_H + TOP;
         for (Line l : lines) {
             if (l.separator()) {

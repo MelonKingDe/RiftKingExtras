@@ -2,6 +2,23 @@
   "required": true,
   "package": "de.example.riftkingextras.mixin",
   "compatibilityLevel": "JAVA_21",
-  "client": ["SlotAccessor", "AbstractContainerScreenAccessor", "ClientPacketListenerMixin"],
-  "injectors": { "defaultRequire": 1 }
+  "client": [
+    "SlotAccessor",
+    "AbstractContainerScreenAccessor",
+    "ClientPacketListenerMixin",
+    "GuiGraphicsExtractorAccessor",
+    "ItemInHandRendererMixin",
+    "LivingEntitySwingMixin",
+    "RecipeBookComponentAccessor",
+    "AbstractRecipeBookScreenMixin",
+    "GuiGraphicsCooldownMixin",
+    "EntityRenderDispatcherMixin",
+    "BlockStateCropMixin",
+    "HudCrosshairMixin",
+    "ServerPackManagerMixin",
+    "DebugScreenOverlayMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
 }

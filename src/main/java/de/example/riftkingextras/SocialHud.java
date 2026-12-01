@@ -73,8 +73,7 @@ public final class SocialHud {
         GlowBorder.decorate(g, 0, 0, w, h, "social");
 
         // header
-        g.text(font, "RIFTKING", 8, 4, 0xFFFFFFFF, false);
-        g.text(font, "EXTRAS", 8 + font.width("RIFTKING "), 4, 0xFFB060FF, false);
+        TrackerHud.brand(g, font, 8, 4);
         long cal = social.calibratedMs;
         String sync = cal == 0 ? "syncing..." : "synced " + ((System.currentTimeMillis() - cal) / 60000) + "m ago";
         TrackerHud.right(g, font, sync, w - 8, 4, TrackerHud.MUTED);

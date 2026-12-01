@@ -54,6 +54,7 @@ public final class ScoreboardConfig {
 
     // texts
     public static volatile boolean useHypixelTitle = true;
+    public static volatile boolean showLogo = false; // the RiftKingExtras crystal in front of the title
     public static volatile String customTitle = "";
     public static volatile boolean useCustomFooter = false;
     public static volatile String customFooter = "";
@@ -72,7 +73,7 @@ public final class ScoreboardConfig {
         boolean enabled = true, hideVanilla = true, outsideSkyBlock = false;
         boolean hideWhenTab = false, hideWhenChat = false, hideWhenF3 = false;
         boolean textShadow = true, hideEdgeSeparators = true, condenseSeparators = true, time24h = true;
-        boolean useHypixelTitle = true, useCustomFooter = false;
+        boolean useHypixelTitle = true, useCustomFooter = false, showLogo = false;
         int numberFormat = 0, textAlign = 0, titleAlign = 1, lineSpacing = 1;
         int x = -1, y = -1;
         float scale = 1.0f;
@@ -102,7 +103,7 @@ public final class ScoreboardConfig {
                     hideWhenTab = d.hideWhenTab; hideWhenChat = d.hideWhenChat; hideWhenF3 = d.hideWhenF3;
                     textShadow = d.textShadow; hideEdgeSeparators = d.hideEdgeSeparators;
                     condenseSeparators = d.condenseSeparators; time24h = d.time24h;
-                    useHypixelTitle = d.useHypixelTitle; useCustomFooter = d.useCustomFooter;
+                    useHypixelTitle = d.useHypixelTitle; useCustomFooter = d.useCustomFooter; showLogo = d.showLogo;
                     numberFormat = Math.max(0, Math.min(2, d.numberFormat));
                     textAlign = Math.max(0, Math.min(2, d.textAlign));
                     titleAlign = Math.max(0, Math.min(2, d.titleAlign));
@@ -148,7 +149,7 @@ public final class ScoreboardConfig {
             d.hideWhenTab = hideWhenTab; d.hideWhenChat = hideWhenChat; d.hideWhenF3 = hideWhenF3;
             d.textShadow = textShadow; d.hideEdgeSeparators = hideEdgeSeparators;
             d.condenseSeparators = condenseSeparators; d.time24h = time24h;
-            d.useHypixelTitle = useHypixelTitle; d.useCustomFooter = useCustomFooter;
+            d.useHypixelTitle = useHypixelTitle; d.useCustomFooter = useCustomFooter; d.showLogo = showLogo;
             d.numberFormat = numberFormat; d.textAlign = textAlign; d.titleAlign = titleAlign;
             d.lineSpacing = lineSpacing; d.x = x; d.y = y; d.scale = scale;
             d.accent = accent; d.customTitle = customTitle; d.customFooter = customFooter;

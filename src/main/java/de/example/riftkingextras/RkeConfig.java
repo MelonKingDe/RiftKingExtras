@@ -52,6 +52,10 @@ public final class RkeConfig {
     public static volatile boolean storageOverlay = true; // the storage overlay (all pages, search)
     public static volatile boolean customMenus = true; // chest menus (SkyBlock menu, sacks, skills ...) in the RiftKingExtras style
     public static volatile boolean mushroomEnabled = true; // the mushroom helper
+    // Auto rejoin
+    public static volatile boolean rejoinEnabled = false, rejoinReconnect = false, rejoinSound = true;
+    public static volatile int rejoinDestination = 1; // 0 = hub, 1 = Garden, 2 = your island
+    public static volatile int rejoinLobbyDelay = 5, rejoinSkyblockDelay = 15, rejoinWarpDelay = 10, rejoinReconnectDelay = 20;
     public static volatile boolean customInventory = true; // the inventory screen (E) in the RiftKingExtras style
     public static volatile boolean abilityTimers = true; // cooldown timers on hotbar items with an ability
     public static final String[] equipmentJson = {"", "", "", ""};     // the 4 equipment items outside the Rift, as JSON text
@@ -102,6 +106,8 @@ public final class RkeConfig {
         boolean invEnabled = true, invOnlySkyBlock = true, hideHotbar = true, hideVanillaBars = true, rarityBorders = true;
         boolean abilityTimers = true, customInventory = true, customMenus = true, storageOverlay = true, showTracker = true;
         boolean mushroomEnabled = true;
+        boolean rejoinEnabled = false, rejoinReconnect = false, rejoinSound = true;
+        int rejoinDestination = 1, rejoinLobbyDelay = 5, rejoinSkyblockDelay = 15, rejoinWarpDelay = 10, rejoinReconnectDelay = 20;
         int socX = -1, socY = 150, socialRank = 0, storageGuiScale = 0, glowSeconds = 6;
         boolean glowEnabled = false, glowOuter = true;
         String glowColor = "#B060FF";
@@ -136,6 +142,12 @@ public final class RkeConfig {
                     invX = d.invX; invY = d.invY; invEnabled = d.invEnabled; invOnlySkyBlock = d.invOnlySkyBlock;
                     hideHotbar = d.hideHotbar; hideVanillaBars = d.hideVanillaBars; rarityBorders = d.rarityBorders;
                     abilityTimers = d.abilityTimers; customInventory = d.customInventory; customMenus = d.customMenus; storageOverlay = d.storageOverlay; showTracker = d.showTracker; mushroomEnabled = d.mushroomEnabled;
+                    rejoinEnabled = d.rejoinEnabled; rejoinReconnect = d.rejoinReconnect; rejoinSound = d.rejoinSound;
+                    rejoinDestination = Math.max(0, Math.min(2, d.rejoinDestination));
+                    rejoinLobbyDelay = Math.max(1, Math.min(60, d.rejoinLobbyDelay));
+                    rejoinSkyblockDelay = Math.max(1, Math.min(120, d.rejoinSkyblockDelay));
+                    rejoinWarpDelay = Math.max(1, Math.min(60, d.rejoinWarpDelay));
+                    rejoinReconnectDelay = Math.max(5, Math.min(300, d.rejoinReconnectDelay));
                     storageGuiScale = Math.max(0, Math.min(6, d.storageGuiScale));
                     glowEnabled = d.glowEnabled; glowOuter = d.glowOuter;
                     if (d.glowColor != null) glowColor = d.glowColor;
@@ -199,6 +211,9 @@ public final class RkeConfig {
             d.invOnlySkyBlock = invOnlySkyBlock; d.hideHotbar = hideHotbar; d.hideVanillaBars = hideVanillaBars;
             d.rarityBorders = rarityBorders;
             d.abilityTimers = abilityTimers; d.customInventory = customInventory; d.customMenus = customMenus; d.storageOverlay = storageOverlay; d.showTracker = showTracker; d.mushroomEnabled = mushroomEnabled; d.storageGuiScale = storageGuiScale;
+            d.rejoinEnabled = rejoinEnabled; d.rejoinReconnect = rejoinReconnect; d.rejoinSound = rejoinSound;
+            d.rejoinDestination = rejoinDestination; d.rejoinLobbyDelay = rejoinLobbyDelay; d.rejoinSkyblockDelay = rejoinSkyblockDelay;
+            d.rejoinWarpDelay = rejoinWarpDelay; d.rejoinReconnectDelay = rejoinReconnectDelay;
             d.glowEnabled = glowEnabled; d.glowOuter = glowOuter; d.glowColor = glowColor; d.glowSeconds = glowSeconds;
             d.glowDisabled = new ArrayList<>(glowDisabled);
             socialTotal = SocialXp.DATA.total();

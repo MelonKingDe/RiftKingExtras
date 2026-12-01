@@ -3,14 +3,15 @@ package de.example.riftkingextras;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.ChatFormatting;
+import net.minecraft.network.chat.Component;
 import org.joml.Matrix3x2fStack;
 
 import java.text.NumberFormat;
+import java.time.Duration;
 import java.time.Instant;
-import java.time.LocalDate;
 import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
-import java.time.temporal.ChronoUnit;
 import java.util.Locale;
 
 /**
@@ -18,14 +19,14 @@ import java.util.Locale;
  * need per day to catch up before the deadline, the days left and your progress.
  */
 public final class RaceHud {
-    private static final int W = 210, CARD_H = 112;
+    private static final int W = 190, H = 116;
     private static final DateTimeFormatter TIME = DateTimeFormatter.ofPattern("HH:mm").withZone(ZoneId.systemDefault());
     private static final int PURPLE = 0xFFB060FF;
 
     private RaceHud() {}
 
     static int width() { return W; }
-    static int height() { return TrackerHud.HEADER_H + CARD_H + 5; }
+    static int height() { return H; }
     static int scaledWidth() { return (int) Math.ceil(width() * RaceConfig.scale); }
     static int scaledHeight() { return (int) Math.ceil(height() * RaceConfig.scale); }
 
@@ -56,103 +57,120 @@ public final class RaceHud {
         return text.length() > max ? text.substring(0, max - 1) + "." : text;
     }
 
+    private static Component bold(String text, ChatFormatting color) {
+        return Component.literal(text).withStyle(color, ChatFormatting.BOLD);
+    }
+
+    /** 1px accent line that fades out to the right. */
+    private static void accentLine(GuiGraphicsExtractor g, int x, int y, int len, int rgb) {
+        int steps = Math.max(1, len / 4);
+        for (int i = 0; i < steps; i++) {
+            int a = 255 - (int) (215.0 * i / steps);
+            int x1 = x + i * len / steps, x2 = x + (i + 1) * len / steps;
+            TrackerHud.rect(g, x1, y, x2, y + 1, (a << 24) | (rgb & 0xFFFFFF));
+        }
+    }
+
+    /** A stat card: dark box, accent bar on the left, grey label and a bold value. */
+    private static void card(GuiGraphicsExtractor g, Font font, int x, int y, int w, int h, String label, Component value) {
+        TrackerHud.rrect(g, x, y, x + w, y + h, 0x22FFFFFF);
+        TrackerHud.rect(g, x, y + 3, x + 1, y + h - 3, PURPLE);
+        g.text(font, label, x + 6, y + 4, 0xFF9AA0AA, false);
+        g.text(font, value, x + 6, y + 5 + font.lineHeight, 0xFFFFFFFF, true);
+    }
+
     private static void drawContent(GuiGraphicsExtractor g) {
         Font font = Minecraft.getInstance().font;
-        int w = W, h = height();
+        final int w = W, h = H, pad = 6, headerH = 18, rowH = font.lineHeight + 3, cardH = font.lineHeight * 2 + 9;
 
-        TrackerHud.rrect(g, 0, 0, w, h, 0xCC0E0E14);   // same panel as the other HUDs
-        TrackerHud.border(g, 0, 0, w, h, 0x33FFFFFF);
-        GlowBorder.decorate(g, 0, 0, w, h, "race");
-
-        g.text(font, "RIFTKING", 8, 4, 0xFFFFFFFF, false);
-        g.text(font, "EXTRAS", 8 + font.width("RIFTKING "), 4, PURPLE, false);
-        TrackerHud.right(g, font, "COLLECTION RACE", w - 8, 4, TrackerHud.MUTED);
-        TrackerHud.rect(g, 6, TrackerHud.HEADER_H - 2, w - 6, TrackerHud.HEADER_H - 1, 0x22FFFFFF);
-
-        // the values: from Elite, your own amount live if the collection is tracked
+        // ---- values ----
         CollectionRace.View view = CollectionRace.view();
-        boolean demo = view == null;
         String title = view != null ? view.title() : RaceConfig.collection;
         long mine = view != null ? view.mine() : -1;
         long rivalAmount = view != null ? view.rivalAmount() : -1;
         String rivalName = view != null ? view.rivalName() : RaceConfig.rival;
         int myRank = view != null ? view.myRank() : 0;
-
         if (view != null && !view.boardId().isEmpty()) {
             TrackedCollection tracked = CollectionTracker.bySlug(view.boardId());
-            if (tracked != null && tracked.total() >= 0) mine = tracked.total();
+            if (tracked != null && tracked.total() >= 0) mine = tracked.total(); // live if it is in the tracker
         }
-        if (demo && Minecraft.getInstance().gui.screen() != null) { // a sample in the HUD editor
-            mine = 477_851;
-            rivalAmount = 515_788;
+        if (view == null && Minecraft.getInstance().gui.screen() != null) { // a sample in the HUD editor
+            mine = 509_331;
+            rivalAmount = 549_102;
             rivalName = "Rival";
             myRank = 2;
         }
+        String cleanTitle = title.replaceAll("(?i)\\s*collection\\s*$", "").trim().toUpperCase(Locale.ROOT);
 
-        int cx = TrackerHud.PAD, cx2 = w - TrackerHud.PAD, cy = TrackerHud.HEADER_H;
-        int tx = cx + 8, rx = cx2 - 5;
         boolean known = mine >= 0 && rivalAmount >= 0;
         long gap = known ? rivalAmount - mine : 0;
-        boolean behind = gap > 0;
-        int stateColor = !known ? TrackerHud.MUTED : behind ? TrackerHud.RED : TrackerHud.GREEN;
+        boolean lead = known && gap <= 0;
+        Instant deadline = RaceConfig.deadlineDate().atStartOfDay(ZoneId.systemDefault()).toInstant();
+        double daysRaw = Duration.between(Instant.now(), deadline).toSeconds() / 86400.0;
+        boolean passed = daysRaw <= 0;
+        double days = Math.max(0.01, daysRaw);
+        long need = known && !lead && !passed ? (long) Math.ceil(gap / days) : 0;
+        double progress = known && rivalAmount > 0 ? Math.min(1.0, mine / (double) rivalAmount) : -1;
 
-        TrackerHud.rrect(g, cx, cy, cx2, cy + CARD_H, TrackerHud.withAlpha(PURPLE, 0x26));
-        TrackerHud.rect(g, cx, cy + 1, cx + 3, cy + CARD_H - 1, stateColor);
+        // ---- panel and header ----
+        TrackerHud.rrect(g, 0, 0, w, h, 0xE60E0E14);
+        TrackerHud.rrect(g, 0, 0, w, headerH, 0x30000000);
+        TrackerHud.border(g, 0, 0, w, h, TrackerHud.withAlpha(PURPLE, 0x99));
+        GlowBorder.decorate(g, 0, 0, w, h, "race");
 
-        // title and your rank
-        g.text(font, cut(title.toUpperCase(Locale.ROOT), 22), tx, cy + 3, TrackerHud.LIGHT, false);
-        String rank = myRank > 0 ? "#" + myRank : "#-";
-        int rw = font.width(rank);
-        TrackerHud.rrect(g, rx - rw - 4, cy + 2, rx + 1, cy + 12, 0x33FFFFFF);
-        g.text(font, rank, rx - rw - 1, cy + 3, TrackerHud.GOLD, false);
+        Component titleText = bold(cut(cleanTitle, 14), ChatFormatting.GOLD);
+        g.text(font, titleText, pad, 5, 0xFFFFFFFF, true);
+        g.text(font, " COLLECTION", pad + font.width(titleText), 5, 0xFF9AA0AA, false);
 
-        // you and the rival
-        g.text(font, "You", tx, cy + 16, 0xFFFFFFFF, true);
-        TrackerHud.right(g, font, mine >= 0 ? fmt(mine) : "...", rx, cy + 16, 0xFFFFFFFF);
-        g.text(font, cut(rivalName, 16), tx, cy + 28, 0xFFFF8A8A, true);
-        TrackerHud.right(g, font, rivalAmount >= 0 ? fmt(rivalAmount) : "...", rx, cy + 28, 0xFFFF8A8A);
+        Component rank = bold(myRank > 0 ? "#" + myRank : "#-", ChatFormatting.GREEN);
+        int chipW = font.width(rank) + 10;
+        TrackerHud.rrect(g, w - pad - chipW, 3, w - pad, headerH - 3, 0x5530D060);
+        g.text(font, rank, w - pad - chipW + 5, 5, 0xFFFFFFFF, true);
+        accentLine(g, pad, headerH, w - pad * 2, PURPLE);
 
-        // gap (or lead) and what you need per day
-        LocalDate deadline = RaceConfig.deadlineDate();
-        long daysLeft = Math.max(0, ChronoUnit.DAYS.between(LocalDate.now(), deadline));
-        long needPerDay = known && behind ? (long) Math.ceil(gap / (double) Math.max(1, daysLeft)) : 0;
+        int cx = pad, iw = w - pad * 2, cy = headerH + 1 + 5;
 
-        int cardW = (cx2 - cx - 12 - 4) / 2;
-        int cardY = cy + 42;
-        int leftX = cx + 6, rightX = cx + 6 + cardW + 4;
-        TrackerHud.rrect(g, leftX, cardY, leftX + cardW, cardY + 24, 0x22FFFFFF);
-        TrackerHud.rrect(g, rightX, cardY, rightX + cardW, cardY + 24, 0x22FFFFFF);
-        g.text(font, behind || !known ? "GAP" : "LEAD", leftX + 5, cardY + 3, TrackerHud.MUTED, false);
-        g.text(font, known ? fmt(Math.abs(gap)) : "-", leftX + 5, cardY + 13, stateColor, true);
-        g.text(font, "NEED / DAY", rightX + 5, cardY + 3, TrackerHud.MUTED, false);
-        g.text(font, known ? (behind ? fmt(needPerDay) : "-") : "-", rightX + 5, cardY + 13, TrackerHud.GOLD, true);
+        // ---- you and the rival ----
+        g.text(font, "You", cx, cy, 0xFFB8BEC8, false);
+        TrackerHud.right(g, font, mine >= 0 ? fmt(mine) : "...", cx + iw, cy, 0xFF55FF55);
+        cy += rowH;
+        g.text(font, cut(rivalName, 18), cx, cy, 0xFFB8BEC8, false);
+        TrackerHud.right(g, font, rivalAmount >= 0 ? fmt(rivalAmount) : "...", cx + iw, cy, 0xFFFF5555);
+        cy += rowH + 3;
 
-        // days left
-        g.text(font, "Days left", tx, cy + 74, TrackerHud.MUTED, false);
-        String days = daysLeft == 0 ? "deadline passed" : String.valueOf(daysLeft);
-        TrackerHud.right(g, font, days, rx, cy + 74, daysLeft == 0 ? TrackerHud.RED : 0xFFFFFFFF);
-
-        // progress: your amount against the rival's
-        double progress = known && rivalAmount > 0 ? Math.min(1.0, mine / (double) rivalAmount) : 0;
-        int barX1 = tx, barX2 = rx, barY = cy + 86;
-        TrackerHud.rrect(g, barX1, barY, barX2, barY + 6, 0x33FFFFFF);
-        int fill = (int) Math.round((barX2 - barX1) * progress);
-        if (fill >= 4) TrackerHud.rrect(g, barX1, barY, barX1 + fill, barY + 6, PURPLE);
-        else if (fill > 0) TrackerHud.rect(g, barX1, barY, barX1 + fill, barY + 6, PURPLE);
-        g.text(font, "Progress", tx, cy + 95, TrackerHud.MUTED, false);
-        TrackerHud.right(g, font, known ? String.format(Locale.US, "%.2f%%", progress * 100) : "-", rx, cy + 95, TrackerHud.LIGHT);
-
-        // footer: when it was updated, or what went wrong
-        String footer;
-        int footerColor = TrackerHud.MUTED;
-        if (view != null && view.error() != null) {
-            footer = cut(view.error(), 34);
-            footerColor = TrackerHud.RED;
-        } else if (view != null && view.updatedMs() > 0) {
-            footer = "Updated " + TIME.format(Instant.ofEpochMilli(view.updatedMs())) + "  -  goal " + RaceConfig.SHOWN.format(deadline);
+        // ---- stat cards ----
+        if (lead) {
+            card(g, font, cx, cy, iw, cardH, "LEAD", bold("+" + fmt(-gap), ChatFormatting.AQUA));
         } else {
-            footer = "Loading...";
+            int cw = (iw - 4) / 2;
+            card(g, font, cx, cy, cw, cardH, "GAP", bold(known ? fmt(gap) : "-", ChatFormatting.YELLOW));
+            card(g, font, cx + cw + 4, cy, iw - cw - 4, cardH, "NEED / DAY",
+                    bold(known && !passed ? fmt(need) : "-", ChatFormatting.AQUA));
         }
-        g.text(font, footer, tx, cy + 104 - 2, footerColor, false);
+        cy += cardH + 5;
+
+        // ---- days left and progress ----
+        g.text(font, "Days left", cx, cy, 0xFFB8BEC8, false);
+        TrackerHud.right(g, font, passed ? "0.0" : String.format(Locale.US, "%.1f", days), cx + iw, cy, 0xFFFFFFFF);
+        cy += rowH;
+        g.text(font, "Progress", cx, cy, 0xFFB8BEC8, false);
+        TrackerHud.right(g, font, progress >= 0 ? String.format(Locale.US, "%.2f%%", progress * 100) : "-", cx + iw, cy, 0xFFFFFFFF);
+        cy += rowH;
+        TrackerHud.rrect(g, cx, cy, cx + iw, cy + 4, 0x33FFFFFF);
+        if (progress > 0) {
+            int filled = Math.max(4, (int) Math.round(iw * progress));
+            TrackerHud.rrect(g, cx, cy, cx + filled, cy + 4, PURPLE);
+        }
+
+        // ---- only when something is wrong: a short note over the bottom ----
+        String note = null;
+        if (view != null && view.error() != null) note = cut(view.error(), 30);
+        else if (view == null && Minecraft.getInstance().gui.screen() == null) note = "Loading...";
+        else if (passed) note = "Deadline passed";
+        if (note != null) {
+            int nw = font.width(note) + 8;
+            TrackerHud.rrect(g, w - pad - nw, cy - 13, w - pad, cy - 2, 0xCC0E0E14);
+            g.text(font, note, w - pad - nw + 4, cy - 11, view != null && view.error() != null ? 0xFFFF5555 : 0xFFFFFF55, false);
+        }
     }
 }
