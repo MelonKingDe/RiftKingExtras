@@ -17,7 +17,9 @@
     "HudCrosshairMixin",
     "ServerPackManagerMixin",
     "DebugScreenOverlayMixin",
-    "TooltipRenderUtilMixin"
+    "TooltipRenderUtilMixin",
+    "SkyRendererMixin",
+    "FogRendererMixin"
   ],
   "injectors": {
     "defaultRequire": 1

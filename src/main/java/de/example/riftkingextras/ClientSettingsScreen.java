@@ -412,6 +412,14 @@ public class ClientSettingsScreen extends Screen {
                 toggle("Text shadow", () -> F3Config.shadow, v -> F3Config.shadow = v),
                 toggle("Slide animation", () -> F3Config.animations, v -> F3Config.animations = v)));
 
+        modules.add(new Module("riftsky", 3, "Rift sky", "An animated skybox in the RiftKing style: a slowly turning purple nebula with glowing rifts and twinkling stars.",
+                () -> MiscConfig.riftSky, v -> MiscConfig.riftSky = v).with(
+                new SliderOpt("Animation speed", 0, 300, () -> MiscConfig.riftSkySpeed, v -> MiscConfig.riftSkySpeed = v, " %"),
+                new SliderOpt("Brightness", 20, 200, () -> MiscConfig.riftSkyBrightness, v -> MiscConfig.riftSkyBrightness = v, " %"),
+                new SliderOpt("Rift glow", 0, 200, () -> MiscConfig.riftSkyCracks, v -> MiscConfig.riftSkyCracks = v, " %"),
+                toggle("Darker at night", () -> MiscConfig.riftSkyFollowDay, v -> MiscConfig.riftSkyFollowDay = v),
+                toggle("Purple fog (distance fog in the sky colors)", () -> MiscConfig.riftSkyFog, v -> MiscConfig.riftSkyFog = v),
+                toggle("Hide sun, moon and vanilla stars", () -> MiscConfig.riftSkyHideSun, v -> MiscConfig.riftSkyHideSun = v)));
         modules.add(new Module("viewmodel", 3, "Viewmodel", "Position, size, rotation and swing speed of the item in your hand.",
                 () -> ViewmodelConfig.enabled, v -> ViewmodelConfig.enabled = v).with(
                 toggle("No Haste (swing speed ignores Haste and Mining Fatigue)", () -> ViewmodelConfig.noHaste, v -> ViewmodelConfig.noHaste = v),
