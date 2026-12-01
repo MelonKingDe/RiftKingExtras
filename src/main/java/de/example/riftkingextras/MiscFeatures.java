@@ -167,20 +167,41 @@ public final class MiscFeatures {
                 }
             }
 
-            // move everything: column buttons by their row, other widgets (icons beside a row) with the row they sit in
+            // move everything: column buttons by their row, small widgets (icons beside a row) with the row they sit in
+            List<AbstractWidget> orphans = new ArrayList<>();
             for (AbstractWidget w : all) {
                 int center = w.getY() + w.getHeight() / 2;
                 Integer row = null;
                 for (int y : rows) if (center >= y && center < y + rowH) row = y;
-                if (row == null) continue;
-                Integer target = newY.get(row);
-                if (target == null) {
-                    // its row is gone: go to the nearest row that stays
-                    int best = Integer.MAX_VALUE;
-                    for (int y : newY.keySet()) if (Math.abs(y - row) < Math.abs(best - row)) best = y;
-                    target = newY.get(best);
+                boolean small = !column.contains(w);
+                if (row == null || newY.get(row) == null) {
+                    // not in a row, or its row is gone: small icons go beside the Options button (below)
+                    if (small && w.visible) orphans.add(w);
+                    continue;
                 }
-                w.setY(w.getY() - row + target + shift);
+                w.setY(w.getY() - row + newY.get(row) + shift);
+            }
+
+            if (!orphans.isEmpty()) {
+                // the row of the Options button, else the first row that stays
+                int anchorRow = newY.keySet().stream().min(Integer::compare).orElse(rows.get(0));
+                for (AbstractWidget w : column) {
+                    if (w.visible && w.getMessage().getString().trim().toLowerCase().startsWith("options")) anchorRow = w.getY();
+                }
+                int ay = newY.get(anchorRow) + shift;
+                // right of everything already in that row
+                int x = Integer.MIN_VALUE;
+                for (AbstractWidget w : all) {
+                    if (!w.visible || orphans.contains(w)) continue;
+                    int c = w.getY() + w.getHeight() / 2;
+                    if (c >= ay && c < ay + rowH) x = Math.max(x, w.getX() + w.getWidth());
+                }
+                x += 4;
+                for (AbstractWidget w : orphans) {
+                    w.setX(x);
+                    w.setY(ay + (rowH - w.getHeight()) / 2);
+                    x += w.getWidth() + 4;
+                }
             }
         } catch (RuntimeException ignored) {
             // keep the vanilla layout
