@@ -20,7 +20,7 @@ import net.minecraft.world.phys.Vec3;
  */
 public final class NametagIcon {
     private static final Identifier CRYSTAL = Identifier.fromNamespaceAndPath(RiftKingExtrasClient.MOD_ID, "textures/gui/crystal.png");
-    private static final float ICON_H = 9f, ICON_W = ICON_H * 64f / 80f, GAP = 2f;
+    private static final float ICON_H = 9f, ICON_W = ICON_H * 64f / 80f, GAP = 1f;
 
     private NametagIcon() {}
 
@@ -38,7 +38,9 @@ public final class NametagIcon {
 
         float half = mc.font.width(tag) / 2f;
         float x1 = -half - GAP, x0 = x1 - ICON_W;
-        float y0 = -0.5f, y1 = y0 + ICON_H;
+        // a line below the name (SkyBlock: health or rift time) pushes the name up by 9 * 1.15 font pixels
+        float lift = avatar.scoreText != null ? -9f * 1.15f : 0f;
+        float y0 = -0.5f + lift, y1 = y0 + ICON_H;
         int light = state.lightCoords;
         RenderType type = state.isDiscrete ? RenderTypes.text(CRYSTAL) : RenderTypes.textSeeThrough(CRYSTAL);
 
