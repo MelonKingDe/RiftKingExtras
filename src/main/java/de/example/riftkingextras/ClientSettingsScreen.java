@@ -342,8 +342,6 @@ public class ClientSettingsScreen extends Screen {
                 })));
 
         // ---- Tools ----
-        modules.add(new Module("mushroom", 2, "Mushroom helper", "Clicks once when the mushroom you look at turns red. A macro: it can get you banned on Hypixel.",
-                () -> RkeConfig.mushroomEnabled, v -> RkeConfig.mushroomEnabled = v));
         modules.add(new Module("keybinds", 2, "Command Keybinds", "Press a key to run commands like /wardrobe or /warp garden.",
                 () -> KeybindConfig.enabled, v -> KeybindConfig.enabled = v).with(
                 openScreen("Your keybinds (" + KeybindConfig.binds.size() + ")", "Edit keybinds...", KeybindsPage::new),

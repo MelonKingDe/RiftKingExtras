@@ -28,12 +28,6 @@ final class MushroomBreaker {
     private MushroomBreaker() {}
 
     static void tick(Minecraft mc) {
-        if (!RkeConfig.mushroomEnabled) {
-            lastPos = null;
-            lastWasBrown = false;
-            pendingPos = null;
-            return;
-        }
         if (mc.player == null || mc.level == null || mc.gameMode == null || mc.gui.screen() != null
                 || !(mc.hitResult instanceof BlockHitResult hit)
                 || hit.getType() != HitResult.Type.BLOCK) {
