@@ -2,7 +2,10 @@ package de.example.riftkingextras.mixin;
 
 import com.mojang.blaze3d.vertex.PoseStack;
 import de.example.riftkingextras.Viewmodel;
+import net.minecraft.client.player.AbstractClientPlayer;
 import net.minecraft.client.renderer.ItemInHandRenderer;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemDisplayContext;
@@ -29,5 +32,33 @@ public class ItemInHandRendererMixin {
     @Inject(method = "tick", at = @At("TAIL"), require = 0)
     private void riftkingextras$noEquip(CallbackInfo ci) {
         Viewmodel.afterRendererTick(this);
+    }
+
+    @org.spongepowered.asm.mixin.Unique
+    private boolean riftkingextras$handPushed;
+
+    /** The empty hand: same offset, size and rotation as an item (option "Apply to hand"). */
+    @Inject(method = "submitArmWithItem", at = @At("HEAD"), require = 0)
+    private void riftkingextras$handStart(AbstractClientPlayer player, float frameInterp, float xRot, InteractionHand hand,
+                                          float attack, ItemStack stack, float inverseArmHeight, PoseStack pose,
+                                          SubmitNodeCollector collector, int light, CallbackInfo ci) {
+        riftkingextras$handPushed = false;
+        if (!stack.isEmpty() || hand != InteractionHand.MAIN_HAND) return;
+        try {
+            pose.pushPose();
+            riftkingextras$handPushed = true;
+            Viewmodel.applyHand(pose, player.getMainArm() == HumanoidArm.LEFT);
+        } catch (RuntimeException ignored) {
+        }
+    }
+
+    @Inject(method = "submitArmWithItem", at = @At("RETURN"), require = 0)
+    private void riftkingextras$handEnd(AbstractClientPlayer player, float frameInterp, float xRot, InteractionHand hand,
+                                        float attack, ItemStack stack, float inverseArmHeight, PoseStack pose,
+                                        SubmitNodeCollector collector, int light, CallbackInfo ci) {
+        if (riftkingextras$handPushed) {
+            riftkingextras$handPushed = false;
+            pose.popPose();
+        }
     }
 }

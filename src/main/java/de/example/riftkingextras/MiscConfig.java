@@ -32,6 +32,7 @@ public final class MiscConfig {
     public static volatile boolean joinHypixelButton = true;
     public static volatile boolean customTitleScreen = true; // the main menu in the client style
     public static volatile boolean keepServerPacks = true; // no reload of server packs that did not change
+    public static volatile boolean solidTooltips = true;   // item tooltips without the see-through background
 
     static final String[] DEFAULT_BUTTONS = {"Singleplayer", "Multiplayer", "Minecraft Realms", "Mods", "Options...",
             "Quit Game", "Language", "Accessibility", "Back to Game", "Advancements", "Statistics", "Give Feedback",
@@ -44,7 +45,7 @@ public final class MiscConfig {
         boolean keepCursor = true, hideRecipeBook = true, hideShortbowCooldown = true, hideStatusEffects = false;
         boolean hideButtons = false, hideDeadEntities = false, hideGlitchMobs = false, hideBuggedNameplates = false;
         boolean noCropRotation = false, deathSound = false, centeredCrosshair = true, joinHypixelButton = true;
-        boolean keepServerPacks = true, customTitleScreen = true;
+        boolean keepServerPacks = true, customTitleScreen = true, solidTooltips = true;
         int cursorSeconds = 1, cropLocation = 0, deathVolume = 50, deathSoundType = 0;
         List<String> hiddenButtons = new ArrayList<>(), seenButtons = new ArrayList<>();
     }
@@ -61,6 +62,7 @@ public final class MiscConfig {
                     hideGlitchMobs = d.hideGlitchMobs; hideBuggedNameplates = d.hideBuggedNameplates;
                     noCropRotation = d.noCropRotation; deathSound = d.deathSound; centeredCrosshair = d.centeredCrosshair;
                     joinHypixelButton = d.joinHypixelButton; keepServerPacks = d.keepServerPacks; customTitleScreen = d.customTitleScreen;
+                    solidTooltips = d.solidTooltips;
                     cursorSeconds = Math.max(1, Math.min(5, d.cursorSeconds));
                     cropLocation = Math.max(0, Math.min(1, d.cropLocation));
                     deathVolume = Math.max(0, Math.min(100, d.deathVolume));
@@ -82,7 +84,7 @@ public final class MiscConfig {
             d.hideStatusEffects = hideStatusEffects; d.hideButtons = hideButtons; d.hideDeadEntities = hideDeadEntities;
             d.hideGlitchMobs = hideGlitchMobs; d.hideBuggedNameplates = hideBuggedNameplates;
             d.noCropRotation = noCropRotation; d.deathSound = deathSound; d.centeredCrosshair = centeredCrosshair;
-            d.joinHypixelButton = joinHypixelButton; d.keepServerPacks = keepServerPacks; d.customTitleScreen = customTitleScreen; d.cursorSeconds = cursorSeconds; d.cropLocation = cropLocation;
+            d.joinHypixelButton = joinHypixelButton; d.keepServerPacks = keepServerPacks; d.customTitleScreen = customTitleScreen; d.solidTooltips = solidTooltips; d.cursorSeconds = cursorSeconds; d.cropLocation = cropLocation;
             d.deathVolume = deathVolume; d.deathSoundType = deathSoundType;
             d.hiddenButtons = new ArrayList<>(hiddenButtons);
             d.seenButtons = new ArrayList<>(seenButtons);

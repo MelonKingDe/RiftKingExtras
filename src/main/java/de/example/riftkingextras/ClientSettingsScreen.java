@@ -396,6 +396,8 @@ public class ClientSettingsScreen extends Screen {
                 new ActionOpt("Hear it", "Test", () -> MiscFeatures.playDeathSound(this.minecraft))));
         modules.add(new Module("serverpacks", 4, "Keep server resource packs", "No loading screen when a server sends a pack you already have loaded; the SkyBlock pack stays loaded between servers.",
                 () -> MiscConfig.keepServerPacks, v -> MiscConfig.keepServerPacks = v));
+        modules.add(new Module("solidtooltips", 4, "Solid tooltips", "Item tooltips get a fully opaque background instead of the slightly see-through one.",
+                () -> MiscConfig.solidTooltips, v -> MiscConfig.solidTooltips = v));
         modules.add(new Module("crosshair", 4, "Centered crosshair", "Fix the vanilla crosshair being slightly off-center.",
                 () -> MiscConfig.centeredCrosshair, v -> MiscConfig.centeredCrosshair = v));
 
@@ -414,6 +416,7 @@ public class ClientSettingsScreen extends Screen {
                 () -> ViewmodelConfig.enabled, v -> ViewmodelConfig.enabled = v).with(
                 toggle("No Haste (swing speed ignores Haste and Mining Fatigue)", () -> ViewmodelConfig.noHaste, v -> ViewmodelConfig.noHaste = v),
                 toggle("No equip animation", () -> ViewmodelConfig.noEquip, v -> ViewmodelConfig.noEquip = v),
+                toggle("Apply to hand (offset, size and rotation also for the empty hand)", () -> ViewmodelConfig.applyToHand, v -> ViewmodelConfig.applyToHand = v),
                 new SliderOpt("Swing speed", 10, 300, () -> ViewmodelConfig.swingSpeed, v -> ViewmodelConfig.swingSpeed = v, " %"),
                 new SliderOpt("Offset X", -200, 200, () -> ViewmodelConfig.offX, v -> ViewmodelConfig.offX = v, "", 2),
                 new SliderOpt("Offset Y", -200, 200, () -> ViewmodelConfig.offY, v -> ViewmodelConfig.offY = v, "", 2),

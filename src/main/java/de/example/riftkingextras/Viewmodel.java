@@ -40,6 +40,25 @@ public final class Viewmodel {
         if (ViewmodelConfig.afkEnabled && !leftHand) idleAnimation(pose, mirror);
     }
 
+    /**
+     * Called before an empty hand is drawn in first person. The transform is done around the spot where vanilla puts
+     * the arm, so a smaller or bigger size keeps the hand in place instead of pulling it to the screen center.
+     */
+    public static void applyHand(PoseStack pose, boolean leftHand) {
+        if (!ViewmodelConfig.enabled || !ViewmodelConfig.applyToHand) return;
+        float mirror = leftHand ? -1f : 1f;
+        float px = mirror * 0.64f, py = -0.6f, pz = -0.72f;
+        pose.translate(mirror * ViewmodelConfig.offX / 100f, ViewmodelConfig.offY / 100f, ViewmodelConfig.offZ / 100f);
+        pose.translate(px, py, pz);
+        if (ViewmodelConfig.rotX != 0) pose.mulPose(Axis.XP.rotationDegrees(ViewmodelConfig.rotX / 10f));
+        if (ViewmodelConfig.rotY != 0) pose.mulPose(Axis.YP.rotationDegrees(mirror * ViewmodelConfig.rotY / 10f));
+        if (ViewmodelConfig.rotZ != 0) pose.mulPose(Axis.ZP.rotationDegrees(mirror * ViewmodelConfig.rotZ / 10f));
+        if (ViewmodelConfig.scaleX != 100 || ViewmodelConfig.scaleY != 100 || ViewmodelConfig.scaleZ != 100) {
+            pose.scale(ViewmodelConfig.scaleX / 100f, ViewmodelConfig.scaleY / 100f, ViewmodelConfig.scaleZ / 100f);
+        }
+        pose.translate(-px, -py, -pz);
+    }
+
     // ------------------------------------------------------------------ idle animation
 
     /** Called every client tick: anything you do counts as activity and stops the animation. */

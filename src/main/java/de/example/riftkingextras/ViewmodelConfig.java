@@ -15,6 +15,7 @@ public final class ViewmodelConfig {
     public static volatile boolean enabled = false;
     public static volatile boolean noHaste = false;       // swing speed ignores Haste and Mining Fatigue
     public static volatile boolean noEquip = false;       // no lowering / raising when the item changes
+    public static volatile boolean applyToHand = true;   // offset, size and rotation also for the empty hand
     public static volatile int swingSpeed = 100;          // percent, 100 = normal
     public static volatile int offX = 0, offY = 0, offZ = 0;           // hundredths of a block
     public static volatile int scaleX = 100, scaleY = 100, scaleZ = 100; // percent
@@ -29,7 +30,7 @@ public final class ViewmodelConfig {
     private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
 
     private static class Data {
-        boolean enabled = false, noHaste = false, noEquip = false, afkEnabled = false;
+        boolean enabled = false, noHaste = false, noEquip = false, afkEnabled = false, applyToHand = true;
         int swingSpeed = 100, offX = 0, offY = 0, offZ = 0, scaleX = 100, scaleY = 100, scaleZ = 100, rotX = 0, rotY = 0, rotZ = 0;
         int afkSeconds = 5, afkStyle = 0, afkSpeed = 100;
     }
@@ -45,7 +46,7 @@ public final class ViewmodelConfig {
             if (!Files.exists(FILE)) return;
             Data d = GSON.fromJson(Files.readString(FILE), Data.class);
             if (d == null) return;
-            enabled = d.enabled; noHaste = d.noHaste; noEquip = d.noEquip; afkEnabled = d.afkEnabled;
+            enabled = d.enabled; noHaste = d.noHaste; noEquip = d.noEquip; afkEnabled = d.afkEnabled; applyToHand = d.applyToHand;
             swingSpeed = clamp(d.swingSpeed, 10, 300);
             offX = clamp(d.offX, -200, 200); offY = clamp(d.offY, -200, 200); offZ = clamp(d.offZ, -200, 200);
             scaleX = clamp(d.scaleX, 10, 300); scaleY = clamp(d.scaleY, 10, 300); scaleZ = clamp(d.scaleZ, 10, 300);
@@ -57,7 +58,7 @@ public final class ViewmodelConfig {
     public static synchronized void save() {
         try {
             Data d = new Data();
-            d.enabled = enabled; d.noHaste = noHaste; d.noEquip = noEquip; d.afkEnabled = afkEnabled;
+            d.enabled = enabled; d.noHaste = noHaste; d.noEquip = noEquip; d.afkEnabled = afkEnabled; d.applyToHand = applyToHand;
             d.swingSpeed = swingSpeed; d.offX = offX; d.offY = offY; d.offZ = offZ;
             d.scaleX = scaleX; d.scaleY = scaleY; d.scaleZ = scaleZ; d.rotX = rotX; d.rotY = rotY; d.rotZ = rotZ;
             d.afkSeconds = afkSeconds; d.afkStyle = afkStyle; d.afkSpeed = afkSpeed;

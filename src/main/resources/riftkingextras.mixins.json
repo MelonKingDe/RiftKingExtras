@@ -16,7 +16,8 @@
     "BlockStateCropMixin",
     "HudCrosshairMixin",
     "ServerPackManagerMixin",
-    "DebugScreenOverlayMixin"
+    "DebugScreenOverlayMixin",
+    "TooltipRenderUtilMixin"
   ],
   "injectors": {
     "defaultRequire": 1
