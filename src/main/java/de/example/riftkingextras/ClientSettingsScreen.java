@@ -406,6 +406,8 @@ public class ClientSettingsScreen extends Screen {
                 new ActionOpt("Hear it", "Test", () -> MiscFeatures.playDeathSound(this.minecraft))));
         modules.add(new Module("serverpacks", 4, "Keep server resource packs", "No loading screen when a server sends a pack you already have loaded; the SkyBlock pack stays loaded between servers.",
                 () -> MiscConfig.keepServerPacks, v -> MiscConfig.keepServerPacks = v));
+        modules.add(new Module("noloading", 4, "No loading screen", "No \"Loading terrain\" screen when you join a server or warp: you see the world right away while it loads (singleplayer keeps the normal screen).",
+                () -> MiscConfig.noLoadingScreen, v -> MiscConfig.noLoadingScreen = v));
         modules.add(new Module("solidtooltips", 4, "Solid tooltips", "Item tooltips get a fully opaque background instead of the slightly see-through one.",
                 () -> MiscConfig.solidTooltips, v -> MiscConfig.solidTooltips = v));
         modules.add(new Module("crosshair", 4, "Centered crosshair", "Fix the vanilla crosshair being slightly off-center.",

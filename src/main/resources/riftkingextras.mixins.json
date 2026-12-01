@@ -21,7 +21,8 @@
     "SkyRendererMixin",
     "FogRendererMixin",
     "EntityRendererNametagMixin",
-    "LivingEntityRendererMixin"
+    "LivingEntityRendererMixin",
+    "LevelLoadingScreenMixin"
   ],
   "injectors": {
     "defaultRequire": 1
