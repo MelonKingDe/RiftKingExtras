@@ -67,6 +67,8 @@ object Overlay : HudElement {
         context: GuiGraphicsExtractor,
         deltaTracker: DeltaTracker
     ) {
+        // the RKE GUI editor draws them itself
+        if (mc.currentScreen() is de.example.riftkingextras.GuiEditorScreen) return
         registeredElements.values.forEach { element ->
             if (element.shouldRender()) {
                 element.renderElement(context, deltaTracker)

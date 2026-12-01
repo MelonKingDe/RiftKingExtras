@@ -19,7 +19,47 @@ public class GuiEditorScreen extends Screen {
     private static final float MIN_SCALE = 0.25f, MAX_SCALE = 2.0f;
     private static final int SNAP = 5;
 
-    private record Entry(HudKind kind, String name, BooleanSupplier enabled) {}
+    /** Something on the screen that can be moved and resized: an RKE HUD or a dye overlay. */
+    private interface Item {
+        String name();
+        int x(int screenW);
+        int y(int screenH);
+        int w();
+        int h();
+        float scale();
+        void draw(GuiGraphicsExtractor g, int x, int y);
+        void moveTo(int x, int y);
+        void setScale(float s);
+        void reset();
+        boolean same(Item other);
+    }
+
+    private record Entry(HudKind kind, String name, BooleanSupplier enabled) implements Item {
+        public int x(int sw) { return kind.clampX(sw, kind.x()); }
+        public int y(int sh) { return kind.clampY(sh, kind.y()); }
+        public int w() { return kind.scaledWidth(); }
+        public int h() { return kind.scaledHeight(); }
+        public float scale() { return kind.scale(); }
+        public void draw(GuiGraphicsExtractor g, int x, int y) { kind.draw(g, x, y); }
+        public void moveTo(int x, int y) { kind.setX(x); kind.setY(y); }
+        public void setScale(float s) { kind.setScale(s); }
+        public void reset() { kind.reset(); }
+        public boolean same(Item o) { return o instanceof Entry e && e.kind == kind; }
+    }
+
+    private record DyeItem(de.example.riftkingextras.dyes.gui.overlay.AbstractOverlay o) implements Item {
+        public String name() { return "Dyes: " + de.example.riftkingextras.dyes.RkeDyes.name(o); }
+        public int x(int sw) { return de.example.riftkingextras.dyes.RkeDyes.left(o); }
+        public int y(int sh) { return de.example.riftkingextras.dyes.RkeDyes.top(o); }
+        public int w() { return Math.max(8, de.example.riftkingextras.dyes.RkeDyes.width(o)); }
+        public int h() { return Math.max(8, de.example.riftkingextras.dyes.RkeDyes.height(o)); }
+        public float scale() { return de.example.riftkingextras.dyes.RkeDyes.scale(o); }
+        public void draw(GuiGraphicsExtractor g, int x, int y) { de.example.riftkingextras.dyes.RkeDyes.draw(g, o); }
+        public void moveTo(int x, int y) { de.example.riftkingextras.dyes.RkeDyes.moveTo(o, x, y); }
+        public void setScale(float s) { de.example.riftkingextras.dyes.RkeDyes.setScale(o, s); }
+        public void reset() { de.example.riftkingextras.dyes.RkeDyes.reset(o); }
+        public boolean same(Item other) { return other instanceof DyeItem d && d.o == o; }
+    }
 
     private static final List<Entry> ENTRIES = List.of(
             new Entry(HudKind.TRACKER, "Collection Tracker", () -> RkeConfig.showTracker),
@@ -32,7 +72,7 @@ public class GuiEditorScreen extends Screen {
             new Entry(HudKind.INVENTORY, "Inventory HUD", () -> RkeConfig.invEnabled));
 
     private final Screen parent;
-    private Entry dragging = null;
+    private Item dragging = null;
     private double grabX, grabY;
     private boolean snapX = false, snapY = false;
 
@@ -41,32 +81,37 @@ public class GuiEditorScreen extends Screen {
         this.parent = parent;
     }
 
-    private List<Entry> shown() {
-        List<Entry> out = new ArrayList<>();
+    private List<Item> shown() {
+        List<Item> out = new ArrayList<>();
         for (Entry e : ENTRIES) {
             try {
                 if (e.enabled().getAsBoolean()) out.add(e);
             } catch (RuntimeException ignored) {
             }
         }
+        try {
+            for (var o : de.example.riftkingextras.dyes.RkeDyes.overlays()) out.add(new DyeItem(o));
+        } catch (Throwable ignored) {
+            // dye features not available
+        }
         return out;
     }
 
-    private int x(Entry e) {
-        return e.kind().clampX(this.width, e.kind().x());
+    private int x(Item e) {
+        return e.x(this.width);
     }
 
-    private int y(Entry e) {
-        return e.kind().clampY(this.height, e.kind().y());
+    private int y(Item e) {
+        return e.y(this.height);
     }
 
     /** The topmost HUD under the mouse (the last drawn is on top). */
-    private Entry at(double mx, double my) {
-        List<Entry> list = shown();
+    private Item at(double mx, double my) {
+        List<Item> list = shown();
         for (int i = list.size() - 1; i >= 0; i--) {
-            Entry e = list.get(i);
+            Item e = list.get(i);
             int x = x(e), y = y(e);
-            if (mx >= x && mx < x + e.kind().scaledWidth() && my >= y && my < y + e.kind().scaledHeight()) return e;
+            if (mx >= x && mx < x + e.w() && my >= y && my < y + e.h()) return e;
         }
         return null;
     }
@@ -84,28 +129,28 @@ public class GuiEditorScreen extends Screen {
     @Override
     public void extractRenderState(GuiGraphicsExtractor g, int mouseX, int mouseY, float delta) {
         super.extractRenderState(g, mouseX, mouseY, delta);
-        Entry hover = dragging != null ? dragging : at(mouseX, mouseY);
-        List<Entry> list = shown();
+        Item hover = dragging != null ? dragging : at(mouseX, mouseY);
+        List<Item> list = shown();
 
-        for (Entry e : list) {
+        for (Item e : list) {
             int x = x(e), y = y(e);
             try {
-                e.kind().draw(g, x, y);
+                e.draw(g, x, y);
             } catch (RuntimeException ignored) {
                 // a HUD without data still gets its frame below
             }
-            int w = e.kind().scaledWidth(), h = e.kind().scaledHeight();
-            boolean active = e == hover;
+            int w = e.w(), h = e.h();
+            boolean active = hover != null && hover.same(e);
             if (active) TrackerHud.rect(g, x, y, x + w, y + h, 0x22B060FF);
             TrackerHud.border(g, x - 1, y - 1, x + w + 1, y + h + 1, active ? ACCENT : 0x66FFFFFF);
         }
 
         // name and size of the HUD under the mouse
         if (hover != null) {
-            String label = hover.name() + "  " + Math.round(hover.kind().scale() * 100) + "%";
+            String label = hover.name() + "  " + Math.round(hover.scale() * 100) + "%";
             int x = x(hover), y = y(hover);
             int lw = this.font.width(label) + 8;
-            int ly = y >= 14 ? y - 13 : y + hover.kind().scaledHeight() + 2;
+            int ly = y >= 14 ? y - 13 : y + hover.h() + 2;
             int lx = Math.max(0, Math.min(x, this.width - lw));
             TrackerHud.rrect(g, lx, ly, lx + lw, ly + 12, 0xE0141018);
             TrackerHud.border(g, lx, ly, lx + lw, ly + 12, ACCENT);
@@ -125,10 +170,10 @@ public class GuiEditorScreen extends Screen {
 
     @Override
     public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
-        Entry e = at(event.x(), event.y());
+        Item e = at(event.x(), event.y());
         if (e == null) return super.mouseClicked(event, doubleClick);
         if (event.button() == 1) {
-            e.kind().reset();
+            e.reset();
             save();
             return true;
         }
@@ -144,8 +189,8 @@ public class GuiEditorScreen extends Screen {
     @Override
     public boolean mouseDragged(MouseButtonEvent event, double dx, double dy) {
         if (dragging == null) return super.mouseDragged(event, dx, dy);
-        HudKind k = dragging.kind();
-        int w = k.scaledWidth(), h = k.scaledHeight();
+        Item k = dragging;
+        int w = k.w(), h = k.h();
         int nx = (int) Math.round(event.x() - grabX), ny = (int) Math.round(event.y() - grabY);
 
         // snap to the screen edges and the center
@@ -159,8 +204,7 @@ public class GuiEditorScreen extends Screen {
         if (Math.abs(ny) <= SNAP) ny = 0;
         if (Math.abs(ny + h - this.height) <= SNAP) ny = this.height - h;
 
-        k.setX(Math.max(0, Math.min(nx, this.width - w)));
-        k.setY(Math.max(0, Math.min(ny, this.height - h)));
+        k.moveTo(Math.max(0, Math.min(nx, this.width - w)), Math.max(0, Math.min(ny, this.height - h)));
         return true;
     }
 
@@ -177,19 +221,17 @@ public class GuiEditorScreen extends Screen {
 
     @Override
     public boolean mouseScrolled(double mouseX, double mouseY, double scrollX, double scrollY) {
-        Entry e = dragging != null ? dragging : at(mouseX, mouseY);
-        if (e == null || scrollY == 0) return super.mouseScrolled(mouseX, mouseY, scrollX, scrollY);
-        HudKind k = e.kind();
-        int x = x(e), y = y(e);
+        Item k = dragging != null ? dragging : at(mouseX, mouseY);
+        if (k == null || scrollY == 0) return super.mouseScrolled(mouseX, mouseY, scrollX, scrollY);
+        int x = x(k), y = y(k);
         // keep the point under the mouse where it is while the size changes
-        double fx = (mouseX - x) / Math.max(1.0, k.scaledWidth());
-        double fy = (mouseY - y) / Math.max(1.0, k.scaledHeight());
+        double fx = (mouseX - x) / Math.max(1.0, k.w());
+        double fy = (mouseY - y) / Math.max(1.0, k.h());
         float s = Math.round((k.scale() + (scrollY > 0 ? 0.05f : -0.05f)) * 20f) / 20f;
         k.setScale(Math.max(MIN_SCALE, Math.min(MAX_SCALE, s)));
-        int nx = (int) Math.round(mouseX - fx * k.scaledWidth());
-        int ny = (int) Math.round(mouseY - fy * k.scaledHeight());
-        k.setX(Math.max(0, Math.min(nx, this.width - k.scaledWidth())));
-        k.setY(Math.max(0, Math.min(ny, this.height - k.scaledHeight())));
+        int nx = (int) Math.round(mouseX - fx * k.w());
+        int ny = (int) Math.round(mouseY - fy * k.h());
+        k.moveTo(Math.max(0, Math.min(nx, this.width - k.w())), Math.max(0, Math.min(ny, this.height - k.h())));
         save();
         return true;
     }
@@ -205,6 +247,10 @@ public class GuiEditorScreen extends Screen {
     }
 
     private static void save() {
+        try {
+            de.example.riftkingextras.dyes.RkeDyes.save();
+        } catch (Throwable ignored) {
+        }
         RkeConfig.save();
         ScoreboardConfig.save();
         MusicConfig.save();
