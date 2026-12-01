@@ -33,6 +33,15 @@ public final class MiscConfig {
     public static volatile boolean customTitleScreen = true; // the main menu in the client style
     public static volatile boolean keepServerPacks = true; // no reload of server packs that did not change
     public static volatile boolean solidTooltips = true;   // item tooltips without the see-through background
+    public static volatile boolean funTransition = true;   // rift transition after a warp
+    public static volatile boolean funTrail = false;       // purple splinter trail
+    public static volatile boolean funTrailOthers = true;  // also behind other RKE users
+    public static volatile int funTrailDensity = 2;        // 1..3
+    public static volatile boolean funPanic = true;        // race panic mode
+    public static volatile boolean funPanicSound = true;
+    public static volatile int funPanicPercent = 10;       // per mille of the collection: 10 = 1 %
+    public static volatile boolean funHeadBob = true;      // nod to the music
+    public static volatile int funBpm = 110;
     public static volatile boolean motesTooltip = true;    // motes sell price in the item tooltip
     public static volatile int motesBurgers = 0;           // McGrubber Burgers eaten (0-5, +5 % each)
     public static volatile boolean updateCheck = true;     // look for a new version on GitHub
@@ -60,6 +69,8 @@ public final class MiscConfig {
         boolean keepServerPacks = true, customTitleScreen = true, solidTooltips = true;
         boolean nametagIcon = true, motesTooltip = true, updateCheck = true, updateInstall = true;
         int motesBurgers = 0;
+        boolean funTransition = true, funTrail = false, funTrailOthers = true, funPanic = true, funPanicSound = true, funHeadBob = true;
+        int funTrailDensity = 2, funPanicPercent = 10, funBpm = 110;
         boolean riftSky = true, riftSkyHideSun = false, riftSkyFollowDay = true, riftSkyFog = true;
         int riftSkySpeed = 100, riftSkyBrightness = 100, riftSkyCracks = 100;
         int cursorSeconds = 1, cropLocation = 0, deathVolume = 50, deathSoundType = 0;
@@ -81,6 +92,11 @@ public final class MiscConfig {
                     solidTooltips = d.solidTooltips;
                     nametagIcon = d.nametagIcon; motesTooltip = d.motesTooltip; updateCheck = d.updateCheck; updateInstall = d.updateInstall;
                     motesBurgers = Math.max(0, Math.min(5, d.motesBurgers));
+                    funTransition = d.funTransition; funTrail = d.funTrail; funTrailOthers = d.funTrailOthers;
+                    funPanic = d.funPanic; funPanicSound = d.funPanicSound; funHeadBob = d.funHeadBob;
+                    funTrailDensity = Math.max(1, Math.min(3, d.funTrailDensity));
+                    funPanicPercent = Math.max(1, Math.min(100, d.funPanicPercent));
+                    funBpm = Math.max(60, Math.min(180, d.funBpm));
                     riftSky = d.riftSky; riftSkyHideSun = d.riftSkyHideSun; riftSkyFollowDay = d.riftSkyFollowDay; riftSkyFog = d.riftSkyFog;
                     riftSkySpeed = Math.max(0, Math.min(300, d.riftSkySpeed));
                     riftSkyBrightness = Math.max(20, Math.min(200, d.riftSkyBrightness));
@@ -109,6 +125,9 @@ public final class MiscConfig {
             d.joinHypixelButton = joinHypixelButton; d.keepServerPacks = keepServerPacks; d.customTitleScreen = customTitleScreen; d.solidTooltips = solidTooltips;
             d.nametagIcon = nametagIcon; d.motesTooltip = motesTooltip; d.motesBurgers = motesBurgers;
             d.updateCheck = updateCheck; d.updateInstall = updateInstall;
+            d.funTransition = funTransition; d.funTrail = funTrail; d.funTrailOthers = funTrailOthers; d.funTrailDensity = funTrailDensity;
+            d.funPanic = funPanic; d.funPanicSound = funPanicSound; d.funPanicPercent = funPanicPercent;
+            d.funHeadBob = funHeadBob; d.funBpm = funBpm;
             d.riftSky = riftSky; d.riftSkyHideSun = riftSkyHideSun; d.riftSkyFollowDay = riftSkyFollowDay; d.riftSkyFog = riftSkyFog;
             d.riftSkySpeed = riftSkySpeed; d.riftSkyBrightness = riftSkyBrightness; d.riftSkyCracks = riftSkyCracks; d.cursorSeconds = cursorSeconds; d.cropLocation = cropLocation;
             d.deathVolume = deathVolume; d.deathSoundType = deathSoundType;

@@ -45,7 +45,9 @@ public final class RaceHud {
         pose.pushMatrix();
         pose.translate(x, y);
         pose.scale(s, s);
+        FunFeatures.racePre(pose);
         drawContent(g);
+        FunFeatures.racePost(g, W, H);
         pose.popMatrix();
     }
 

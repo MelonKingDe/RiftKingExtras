@@ -422,6 +422,19 @@ public class ClientSettingsScreen extends Screen {
                 toggle("Text shadow", () -> F3Config.shadow, v -> F3Config.shadow = v),
                 toggle("Slide animation", () -> F3Config.animations, v -> F3Config.animations = v)));
 
+        modules.add(new Module("rifttransition", 3, "Rift transition", "After every warp the screen opens like a rift: a glowing crack tears the purple open until the world is visible again.",
+                () -> MiscConfig.funTransition, v -> MiscConfig.funTransition = v));
+        modules.add(new Module("rifttrail", 3, "Rift trail", "Purple rift splinters follow you (and other RKE users). Only on your screen, nobody else sees them.",
+                () -> MiscConfig.funTrail, v -> MiscConfig.funTrail = v).with(
+                new SliderOpt("Density", 1, 3, () -> MiscConfig.funTrailDensity, v -> MiscConfig.funTrailDensity = v, ""),
+                toggle("Also behind other RKE users", () -> MiscConfig.funTrailOthers, v -> MiscConfig.funTrailOthers = v)));
+        modules.add(new Module("panic", 3, "Race panic mode", "When your rival in the Collection Race comes close, the race HUD turns red, shakes and plays dramatic music. Overtake him for fireworks.",
+                () -> MiscConfig.funPanic, v -> MiscConfig.funPanic = v).with(
+                new SliderOpt("Panic below this gap (% of the collection)", 1, 100, () -> MiscConfig.funPanicPercent, v -> MiscConfig.funPanicPercent = v, " %", 1),
+                toggle("Dramatic music", () -> MiscConfig.funPanicSound, v -> MiscConfig.funPanicSound = v)));
+        modules.add(new Module("headbob", 3, "Head bob", "Your character nods to the music while a song plays (see it in third person, F5).",
+                () -> MiscConfig.funHeadBob, v -> MiscConfig.funHeadBob = v).with(
+                new SliderOpt("Beats per minute", 60, 180, () -> MiscConfig.funBpm, v -> MiscConfig.funBpm = v, " BPM")));
         modules.add(new Module("nametagicon", 3, "Nametag icon", "The RKE crystal left of the nametag of players that use RiftKingExtras (you and everyone on the users list).",
                 () -> MiscConfig.nametagIcon, v -> MiscConfig.nametagIcon = v));
         modules.add(new Module("riftsky", 3, "Rift sky", "An animated skybox in the RiftKing style: a slowly turning purple nebula with glowing rifts and twinkling stars.",

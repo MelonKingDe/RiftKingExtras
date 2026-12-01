@@ -20,7 +20,8 @@
     "TooltipRenderUtilMixin",
     "SkyRendererMixin",
     "FogRendererMixin",
-    "EntityRendererNametagMixin"
+    "EntityRendererNametagMixin",
+    "LivingEntityRendererMixin"
   ],
   "injectors": {
     "defaultRequire": 1

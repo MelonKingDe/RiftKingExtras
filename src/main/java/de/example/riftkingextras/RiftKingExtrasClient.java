@@ -95,6 +95,10 @@ public class RiftKingExtrasClient implements ClientModInitializer {
                 Identifier.fromNamespaceAndPath(MOD_ID, "rejoin"),
                 (graphics, tracker) -> AutoRejoin.render(graphics));
 
+        // Rift transition after a warp (on top of everything else in the HUD)
+        HudElementRegistry.addLast(Identifier.fromNamespaceAndPath(MOD_ID, "rift_transition"),
+                (graphics, tracker) -> FunFeatures.renderTransition(graphics));
+
         // Stalking HUD
         HudElementRegistry.attachElementBefore(VanillaHudElements.CHAT,
                 Identifier.fromNamespaceAndPath(MOD_ID, "stalk"),
@@ -139,6 +143,7 @@ public class RiftKingExtrasClient implements ClientModInitializer {
             safe("ScoreboardHud", () -> ScoreboardHud.tick(client));
             safe("SkyBlockState", () -> SkyBlockState.tick(client));
             safe("AutoUpdater", () -> AutoUpdater.tick(client));
+            safe("FunFeatures", () -> FunFeatures.tick(client));
             safe("StatsTracker", () -> StatsTracker.tick(client));
             safe("ActionBarReader", () -> ActionBarReader.tick(client));
             safe("NetStats", () -> NetStats.tick(client));
