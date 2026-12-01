@@ -1,0 +1,3 @@
+# Spieler, die RiftKingExtras benutzen: sie bekommen das RKE-Icon links im Nametag.
+# Ein Minecraft-Name pro Zeile. Zeilen mit # werden ignoriert.
+MelonKingDe

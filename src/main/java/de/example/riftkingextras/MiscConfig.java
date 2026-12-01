@@ -33,6 +33,7 @@ public final class MiscConfig {
     public static volatile boolean customTitleScreen = true; // the main menu in the client style
     public static volatile boolean keepServerPacks = true; // no reload of server packs that did not change
     public static volatile boolean solidTooltips = true;   // item tooltips without the see-through background
+    public static volatile boolean nametagIcon = true;     // RKE icon in the nametag of mod users
     public static volatile boolean riftSky = true;         // the animated rift skybox
     public static volatile int riftSkySpeed = 100;         // percent
     public static volatile int riftSkyBrightness = 100;    // percent
@@ -53,6 +54,7 @@ public final class MiscConfig {
         boolean hideButtons = false, hideDeadEntities = false, hideGlitchMobs = false, hideBuggedNameplates = false;
         boolean noCropRotation = false, deathSound = false, centeredCrosshair = true, joinHypixelButton = true;
         boolean keepServerPacks = true, customTitleScreen = true, solidTooltips = true;
+        boolean nametagIcon = true;
         boolean riftSky = true, riftSkyHideSun = false, riftSkyFollowDay = true, riftSkyFog = true;
         int riftSkySpeed = 100, riftSkyBrightness = 100, riftSkyCracks = 100;
         int cursorSeconds = 1, cropLocation = 0, deathVolume = 50, deathSoundType = 0;
@@ -72,6 +74,7 @@ public final class MiscConfig {
                     noCropRotation = d.noCropRotation; deathSound = d.deathSound; centeredCrosshair = d.centeredCrosshair;
                     joinHypixelButton = d.joinHypixelButton; keepServerPacks = d.keepServerPacks; customTitleScreen = d.customTitleScreen;
                     solidTooltips = d.solidTooltips;
+                    nametagIcon = d.nametagIcon;
                     riftSky = d.riftSky; riftSkyHideSun = d.riftSkyHideSun; riftSkyFollowDay = d.riftSkyFollowDay; riftSkyFog = d.riftSkyFog;
                     riftSkySpeed = Math.max(0, Math.min(300, d.riftSkySpeed));
                     riftSkyBrightness = Math.max(20, Math.min(200, d.riftSkyBrightness));
@@ -98,6 +101,7 @@ public final class MiscConfig {
             d.hideGlitchMobs = hideGlitchMobs; d.hideBuggedNameplates = hideBuggedNameplates;
             d.noCropRotation = noCropRotation; d.deathSound = deathSound; d.centeredCrosshair = centeredCrosshair;
             d.joinHypixelButton = joinHypixelButton; d.keepServerPacks = keepServerPacks; d.customTitleScreen = customTitleScreen; d.solidTooltips = solidTooltips;
+            d.nametagIcon = nametagIcon;
             d.riftSky = riftSky; d.riftSkyHideSun = riftSkyHideSun; d.riftSkyFollowDay = riftSkyFollowDay; d.riftSkyFog = riftSkyFog;
             d.riftSkySpeed = riftSkySpeed; d.riftSkyBrightness = riftSkyBrightness; d.riftSkyCracks = riftSkyCracks; d.cursorSeconds = cursorSeconds; d.cropLocation = cropLocation;
             d.deathVolume = deathVolume; d.deathSoundType = deathSoundType;

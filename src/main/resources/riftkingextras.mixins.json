@@ -19,7 +19,8 @@
     "DebugScreenOverlayMixin",
     "TooltipRenderUtilMixin",
     "SkyRendererMixin",
-    "FogRendererMixin"
+    "FogRendererMixin",
+    "EntityRendererNametagMixin"
   ],
   "injectors": {
     "defaultRequire": 1

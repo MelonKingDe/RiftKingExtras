@@ -410,6 +410,8 @@ public class ClientSettingsScreen extends Screen {
                 toggle("Text shadow", () -> F3Config.shadow, v -> F3Config.shadow = v),
                 toggle("Slide animation", () -> F3Config.animations, v -> F3Config.animations = v)));
 
+        modules.add(new Module("nametagicon", 3, "Nametag icon", "The RKE crystal left of the nametag of players that use RiftKingExtras (you and everyone on the users list).",
+                () -> MiscConfig.nametagIcon, v -> MiscConfig.nametagIcon = v));
         modules.add(new Module("riftsky", 3, "Rift sky", "An animated skybox in the RiftKing style: a slowly turning purple nebula with glowing rifts and twinkling stars.",
                 () -> MiscConfig.riftSky, v -> MiscConfig.riftSky = v).with(
                 new SliderOpt("Animation speed", 0, 300, () -> MiscConfig.riftSkySpeed, v -> MiscConfig.riftSkySpeed = v, " %"),
