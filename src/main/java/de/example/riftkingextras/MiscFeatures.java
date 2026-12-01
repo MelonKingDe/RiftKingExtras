@@ -94,7 +94,7 @@ public final class MiscFeatures {
 
         if (screen instanceof TitleScreen || screen instanceof PauseScreen) {
             List<AbstractWidget> buttons = Screens.getWidgets(screen);
-            boolean seenNew = false;
+            boolean seenNew = false, hidAny = false;
             for (AbstractWidget w : new ArrayList<>(buttons)) {
                 String name = w.getMessage().getString().trim();
                 if (name.isEmpty() || name.length() > 40) continue;
@@ -105,12 +105,86 @@ public final class MiscFeatures {
                 if (MiscConfig.hideButtons && MiscConfig.hiddenButtons.contains(name)) {
                     w.visible = false;
                     w.active = false;
+                    hidAny = true;
                 }
             }
             if (seenNew) MiscConfig.save();
+            if (hidAny) relayout(buttons);
         }
 
         if (screen instanceof TitleScreen && MiscConfig.joinHypixelButton) addJoinHypixel(mc, screen);
+    }
+
+    /**
+     * After buttons were hidden: rows without a visible button are taken out and the rest moves up together (the
+     * spacing between the rows stays as it was), a half button that is now alone in its row gets the full width, and
+     * the whole block is centered again where the old one was.
+     */
+    private static void relayout(List<AbstractWidget> all) {
+        try {
+            // the menu column: the normal (half and full width) buttons
+            List<AbstractWidget> column = new ArrayList<>();
+            for (AbstractWidget w : all) if (w.getWidth() >= 90 && w.getHeight() >= 16) column.add(w);
+            if (column.isEmpty()) return;
+
+            List<Integer> rows = new ArrayList<>();
+            for (AbstractWidget w : column) if (!rows.contains(w.getY())) rows.add(w.getY());
+            rows.sort(Integer::compare);
+
+            int rowH = 20;
+            for (AbstractWidget w : column) rowH = Math.max(rowH, w.getHeight());
+            int top = rows.get(0), bottom = rows.get(rows.size() - 1) + rowH;
+
+            // new y for every row that still has a visible button
+            java.util.Map<Integer, Integer> newY = new java.util.HashMap<>();
+            Integer prevOld = null, prevNew = null;
+            for (int y : rows) {
+                boolean alive = false;
+                for (AbstractWidget w : column) if (w.getY() == y && w.visible) alive = true;
+                if (alive) {
+                    int ny = prevNew == null ? top : prevNew + (y - prevOld);
+                    newY.put(y, ny);
+                    prevNew = ny;
+                }
+                prevOld = y; // the gap is taken from the row directly above in the old menu
+            }
+            if (newY.isEmpty()) return;
+            int newBottom = prevNew + rowH;
+            int shift = ((bottom - top) - (newBottom - top)) / 2; // center the smaller block where the old one was
+
+            // a half button alone in its row: full width
+            for (int y : newY.keySet()) {
+                List<AbstractWidget> inRow = new ArrayList<>();
+                for (AbstractWidget w : column) if (w.getY() == y) inRow.add(w);
+                List<AbstractWidget> shown = new ArrayList<>();
+                for (AbstractWidget w : inRow) if (w.visible) shown.add(w);
+                if (inRow.size() >= 2 && shown.size() == 1) {
+                    int minX = Integer.MAX_VALUE, maxX = Integer.MIN_VALUE;
+                    for (AbstractWidget w : inRow) { minX = Math.min(minX, w.getX()); maxX = Math.max(maxX, w.getX() + w.getWidth()); }
+                    AbstractWidget only = shown.get(0);
+                    only.setX(minX);
+                    only.setWidth(maxX - minX);
+                }
+            }
+
+            // move everything: column buttons by their row, other widgets (icons beside a row) with the row they sit in
+            for (AbstractWidget w : all) {
+                int center = w.getY() + w.getHeight() / 2;
+                Integer row = null;
+                for (int y : rows) if (center >= y && center < y + rowH) row = y;
+                if (row == null) continue;
+                Integer target = newY.get(row);
+                if (target == null) {
+                    // its row is gone: go to the nearest row that stays
+                    int best = Integer.MAX_VALUE;
+                    for (int y : newY.keySet()) if (Math.abs(y - row) < Math.abs(best - row)) best = y;
+                    target = newY.get(best);
+                }
+                w.setY(w.getY() - row + target + shift);
+            }
+        } catch (RuntimeException ignored) {
+            // keep the vanilla layout
+        }
     }
 
     private static void setMouseField(Minecraft mc, String name, double value) {
