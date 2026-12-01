@@ -93,7 +93,7 @@ public final class MiscFeatures {
         }
 
         if (screen instanceof TitleScreen || screen instanceof PauseScreen) {
-            List<AbstractWidget> buttons = Screens.getButtons(screen);
+            List<AbstractWidget> buttons = Screens.getWidgets(screen);
             boolean seenNew = false;
             for (AbstractWidget w : new ArrayList<>(buttons)) {
                 String name = w.getMessage().getString().trim();
@@ -125,7 +125,7 @@ public final class MiscFeatures {
 
     /** Makes the Multiplayer button half as wide and puts "Join Hypixel" beside it. */
     private static void addJoinHypixel(Minecraft mc, Screen screen) {
-        List<AbstractWidget> buttons = Screens.getButtons(screen);
+        List<AbstractWidget> buttons = Screens.getWidgets(screen);
         AbstractWidget multiplayer = null;
         for (AbstractWidget w : buttons) {
             if (w.getMessage().getString().trim().equalsIgnoreCase("Multiplayer")) multiplayer = w;
