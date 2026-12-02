@@ -1,0 +1,27 @@
+{
+  "providers": [
+    {
+      "type": "space",
+      "advances": {
+        "\u200b": -1,
+        "\ue010": -1,
+        "\ue011": -2,
+        "\ue012": -4,
+        "\ue013": -8,
+        "\ue014": -16,
+        "\ue015": -32,
+        "\ue016": -64,
+        "\ue017": -128
+      }
+    },
+    {
+      "type": "bitmap",
+      "file": "riftkingextras:font/pillbg_green.png",
+      "height": 9,
+      "ascent": 8,
+      "chars": [
+        "[]abcdefgh"
+      ]
+    }
+  ]
+}

@@ -48,6 +48,7 @@ public final class MiscConfig {
     public static volatile boolean stylizedChatPrefixes = true;
     public static volatile boolean stylizedChatNames = true;
     public static volatile boolean stylizedChatHideRank = false;
+    public static volatile boolean stylizedChatHideGuildRank = false;
     public static volatile int browserHudX = 8, browserHudY = 8, browserHudWidth = 240;
     public static volatile String browserHome = "https://www.youtube.com";
     public static volatile String browserLastUrl = "";
@@ -105,7 +106,7 @@ public final class MiscConfig {
         boolean pauseQuotes = true, settingsIntro = true, rkeLoading = true, rkeDisconnect = true;
         boolean outlineEnabled = true, outlinePulse = true, outlineGlow = true, riftWater = true;
         boolean browserMode = false, browserHud = true;
-        boolean stylizedChat = true, stylizedChatPrefixes = true, stylizedChatNames = true, stylizedChatHideRank = false;
+        boolean stylizedChat = true, stylizedChatPrefixes = true, stylizedChatNames = true, stylizedChatHideRank = false, stylizedChatHideGuildRank = false;
         int browserHudX = 8, browserHudY = 8, browserHudWidth = 240;
         String browserHome = "https://www.youtube.com", browserLastUrl = "";
         boolean fourthWall = true, riftPhone = true, riftWallpaper = true, wallpaperLightning = true, wallpaperGlitch = true;
@@ -140,7 +141,7 @@ public final class MiscConfig {
                     outlineThickness = Math.max(1, Math.min(5, d.outlineThickness));
                     fourthWall = d.fourthWall; riftPhone = d.riftPhone;
                     browserMode = d.browserMode; browserHud = d.browserHud;
-                    stylizedChat = d.stylizedChat; stylizedChatPrefixes = d.stylizedChatPrefixes; stylizedChatNames = d.stylizedChatNames; stylizedChatHideRank = d.stylizedChatHideRank;
+                    stylizedChat = d.stylizedChat; stylizedChatPrefixes = d.stylizedChatPrefixes; stylizedChatNames = d.stylizedChatNames; stylizedChatHideRank = d.stylizedChatHideRank; stylizedChatHideGuildRank = d.stylizedChatHideGuildRank;
                     browserHudX = d.browserHudX; browserHudY = d.browserHudY; browserHudWidth = Math.max(120, Math.min(1200, d.browserHudWidth));
                     if (d.browserHome != null && !d.browserHome.isBlank()) browserHome = d.browserHome;
                     browserLastUrl = d.browserLastUrl == null ? "" : d.browserLastUrl;
@@ -183,7 +184,7 @@ public final class MiscConfig {
             d.hudStyle = hudStyle; d.hudStyleMenus = hudStyleMenus; d.pauseQuotes = pauseQuotes; d.settingsIntro = settingsIntro; d.rkeLoading = rkeLoading; d.rkeDisconnect = rkeDisconnect;
             d.outlineEnabled = outlineEnabled; d.outlinePulse = outlinePulse; d.outlineGlow = outlineGlow; d.riftWater = riftWater; d.outlineThickness = outlineThickness;
             d.fourthWall = fourthWall; d.riftPhone = riftPhone;
-            d.stylizedChat = stylizedChat; d.stylizedChatPrefixes = stylizedChatPrefixes; d.stylizedChatNames = stylizedChatNames; d.stylizedChatHideRank = stylizedChatHideRank;
+            d.stylizedChat = stylizedChat; d.stylizedChatPrefixes = stylizedChatPrefixes; d.stylizedChatNames = stylizedChatNames; d.stylizedChatHideRank = stylizedChatHideRank; d.stylizedChatHideGuildRank = stylizedChatHideGuildRank;
             d.browserMode = browserMode; d.browserHud = browserHud; d.browserHudX = browserHudX; d.browserHudY = browserHudY;
             d.browserHudWidth = browserHudWidth; d.browserHome = browserHome; d.browserLastUrl = browserLastUrl;
             d.riftWallpaper = riftWallpaper; d.wallpaperLightning = wallpaperLightning; d.wallpaperGlitch = wallpaperGlitch;

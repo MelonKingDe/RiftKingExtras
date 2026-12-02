@@ -27,7 +27,7 @@ public final class StylizedChat {
 
     private static final String JOIN = "​";
 
-    private static final Pattern CHANNEL = Pattern.compile("^(Party|Guild|Officer|Co-op|Friend) > ");
+    private static final Pattern CHANNEL = Pattern.compile("^((?i:Party|Guild|Officer|Co-op|Friend)) > ");
     private static final Pattern NPC = Pattern.compile("^\\[NPC\\] ");
     private static final String RANK = "(?<rank>\\[(?<r>VIP[^\\]\\sA-Za-z0-9]{0,2}|MVP[^\\]\\sA-Za-z0-9]{0,3}|YOUTUBE|ADMIN|GM|MOD|HELPER|STAFF|OWNER|MOJANG|EVENTS|INNIT|PIG[^\\]\\sA-Za-z0-9]{0,3}|BUILD TEAM|[^\\x00-\\x7F])\\] )?";
     /** Prefixes of SkyBlock and of mods that become a badge. */
@@ -35,12 +35,12 @@ public final class StylizedChat {
     /** "[SkyBlock] [MVP+] Name is visiting Your Island!" / "... Your Garden!" */
     private static final Pattern VISIT = Pattern.compile("^\\[SkyBlock\\] " + RANK + "(?<name>[A-Za-z0-9_]{1,16}) is visiting Your (?:Island|Garden)!");
     private static final Pattern PLAYER = Pattern.compile(
-            "^(?<chan>(?:Party|Guild|Officer|Co-op|Friend) > |From |To |\\[FC\\] )?"
+            "^(?<chan>(?i:Party|Guild|Officer|Co-op|Friend) > |From |To |\\[FC\\] )?"
                     + "(?<lvl>\\[\\d{1,3}\\] )?"
                     + "(?<sym>[^\\x00-\\x7F]{1,2} )?"
                     + RANK
                     + "(?<name>[A-Za-z0-9_]{1,16})"
-                    + "(?: \\[[^\\]]{1,24}\\])?(?: [^\\x00-\\x7F]{1,3})?: ");
+                    + "(?<grank> \\[[A-Za-z0-9_+ ]{1,12}\\])?(?: \\[[^\\]]{1,24}\\])*(?: [^\\x00-\\x7F]{1,3})?: ");
 
     private record Seg(String text, Style style) {}
 
@@ -95,7 +95,7 @@ public final class StylizedChat {
                 String rank = visit.group("r");
                 String palette = rank != null ? rankPalette(rank) : colorPalette(nameStyle.getColor());
                 if (rank != null && MiscConfig.stylizedChatHideRank) reps.add(new Rep(visit.start("rank"), visit.end("rank"), Component.empty()));
-                reps.add(new Rep(ns, ne, badge(plain.substring(ns, ne), palette, nameStyle)));
+                reps.add(new Rep(ns, ne, nameBadge(plain.substring(ns, ne), palette, nameStyle)));
             } else if (MiscConfig.stylizedChatNames) {
                 Matcher m = PLAYER.matcher(plain);
                 if (m.find()) {
@@ -109,7 +109,9 @@ public final class StylizedChat {
                     if (context || ("gray".equals(palette) && ne - ns >= 3 && nameStyle.getColor() != null)) {
                         if (rank != null && MiscConfig.stylizedChatHideRank && m.start("rank") >= cursor)
                             reps.add(new Rep(m.start("rank"), m.end("rank"), Component.empty()));
-                        reps.add(new Rep(ns, ne, badge(plain.substring(ns, ne), palette, nameStyle)));
+                        reps.add(new Rep(ns, ne, nameBadge(plain.substring(ns, ne), palette, nameStyle)));
+                        if (m.group("grank") != null && MiscConfig.stylizedChatHideGuildRank)
+                            reps.add(new Rep(m.start("grank"), m.end("grank"), Component.empty()));
                     }
                 }
             }
@@ -131,8 +133,37 @@ public final class StylizedChat {
         return Component.literal(sb.toString()).setStyle(style);
     }
 
+    /**
+     * A player name as a readable badge: the name in the normal font (white), on a colored background drawn with
+     * the pillbg font (rounded ends, filler blocks of 1..8 px, then negative spaces back to the start of the name).
+     */
+    public static MutableComponent nameBadge(String name, String palette, Style base) {
+        Style clean = base.withBold(false).withItalic(false).withUnderlined(false).withStrikethrough(false).withObfuscated(false);
+        int w = net.minecraft.client.Minecraft.getInstance().font.width(Component.literal(name).setStyle(clean.withFont(FontDescription.DEFAULT)));
+        StringBuilder bg = new StringBuilder("[").append(JOIN);
+        int n = w + 1;
+        while (n > 0) {
+            int k = Math.min(8, n);
+            bg.append((char) ('a' + k - 1)).append(JOIN);
+            n -= k;
+        }
+        int back = w;
+        for (int bit = 7; bit >= 0; bit--) {
+            while (back >= (1 << bit)) {
+                bg.append((char) (0xE010 + bit));
+                back -= 1 << bit;
+            }
+        }
+        Style bgStyle = clean.withFont(new FontDescription.Resource(Identifier.fromNamespaceAndPath(RiftKingExtrasClient.MOD_ID, "pillbg_" + palette)))
+                .withColor(ChatFormatting.WHITE).withoutShadow();
+        return Component.empty()
+                .append(Component.literal(bg.toString()).setStyle(bgStyle))
+                .append(Component.literal(name).setStyle(clean.withFont(FontDescription.DEFAULT).withColor(ChatFormatting.WHITE)))
+                .append(Component.literal("]").setStyle(bgStyle));
+    }
+
     private static String channelPalette(String chan) {
-        return switch (chan) {
+        return switch (chan.equalsIgnoreCase("co-op") ? "Co-op" : chan.substring(0, 1).toUpperCase(java.util.Locale.ROOT) + chan.substring(1).toLowerCase(java.util.Locale.ROOT)) {
             case "Party" -> "party";
             case "Guild" -> "guild";
             case "Officer" -> "officer";
