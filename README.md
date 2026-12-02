@@ -381,3 +381,5 @@ Apache License 2.0 (see `LICENSE-DyeAddons`). The code was moved into the packag
 and adapted for RiftKingExtras.
 Doomscroll (YouTube Shorts, Reels and TikTok in game) is based on [Doomscroll](https://github.com/FlxmeMC/doomscroll) by
 xFlxme, MIT license (see `LICENSE-Doomscroll`), moved into the package `de.example.riftkingextras.doomscroll`.
+Frame blending is based on [Blend Frames](https://github.com/BRUNOXUU/blend-frames) by Brunu, MIT license (see
+`LICENSE-BlendFrames`), moved into the package `de.example.riftkingextras.blendframes`.

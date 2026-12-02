@@ -3,12 +3,13 @@
   "id": "riftkingextras",
   "version": "${version}",
   "name": "RiftKingExtras",
-  "description": "Client-side extras for Hypixel SkyBlock in the RiftKing style. Includes the dye tracking of DyeAddons by Anlg (Apache 2.0). Includes Doomscroll by xFlxme (MIT).",
+  "description": "Client-side extras for Hypixel SkyBlock in the RiftKing style. Includes the dye tracking of DyeAddons by Anlg (Apache 2.0). Includes Doomscroll by xFlxme (MIT). Includes Blend Frames by Brunu (MIT).",
   "license": "MIT",
   "environment": "client",
   "mixins": [
     "riftkingextras.mixins.json",
-    "riftkingextras-dyes.mixins.json"
+    "riftkingextras-dyes.mixins.json",
+    "riftkingextras-blendframes.mixins.json"
   ],
   "entrypoints": {
     "client": [
@@ -17,7 +18,8 @@
         "value": "de.example.riftkingextras.dyes.DyeAddons",
         "adapter": "kotlin"
       },
-      "de.example.riftkingextras.doomscroll.DoomscrollingClient"
+      "de.example.riftkingextras.doomscroll.DoomscrollingClient",
+      "de.example.riftkingextras.blendframes.BlendFrames"
     ],
     "skyblockapi:imc/pv-profile": [
       "de.example.riftkingextras.dyes.api.PvListener::onPvLoad"
@@ -33,10 +35,12 @@
   "icon": "assets/riftkingextras/icon.png",
   "breaks": {
     "dyeaddons": "*",
-    "doomscrolling": "*"
+    "doomscrolling": "*",
+    "blendframes": "*"
   },
   "contributors": [
     "Anlg (DyeAddons)",
-    "xFlxme (Doomscroll)"
+    "xFlxme (Doomscroll)",
+    "Brunu (Blend Frames)"
   ]
 }

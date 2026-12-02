@@ -355,6 +355,14 @@ public class ClientSettingsScreen extends Screen {
                 () -> MiscConfig.updateCheck, v -> MiscConfig.updateCheck = v).with(
                 toggle("Install updates automatically", () -> MiscConfig.updateInstall, v -> MiscConfig.updateInstall = v),
                 new ActionOpt("Check now (and install)", "Check", () -> AutoUpdater.check(true))));
+        modules.add(new Module("blendframes", 3, "Blend Frames", "Smoother motion: a blended frame is shown after every real frame (2x) or every other one (1.5x). Helps when your FPS is below the monitor's refresh rate. It does not add real FPS. F8 toggles it (rebindable). Based on Blend Frames by Brunu (MIT).",
+                () -> de.example.riftkingextras.blendframes.BlendConfig.mode != de.example.riftkingextras.blendframes.BlendMode.OFF,
+                v -> { de.example.riftkingextras.blendframes.BlendConfig.mode = v ? de.example.riftkingextras.blendframes.BlendMode.X2 : de.example.riftkingextras.blendframes.BlendMode.OFF; de.example.riftkingextras.blendframes.BlendConfig.save(); }).with(
+                intCycle("Frames", new int[]{1, 2}, () -> de.example.riftkingextras.blendframes.BlendConfig.mode == de.example.riftkingextras.blendframes.BlendMode.X1_5 ? 1 : 2,
+                        v -> { if (de.example.riftkingextras.blendframes.BlendConfig.mode != de.example.riftkingextras.blendframes.BlendMode.OFF) { de.example.riftkingextras.blendframes.BlendConfig.mode = v == 1 ? de.example.riftkingextras.blendframes.BlendMode.X1_5 : de.example.riftkingextras.blendframes.BlendMode.X2; de.example.riftkingextras.blendframes.BlendConfig.save(); } },
+                        v -> v == 1 ? "1.5x" : "2x"),
+                toggle("Only when needed (FPS below refresh rate)", () -> de.example.riftkingextras.blendframes.BlendConfig.auto, v -> { de.example.riftkingextras.blendframes.BlendConfig.auto = v; de.example.riftkingextras.blendframes.BlendConfig.save(); }),
+                toggle("Camera reprojection (no double image when turning)", () -> de.example.riftkingextras.blendframes.BlendConfig.reprojection, v -> { de.example.riftkingextras.blendframes.BlendConfig.reprojection = v; de.example.riftkingextras.blendframes.BlendConfig.save(); })));
         modules.add(new Module("doomscroll", 2, "Doomscroll and browser", "YouTube Shorts, Reels and TikTok in portrait (Doomscroll), or a normal 16:9 browser in the HUD. The mode decides which one is on the screen. Doomscroll: ] editor, \\ show/hide. Browser: B (rebindable), /rke browser.", null, null).with(
                 intCycle("Mode", new int[]{0, 1}, () -> MiscConfig.browserMode ? 1 : 0, v -> RkeBrowser.setMode(v == 1), i -> i == 1 ? "Browser (16:9)" : "Doomscroll (portrait)"),
                 openScreen("Shorts editor: platform, position, size, sign in", "Doomscroll...", de.example.riftkingextras.doomscroll.DoomscrollingClient::createScreen),
