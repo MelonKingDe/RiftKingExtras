@@ -452,6 +452,11 @@ public class ClientSettingsScreen extends Screen {
                 () -> MiscConfig.rkeDisconnect, v -> MiscConfig.rkeDisconnect = v));
         modules.add(new Module("settingsintro", 3, "Settings animation", "When the settings open, the crystal pops up in the middle and flies to its place while the menu builds up. A click skips it.",
                 () -> MiscConfig.settingsIntro, v -> MiscConfig.settingsIntro = v));
+        modules.add(new Module("fourthwall", 3, "Fourth wall", "Now and then (at most every 25 minutes) the mod talks to you in the chat: about how long you've been playing, the time, your deaths, or just about being a mod.",
+                () -> MiscConfig.fourthWall, v -> MiscConfig.fourthWall = v));
+        modules.add(new Module("riftphone", 3, "Rift phone", "Very rarely the Rift calls you. Press Y to answer and a voice from the other side talks to you in subtitles, N to decline. Try it with /rke call.",
+                () -> MiscConfig.riftPhone, v -> MiscConfig.riftPhone = v).with(
+                new ActionOpt("Ring now", "Call", RiftPhone::ringNow)));
         modules.add(new Module("pausequotes", 3, "Pause menu quotes", "A random quote at the bottom of the pause menu: tips for the mod, SkyBlock fun facts and some nonsense. A new one every time you open the menu.",
                 () -> MiscConfig.pauseQuotes, v -> MiscConfig.pauseQuotes = v));
         modules.add(new Module("rifttransition", 3, "Rift transition", "After every warp the screen opens like a rift: a glowing crack tears the purple open until the world is visible again.",

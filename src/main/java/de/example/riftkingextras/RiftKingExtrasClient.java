@@ -99,6 +99,10 @@ public class RiftKingExtrasClient implements ClientModInitializer {
         // Rift transition after a warp (on top of everything else in the HUD)
         HudElementRegistry.addLast(Identifier.fromNamespaceAndPath(MOD_ID, "rift_transition"),
                 (graphics, tracker) -> FunFeatures.renderTransition(graphics));
+        HudElementRegistry.addLast(Identifier.fromNamespaceAndPath(MOD_ID, "rift_phone"), (graphics, tracker) -> {
+            FourthWall.frame();
+            RiftPhone.render(graphics);
+        });
 
         // Stalking HUD
         HudElementRegistry.attachElementBefore(VanillaHudElements.CHAT,
@@ -148,6 +152,8 @@ public class RiftKingExtrasClient implements ClientModInitializer {
             safe("FunFeatures", () -> FunFeatures.tick(client));
             safe("Wrapped", () -> Wrapped.tick(client));
             safe("RiftVisuals", () -> RiftVisuals.tick(client));
+            safe("FourthWall", () -> FourthWall.tick(client));
+            safe("RiftPhone", () -> RiftPhone.tick(client));
             safe("StatsTracker", () -> StatsTracker.tick(client));
             safe("ActionBarReader", () -> ActionBarReader.tick(client));
             safe("NetStats", () -> NetStats.tick(client));
@@ -346,6 +352,7 @@ public class RiftKingExtrasClient implements ClientModInitializer {
                                 })))
                         .then(ClientCommands.literal("f3").executes(ctx -> openScreen(F3Page::new)))
                         .then(ClientCommands.literal("keybinds").executes(ctx -> openScreen(KeybindsPage::new)))
+                        .then(ClientCommands.literal("call").executes(ctx -> { RiftPhone.ringNow(); return 1; }))
                         .then(ClientCommands.literal("wrapped").executes(ctx -> openScreen(WrappedScreen::new)))
                         .then(ClientCommands.literal("dyes").executes(ctx -> openScreen(de.example.riftkingextras.dyes.RkeDyes::menu)))
                         .then(ClientCommands.literal("stalk")

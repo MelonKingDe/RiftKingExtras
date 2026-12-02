@@ -212,8 +212,9 @@ public final class Wrapped {
 
     /** Chat: deaths and rare drops. */
     static void onChat(String text) {
-        if (!MiscConfig.wrappedCollect) return;
         String t = text.trim();
+        if (t.startsWith("\u2620 You ") || t.startsWith("You died")) FourthWall.onDeath();
+        if (!MiscConfig.wrappedCollect) return;
         if (t.startsWith("☠ You ") || t.startsWith("You died")) current().deaths++;
         if (t.startsWith("RARE DROP!") || t.startsWith("PET DROP!") || t.startsWith("VERY RARE DROP!")
                 || t.startsWith("CRAZY RARE DROP!") || t.startsWith("INSANE DROP!")) current().rareDrops++;
