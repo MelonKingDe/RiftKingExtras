@@ -82,6 +82,17 @@ public abstract class ChatComponentMixin {
         ChatUi.endChatRender(g);
     }
 
+    /** New messages on top: the newest visible line is drawn (and hit) at the top of the block. */
+    @org.spongepowered.asm.mixin.injection.ModifyArg(method = "forEachLine", at = @At(value = "INVOKE",
+            target = "Lnet/minecraft/client/gui/components/ChatComponent$LineConsumer;accept(Lnet/minecraft/client/multiplayer/chat/GuiMessage$Line;IF)V"),
+            index = 1, require = 0)
+    private int riftkingextras$flip(int index) {
+        if (!ChatSettings.d.newestOnTop) return index;
+        ChatComponentAccessor a = (ChatComponentAccessor) (Object) this;
+        int n = Math.min(a.rke$trimmed().size() - a.rke$scroll(), ((ChatComponent) (Object) this).getLinesPerPage());
+        return Math.max(0, n - 1 - index);
+    }
+
     @Inject(method = "lambda$extractRenderState$1", at = @At("HEAD"), cancellable = true, require = 0)
     private static void riftkingextras$lineBackground(int chatBottom, int entryHeight, ChatComponent.ChatGraphicsAccess graphics, int width, float bgOpacity,
                                                      GuiMessage.Line line, int index, float alpha, CallbackInfo ci) {

@@ -52,12 +52,19 @@ public final class SplitWindows {
         int y2 = tab.windowY + tab.windowLines * 9 + 2;
         if (open) {
             int y1 = tab.windowY;
-            if (d.showWindow) g.fill(x1, y1, x2, y2, (Math.round(255 * d.background / 100f * 0.8f) << 24));
+            if (d.showWindow) {
+                g.fill(x1, y1, x2, y2, (Math.round(255 * d.background / 100f * 0.8f) << 24) | (d.rkeStyle ? 0x0E0E14 : 0));
+                if (d.rkeStyle) {
+                    g.fill(x1, y2 - 1, x2, y2, 0x88B060FF);
+                    g.fill(x1, y1, x1 + 1, y2, 0x88B060FF);
+                    g.fill(x2 - 1, y1, x2, y2, 0x88B060FF);
+                }
+            }
         }
         for (int i = 0; i < rows.size(); i++) {
             Row r = rows.get(i);
-            int y = y2 - 1 - (i + 1) * 9;
-            if (!open && d.showWindow) g.fill(x1, y, x2, y + 9, Math.round(255 * Mth.clamp(r.alpha * d.background / 100f, 0, 1)) << 24);
+            int y = d.newestOnTop ? tab.windowY + 1 + i * 9 : y2 - 1 - (i + 1) * 9;
+            if (!open && d.showWindow) g.fill(x1, y, x2, y + 9, (Math.round(255 * Mth.clamp(r.alpha * d.background / 100f, 0, 1)) << 24) | (d.rkeStyle ? 0x0E0E14 : 0));
             int a = Math.round(255 * r.alpha);
             if (a < 5) continue;
             g.text(font, ChatUi.shadowless(r.text), x1 + 3, y + 1, (a << 24) | 0xFFFFFF);

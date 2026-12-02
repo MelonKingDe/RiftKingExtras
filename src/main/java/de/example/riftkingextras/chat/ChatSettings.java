@@ -73,6 +73,7 @@ public final class ChatSettings {
         public int background = 50;          // percent
         public int roundedCorners = 0;       // px
         public boolean showWindow = true, showTabs = false, lockWindow = false, alignRight = false, fontShadow = true;
+        public boolean rkeStyle = true, newestOnTop = false;
         public int offsetX = 0, offsetY = 0;
         // tabs and highlights
         public List<Tab> tabs = new ArrayList<>();

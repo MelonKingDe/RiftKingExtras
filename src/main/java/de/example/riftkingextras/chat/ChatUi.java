@@ -94,11 +94,14 @@ public final class ChatUi {
             if (x < -4 || x > w + 8) return -1;
             int i = Mth.floor((bottomY - y) / lineH);
             if (i < 0 || i >= visible) return -1;
+            if (ChatSettings.d.newestOnTop) i = visible - 1 - i;
             return i + scroll;
         }
 
         public float lineTop(int index) {
-            return bottomY - (index - scroll + 1) * lineH;
+            int p = index - scroll;
+            if (ChatSettings.d.newestOnTop) p = visible - 1 - p;
+            return bottomY - (p + 1) * lineH;
         }
 
         public float textX(FormattedCharSequence seq) {
@@ -150,6 +153,7 @@ public final class ChatUi {
     public static void beginChatRender(GuiGraphicsExtractor g) {
         ChatSettings.Data d = ChatSettings.d;
         float slide = 0;
+        int blockTop = 0;
         long t = System.currentTimeMillis() - lastNewMessage;
         if (d.smoothChat && t < 220) {
             try {
@@ -158,15 +162,17 @@ public final class ChatUi {
                     float p = t / 220f;
                     float e = 1 - (1 - p) * (1 - p) * (1 - p);
                     slide = (1 - e) * geo.lineH * geo.s;
+                    blockTop = Math.round((geo.bottomY - geo.visible * geo.lineH) * geo.s) + d.offsetY;
                 }
             } catch (Throwable ignored) {
             }
         }
         if (slide > 0.01f) {
-            g.enableScissor(0, 0, g.guiWidth(), g.guiHeight() - 40 + d.offsetY + 2);
+            if (d.newestOnTop) g.enableScissor(0, blockTop, g.guiWidth(), g.guiHeight());
+            else g.enableScissor(0, 0, g.guiWidth(), g.guiHeight() - 40 + d.offsetY + 2);
             scissor = true;
         }
-        g.pose().translate(d.offsetX, d.offsetY + slide);
+        g.pose().translate(d.offsetX, d.offsetY + (d.newestOnTop ? -slide : slide));
     }
 
     public static void endChatRender(GuiGraphicsExtractor g) {
@@ -182,14 +188,42 @@ public final class ChatUi {
         ChatSettings.Data d = ChatSettings.d;
         int yBottom = chatBottom - index * entryHeight;
         int yTop = yBottom - entryHeight;
-        boolean top = firstLine;
+        boolean first = firstLine;
         firstLine = false;
-        boolean bottom = index == 0;
+        // forEachLine goes from the oldest visible line to the newest (index 0)
+        boolean top = d.newestOnTop ? index == 0 : first;
+        boolean bottom = d.newestOnTop ? first : index == 0;
         int x1 = -4, x2 = width + 8;
         if (d.showWindow) {
             float bg = d.background / 100f;
             int a = Math.round(255 * Mth.clamp(alpha * bg, 0, 1));
-            if (a > 0) roundedFill(g, x1, yTop, x2, yBottom, a << 24, top, bottom, Math.min(d.roundedCorners, entryHeight / 2));
+            int r = Math.min(d.rkeStyle ? Math.max(2, d.roundedCorners) : d.roundedCorners, entryHeight / 2);
+            if (a > 0) roundedFill(g, x1, yTop, x2, yBottom, (a << 24) | (d.rkeStyle ? 0x0E0E14 : 0), top, bottom, r);
+            if (d.rkeStyle) {
+                int ba = Math.round(255 * Mth.clamp(alpha * 0.55f, 0, 1));
+                int border = (ba << 24) | 0xB060FF;
+                int sTop = top ? yTop + r : yTop, sBottom = bottom ? yBottom - r : yBottom;
+                if (sBottom > sTop) {
+                    g.fill(x1, sTop, x1 + 1, sBottom, border);
+                    g.fill(x2 - 1, sTop, x2, sBottom, border);
+                }
+                if (top) g.fill(x1 + r, yTop, x2 - r, yTop + 1, border);
+                if (bottom) g.fill(x1 + r, yBottom - 1, x2 - r, yBottom, border);
+                if (r > 0) {
+                    for (int k = 0; k < r; k++) {
+                        double dy = r - k - 0.5;
+                        int inset = (int) Math.round(r - Math.sqrt(Math.max(0, r * r - dy * dy)));
+                        if (top) {
+                            g.fill(x1 + inset, yTop + k, x1 + inset + 1, yTop + k + 1, border);
+                            g.fill(x2 - inset - 1, yTop + k, x2 - inset, yTop + k + 1, border);
+                        }
+                        if (bottom) {
+                            g.fill(x1 + inset, yBottom - k - 1, x1 + inset + 1, yBottom - k, border);
+                            g.fill(x2 - inset - 1, yBottom - k - 1, x2 - inset, yBottom - k, border);
+                        }
+                    }
+                }
+            }
         }
         int hc = ChatCore.highlightColor(line.parent());
         if (hc >= 0) {
@@ -331,6 +365,15 @@ public final class ChatUi {
             return;
         }
 
+        // the input field in the RKE style
+        if (d.rkeStyle) {
+            int h = g.guiHeight(), w = g.guiWidth();
+            g.fill(2, h - 15, w - 2, h - 14, 0xAAB060FF);
+            g.fill(2, h - 2, w - 2, h - 1, 0x66B060FF);
+            g.fill(1, h - 15, 2, h - 1, 0x66B060FF);
+            g.fill(w - 2, h - 15, w - 1, h - 1, 0x66B060FF);
+        }
+
         // selection
         if (selA != null && selB != null && d.textSelection) drawSelection(g, geo);
 
@@ -338,8 +381,8 @@ public final class ChatUi {
         int barY2 = geo.top() - 1, barY1 = barY2 - 12;
         int left = geo.left(), right = Math.max(geo.right(), left + 160);
         if (d.splitChat || d.search) {
-            g.fill(left, barY1, right, barY2, 0xB00E0E14);
-            g.fill(left, barY2 - 1, right, barY2, 0x66B060FF);
+            g.fill(left, barY1, right, barY2, d.rkeStyle ? 0xB00E0E14 : 0x80000000);
+            g.fill(left, barY2 - 1, right, barY2, d.rkeStyle ? 0x66B060FF : 0x40FFFFFF);
         }
         int x = left + 2;
         if (d.splitChat) {
@@ -410,13 +453,14 @@ public final class ChatUi {
         int bw = badge.isEmpty() ? 0 : font.width(badge) + 4;
         w += bw;
         boolean hov = mx >= x && mx < x + w && my >= y && my < y + 12;
+        boolean rke = ChatSettings.d.rkeStyle;
         if (active) {
-            g.fill(x, y + 1, x + w, y + 11, 0x80B060FF);
-            g.fill(x, y + 10, x + w, y + 11, 0xFFB060FF);
+            g.fill(x, y + 1, x + w, y + 11, rke ? 0x80B060FF : 0x50FFFFFF);
+            g.fill(x, y + 10, x + w, y + 11, rke ? 0xFFB060FF : 0xFFFFFFFF);
         } else if (hov) {
-            g.fill(x, y + 1, x + w, y + 11, 0x40B060FF);
+            g.fill(x, y + 1, x + w, y + 11, rke ? 0x40B060FF : 0x25FFFFFF);
         }
-        g.text(font, label, x + 4, y + 2, active ? 0xFFFFFFFF : hov ? 0xFFFFFFFF : 0xFFC9B4F0, false);
+        g.text(font, label, x + 4, y + 2, active || hov ? 0xFFFFFFFF : rke ? 0xFFC9B4F0 : 0xFFAAAAAA, false);
         if (!badge.isEmpty()) {
             int bx = x + 4 + font.width(label) + 2;
             g.fill(bx, y + 2, bx + bw - 1, y + 10, 0xFFD0453F);
