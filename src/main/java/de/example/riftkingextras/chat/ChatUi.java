@@ -523,7 +523,7 @@ public final class ChatUi {
             xs.add(acc[0]);
             acc[0] += font.width(FormattedCharSequence.codepoint(cp, style));
             list.add(new int[]{cp});
-            real.add(cp != 0x200b && (style.getFont() == null || (style.getFont() instanceof FontDescription.Resource r && !r.id().getPath().startsWith("pillbg_"))));
+            real.add(cp != 0x200b && (style.getFont() == null || (style.getFont() instanceof FontDescription.Resource r && !r.id().getPath().startsWith("pillbg_") && !r.id().getPath().equals("space"))));
             return true;
         });
         int n = list.size();

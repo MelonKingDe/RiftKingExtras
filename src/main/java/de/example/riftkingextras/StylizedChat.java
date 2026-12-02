@@ -27,7 +27,7 @@ public final class StylizedChat {
 
     private static final String JOIN = "​";
 
-    private static final Pattern CHANNEL = Pattern.compile("^((?i:Party|Guild|Officer|Co-op|Friend)) > ");
+    private static final Pattern CHANNEL = Pattern.compile("^((?i:Party|Guild|Officer|Co-op|Friend|Discord)) > ");
     private static final Pattern NPC = Pattern.compile("^\\[NPC\\] ");
     private static final String RANK = "(?<rank>\\[(?<r>VIP[^\\]\\sA-Za-z0-9]{0,2}|MVP[^\\]\\sA-Za-z0-9]{0,3}|YOUTUBE|ADMIN|GM|MOD|HELPER|STAFF|OWNER|MOJANG|EVENTS|INNIT|PIG[^\\]\\sA-Za-z0-9]{0,3}|BUILD TEAM|[^\\x00-\\x7F])\\] )?";
     /** Prefixes of SkyBlock and of mods that become a badge. */
@@ -112,6 +112,12 @@ public final class StylizedChat {
                         reps.add(new Rep(ns, ne, nameBadge(plain.substring(ns, ne), palette, nameStyle)));
                         if (m.group("grank") != null && MiscConfig.stylizedChatHideGuildRank)
                             reps.add(new Rep(m.start("grank"), m.end("grank"), Component.empty()));
+                        if (m.group("sym") != null && MiscConfig.stylizedChatHideEmblems && m.start("sym") >= cursor)
+                            reps.add(new Rep(m.start("sym"), m.end("sym"), Component.empty()));
+                        if (m.group("lvl") != null && MiscConfig.stylizedChatAlignLevels && m.end("lvl") >= cursor) {
+                            Component pad = levelPad(m.group("lvl").trim());
+                            if (pad != null) reps.add(new Rep(m.end("lvl"), m.end("lvl"), pad));
+                        }
                     }
                 }
             }
@@ -162,12 +168,29 @@ public final class StylizedChat {
                 .append(Component.literal("]").setStyle(bgStyle));
     }
 
+    /** Space after a SkyBlock level like [5] so the name starts where it does after a three digit level. */
+    private static Component levelPad(String level) {
+        net.minecraft.client.gui.Font font = net.minecraft.client.Minecraft.getInstance().font;
+        int pad = font.width("[999]") - font.width(level);
+        if (pad <= 0) return null;
+        StringBuilder sb = new StringBuilder();
+        for (int bit = 7; bit >= 0; bit--) {
+            while (pad >= (1 << bit)) {
+                sb.append((char) (0xE020 + bit));
+                pad -= 1 << bit;
+            }
+        }
+        return Component.literal(sb.toString()).setStyle(Style.EMPTY.withFont(
+                new FontDescription.Resource(Identifier.fromNamespaceAndPath(RiftKingExtrasClient.MOD_ID, "space"))));
+    }
+
     private static String channelPalette(String chan) {
         return switch (chan.equalsIgnoreCase("co-op") ? "Co-op" : chan.substring(0, 1).toUpperCase(java.util.Locale.ROOT) + chan.substring(1).toLowerCase(java.util.Locale.ROOT)) {
             case "Party" -> "party";
             case "Guild" -> "guild";
             case "Officer" -> "officer";
             case "Co-op" -> "coop";
+            case "Discord" -> "discord";
             default -> "friend";
         };
     }
