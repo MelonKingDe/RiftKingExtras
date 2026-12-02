@@ -104,7 +104,12 @@ final class RaceForecast {
             long left = Math.max(0, MIN_SPAN_MS - have);
             return new Result("Forecast: collecting data (~" + Math.max(1, left / 3_600_000L) + "h)", 0xFF9AA0AA, -1, -1);
         }
-        double me = Math.max(0, perDay(list, true)), them = Math.max(0, perDay(list, false));
+        // your speed is live: your current amount (live from the tracker) counts as the newest point, so the value
+        // moves while you farm; the rival's speed only changes with the Elite data
+        List<Sample> mineList = new ArrayList<>(list);
+        if (now - mineList.get(mineList.size() - 1).t() > 1000) mineList.add(new Sample(now, mine, rivalAmount));
+        else mineList.set(mineList.size() - 1, new Sample(now, mine, rivalAmount));
+        double me = Math.max(0, perDay(mineList, true)), them = Math.max(0, perDay(list, false));
         long gap = rivalAmount - mine;
         if (gap > 0) { // behind
             double closing = me - them;
