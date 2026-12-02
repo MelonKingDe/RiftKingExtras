@@ -461,12 +461,27 @@ public final class ChatUi {
         }
     }
 
+    /** Text size of the tab labels (smaller than the chat, so more tabs fit). */
+    private static final float TAB_SCALE = 0.75f;
+
+    private static void smallText(GuiGraphicsExtractor g, Font font, String text, float x, float y, int color) {
+        g.pose().pushMatrix();
+        g.pose().translate(x, y);
+        g.pose().scale(TAB_SCALE, TAB_SCALE);
+        g.text(font, text, 0, 0, color, false);
+        g.pose().popMatrix();
+    }
+
+    private static int smallWidth(Font font, String text) {
+        return (int) Math.ceil(font.width(text) * TAB_SCALE);
+    }
+
     private static int tab(GuiGraphicsExtractor g, Font font, String name, int unread, boolean active, int x, int y, int mx, int my, Runnable action) {
-        String label = name;
-        int w = font.width(label) + 8;
+        int lw = smallWidth(font, name);
+        int w = lw + 6;
         String badge = unread > 0 ? (unread > 99 ? "99+" : String.valueOf(unread)) : "";
-        int bw = badge.isEmpty() ? 0 : font.width(badge) + 4;
-        w += bw;
+        int bw = badge.isEmpty() ? 0 : smallWidth(font, badge) + 3;
+        if (bw > 0) w += bw + 1;
         boolean hov = mx >= x && mx < x + w && my >= y && my < y + 12;
         boolean rke = ChatSettings.d.main.rkeStyle;
         if (active) {
@@ -475,14 +490,14 @@ public final class ChatUi {
         } else if (hov) {
             g.fill(x, y + 1, x + w, y + 11, rke ? 0x40B060FF : 0x25FFFFFF);
         }
-        g.text(font, label, x + 4, y + 2, active || hov ? 0xFFFFFFFF : rke ? 0xFFC9B4F0 : 0xFFAAAAAA, false);
+        smallText(g, font, name, x + 3, y + 3.5f, active || hov ? 0xFFFFFFFF : rke ? 0xFFC9B4F0 : 0xFFAAAAAA);
         if (!badge.isEmpty()) {
-            int bx = x + 4 + font.width(label) + 2;
-            g.fill(bx, y + 2, bx + bw - 1, y + 10, 0xFFD0453F);
-            g.text(font, badge, bx + 2, y + 2, 0xFFFFFFFF, false);
+            int bx = x + 3 + lw + 1;
+            g.fill(bx, y + 2, bx + bw, y + 10, 0xFFD0453F);
+            smallText(g, font, badge, bx + 2, y + 3.5f, 0xFFFFFFFF);
         }
         hits.add(new Hit(x, y, w, 12, action));
-        return x + w + 2;
+        return x + w + 1;
     }
 
     private static void drawLens(GuiGraphicsExtractor g, int x, int y, int c) {
@@ -889,10 +904,10 @@ public final class ChatUi {
             boolean active = d.activeTab == i - 1;
             int unread = i == 0 ? 0 : d.tabs.get(i - 1).unread;
             String label = unread > 0 ? names[i] + " " + unread : names[i];
-            int w = font.width(label) + 8;
+            int w = smallWidth(font, label) + 6;
             g.fill(x, barY1 + 1, x + w, barY1 + 11, active ? 0x80B060FF : 0x600E0E14);
-            g.text(font, label, x + 4, barY1 + 2, active ? 0xFFFFFFFF : 0xB0C9B4F0, false);
-            x += w + 2;
+            smallText(g, font, label, x + 3, barY1 + 3.5f, active ? 0xFFFFFFFF : 0xB0C9B4F0);
+            x += w + 1;
         }
     }
 
