@@ -433,6 +433,8 @@ public class ClientSettingsScreen extends Screen {
                 null, null).with(
                 intCycle("Style", new int[]{0, 1, 2, 3}, () -> MiscConfig.hudStyle, v -> MiscConfig.hudStyle = v, i -> HudStyle.NAMES[i]),
                 toggle("Also on menus, storage and settings", () -> MiscConfig.hudStyleMenus, v -> MiscConfig.hudStyleMenus = v)));
+        modules.add(new Module("pausequotes", 3, "Pause menu quotes", "A random quote at the bottom of the pause menu: tips for the mod, SkyBlock fun facts and some nonsense. A new one every time you open the menu.",
+                () -> MiscConfig.pauseQuotes, v -> MiscConfig.pauseQuotes = v));
         modules.add(new Module("rifttransition", 3, "Rift transition", "After every warp the screen opens like a rift: a glowing crack tears the purple open until the world is visible again.",
                 () -> MiscConfig.funTransition, v -> MiscConfig.funTransition = v));
         modules.add(new Module("rifttrail", 3, "Rift trail", "Purple rift splinters follow you (and other RKE users). Only on your screen, nobody else sees them.",

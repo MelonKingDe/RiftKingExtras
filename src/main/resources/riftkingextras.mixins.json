@@ -22,7 +22,8 @@
     "FogRendererMixin",
     "EntityRendererNametagMixin",
     "LivingEntityRendererMixin",
-    "LevelLoadingScreenMixin"
+    "LevelLoadingScreenMixin",
+    "ScreenQuoteMixin"
   ],
   "injectors": {
     "defaultRequire": 1

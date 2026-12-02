@@ -33,6 +33,7 @@ public final class MiscConfig {
     public static volatile boolean customTitleScreen = true; // the main menu in the client style
     public static volatile boolean keepServerPacks = true; // no reload of server packs that did not change
     public static volatile boolean solidTooltips = true;   // item tooltips without the see-through background
+    public static volatile boolean pauseQuotes = true;     // random quote in the pause menu
     public static volatile int hudStyle = 0;               // 0 Original, 1 Void, 2 Rift Tear, 3 Aurora
     public static volatile boolean hudStyleMenus = false;  // the style also on menus, storage and settings
     public static volatile boolean wrappedCollect = true;  // collect the data for RKE Wrapped
@@ -75,6 +76,7 @@ public final class MiscConfig {
         int motesBurgers = 0;
         boolean noLoadingScreen = true, wrappedCollect = true, hudStyleMenus = false;
         int hudStyle = 0;
+        boolean pauseQuotes = true;
         boolean funTransition = true, funTrail = false, funTrailOthers = true, funPanic = true, funPanicSound = true, funHeadBob = true;
         int funTrailDensity = 2, funPanicPercent = 10, funBpm = 110;
         boolean riftSky = true, riftSkyHideSun = false, riftSkyFollowDay = true, riftSkyFog = true;
@@ -99,7 +101,7 @@ public final class MiscConfig {
                     nametagIcon = d.nametagIcon; motesTooltip = d.motesTooltip; updateCheck = d.updateCheck; updateInstall = d.updateInstall;
                     motesBurgers = Math.max(0, Math.min(5, d.motesBurgers));
                     noLoadingScreen = d.noLoadingScreen; wrappedCollect = d.wrappedCollect;
-                    hudStyle = Math.max(0, Math.min(HudStyle.NAMES.length - 1, d.hudStyle)); hudStyleMenus = d.hudStyleMenus;
+                    hudStyle = Math.max(0, Math.min(HudStyle.NAMES.length - 1, d.hudStyle)); hudStyleMenus = d.hudStyleMenus; pauseQuotes = d.pauseQuotes;
                     funTransition = d.funTransition; funTrail = d.funTrail; funTrailOthers = d.funTrailOthers;
                     funPanic = d.funPanic; funPanicSound = d.funPanicSound; funHeadBob = d.funHeadBob;
                     funTrailDensity = Math.max(1, Math.min(3, d.funTrailDensity));
@@ -134,7 +136,7 @@ public final class MiscConfig {
             d.nametagIcon = nametagIcon; d.motesTooltip = motesTooltip; d.motesBurgers = motesBurgers;
             d.updateCheck = updateCheck; d.updateInstall = updateInstall;
             d.noLoadingScreen = noLoadingScreen; d.wrappedCollect = wrappedCollect;
-            d.hudStyle = hudStyle; d.hudStyleMenus = hudStyleMenus;
+            d.hudStyle = hudStyle; d.hudStyleMenus = hudStyleMenus; d.pauseQuotes = pauseQuotes;
             d.funTransition = funTransition; d.funTrail = funTrail; d.funTrailOthers = funTrailOthers; d.funTrailDensity = funTrailDensity;
             d.funPanic = funPanic; d.funPanicSound = funPanicSound; d.funPanicPercent = funPanicPercent;
             d.funHeadBob = funHeadBob; d.funBpm = funBpm;
