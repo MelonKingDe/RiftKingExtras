@@ -220,7 +220,16 @@ public class RkeTitleScreen extends Screen {
 
     @Override
     public void extractBackground(GuiGraphicsExtractor g, int mouseX, int mouseY, float delta) {
-        super.extractBackground(g, mouseX, mouseY, delta); // the panorama
+        boolean wallpaper = MiscConfig.riftWallpaper;
+        if (wallpaper) {
+            try {
+                RiftWallpaper.draw(g, this.width, this.height);
+            } catch (RuntimeException e) {
+                super.extractBackground(g, mouseX, mouseY, delta);
+            }
+        } else {
+            super.extractBackground(g, mouseX, mouseY, delta); // the panorama
+        }
         long now = System.nanoTime();
         float dt = lastFrame == 0 ? 0 : Math.min(0.1f, (now - lastFrame) / 1_000_000_000f);
         lastFrame = now;
@@ -232,8 +241,16 @@ public class RkeTitleScreen extends Screen {
         for (int x = 0; x < w; x += 2) {
             float t = (float) x / Math.max(1, w);
             t = t * t * (3f - 2f * t); // ease, so the change is soft over the whole width
-            int alpha = (int) ((0xEE - t * (0xEE - 0xA8)) * fade);
-            TrackerHud.rect(g, x, 0, Math.min(w, x + 2), h, Math.max(0x40, alpha) << 24 | 0x08080D);
+            int alpha;
+            if (wallpaper) {
+                // the live wallpaper stays bright: only the menu side gets dark
+                float k = Math.min(1f, (float) x / Math.max(1, w * 0.42f));
+                alpha = (int) (0xF0 * (1f - k * k * (3f - 2f * k)) * fade);
+                if (alpha <= 0) continue;
+            } else {
+                alpha = Math.max(0x40, (int) ((0xEE - t * (0xEE - 0xA8)) * fade));
+            }
+            TrackerHud.rect(g, x, 0, Math.min(w, x + 2), h, alpha << 24 | 0x08080D);
         }
 
         // drifting particles

@@ -452,6 +452,10 @@ public class ClientSettingsScreen extends Screen {
                 () -> MiscConfig.rkeDisconnect, v -> MiscConfig.rkeDisconnect = v));
         modules.add(new Module("settingsintro", 3, "Settings animation", "When the settings open, the crystal pops up in the middle and flies to its place while the menu builds up. A click skips it.",
                 () -> MiscConfig.settingsIntro, v -> MiscConfig.settingsIntro = v));
+        modules.add(new Module("riftwallpaper", 3, "Rift wallpaper", "A live wallpaper in the main menu in the style of the Rift: a swirling vortex with an eye, blocks being pulled in, upside-down islands, a wizard tower, lightning and glitches. Off = the normal panorama.",
+                () -> MiscConfig.riftWallpaper, v -> MiscConfig.riftWallpaper = v).with(
+                toggle("Lightning", () -> MiscConfig.wallpaperLightning, v -> MiscConfig.wallpaperLightning = v),
+                toggle("Glitches", () -> MiscConfig.wallpaperGlitch, v -> MiscConfig.wallpaperGlitch = v)));
         modules.add(new Module("fourthwall", 3, "Fourth wall", "Now and then (at most every 25 minutes) the mod talks to you in the chat: about how long you've been playing, the time, your deaths, or just about being a mod.",
                 () -> MiscConfig.fourthWall, v -> MiscConfig.fourthWall = v));
         modules.add(new Module("riftphone", 3, "Rift phone", "Very rarely the Rift calls you. Press Y to answer and a voice from the other side talks to you in subtitles, N to decline. Try it with /rke call.",
