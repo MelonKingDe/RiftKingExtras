@@ -38,6 +38,10 @@ public final class MiscConfig {
     public static volatile boolean outlineGlow = true;
     public static volatile int outlineThickness = 2;       // 1..5
     public static volatile boolean riftWater = true;       // purple water in the Rift
+    public static volatile boolean riftLight = true;       // purple block light in the Rift
+    public static volatile boolean shootingStars = true;   // shooting stars in the rift sky
+    public static volatile boolean waterSparkle = true;    // glints on the water surface
+    public static volatile boolean waterSparkleEverywhere = false;
     public static volatile boolean rkeLoading = true;      // loading screen in the RKE style
     public static volatile boolean rkeDisconnect = true;   // disconnect screen in the RKE style
     public static volatile boolean settingsIntro = true;   // opening animation of the settings
@@ -86,6 +90,7 @@ public final class MiscConfig {
         int hudStyle = 0;
         boolean pauseQuotes = true, settingsIntro = true, rkeLoading = true, rkeDisconnect = true;
         boolean outlineEnabled = true, outlinePulse = true, outlineGlow = true, riftWater = true;
+        boolean riftLight = true, shootingStars = true, waterSparkle = true, waterSparkleEverywhere = false;
         int outlineThickness = 2;
         boolean funTransition = true, funTrail = false, funTrailOthers = true, funPanic = true, funPanicSound = true, funHeadBob = true;
         int funTrailDensity = 2, funPanicPercent = 10, funBpm = 110;
@@ -114,6 +119,7 @@ public final class MiscConfig {
                     hudStyle = Math.max(0, Math.min(HudStyle.NAMES.length - 1, d.hudStyle)); hudStyleMenus = d.hudStyleMenus; pauseQuotes = d.pauseQuotes; settingsIntro = d.settingsIntro; rkeLoading = d.rkeLoading; rkeDisconnect = d.rkeDisconnect;
                     outlineEnabled = d.outlineEnabled; outlinePulse = d.outlinePulse; outlineGlow = d.outlineGlow; riftWater = d.riftWater;
                     outlineThickness = Math.max(1, Math.min(5, d.outlineThickness));
+                    riftLight = d.riftLight; shootingStars = d.shootingStars; waterSparkle = d.waterSparkle; waterSparkleEverywhere = d.waterSparkleEverywhere;
                     funTransition = d.funTransition; funTrail = d.funTrail; funTrailOthers = d.funTrailOthers;
                     funPanic = d.funPanic; funPanicSound = d.funPanicSound; funHeadBob = d.funHeadBob;
                     funTrailDensity = Math.max(1, Math.min(3, d.funTrailDensity));
@@ -150,6 +156,7 @@ public final class MiscConfig {
             d.noLoadingScreen = noLoadingScreen; d.wrappedCollect = wrappedCollect;
             d.hudStyle = hudStyle; d.hudStyleMenus = hudStyleMenus; d.pauseQuotes = pauseQuotes; d.settingsIntro = settingsIntro; d.rkeLoading = rkeLoading; d.rkeDisconnect = rkeDisconnect;
             d.outlineEnabled = outlineEnabled; d.outlinePulse = outlinePulse; d.outlineGlow = outlineGlow; d.riftWater = riftWater; d.outlineThickness = outlineThickness;
+            d.riftLight = riftLight; d.shootingStars = shootingStars; d.waterSparkle = waterSparkle; d.waterSparkleEverywhere = waterSparkleEverywhere;
             d.funTransition = funTransition; d.funTrail = funTrail; d.funTrailOthers = funTrailOthers; d.funTrailDensity = funTrailDensity;
             d.funPanic = funPanic; d.funPanicSound = funPanicSound; d.funPanicPercent = funPanicPercent;
             d.funHeadBob = funHeadBob; d.funBpm = funBpm;

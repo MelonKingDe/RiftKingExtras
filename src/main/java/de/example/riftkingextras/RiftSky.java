@@ -36,6 +36,7 @@ public final class RiftSky {
     private static final Identifier SWIRL = tex("rift_swirl");
     private static final Identifier CRACKS = tex("rift_cracks");
     private static final Identifier STARS = tex("rift_stars");
+    private static final Identifier SHOOTING = tex("rift_shooting_star");
 
     private static final int SEG_LON = 64, SEG_LAT = 32;
     private static final float RADIUS = 100f;
@@ -116,10 +117,45 @@ public final class RiftSky {
             float sb = Math.min(1.5f, (0.75f + 0.25f * (1f - day)) * MiscConfig.riftSkyBrightness / 100f);
             draw(target, STARS, rot(spin, 0f, 0f), sb, sb, sb, s1);
             draw(target, STARS, rot(spin + 97f, 180f, 0f), sb, sb, sb, s2 * 0.8f);
+
+            // now and then a shooting star
+            if (MiscConfig.shootingStars) shootingStar(target, sb);
         } catch (Throwable e) {
             broken = true;
             System.err.println("[RKE] rift sky disabled: " + e);
         }
+    }
+
+    // ------------------------------------------------------------------ shooting stars
+
+    private static final java.util.Random RANDOM = new java.util.Random();
+    private static long nextStar = System.currentTimeMillis() + 8_000;
+    private static long starStart = 0;
+    private static float starYaw, starTiltX, starTiltZ;
+    private static final long STAR_MS = 900;
+
+    /**
+     * The texture holds one streak lying along a circle of latitude; turning the sphere around its axis moves the
+     * streak along itself (head first), the random tilts give every star its own direction.
+     */
+    private static void shootingStar(RenderTarget target, float bright) {
+        long now = System.currentTimeMillis();
+        if (starStart == 0 && now >= nextStar) {
+            starStart = now;
+            starYaw = RANDOM.nextFloat() * 360f;
+            starTiltX = (RANDOM.nextFloat() - 0.5f) * 70f;
+            starTiltZ = (RANDOM.nextFloat() - 0.5f) * 50f;
+        }
+        if (starStart == 0) return;
+        float k = (now - starStart) / (float) STAR_MS;
+        if (k >= 1f) {
+            starStart = 0;
+            nextStar = now + 20_000 + RANDOM.nextInt(40_000);
+            return;
+        }
+        float alpha = Math.min(1f, k / 0.12f) * Math.min(1f, (1f - k) / 0.35f);
+        float b = Math.min(1.6f, bright * 1.2f);
+        draw(target, SHOOTING, rot(starYaw + k * 28f, starTiltX, starTiltZ), b, b, b, alpha);
     }
 
     private static Matrix4f rot(float yawDeg, float tiltXDeg, float tiltZDeg) {

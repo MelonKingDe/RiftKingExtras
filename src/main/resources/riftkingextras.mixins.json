@@ -26,7 +26,8 @@
     "ScreenQuoteMixin",
     "LoadingOverlayMixin",
     "BlockOutlineMixin",
-    "BiomeColorsMixin"
+    "BiomeColorsMixin",
+    "LightmapMixin"
   ],
   "injectors": {
     "defaultRequire": 1

@@ -36,6 +36,49 @@ public final class RiftVisuals {
         return a << 24 | 0xB060FF;
     }
 
+    // ------------------------------------------------------------------ rift light
+
+    private static final org.joml.Vector3f RIFT_TINT = new org.joml.Vector3f(0.86f, 0.52f, 1.0f);
+    private static boolean lightApplied = false;
+
+    /** Before the lightmap is built: torches and lamps light in purple while you are in the Rift. */
+    public static void lightmap(net.minecraft.client.renderer.state.LightmapRenderState state) {
+        boolean on = MiscConfig.riftLight && SkyBlockState.inRift;
+        if (on) state.blockLightTint = RIFT_TINT;
+        if (on != lightApplied) {
+            lightApplied = on;
+            state.needsUpdate = true;
+        }
+    }
+
+    // ------------------------------------------------------------------ water sparkles
+
+    private static final java.util.Random RANDOM = new java.util.Random();
+
+    /** Little glints on the water surface around you, as if the sky shone in it. */
+    private static void sparkle(Minecraft mc) {
+        if (!MiscConfig.waterSparkle || mc.level == null || mc.player == null) return;
+        if (!SkyBlockState.inRift && !MiscConfig.waterSparkleEverywhere) return;
+        net.minecraft.core.BlockPos.MutableBlockPos pos = new net.minecraft.core.BlockPos.MutableBlockPos();
+        int px = mc.player.getBlockX(), py = mc.player.getBlockY(), pz = mc.player.getBlockZ();
+        for (int i = 0; i < 10; i++) {
+            int x = px + RANDOM.nextInt(29) - 14, z = pz + RANDOM.nextInt(29) - 14;
+            for (int y = py + 4; y >= py - 10; y--) {
+                pos.set(x, y, z);
+                net.minecraft.world.level.material.FluidState fluid = mc.level.getFluidState(pos);
+                if (fluid.isEmpty()) continue;
+                if (!fluid.is(net.minecraft.tags.FluidTags.WATER)) break;
+                pos.set(x, y + 1, z);
+                if (!mc.level.getFluidState(pos).isEmpty() || !mc.level.getBlockState(pos).isAir()) break;
+                pos.set(x, y, z);
+                float h = fluid.getHeight(mc.level, pos);
+                mc.level.addParticle(net.minecraft.core.particles.ParticleTypes.ELECTRIC_SPARK,
+                        x + RANDOM.nextDouble(), y + h + 0.02, z + RANDOM.nextDouble(), 0, 0, 0);
+                break;
+            }
+        }
+    }
+
     // ------------------------------------------------------------------ purple water
 
     private static boolean lastRiftWater = false;
@@ -52,6 +95,10 @@ public final class RiftVisuals {
 
     /** Water colors are baked into the chunks: rebuild them when the purple water turns on or off. */
     static void tick(Minecraft mc) {
+        try {
+            sparkle(mc);
+        } catch (RuntimeException ignored) {
+        }
         boolean now = MiscConfig.riftWater && SkyBlockState.inRift;
         if (now != lastRiftWater) {
             lastRiftWater = now;

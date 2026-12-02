@@ -441,6 +441,11 @@ public class ClientSettingsScreen extends Screen {
                 toggle("Glow", () -> MiscConfig.outlineGlow, v -> MiscConfig.outlineGlow = v)));
         modules.add(new Module("riftwater", 3, "Purple water in the Rift", "Water in the Rift turns purple, to fit the rift sky.",
                 () -> MiscConfig.riftWater, v -> MiscConfig.riftWater = v));
+        modules.add(new Module("riftlight", 3, "Rift light", "In the Rift, torches, lamps and other light sources shine in purple instead of warm yellow. The brightness stays the same.",
+                () -> MiscConfig.riftLight, v -> MiscConfig.riftLight = v));
+        modules.add(new Module("watersparkle", 3, "Water reflections", "Little glints twinkle on the water surface around you, as if the sky shone in it.",
+                () -> MiscConfig.waterSparkle, v -> MiscConfig.waterSparkle = v).with(
+                toggle("Everywhere (not only in the Rift)", () -> MiscConfig.waterSparkleEverywhere, v -> MiscConfig.waterSparkleEverywhere = v)));
         modules.add(new Module("rkeloading", 3, "Loading screen", "The loading screen at game start (and when resources reload) in the RKE style: crystal, pixel letters and a purple progress bar.",
                 () -> MiscConfig.rkeLoading, v -> MiscConfig.rkeLoading = v));
         modules.add(new Module("rkedisconnect", 3, "Disconnect screen", "When you get disconnected: an RKE screen with the reason, the auto reconnect countdown and buttons for Rejoin, Cancel, Server list and Main menu.",
@@ -471,7 +476,8 @@ public class ClientSettingsScreen extends Screen {
                 new SliderOpt("Rift glow", 0, 200, () -> MiscConfig.riftSkyCracks, v -> MiscConfig.riftSkyCracks = v, " %"),
                 toggle("Darker at night", () -> MiscConfig.riftSkyFollowDay, v -> MiscConfig.riftSkyFollowDay = v),
                 toggle("Purple fog (distance fog in the sky colors)", () -> MiscConfig.riftSkyFog, v -> MiscConfig.riftSkyFog = v),
-                toggle("Hide sun, moon and vanilla stars", () -> MiscConfig.riftSkyHideSun, v -> MiscConfig.riftSkyHideSun = v)));
+                toggle("Hide sun, moon and vanilla stars", () -> MiscConfig.riftSkyHideSun, v -> MiscConfig.riftSkyHideSun = v),
+                toggle("Shooting stars", () -> MiscConfig.shootingStars, v -> MiscConfig.shootingStars = v)));
         modules.add(new Module("viewmodel", 3, "Viewmodel", "Position, size, rotation and swing speed of the item in your hand.",
                 () -> ViewmodelConfig.enabled, v -> ViewmodelConfig.enabled = v).with(
                 toggle("No Haste (swing speed ignores Haste and Mining Fatigue)", () -> ViewmodelConfig.noHaste, v -> ViewmodelConfig.noHaste = v),
