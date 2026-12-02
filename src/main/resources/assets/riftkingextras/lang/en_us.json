@@ -7,5 +7,7 @@
   "key.riftkingextras.music_play_pause": "Music: play / pause",
   "key.riftkingextras.music_volume_up": "Music: volume up",
   "key.riftkingextras.music_volume_down": "Music: volume down",
-  "key.riftkingextras.browser": "Open the browser"
+  "key.riftkingextras.browser": "Open the browser",
+  "key.category.riftkingextras.chat": "RiftKingExtras Chat",
+  "key.riftkingextras.chat_peek": "Peek chat (hold)"
 }

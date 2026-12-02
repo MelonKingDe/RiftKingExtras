@@ -32,8 +32,8 @@ public class ClientSettingsScreen extends Screen {
     private static final int OFF_TRACK = 0xFF3A3A44;
     private static final int BTN = 0xFF2A2533, BTN_HOVER = 0xFF3A3150, BTN_BORDER = 0xFF5B4B7A;
     private static final int SIDEBAR_W = 128;
-    private static final String[] CATEGORIES = {"HUDs", "Inventory", "Tools", "Visuals", "Fixes"};
-    private static final String[] CATEGORY_ICONS = {"COL", "STO", "CFT", "SKL", "QST"};
+    private static final String[] CATEGORIES = {"HUDs", "Inventory", "Tools", "Visuals", "Chat", "Fixes"};
+    private static final String[] CATEGORY_ICONS = {"COL", "STO", "CFT", "SKL", "CHT", "QST"};
 
     private static int lastCategory = 0;
     private static String lastSearch = "";
@@ -204,6 +204,7 @@ public class ClientSettingsScreen extends Screen {
         MiscConfig.save();
         F3Config.save();
         InvButtonsConfig.save();
+        de.example.riftkingextras.chat.ChatSettings.save();
     }
 
     private static int indexOf(int[] values, int value) {
@@ -355,7 +356,44 @@ public class ClientSettingsScreen extends Screen {
                 () -> MiscConfig.updateCheck, v -> MiscConfig.updateCheck = v).with(
                 toggle("Install updates automatically", () -> MiscConfig.updateInstall, v -> MiscConfig.updateInstall = v),
                 new ActionOpt("Check now (and install)", "Check", () -> AutoUpdater.check(true))));
-        modules.add(new Module("stylizedchat", 3, "Stylized chat", "Party, Guild, Officer, Co-op, Friend and NPC prefixes become small colored badges, and player names become a badge in the color of their rank: no rank gray, VIP/VIP+ green, MVP/MVP+ blue, MVP++ gold, YouTube and staff red.",
+        modules.add(new Module("chat_split", 4, "Split Chat", "Extra chat windows and tabs for different messages. Tabs sit above the chat (All, Party, Guild ...), each with its own rules. A tab can also get its own window. Click + in the tab bar or the button below to edit them.",
+                () -> de.example.riftkingextras.chat.ChatSettings.d.splitChat, v -> { de.example.riftkingextras.chat.ChatSettings.d.splitChat = v; de.example.riftkingextras.chat.ChatSettings.save(); de.example.riftkingextras.chat.ChatCore.refresh(); }).with(
+                openScreen("Tabs, their rules and windows", "Edit tabs...", p -> new de.example.riftkingextras.chat.ChatTabsScreen(p, false))));
+        modules.add(new Module("chat_heads", 4, "Chat Heads", "Player heads next to their messages.",
+                () -> de.example.riftkingextras.chat.ChatSettings.d.chatHeads, v -> { de.example.riftkingextras.chat.ChatSettings.d.chatHeads = v; de.example.riftkingextras.chat.ChatSettings.save(); }));
+        modules.add(new Module("chat_smooth", 4, "Smooth Chat", "New messages slide in.",
+                () -> de.example.riftkingextras.chat.ChatSettings.d.smoothChat, v -> { de.example.riftkingextras.chat.ChatSettings.d.smoothChat = v; de.example.riftkingextras.chat.ChatSettings.save(); }));
+        modules.add(new Module("chat_look", 4, "Window look", "Background, rounded corners, tabs and text of the chat window. Move the window by dragging the tab bar, resize it with the corner at the top right (in the open chat).", null, null).with(
+                new SliderOpt("Background", 0, 100, () -> de.example.riftkingextras.chat.ChatSettings.d.background, v -> { de.example.riftkingextras.chat.ChatSettings.d.background = v; de.example.riftkingextras.chat.ChatSettings.save(); }, " %"),
+                new SliderOpt("Rounded corners", 0, 4, () -> de.example.riftkingextras.chat.ChatSettings.d.roundedCorners, v -> { de.example.riftkingextras.chat.ChatSettings.d.roundedCorners = v; de.example.riftkingextras.chat.ChatSettings.save(); }, " px"),
+                toggle("Show window (background)", () -> de.example.riftkingextras.chat.ChatSettings.d.showWindow, v -> { de.example.riftkingextras.chat.ChatSettings.d.showWindow = v; de.example.riftkingextras.chat.ChatSettings.save(); }),
+                toggle("Show tabs while the chat is closed", () -> de.example.riftkingextras.chat.ChatSettings.d.showTabs, v -> { de.example.riftkingextras.chat.ChatSettings.d.showTabs = v; de.example.riftkingextras.chat.ChatSettings.save(); }),
+                toggle("Lock window (no moving or resizing)", () -> de.example.riftkingextras.chat.ChatSettings.d.lockWindow, v -> { de.example.riftkingextras.chat.ChatSettings.d.lockWindow = v; de.example.riftkingextras.chat.ChatSettings.save(); }),
+                toggle("Align text right", () -> de.example.riftkingextras.chat.ChatSettings.d.alignRight, v -> { de.example.riftkingextras.chat.ChatSettings.d.alignRight = v; de.example.riftkingextras.chat.ChatSettings.save(); }),
+                toggle("Use font shadow", () -> de.example.riftkingextras.chat.ChatSettings.d.fontShadow, v -> { de.example.riftkingextras.chat.ChatSettings.d.fontShadow = v; de.example.riftkingextras.chat.ChatSettings.save(); }),
+                new ActionOpt("Window position", "Reset", () -> { de.example.riftkingextras.chat.ChatSettings.d.offsetX = 0; de.example.riftkingextras.chat.ChatSettings.d.offsetY = 0; de.example.riftkingextras.chat.ChatSettings.save(); })));
+        modules.add(new Module("chat_highlights", 4, "Highlights", "Color, sound or hide messages that match your rules. By default your name is highlighted with a sound.",
+                () -> de.example.riftkingextras.chat.ChatSettings.d.highlights, v -> { de.example.riftkingextras.chat.ChatSettings.d.highlights = v; de.example.riftkingextras.chat.ChatSettings.save(); de.example.riftkingextras.chat.ChatCore.clearHighlightCache(); }).with(
+                openScreen("Highlight rules", "Edit rules...", p -> new de.example.riftkingextras.chat.ChatTabsScreen(p, true))));
+        modules.add(new Module("chat_stack", 4, "Stack Duplicates", "Repeated messages show up once with a counter (x2, x3 ...).",
+                () -> de.example.riftkingextras.chat.ChatSettings.d.stackDuplicates, v -> { de.example.riftkingextras.chat.ChatSettings.d.stackDuplicates = v; de.example.riftkingextras.chat.ChatSettings.save(); }));
+        modules.add(new Module("chat_history", 4, "Longer History", "Keep more messages to scroll back to (vanilla: 100).",
+                () -> de.example.riftkingextras.chat.ChatSettings.d.longerHistory, v -> { de.example.riftkingextras.chat.ChatSettings.d.longerHistory = v; de.example.riftkingextras.chat.ChatSettings.save(); }).with(
+                intCycle("Messages kept", new int[]{250, 500, 1000, 2500, 5000, 10000}, () -> de.example.riftkingextras.chat.ChatSettings.d.historySize, v -> { de.example.riftkingextras.chat.ChatSettings.d.historySize = v; de.example.riftkingextras.chat.ChatSettings.save(); }, v -> String.valueOf(v))));
+        modules.add(new Module("chat_keep", 4, "Keep When Leaving", "Your chat stays when you leave a world or server.",
+                () -> de.example.riftkingextras.chat.ChatSettings.d.keepWhenLeaving, v -> { de.example.riftkingextras.chat.ChatSettings.d.keepWhenLeaving = v; de.example.riftkingextras.chat.ChatSettings.save(); }));
+        modules.add(new Module("chat_search", 4, "Search", "Find any message in your chat: the magnifier in the tab bar or Ctrl+F in the open chat.",
+                () -> de.example.riftkingextras.chat.ChatSettings.d.search, v -> { de.example.riftkingextras.chat.ChatSettings.d.search = v; de.example.riftkingextras.chat.ChatSettings.save(); de.example.riftkingextras.chat.ChatCore.refresh(); }));
+        modules.add(new Module("chat_copy", 4, "Click To Copy", "Hold a key and click a message to copy it.",
+                () -> de.example.riftkingextras.chat.ChatSettings.d.clickToCopy, v -> { de.example.riftkingextras.chat.ChatSettings.d.clickToCopy = v; de.example.riftkingextras.chat.ChatSettings.save(); }).with(
+                intCycle("Key", new int[]{0, 1}, () -> de.example.riftkingextras.chat.ChatSettings.d.copyModifier, v -> { de.example.riftkingextras.chat.ChatSettings.d.copyModifier = v; de.example.riftkingextras.chat.ChatSettings.save(); }, v -> v == 1 ? "Alt" : "Ctrl")));
+        modules.add(new Module("chat_select", 4, "Text Selection", "Drag over messages to select and copy text (copied when you let go, or with Ctrl+C).",
+                () -> de.example.riftkingextras.chat.ChatSettings.d.textSelection, v -> { de.example.riftkingextras.chat.ChatSettings.d.textSelection = v; de.example.riftkingextras.chat.ChatSettings.save(); }));
+        modules.add(new Module("chat_menu", 4, "Message Menu", "Hover a message and click the dots (or right-click it) for quick actions: copy, message, highlight or hide the player, delete.",
+                () -> de.example.riftkingextras.chat.ChatSettings.d.messageMenu, v -> { de.example.riftkingextras.chat.ChatSettings.d.messageMenu = v; de.example.riftkingextras.chat.ChatSettings.save(); }));
+        modules.add(new Module("chat_peek", 4, "Peek Chat", "Hold a key to see the full chat while playing. Key: Z (change it in Controls, RiftKingExtras Chat).",
+                () -> de.example.riftkingextras.chat.ChatSettings.d.peekChat, v -> { de.example.riftkingextras.chat.ChatSettings.d.peekChat = v; de.example.riftkingextras.chat.ChatSettings.save(); }));
+        modules.add(new Module("stylizedchat", 4, "Stylized chat", "Party, Guild, Officer, Co-op, Friend and NPC prefixes become small colored badges, and player names become a badge in the color of their rank: no rank gray, VIP/VIP+ green, MVP/MVP+ blue, MVP++ gold, YouTube and staff red.",
                 () -> MiscConfig.stylizedChat, v -> { MiscConfig.stylizedChat = v; MiscConfig.save(); }).with(
                 toggle("Chat prefixes (Party, Guild, Co-op, NPC ...)", () -> MiscConfig.stylizedChatPrefixes, v -> { MiscConfig.stylizedChatPrefixes = v; MiscConfig.save(); }),
                 toggle("Player names in rank color", () -> MiscConfig.stylizedChatNames, v -> { MiscConfig.stylizedChatNames = v; MiscConfig.save(); }),
@@ -404,38 +442,38 @@ public class ClientSettingsScreen extends Screen {
                 new ActionOpt("Clear the session gain and all timers", "Reset session", CollectionTracker::resetSession)));
 
         // ---- Fixes ----
-        modules.add(new Module("cursor", 4, "Keep cursor position", "Keep the mouse where it was when Minecraft briefly closes and reopens an inventory.",
+        modules.add(new Module("cursor", 5, "Keep cursor position", "Keep the mouse where it was when Minecraft briefly closes and reopens an inventory.",
                 () -> MiscConfig.keepCursor, v -> MiscConfig.keepCursor = v).with(
                 new SliderOpt("Duration", 1, 5, () -> MiscConfig.cursorSeconds, v -> MiscConfig.cursorSeconds = v, " s")));
-        modules.add(new Module("vanillaui", 4, "Vanilla interface", "Hide the recipe book, Shortbow cooldowns and status effects.", null, null).with(
+        modules.add(new Module("vanillaui", 5, "Vanilla interface", "Hide the recipe book, Shortbow cooldowns and status effects.", null, null).with(
                 toggle("Hide the recipe book (inventory, on SkyBlock)", () -> MiscConfig.hideRecipeBook, v -> MiscConfig.hideRecipeBook = v),
                 toggle("Hide Shortbow cooldowns", () -> MiscConfig.hideShortbowCooldown, v -> MiscConfig.hideShortbowCooldown = v),
                 toggle("Hide status effects (top right)", () -> MiscConfig.hideStatusEffects, v -> MiscConfig.hideStatusEffects = v)));
-        modules.add(new Module("menubuttons", 4, "Menu buttons", "Hide buttons of the title screen and the pause menu, and add Join Hypixel.",
+        modules.add(new Module("menubuttons", 5, "Menu buttons", "Hide buttons of the title screen and the pause menu, and add Join Hypixel.",
                 () -> MiscConfig.hideButtons, v -> MiscConfig.hideButtons = v).with(
                 openScreen("Which buttons are hidden", "Buttons...", HiddenButtonsPage::new),
                 toggle("\"Join Hypixel\" button on the title screen", () -> MiscConfig.joinHypixelButton, v -> MiscConfig.joinHypixelButton = v)));
-        modules.add(new Module("entities", 4, "Entity fixes", "Hide dead entities, glitch mobs and bugged nameplates on SkyBlock.", null, null).with(
+        modules.add(new Module("entities", 5, "Entity fixes", "Hide dead entities, glitch mobs and bugged nameplates on SkyBlock.", null, null).with(
                 toggle("Hide dead entities (death animation)", () -> MiscConfig.hideDeadEntities, v -> MiscConfig.hideDeadEntities = v),
                 toggle("Hide glitch mobs (mob player models without nameplate)", () -> MiscConfig.hideGlitchMobs, v -> MiscConfig.hideGlitchMobs = v),
                 toggle("Hide bugged nameplates (no mob under them)", () -> MiscConfig.hideBuggedNameplates, v -> MiscConfig.hideBuggedNameplates = v)));
-        modules.add(new Module("crops", 4, "No crop rotation", "Draw crops without the random offset and rotation based on their position.",
+        modules.add(new Module("crops", 5, "No crop rotation", "Draw crops without the random offset and rotation based on their position.",
                 () -> MiscConfig.noCropRotation, v -> MiscConfig.noCropRotation = v).with(
                 intCycle("Location", new int[]{0, 1}, () -> MiscConfig.cropLocation, v -> MiscConfig.cropLocation = v,
                         v -> v == 0 ? "Only in the Garden" : "Everywhere")));
-        modules.add(new Module("deathsound", 4, "Death sound", "Play a sound when you die on SkyBlock.",
+        modules.add(new Module("deathsound", 5, "Death sound", "Play a sound when you die on SkyBlock.",
                 () -> MiscConfig.deathSound, v -> MiscConfig.deathSound = v).with(
                 intCycle("Sound", new int[]{0, 1, 2, 3}, () -> MiscConfig.deathSoundType, v -> MiscConfig.deathSoundType = v,
                         v -> new String[]{"Anvil", "Wither", "Ghast", "Blaze"}[v]),
                 new SliderOpt("Volume", 0, 100, () -> MiscConfig.deathVolume, v -> MiscConfig.deathVolume = v, ""),
                 new ActionOpt("Hear it", "Test", () -> MiscFeatures.playDeathSound(this.minecraft))));
-        modules.add(new Module("serverpacks", 4, "Keep server resource packs", "No loading screen when a server sends a pack you already have loaded; the SkyBlock pack stays loaded between servers.",
+        modules.add(new Module("serverpacks", 5, "Keep server resource packs", "No loading screen when a server sends a pack you already have loaded; the SkyBlock pack stays loaded between servers.",
                 () -> MiscConfig.keepServerPacks, v -> MiscConfig.keepServerPacks = v));
-        modules.add(new Module("noloading", 4, "No loading screen", "No \"Loading terrain\" screen when you join a server or warp: you see the world right away while it loads (singleplayer keeps the normal screen).",
+        modules.add(new Module("noloading", 5, "No loading screen", "No \"Loading terrain\" screen when you join a server or warp: you see the world right away while it loads (singleplayer keeps the normal screen).",
                 () -> MiscConfig.noLoadingScreen, v -> MiscConfig.noLoadingScreen = v));
-        modules.add(new Module("solidtooltips", 4, "Solid tooltips", "Item tooltips get a fully opaque background instead of the slightly see-through one.",
+        modules.add(new Module("solidtooltips", 5, "Solid tooltips", "Item tooltips get a fully opaque background instead of the slightly see-through one.",
                 () -> MiscConfig.solidTooltips, v -> MiscConfig.solidTooltips = v));
-        modules.add(new Module("crosshair", 4, "Centered crosshair", "Fix the vanilla crosshair being slightly off-center.",
+        modules.add(new Module("crosshair", 5, "Centered crosshair", "Fix the vanilla crosshair being slightly off-center.",
                 () -> MiscConfig.centeredCrosshair, v -> MiscConfig.centeredCrosshair = v));
 
         // ---- Visuals ----

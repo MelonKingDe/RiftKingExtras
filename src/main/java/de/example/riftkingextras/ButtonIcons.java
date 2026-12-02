@@ -9,6 +9,18 @@ final class ButtonIcons {
     static final int SIZE = 10;
 
     private static final Map<String, String[]> ICONS = Map.of(
+            // chat: a speech bubble
+            "CHT", new String[]{
+                    "..........",
+                    ".########.",
+                    "##########",
+                    "##.#..#.##",
+                    "##########",
+                    "##########",
+                    ".########.",
+                    "..##......",
+                    ".##.......",
+                    ".........."},
             // collection: a picture on the wall
             "COL", new String[]{
                     "##########",

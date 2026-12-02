@@ -385,3 +385,9 @@ Frame blending is based on [Blend Frames](https://github.com/BRUNOXUU/blend-fram
 `LICENSE-BlendFrames`), moved into the package `de.example.riftkingextras.blendframes`.
 Stylized chat prefixes follow the idea of [SkyOcean](https://github.com/meowdding/SkyOcean); the code and the badge
 font are written for RiftKingExtras, no SkyOcean assets are used.
+
+### Chat
+Split chat (tabs with rules and own windows), chat heads, smooth chat, highlights, stacked duplicates, longer history,
+keep chat when leaving, search, click to copy, text selection, message menu, peek chat and a window look editor.
+Settings: RKE settings, category Chat. In the open chat: tab bar on top (+ edits tabs), Ctrl+F searches, drag to
+select text, Ctrl/Alt+click copies, right-click or the dots open the message menu, Z (hold) peeks.

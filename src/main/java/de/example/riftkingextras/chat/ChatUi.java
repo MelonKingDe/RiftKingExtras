@@ -1,0 +1,820 @@
+package de.example.riftkingextras.chat;
+
+import com.mojang.blaze3d.platform.InputConstants;
+import de.example.riftkingextras.RkeStyle;
+import de.example.riftkingextras.mixin.ChatComponentAccessor;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.function.Consumer;
+import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
+import net.minecraft.client.KeyMapping;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.Options;
+import net.minecraft.client.gui.Font;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.components.ChatComponent;
+import net.minecraft.client.gui.components.EditBox;
+import net.minecraft.client.gui.screens.ChatScreen;
+import net.minecraft.client.multiplayer.chat.GuiMessage;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.FontDescription;
+import net.minecraft.resources.Identifier;
+import net.minecraft.util.FormattedCharSequence;
+import net.minecraft.util.Mth;
+
+/**
+ * Everything the chat window does on top of vanilla: the tab bar, search, text selection, click to copy, the
+ * message menu, moving and resizing the window, peek chat, smooth new messages and the window look.
+ */
+public final class ChatUi {
+    private ChatUi() {}
+
+    private static final Minecraft MC = Minecraft.getInstance();
+    private static KeyMapping peekKey;
+
+    // ------------------------------------------------------------------ setup
+
+    public static void init(KeyMapping.Category category) {
+        ChatSettings.load();
+        peekKey = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.riftkingextras.chat_peek", InputConstants.Type.KEYSYM, InputConstants.KEY_Z, category));
+    }
+
+    public static boolean peeking() {
+        try {
+            return ChatSettings.d.peekChat && peekKey != null && MC.gui.screen() == null && peekKey.isDown();
+        } catch (Throwable t) {
+            return false;
+        }
+    }
+
+    // ------------------------------------------------------------------ geometry
+
+    /** The layout of the chat window in the current frame (see ChatComponent#extractRenderState). */
+    public static final class Geo {
+        public float s;
+        public int w, bottomY, lineH, textOff, linesPerPage, scroll, visible;
+        public List<GuiMessage.Line> lines;
+
+        /** Local chat x/y to screen. */
+        public float sx(float lx) {
+            return ChatSettings.d.offsetX + (lx + 4) * s;
+        }
+
+        public float sy(float ly) {
+            return ChatSettings.d.offsetY + ly * s;
+        }
+
+        public float lx(double screenX) {
+            return (float) ((screenX - ChatSettings.d.offsetX) / s - 4);
+        }
+
+        public float ly(double screenY) {
+            return (float) ((screenY - ChatSettings.d.offsetY) / s);
+        }
+
+        public int left() {
+            return ChatSettings.d.offsetX;
+        }
+
+        public int right() {
+            return Math.round(sx(w + 8));
+        }
+
+        public int top() {
+            return Math.round(sy(bottomY - linesPerPage * lineH));
+        }
+
+        public int bottom() {
+            return Math.round(sy(bottomY));
+        }
+
+        /** Index in {@link #lines} of the line at the screen position, or -1. */
+        public int lineAt(double mx, double my) {
+            float x = lx(mx), y = ly(my);
+            if (x < -4 || x > w + 8) return -1;
+            int i = Mth.floor((bottomY - y) / lineH);
+            if (i < 0 || i >= visible) return -1;
+            return i + scroll;
+        }
+
+        public float lineTop(int index) {
+            return bottomY - (index - scroll + 1) * lineH;
+        }
+
+        public float textX(FormattedCharSequence seq) {
+            return ChatSettings.d.alignRight ? w - MC.font.width(seq) : 0;
+        }
+    }
+
+    public static Geo geo() {
+        ChatComponent chat = MC.gui.hud.getChat();
+        ChatComponentAccessor a = (ChatComponentAccessor) chat;
+        Options o = MC.options;
+        Geo g = new Geo();
+        g.s = (float) (double) o.chatScale().get();
+        if (g.s <= 0.01f) g.s = 0.01f;
+        g.w = Mth.ceil(ChatComponent.getWidth(o.chatWidth().get()) / g.s);
+        g.bottomY = Mth.floor((MC.getWindow().getGuiScaledHeight() - 40) / g.s);
+        double sp = o.chatLineSpacing().get();
+        g.lineH = (int) (9 * (sp + 1));
+        g.textOff = (int) Math.round(8 * (sp + 1) - 4 * sp);
+        g.linesPerPage = chat.getLinesPerPage();
+        g.lines = a.rke$trimmed();
+        g.scroll = a.rke$scroll();
+        g.visible = Math.max(0, Math.min(g.lines.size() - g.scroll, g.linesPerPage));
+        return g;
+    }
+
+    /** Width of the chat text area in local (scaled) pixels, for right-aligned text. */
+    public static int localWidth() {
+        Options o = MC.options;
+        float s = (float) (double) o.chatScale().get();
+        return Mth.ceil(ChatComponent.getWidth(o.chatWidth().get()) / Math.max(0.01f, s));
+    }
+
+    // ------------------------------------------------------------------ chat rendering hooks
+
+    private static long lastNewMessage = 0;
+    private static boolean firstLine = true;
+    private static boolean scissor = false;
+
+    public static void onNewVisibleMessage() {
+        lastNewMessage = System.currentTimeMillis();
+    }
+
+    public static void startPass() {
+        firstLine = true;
+    }
+
+    /** Right after the chat pushed its pose: move the window and slide in new messages. */
+    public static void beginChatRender(GuiGraphicsExtractor g) {
+        ChatSettings.Data d = ChatSettings.d;
+        float slide = 0;
+        long t = System.currentTimeMillis() - lastNewMessage;
+        if (d.smoothChat && t < 220) {
+            try {
+                Geo geo = geo();
+                if (geo.scroll == 0) {
+                    float p = t / 220f;
+                    float e = 1 - (1 - p) * (1 - p) * (1 - p);
+                    slide = (1 - e) * geo.lineH * geo.s;
+                }
+            } catch (Throwable ignored) {
+            }
+        }
+        if (slide > 0.01f) {
+            g.enableScissor(0, 0, g.guiWidth(), g.guiHeight() - 40 + d.offsetY + 2);
+            scissor = true;
+        }
+        g.pose().translate(d.offsetX, d.offsetY + slide);
+    }
+
+    public static void endChatRender(GuiGraphicsExtractor g) {
+        if (scissor) {
+            g.disableScissor();
+            scissor = false;
+        }
+    }
+
+    /** Draws the background of one chat line (replaces vanilla): window look, rounded corners and highlights. */
+    public static void drawLineBackground(ChatComponent.ChatGraphicsAccess g, int chatBottom, int entryHeight, int width, float vanillaBg,
+                                          GuiMessage.Line line, int index, float alpha) {
+        ChatSettings.Data d = ChatSettings.d;
+        int yBottom = chatBottom - index * entryHeight;
+        int yTop = yBottom - entryHeight;
+        boolean top = firstLine;
+        firstLine = false;
+        boolean bottom = index == 0;
+        int x1 = -4, x2 = width + 8;
+        if (d.showWindow) {
+            float bg = d.background / 100f;
+            int a = Math.round(255 * Mth.clamp(alpha * bg, 0, 1));
+            if (a > 0) roundedFill(g, x1, yTop, x2, yBottom, a << 24, top, bottom, Math.min(d.roundedCorners, entryHeight / 2));
+        }
+        int hc = ChatCore.highlightColor(line.parent());
+        if (hc >= 0) {
+            int a = Math.round(255 * Mth.clamp(alpha * 0.33f, 0, 1));
+            g.fill(x1, yTop, x2, yBottom, (a << 24) | (hc & 0xFFFFFF));
+            g.fill(x1, yTop, x1 + 2, yBottom, (Math.round(255 * Mth.clamp(alpha, 0, 1)) << 24) | (hc & 0xFFFFFF));
+        }
+    }
+
+    private static void roundedFill(ChatComponent.ChatGraphicsAccess g, int x1, int y1, int x2, int y2, int color, boolean roundTop, boolean roundBottom, int r) {
+        if (r <= 0 || (!roundTop && !roundBottom)) {
+            g.fill(x1, y1, x2, y2, color);
+            return;
+        }
+        int midTop = roundTop ? y1 + r : y1, midBottom = roundBottom ? y2 - r : y2;
+        if (midBottom > midTop) g.fill(x1, midTop, x2, midBottom, color);
+        for (int k = 0; k < r; k++) {
+            double dy = r - k - 0.5;
+            int inset = (int) Math.round(r - Math.sqrt(Math.max(0, r * r - dy * dy)));
+            if (roundTop) g.fill(x1 + inset, y1 + k, x2 - inset, y1 + k + 1, color);
+            if (roundBottom) g.fill(x1 + inset, y2 - k - 1, x2 - inset, y2 - k, color);
+        }
+    }
+
+    /** Text without shadow when the window look says so. */
+    public static FormattedCharSequence shadowless(FormattedCharSequence seq) {
+        if (ChatSettings.d.fontShadow || seq == null) return seq;
+        return sink -> seq.accept((i, style, cp) -> sink.accept(i, style.withoutShadow(), cp));
+    }
+
+    // ------------------------------------------------------------------ chat screen state
+
+    private static EditBox searchBox;
+    private static String query = "";
+    private static Consumer<String> setInput = s -> {};
+
+    private record Hit(int x, int y, int w, int h, Runnable action) {
+        boolean in(double mx, double my) {
+            return mx >= x && mx < x + w && my >= y && my < y + h;
+        }
+    }
+
+    private static final List<Hit> hits = new ArrayList<>();
+
+    // selection
+    private static GuiMessage.Line selA, selB;
+    private static int selACh, selBCh;
+    private static boolean selecting = false, selectionMoved = false;
+    private static double pressX, pressY;
+
+    // message menu
+    private static GuiMessage menuMsg;
+    private static int menuX, menuY;
+    private static final List<Hit> menuHits = new ArrayList<>();
+
+    // window drag
+    private static int dragMode = 0;  // 1 move, 2 resize, 3 move split window, 4 resize split window
+    private static ChatSettings.Tab dragTab;
+    private static double dragStartX, dragStartY;
+    private static int dragOrigX, dragOrigY, dragOrigW, dragOrigH;
+
+    private static String feedback = "";
+    private static long feedbackTime = 0;
+    private static int feedbackX, feedbackY;
+
+    public static String searchQuery() {
+        return query;
+    }
+
+    /** ChatScreen.init: the search box. Returns it so the screen can add it as a widget. */
+    public static EditBox createSearchBox(Font font, Consumer<String> inputSetter) {
+        setInput = inputSetter;
+        searchBox = new EditBox(font, 0, 0, 110, 12, Component.literal("Search"));
+        searchBox.setMaxLength(100);
+        searchBox.setHint(Component.literal("Search chat..."));
+        searchBox.setValue(query);
+        searchBox.setVisible(!query.isEmpty());
+        searchBox.setResponder(v -> {
+            if (!v.equals(query)) {
+                query = v;
+                ChatCore.refresh();
+            }
+        });
+        return searchBox;
+    }
+
+    public static void onScreenClosed() {
+        if (!query.isEmpty()) {
+            query = "";
+            ChatCore.refresh();
+        }
+        searchBox = null;
+        menuMsg = null;
+        selA = selB = null;
+        selecting = false;
+        dragMode = 0;
+        ChatSettings.save();
+    }
+
+    private static void toggleSearch(ChatScreen screen) {
+        if (searchBox == null || !ChatSettings.d.search) return;
+        boolean show = !searchBox.isVisible();
+        searchBox.setVisible(show);
+        if (show) {
+            screen.setFocused(searchBox);
+        } else {
+            searchBox.setValue("");
+            screen.setFocused(null);
+        }
+    }
+
+    private static void selectTab(int index) {
+        ChatSettings.Data d = ChatSettings.d;
+        d.activeTab = index;
+        if (index >= 0 && index < d.tabs.size()) d.tabs.get(index).unread = 0;
+        ChatCore.refresh();
+        ChatSettings.save();
+    }
+
+    private static void copy(String text, double mx, double my) {
+        MC.keyboardHandler.setClipboard(text);
+        feedback = "Copied!";
+        feedbackTime = System.currentTimeMillis();
+        feedbackX = (int) mx;
+        feedbackY = (int) my;
+    }
+
+    // ------------------------------------------------------------------ chat screen rendering
+
+    /** Drawn after the chat screen: tab bar, selection, menu dots, menu, split window frames, feedback. */
+    public static void renderScreen(ChatScreen screen, GuiGraphicsExtractor g, int mx, int my) {
+        Font font = MC.font;
+        ChatSettings.Data d = ChatSettings.d;
+        hits.clear();
+        Geo geo;
+        try {
+            geo = geo();
+        } catch (Throwable t) {
+            return;
+        }
+
+        // selection
+        if (selA != null && selB != null && d.textSelection) drawSelection(g, geo);
+
+        // tab bar
+        int barY2 = geo.top() - 1, barY1 = barY2 - 12;
+        int left = geo.left(), right = Math.max(geo.right(), left + 160);
+        if (d.splitChat || d.search) {
+            g.fill(left, barY1, right, barY2, 0xB00E0E14);
+            g.fill(left, barY2 - 1, right, barY2, 0x66B060FF);
+        }
+        int x = left + 2;
+        if (d.splitChat) {
+            x = tab(g, font, "All", 0, d.activeTab == -1, x, barY1, mx, my, () -> selectTab(-1));
+            for (int i = 0; i < d.tabs.size(); i++) {
+                int idx = i;
+                ChatSettings.Tab t = d.tabs.get(i);
+                x = tab(g, font, t.name, t.unread, d.activeTab == i, x, barY1, mx, my, () -> selectTab(idx));
+            }
+            x = tab(g, font, "+", 0, false, x, barY1, mx, my, () -> MC.gui.setScreen(new ChatTabsScreen(screen)));
+        }
+        int ix = right - 12;
+        if (d.splitChat || d.highlights) {
+            boolean hov = mx >= ix && mx < ix + 11 && my >= barY1 && my < barY2;
+            drawGear(g, ix + 2, barY1 + 2, hov ? 0xFFFFFFFF : 0xFFC9B4F0);
+            hits.add(new Hit(ix, barY1, 11, 12, () -> MC.gui.setScreen(new ChatTabsScreen(screen))));
+            ix -= 12;
+        }
+        if (d.search) {
+            boolean hov = mx >= ix && mx < ix + 11 && my >= barY1 && my < barY2;
+            drawLens(g, ix + 2, barY1 + 2, hov || (searchBox != null && searchBox.isVisible()) ? 0xFFFFFFFF : 0xFFC9B4F0);
+            hits.add(new Hit(ix, barY1, 11, 12, () -> toggleSearch(screen)));
+            if (searchBox != null) {
+                int bw = Math.min(110, Math.max(40, ix - x - 4));
+                searchBox.setX(ix - bw - 2);
+                searchBox.setY(barY1);
+                searchBox.setWidth(bw);
+            }
+        }
+        if (!d.lockWindow && (d.splitChat || d.search)) {
+            // resize grip in the top right corner
+            int gx = right - 3, gy = barY1 - 3;
+            g.fill(gx, gy, gx + 4, gy + 1, 0xFFB060FF);
+            g.fill(gx + 3, gy, gx + 4, gy + 4, 0xFFB060FF);
+        }
+
+        // split windows (frames, drag handles)
+        if (d.splitChat) SplitWindows.renderFrames(g, font, mx, my);
+
+        // message menu dots
+        if (d.messageMenu && menuMsg == null && dragMode == 0) {
+            int li = geo.lineAt(mx, my);
+            if (li >= 0) {
+                float top = geo.lineTop(li);
+                int dx = geo.right() + 2;
+                int dy = Math.round(geo.sy(top + geo.lineH / 2f)) - 4;
+                boolean hov = mx >= dx - 1 && mx < dx + 5 && my >= dy - 1 && my < dy + 9;
+                g.fill(dx - 1, dy - 1, dx + 4, dy + 9, hov ? 0xC03A3150 : 0x901A1424);
+                for (int k = 0; k < 3; k++) g.fill(dx + 1, dy + 1 + k * 3, dx + 2, dy + 2 + k * 3, hov ? 0xFFFFFFFF : 0xFFC9B4F0);
+                GuiMessage m = geo.lines.get(li).parent();
+                hits.add(new Hit(dx - 1, dy - 1, 6, 10, () -> openMenu(m, dx + 6, dy)));
+            }
+        }
+
+        if (menuMsg != null) drawMenu(screen, g, font, mx, my);
+
+        if (!feedback.isEmpty() && System.currentTimeMillis() - feedbackTime < 1000) {
+            int w = font.width(feedback) + 6;
+            g.fill(feedbackX + 6, feedbackY - 12, feedbackX + 6 + w, feedbackY - 1, 0xE01A1424);
+            g.text(font, feedback, feedbackX + 9, feedbackY - 10, 0xFFB060FF, false);
+        }
+    }
+
+    private static int tab(GuiGraphicsExtractor g, Font font, String name, int unread, boolean active, int x, int y, int mx, int my, Runnable action) {
+        String label = name;
+        int w = font.width(label) + 8;
+        String badge = unread > 0 ? (unread > 99 ? "99+" : String.valueOf(unread)) : "";
+        int bw = badge.isEmpty() ? 0 : font.width(badge) + 4;
+        w += bw;
+        boolean hov = mx >= x && mx < x + w && my >= y && my < y + 12;
+        if (active) {
+            g.fill(x, y + 1, x + w, y + 11, 0x80B060FF);
+            g.fill(x, y + 10, x + w, y + 11, 0xFFB060FF);
+        } else if (hov) {
+            g.fill(x, y + 1, x + w, y + 11, 0x40B060FF);
+        }
+        g.text(font, label, x + 4, y + 2, active ? 0xFFFFFFFF : hov ? 0xFFFFFFFF : 0xFFC9B4F0, false);
+        if (!badge.isEmpty()) {
+            int bx = x + 4 + font.width(label) + 2;
+            g.fill(bx, y + 2, bx + bw - 1, y + 10, 0xFFD0453F);
+            g.text(font, badge, bx + 2, y + 2, 0xFFFFFFFF, false);
+        }
+        hits.add(new Hit(x, y, w, 12, action));
+        return x + w + 2;
+    }
+
+    private static void drawLens(GuiGraphicsExtractor g, int x, int y, int c) {
+        g.fill(x + 1, y, x + 5, y + 1, c);
+        g.fill(x + 1, y + 5, x + 5, y + 6, c);
+        g.fill(x, y + 1, x + 1, y + 5, c);
+        g.fill(x + 5, y + 1, x + 6, y + 5, c);
+        g.fill(x + 5, y + 5, x + 7, y + 7, c);
+        g.fill(x + 6, y + 6, x + 8, y + 8, c);
+    }
+
+    private static void drawGear(GuiGraphicsExtractor g, int x, int y, int c) {
+        g.fill(x, y + 1, x + 7, y + 2, c);
+        g.fill(x, y + 4, x + 7, y + 5, c);
+        g.fill(x, y + 7, x + 7, y + 8, c);
+    }
+
+    private record Chars(int[] cps, boolean[] real, float[] x) {
+        String text(int from, int to) {
+            StringBuilder b = new StringBuilder();
+            for (int i = Math.max(0, from); i < Math.min(to, cps.length); i++) if (real[i]) b.appendCodePoint(cps[i]);
+            return b.toString();
+        }
+
+        int indexAt(float lx) {
+            for (int i = 0; i < cps.length; i++) if (lx < (x[i] + x[i + 1]) / 2f) return i;
+            return cps.length;
+        }
+    }
+
+    private static Chars chars(FormattedCharSequence seq) {
+        List<int[]> list = new ArrayList<>();
+        List<Boolean> real = new ArrayList<>();
+        List<Float> xs = new ArrayList<>();
+        float[] acc = {0};
+        Font font = MC.font;
+        seq.accept((i, style, cp) -> {
+            xs.add(acc[0]);
+            acc[0] += font.width(FormattedCharSequence.codepoint(cp, style));
+            list.add(new int[]{cp});
+            real.add(cp != 0x200b && (style.getFont() == null || style.getFont() instanceof FontDescription.Resource));
+            return true;
+        });
+        int n = list.size();
+        int[] cps = new int[n];
+        boolean[] r = new boolean[n];
+        float[] x = new float[n + 1];
+        for (int i = 0; i < n; i++) {
+            cps[i] = list.get(i)[0];
+            r[i] = real.get(i);
+            x[i] = xs.get(i);
+        }
+        x[n] = acc[0];
+        return new Chars(cps, r, x);
+    }
+
+    /** Selection end points ordered from older (top) to newer (bottom). */
+    private static String selectedText(Geo geo) {
+        int ia = indexOf(geo.lines, selA), ib = indexOf(geo.lines, selB);
+        if (ia < 0 || ib < 0) return "";
+        int top = Math.max(ia, ib), bottom = Math.min(ia, ib);
+        int topCh = ia == ib ? Math.min(selACh, selBCh) : (ia > ib ? selACh : selBCh);
+        int botCh = ia == ib ? Math.max(selACh, selBCh) : (ia > ib ? selBCh : selACh);
+        StringBuilder b = new StringBuilder();
+        for (int i = top; i >= bottom; i--) {
+            GuiMessage.Line line = geo.lines.get(i);
+            Chars c = chars(line.content());
+            int from = i == top ? topCh : 0, to = i == bottom ? botCh : c.cps.length;
+            b.append(c.text(from, to));
+            if (line.endOfEntry() && i != bottom) b.append('\n');
+        }
+        return b.toString();
+    }
+
+    private static void drawSelection(GuiGraphicsExtractor g, Geo geo) {
+        int ia = indexOf(geo.lines, selA), ib = indexOf(geo.lines, selB);
+        if (ia < 0 || ib < 0 || (ia == ib && selACh == selBCh)) return;
+        int top = Math.max(ia, ib), bottom = Math.min(ia, ib);
+        int topCh = ia == ib ? Math.min(selACh, selBCh) : (ia > ib ? selACh : selBCh);
+        int botCh = ia == ib ? Math.max(selACh, selBCh) : (ia > ib ? selBCh : selACh);
+        for (int i = top; i >= bottom; i--) {
+            if (i < geo.scroll || i >= geo.scroll + geo.visible) continue;
+            GuiMessage.Line line = geo.lines.get(i);
+            Chars c = chars(line.content());
+            int from = i == top ? topCh : 0, to = i == bottom ? botCh : c.cps.length;
+            float tx = geo.textX(line.content());
+            float ly = geo.lineTop(i);
+            int x1 = Math.round(geo.sx(tx + c.x[Math.min(from, c.cps.length)]));
+            int x2 = Math.round(geo.sx(tx + c.x[Math.min(to, c.cps.length)]));
+            g.fill(x1, Math.round(geo.sy(ly)), Math.max(x1 + 1, x2), Math.round(geo.sy(ly + geo.lineH)), 0x703D7BFF);
+        }
+    }
+
+    private static int indexOf(List<GuiMessage.Line> lines, GuiMessage.Line l) {
+        if (l == null) return -1;
+        for (int i = 0; i < lines.size(); i++) if (lines.get(i) == l) return i;
+        return -1;
+    }
+
+    // ------------------------------------------------------------------ message menu
+
+    private static void openMenu(GuiMessage m, int x, int y) {
+        menuMsg = m;
+        menuX = x;
+        menuY = y;
+    }
+
+    private static void drawMenu(ChatScreen screen, GuiGraphicsExtractor g, Font font, int mx, int my) {
+        GuiMessage m = menuMsg;
+        String sender = ChatText.sender(m);
+        List<String> labels = new ArrayList<>();
+        List<Runnable> actions = new ArrayList<>();
+        labels.add("Copy text");
+        actions.add(() -> copy(ChatText.plain(m), menuX, menuY));
+        if (sender != null) {
+            labels.add("Copy name");
+            actions.add(() -> copy(sender, menuX, menuY));
+            labels.add("Message " + sender);
+            actions.add(() -> setInput.accept("/msg " + sender + " "));
+            labels.add("Highlight " + sender);
+            actions.add(() -> {
+                ChatSettings.d.highlightRules.add(new ChatSettings.Highlight(new ChatSettings.Rule("PLAYER", sender), 0x6FD3FF, false, false));
+                ChatCore.clearHighlightCache();
+                ChatSettings.save();
+            });
+            labels.add("Hide " + sender);
+            actions.add(() -> {
+                ChatSettings.d.highlightRules.add(new ChatSettings.Highlight(new ChatSettings.Rule("PLAYER", sender), -1, false, true));
+                ChatSettings.save();
+            });
+            labels.add("New tab for " + sender);
+            actions.add(() -> {
+                ChatSettings.d.tabs.add(new ChatSettings.Tab(sender, new ChatSettings.Rule("PLAYER", sender)));
+                ChatSettings.save();
+            });
+        }
+        labels.add("Search similar");
+        actions.add(() -> {
+            if (searchBox != null) {
+                String p = ChatText.plain(m);
+                searchBox.setVisible(true);
+                searchBox.setValue(p.length() > 30 ? p.substring(0, 30) : p);
+                screen.setFocused(searchBox);
+            }
+        });
+        labels.add("Delete message");
+        actions.add(() -> ChatCore.delete(m));
+
+        int w = 0;
+        for (String l : labels) w = Math.max(w, font.width(l));
+        w += 12;
+        int h = labels.size() * 12 + 4;
+        int x = Math.min(menuX, g.guiWidth() - w - 2), y = Math.max(2, Math.min(menuY, g.guiHeight() - h - 16));
+        RkeStyle.panel(g, x, y, x + w, y + h);
+        menuHits.clear();
+        for (int i = 0; i < labels.size(); i++) {
+            int iy = y + 2 + i * 12;
+            boolean hov = mx >= x && mx < x + w && my >= iy && my < iy + 12;
+            if (hov) g.fill(x + 1, iy, x + w - 1, iy + 12, 0x50B060FF);
+            g.text(font, labels.get(i), x + 6, iy + 2, hov ? 0xFFFFFFFF : 0xFFE0D6F5, false);
+            Runnable a = actions.get(i);
+            menuHits.add(new Hit(x, iy, w, 12, a));
+        }
+    }
+
+    // ------------------------------------------------------------------ input
+
+    /** ChatScreen.mouseClicked, before vanilla. Returns true when RKE used the click. */
+    public static boolean mouseClicked(ChatScreen screen, double mx, double my, int button, int modifiers) {
+        ChatSettings.Data d = ChatSettings.d;
+        if (menuMsg != null) {
+            for (Hit h : menuHits) {
+                if (h.in(mx, my)) {
+                    menuMsg = null;
+                    h.action.run();
+                    return true;
+                }
+            }
+            menuMsg = null;
+            return true;
+        }
+        if (searchBox != null && searchBox.isVisible() && mx >= searchBox.getX() && mx < searchBox.getX() + searchBox.getWidth()
+                && my >= searchBox.getY() && my < searchBox.getY() + searchBox.getHeight()) {
+            return false;  // the widget takes it
+        }
+        for (Hit h : hits) {
+            if (h.in(mx, my) && button == 0) {
+                h.action.run();
+                return true;
+            }
+        }
+        Geo geo = geo();
+        // split windows
+        if (d.splitChat && button == 0) {
+            SplitWindows.WindowHit wh = SplitWindows.hitAt(mx, my);
+            if (wh != null && !d.lockWindow) {
+                dragMode = wh.resize() ? 4 : 3;
+                dragTab = wh.tab();
+                dragStartX = mx;
+                dragStartY = my;
+                dragOrigX = dragTab.windowX;
+                dragOrigY = dragTab.windowY;
+                dragOrigW = dragTab.windowWidth;
+                dragOrigH = dragTab.windowLines;
+                return true;
+            }
+        }
+        // the main window: move with the tab bar, resize with the top right corner
+        int barY2 = geo.top() - 1, barY1 = barY2 - 12;
+        int right = Math.max(geo.right(), geo.left() + 160);
+        if (!d.lockWindow && button == 0 && (d.splitChat || d.search)) {
+            if (mx >= right - 6 && mx <= right + 2 && my >= barY1 - 5 && my <= barY1 + 3) {
+                startDrag(2, mx, my, geo);
+                return true;
+            }
+            if (mx >= geo.left() && mx < right && my >= barY1 && my < barY2) {
+                startDrag(1, mx, my, geo);
+                return true;
+            }
+        }
+        int li = geo.lineAt(mx, my);
+        if (li >= 0) {
+            GuiMessage.Line line = geo.lines.get(li);
+            int mod = d.copyModifier == 1 ? 4 : 2;  // GLFW alt / control
+            if (d.clickToCopy && button == 0 && (modifiers & mod) != 0) {
+                copy(ChatText.plain(line.parent()), mx, my);
+                return true;
+            }
+            if (d.messageMenu && button == 1) {
+                openMenu(line.parent(), (int) mx, (int) my);
+                return true;
+            }
+            if (d.textSelection && button == 0) {
+                selA = selB = line;
+                Chars c = chars(line.content());
+                selACh = selBCh = c.indexAt(geo.lx(mx) - geo.textX(line.content()));
+                selecting = true;
+                selectionMoved = false;
+                pressX = mx;
+                pressY = my;
+            }
+        } else {
+            selA = selB = null;
+        }
+        return false;
+    }
+
+    private static void startDrag(int mode, double mx, double my, Geo geo) {
+        dragMode = mode;
+        dragStartX = mx;
+        dragStartY = my;
+        dragOrigX = ChatSettings.d.offsetX;
+        dragOrigY = ChatSettings.d.offsetY;
+        dragOrigW = Math.round((geo.w + 12) * geo.s);
+        dragOrigH = geo.bottom() - geo.top();
+    }
+
+    public static boolean mouseDragged(double mx, double my) {
+        ChatSettings.Data d = ChatSettings.d;
+        switch (dragMode) {
+            case 1 -> {
+                d.offsetX = dragOrigX + (int) Math.round(mx - dragStartX);
+                d.offsetY = dragOrigY + (int) Math.round(my - dragStartY);
+                return true;
+            }
+            case 2 -> {
+                Options o = MC.options;
+                double s = o.chatScale().get();
+                int newW = (int) Math.round(dragOrigW + (mx - dragStartX));
+                int newH = (int) Math.round(dragOrigH - (my - dragStartY));
+                double wPx = newW / Math.max(0.01, s) - 12;
+                o.chatWidth().set(Mth.clamp((wPx - 40) / 280.0, 0.0, 1.0));
+                double hPx = newH / Math.max(0.01, s);
+                o.chatHeightFocused().set(Mth.clamp((hPx - 20) / 160.0, 0.0, 1.0));
+                MC.gui.hud.getChat().rescaleChat();
+                return true;
+            }
+            case 3 -> {
+                dragTab.windowX = dragOrigX + (int) Math.round(mx - dragStartX);
+                dragTab.windowY = dragOrigY + (int) Math.round(my - dragStartY);
+                return true;
+            }
+            case 4 -> {
+                dragTab.windowWidth = Math.max(80, dragOrigW + (int) Math.round(mx - dragStartX));
+                dragTab.windowLines = Math.max(2, Math.min(40, dragOrigH + (int) Math.round((my - dragStartY) / 9)));
+                return true;
+            }
+            default -> {
+            }
+        }
+        if (selecting && ChatSettings.d.textSelection) {
+            if (Math.abs(mx - pressX) + Math.abs(my - pressY) > 2) selectionMoved = true;
+            Geo geo = geo();
+            int li = geo.lineAt(Math.max(geo.left() + 1, Math.min(mx, geo.right() - 1)), my);
+            if (li >= 0) {
+                GuiMessage.Line line = geo.lines.get(li);
+                selB = line;
+                selBCh = chars(line.content()).indexAt(geo.lx(mx) - geo.textX(line.content()));
+            }
+            return selectionMoved;
+        }
+        return false;
+    }
+
+    public static boolean mouseReleased(double mx, double my) {
+        if (dragMode != 0) {
+            if (dragMode == 2) MC.options.save();
+            dragMode = 0;
+            ChatSettings.save();
+            return true;
+        }
+        if (selecting) {
+            selecting = false;
+            if (selectionMoved) {
+                String text = selectedText(geo());
+                if (!text.isEmpty()) copy(text, mx, my);
+                return true;
+            }
+            selA = selB = null;
+        }
+        return false;
+    }
+
+    /** ChatScreen.keyPressed, before vanilla. Returns true when RKE used the key. */
+    public static boolean keyPressed(ChatScreen screen, int key, int modifiers) {
+        boolean ctrl = (modifiers & 2) != 0;
+        if (key == InputConstants.KEY_ESCAPE) {
+            if (menuMsg != null) {
+                menuMsg = null;
+                return true;
+            }
+            if (searchBox != null && searchBox.isVisible()) {
+                searchBox.setValue("");
+                searchBox.setVisible(false);
+                screen.setFocused(null);
+                return true;
+            }
+        }
+        if (ctrl && key == InputConstants.KEY_F && ChatSettings.d.search) {
+            toggleSearch(screen);
+            return true;
+        }
+        if (ctrl && key == InputConstants.KEY_C && selA != null && selB != null) {
+            String text = selectedText(geo());
+            if (!text.isEmpty()) {
+                copy(text, pressX, pressY);
+                return true;
+            }
+        }
+        if (searchBox != null && searchBox.isVisible() && searchBox.isFocused()) {
+            if (key == InputConstants.KEY_RETURN || key == InputConstants.KEY_NUMPADENTER || key == InputConstants.KEY_UP || key == InputConstants.KEY_DOWN) {
+                screen.setFocused(null);
+                return true;
+            }
+        }
+        return false;
+    }
+
+    // ------------------------------------------------------------------ HUD (chat closed)
+
+    /** The tab bar while the chat is closed (window look: show tabs). */
+    public static void renderHud(GuiGraphicsExtractor g) {
+        ChatSettings.Data d = ChatSettings.d;
+        if (MC.gui.screen() instanceof ChatScreen) return;
+        if (d.splitChat) SplitWindows.renderHud(g, MC.font);
+        if (!d.showTabs || !d.splitChat) return;
+        Geo geo;
+        try {
+            geo = geo();
+        } catch (Throwable t) {
+            return;
+        }
+        int barY2 = Math.round(geo.sy(geo.bottomY - Math.min(geo.visible, geo.linesPerPage) * geo.lineH)) - 1;
+        int barY1 = barY2 - 12;
+        int x = geo.left() + 2;
+        Font font = MC.font;
+        String[] names = new String[d.tabs.size() + 1];
+        names[0] = "All";
+        for (int i = 0; i < d.tabs.size(); i++) names[i + 1] = d.tabs.get(i).name;
+        for (int i = 0; i < names.length; i++) {
+            boolean active = d.activeTab == i - 1;
+            int unread = i == 0 ? 0 : d.tabs.get(i - 1).unread;
+            String label = unread > 0 ? names[i] + " " + unread : names[i];
+            int w = font.width(label) + 8;
+            g.fill(x, barY1 + 1, x + w, barY1 + 11, active ? 0x80B060FF : 0x600E0E14);
+            g.text(font, label, x + 4, barY1 + 2, active ? 0xFFFFFFFF : 0xB0C9B4F0, false);
+            x += w + 2;
+        }
+    }
+
+    public static Identifier hudId() {
+        return Identifier.fromNamespaceAndPath("riftkingextras", "chat_extras");
+    }
+}

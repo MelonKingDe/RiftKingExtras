@@ -39,6 +39,19 @@ public final class StylizedChat {
 
     private record Seg(String text, Style style) {}
 
+    /**
+     * The name of the player who wrote this chat line (plain text), or null. Without a channel, level or rank tag
+     * the name only counts when {@code bareNameOk} says so (e.g. the player is in the tab list).
+     */
+    public static String senderOf(String plain, java.util.function.Predicate<String> bareNameOk) {
+        if (plain == null) return null;
+        Matcher m = PLAYER.matcher(plain);
+        if (!m.find()) return null;
+        String name = m.group("name");
+        boolean context = m.group("chan") != null || m.group("lvl") != null || m.group("r") != null;
+        return context || bareNameOk.test(name) ? name : null;
+    }
+
     private record Rep(int start, int end, Component with) {}
 
     public static Component process(Component message) {

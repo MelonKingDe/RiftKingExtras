@@ -28,7 +28,11 @@
     "BlockOutlineMixin",
     "BiomeColorsMixin",
     "LightmapMixin",
-    "ChatComponentStylizeMixin"
+    "ChatComponentMixin",
+    "ChatComponentAccessor",
+    "ChatTextAccessMixin",
+    "ChatScreenMixin",
+    "HudChatMixin"
   ],
   "injectors": {
     "defaultRequire": 1

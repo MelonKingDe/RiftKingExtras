@@ -56,6 +56,9 @@ public class RiftKingExtrasClient implements ClientModInitializer {
         MotesPrices.init();
         AutoUpdater.init();
 
+        HudElementRegistry.attachElementAfter(VanillaHudElements.CHAT, de.example.riftkingextras.chat.ChatUi.hudId(),
+                (graphics, tracker) -> de.example.riftkingextras.chat.ChatUi.renderHud(graphics));
+
         HudElementRegistry.attachElementBefore(VanillaHudElements.CHAT,
                 Identifier.fromNamespaceAndPath(MOD_ID, "tracker"),
                 (graphics, tracker) -> TrackerHud.render(graphics));
@@ -145,6 +148,7 @@ public class RiftKingExtrasClient implements ClientModInitializer {
         // Key to open the settings (default: H, changeable under Options > Controls)
         KeyMapping.Category category = KeyMapping.Category.register(
                 Identifier.fromNamespaceAndPath(MOD_ID, "main"));
+        de.example.riftkingextras.chat.ChatUi.init(KeyMapping.Category.register(Identifier.fromNamespaceAndPath(MOD_ID, "chat")));
         KeyMapping openSettings = KeyMappingHelper.registerKeyMapping(new KeyMapping(
                 "key.riftkingextras.open_settings", InputConstants.Type.KEYSYM, InputConstants.KEY_H, category));
 

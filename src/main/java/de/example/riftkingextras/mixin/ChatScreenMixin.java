@@ -1,0 +1,99 @@
+package de.example.riftkingextras.mixin;
+
+import de.example.riftkingextras.chat.ChatSettings;
+import de.example.riftkingextras.chat.ChatUi;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.components.EditBox;
+import net.minecraft.client.gui.screens.ChatScreen;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.input.KeyEvent;
+import net.minecraft.client.input.MouseButtonEvent;
+import net.minecraft.network.chat.Component;
+import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Shadow;
+import org.spongepowered.asm.mixin.injection.At;
+import org.spongepowered.asm.mixin.injection.Inject;
+import org.spongepowered.asm.mixin.injection.ModifyArg;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
+import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
+
+/** Tabs, search, selection, click to copy and the message menu in the chat screen. */
+@Mixin(ChatScreen.class)
+public abstract class ChatScreenMixin extends Screen {
+    @Shadow
+    protected EditBox input;
+
+    protected ChatScreenMixin(Component title) {
+        super(title);
+    }
+
+    @Inject(method = "init", at = @At("TAIL"), require = 0)
+    private void riftkingextras$init(CallbackInfo ci) {
+        EditBox box = ChatUi.createSearchBox(this.font, text -> {
+            if (this.input != null) {
+                this.input.setValue(text);
+                this.setFocused(this.input);
+            }
+        });
+        this.addRenderableWidget(box);
+    }
+
+    @Inject(method = "extractRenderState", at = @At("TAIL"), require = 0)
+    private void riftkingextras$render(GuiGraphicsExtractor g, int mx, int my, float partial, CallbackInfo ci) {
+        try {
+            ChatUi.renderScreen((ChatScreen) (Object) this, g, mx, my);
+        } catch (Throwable ignored) {
+        }
+    }
+
+    @Inject(method = "mouseClicked", at = @At("HEAD"), cancellable = true, require = 0)
+    private void riftkingextras$click(MouseButtonEvent event, boolean doubleClick, CallbackInfoReturnable<Boolean> cir) {
+        try {
+            if (ChatUi.mouseClicked((ChatScreen) (Object) this, event.x(), event.y(), event.button(), event.modifiers())) cir.setReturnValue(true);
+        } catch (Throwable ignored) {
+        }
+    }
+
+    @ModifyArg(method = "mouseClicked", at = @At(value = "INVOKE",
+            target = "Lnet/minecraft/client/gui/ActiveTextCollector$ClickableStyleFinder;<init>(Lnet/minecraft/client/gui/Font;II)V"), index = 1, require = 0)
+    private int riftkingextras$clickX(int x) {
+        return x - ChatSettings.d.offsetX;
+    }
+
+    @ModifyArg(method = "mouseClicked", at = @At(value = "INVOKE",
+            target = "Lnet/minecraft/client/gui/ActiveTextCollector$ClickableStyleFinder;<init>(Lnet/minecraft/client/gui/Font;II)V"), index = 2, require = 0)
+    private int riftkingextras$clickY(int y) {
+        return y - ChatSettings.d.offsetY;
+    }
+
+    @Inject(method = "keyPressed", at = @At("HEAD"), cancellable = true, require = 0)
+    private void riftkingextras$key(KeyEvent event, CallbackInfoReturnable<Boolean> cir) {
+        try {
+            if (ChatUi.keyPressed((ChatScreen) (Object) this, event.key(), event.modifiers())) cir.setReturnValue(true);
+        } catch (Throwable ignored) {
+        }
+    }
+
+    @Inject(method = "removed", at = @At("TAIL"), require = 0)
+    private void riftkingextras$removed(CallbackInfo ci) {
+        ChatUi.onScreenClosed();
+    }
+
+    @Override
+    public boolean mouseDragged(MouseButtonEvent event, double dx, double dy) {
+        try {
+            if (ChatUi.mouseDragged(event.x(), event.y())) return true;
+        } catch (Throwable ignored) {
+        }
+        return super.mouseDragged(event, dx, dy);
+    }
+
+    @Override
+    public boolean mouseReleased(MouseButtonEvent event) {
+        try {
+            if (ChatUi.mouseReleased(event.x(), event.y())) return true;
+        } catch (Throwable ignored) {
+        }
+        return super.mouseReleased(event);
+    }
+}
