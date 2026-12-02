@@ -352,7 +352,10 @@ public final class ChatUi {
     private static void selectTab(int index) {
         ChatSettings.Data d = ChatSettings.d;
         d.activeTab = index;
-        if (index >= 0 && index < d.tabs.size()) d.tabs.get(index).unread = 0;
+        if (index >= 0 && index < d.tabs.size()) {
+            d.tabs.get(index).unread = 0;
+            d.tabs.get(index).mentioned = false;
+        }
         ChatCore.refresh();
         ChatSettings.save();
     }
@@ -388,6 +391,14 @@ public final class ChatUi {
             g.fill(w - 2, h - 15, w - 1, h - 1, 0x66B060FF);
         }
 
+        // where typed messages go (the open tab)
+        String cmd = ChatCore.sendCommand();
+        if (!cmd.isEmpty()) {
+            String hint = "-> " + d.tabs.get(d.activeTab).name + " (" + cmd + ")";
+            int hw = smallWidth(font, hint);
+            smallText(g, font, hint, g.guiWidth() - 6 - hw, g.guiHeight() - 11, 0xFFC9B4F0);
+        }
+
         // selection
         if (selA != null && selB != null && d.textSelection) drawSelection(g, geo);
 
@@ -400,13 +411,13 @@ public final class ChatUi {
         }
         int x = left + 2;
         if (d.splitChat) {
-            x = tab(g, font, "All", 0, d.activeTab == -1, x, barY1, mx, my, () -> selectTab(-1));
+            x = tab(g, font, "All", 0, false, d.activeTab == -1, x, barY1, mx, my, () -> selectTab(-1));
             for (int i = 0; i < d.tabs.size(); i++) {
                 int idx = i;
                 ChatSettings.Tab t = d.tabs.get(i);
-                x = tab(g, font, t.name, t.unread, d.activeTab == i, x, barY1, mx, my, () -> selectTab(idx));
+                x = tab(g, font, t.name, t.unread, t.mentioned, d.activeTab == i, x, barY1, mx, my, () -> selectTab(idx));
             }
-            x = tab(g, font, "+", 0, false, x, barY1, mx, my, () -> MC.gui.setScreen(new ChatTabsScreen(screen)));
+            x = tab(g, font, "+", 0, false, false, x, barY1, mx, my, () -> MC.gui.setScreen(new ChatTabsScreen(screen)));
         }
         int ix = right - 12;
         if (d.splitChat || d.highlights) {
@@ -476,7 +487,11 @@ public final class ChatUi {
         return (int) Math.ceil(font.width(text) * TAB_SCALE);
     }
 
-    private static int tab(GuiGraphicsExtractor g, Font font, String name, int unread, boolean active, int x, int y, int mx, int my, Runnable action) {
+    private static boolean blinkOn() {
+        return (System.currentTimeMillis() / 350) % 2 == 0;
+    }
+
+    private static int tab(GuiGraphicsExtractor g, Font font, String name, int unread, boolean mentioned, boolean active, int x, int y, int mx, int my, Runnable action) {
         int lw = smallWidth(font, name);
         int w = lw + 6;
         String badge = unread > 0 ? (unread > 99 ? "99+" : String.valueOf(unread)) : "";
@@ -487,6 +502,8 @@ public final class ChatUi {
         if (active) {
             g.fill(x, y + 1, x + w, y + 11, rke ? 0x80B060FF : 0x50FFFFFF);
             g.fill(x, y + 10, x + w, y + 11, rke ? 0xFFB060FF : 0xFFFFFFFF);
+        } else if (mentioned && blinkOn()) {
+            g.fill(x, y + 1, x + w, y + 11, 0xD0E0A020);  // your name was written here: blinks until you open the tab
         } else if (hov) {
             g.fill(x, y + 1, x + w, y + 11, rke ? 0x40B060FF : 0x25FFFFFF);
         }
@@ -905,7 +922,8 @@ public final class ChatUi {
             int unread = i == 0 ? 0 : d.tabs.get(i - 1).unread;
             String label = unread > 0 ? names[i] + " " + unread : names[i];
             int w = smallWidth(font, label) + 6;
-            g.fill(x, barY1 + 1, x + w, barY1 + 11, active ? 0x80B060FF : 0x600E0E14);
+            boolean ment = i > 0 && d.tabs.get(i - 1).mentioned && blinkOn();
+            g.fill(x, barY1 + 1, x + w, barY1 + 11, active ? 0x80B060FF : ment ? 0xD0E0A020 : 0x600E0E14);
             smallText(g, font, label, x + 3, barY1 + 3.5f, active ? 0xFFFFFFFF : 0xB0C9B4F0);
             x += w + 1;
         }

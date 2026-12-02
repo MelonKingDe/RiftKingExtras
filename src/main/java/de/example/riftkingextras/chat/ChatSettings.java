@@ -42,7 +42,10 @@ public final class ChatSettings {
         public boolean hideFromMain = false;  // and no longer in the main chat
         public int windowX = 4, windowY = 40, windowWidth = 220, windowLines = 8;
         public Look look = new Look();
+        public String sendCommand = "";     // e.g. "/pc": messages typed while this tab is open go there
+        public boolean showTitle = true;    // name bar above its own window
         public transient int unread = 0;
+        public transient boolean mentioned = false;  // your name was written in it since you last looked
 
         public Tab() {}
 
@@ -83,7 +86,7 @@ public final class ChatSettings {
         public boolean showTabs = false;
         public int offsetX = 0, offsetY = 0;
         public int mainWidth = 0;  // width of the main chat in px (0 = the vanilla chat width option)
-        public boolean visitorsTabAdded = false, discordRuleAdded = false, modTabsAdded = false;
+        public boolean visitorsTabAdded = false, discordRuleAdded = false, modTabsAdded = false, sendCommandsAdded = false;
         // tabs and highlights
         public List<Tab> tabs = new ArrayList<>();
         public List<Highlight> highlightRules = new ArrayList<>();
@@ -106,6 +109,8 @@ public final class ChatSettings {
         d.tabs.add(fcTab());
         d.tabs.add(modsTab());
         d.modTabsAdded = true;
+        assignSendCommands(d);
+        d.sendCommandsAdded = true;
         d.highlightRules.add(new Highlight(new Rule("MY_NAME", ""), 0xFFD54F, true, false));
         return d;
     }
@@ -126,6 +131,21 @@ public final class ChatSettings {
                 new Rule("STARTS_WITH", "[FishMod]"), new Rule("STARTS_WITH", "[SkyHanni]"));
     }
 
+    /** Typing in a tab sends to its chat: party /pc, guild /gc, private /r, FC /fc, co-op /cc (found by the rules). */
+    private static void assignSendCommands(Data d) {
+        for (Tab t : d.tabs) {
+            if (t.sendCommand != null && !t.sendCommand.isEmpty()) continue;
+            String cmd = "";
+            for (String[] p : new String[][]{{"party", "/pc"}, {"guild", "/gc"}, {"from", "/r"}, {"[fc]", "/fc"}, {"co-op", "/cc"}}) {
+                if (t.rules.stream().anyMatch(r -> "STARTS_WITH".equals(r.type) && r.value != null && r.value.toLowerCase(java.util.Locale.ROOT).startsWith(p[0]))) {
+                    cmd = p[1];
+                    break;
+                }
+            }
+            t.sendCommand = cmd;
+        }
+    }
+
     public static void load() {
         try {
             if (Files.exists(FILE)) {
@@ -137,6 +157,11 @@ public final class ChatSettings {
                     if (loaded.activeTab >= loaded.tabs.size()) loaded.activeTab = -1;
                     if (loaded.main == null) loaded.main = new Look();
                     for (Tab t : loaded.tabs) if (t.look == null) t.look = new Look();
+                    for (Tab t : loaded.tabs) if (t.sendCommand == null) t.sendCommand = "";
+                    if (!loaded.sendCommandsAdded) {
+                        assignSendCommands(loaded);
+                        loaded.sendCommandsAdded = true;
+                    }
                     if (!loaded.modTabsAdded) {
                         loaded.tabs.add(fcTab());
                         loaded.tabs.add(modsTab());

@@ -26,6 +26,7 @@ public final class ChatCore {
     private ChatCore() {}
 
     private static boolean reentrant = false;
+    private static final ChatSettings.Rule MY_NAME = new ChatSettings.Rule("MY_NAME", "");
     /** True while a message is being added (not while the chat is rebuilt). */
     public static boolean adding = false;
     /** True while the HUD clears the chat because you leave a world or server. */
@@ -88,9 +89,13 @@ public final class ChatCore {
         lastPlain = plain;
 
         if (d.splitChat) {
+            boolean mention = ChatText.matches(MY_NAME, plain, sender);
             for (int i = 0; i < d.tabs.size(); i++) {
                 ChatSettings.Tab t = d.tabs.get(i);
-                if (i != d.activeTab && ChatText.matchesTab(t, plain, sender)) t.unread++;
+                if (i != d.activeTab && ChatText.matchesTab(t, plain, sender)) {
+                    t.unread++;
+                    if (mention) t.mentioned = true;
+                }
             }
         }
         return true;
@@ -149,6 +154,22 @@ public final class ChatCore {
         } catch (Throwable ignored) {
         }
         return ResolvableProfile.createUnresolved(name);
+    }
+
+    /** The command a message typed now is sent with ("/pc" ...), or "" for the normal chat. */
+    public static String sendCommand() {
+        ChatSettings.Data d = ChatSettings.d;
+        if (!d.splitChat || d.activeTab < 0 || d.activeTab >= d.tabs.size()) return "";
+        String c = d.tabs.get(d.activeTab).sendCommand;
+        return c == null ? "" : c.trim();
+    }
+
+    /** A message typed in the chat: sent to the chat of the open tab (party, guild, private, FC ...). */
+    public static String routeMessage(String msg) {
+        String cmd = sendCommand();
+        if (cmd.isEmpty() || msg == null || msg.isBlank() || msg.startsWith("/")) return msg;
+        if (!cmd.startsWith("/")) cmd = "/" + cmd;
+        return cmd + " " + msg;
     }
 
     /** The highlight color of a message (0xRRGGBB) or -1. */

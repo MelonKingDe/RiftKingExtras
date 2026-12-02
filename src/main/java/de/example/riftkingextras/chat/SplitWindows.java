@@ -132,12 +132,14 @@ public final class SplitWindows {
         for (ChatSettings.Tab t : ChatSettings.d.tabs) {
             if (!t.ownWindow) continue;
             draw(g, font, t, true);
-            int x1 = t.windowX, x2 = t.windowX + t.windowWidth, y1 = t.windowY - 11, y2 = t.windowY + height(t);
-            boolean hov = mx >= x1 && mx < x2 && my >= y1 && my < t.windowY;
+            int x1 = t.windowX, x2 = t.windowX + t.windowWidth, y1 = t.showTitle ? t.windowY - 11 : t.windowY, y2 = t.windowY + height(t);
             boolean rke = t.look.rkeStyle;
-            g.fill(x1, y1, x2, t.windowY, hov ? (rke ? 0xE03A3150 : 0xC0333333) : (rke ? 0xE01A1424 : 0xA0000000));
-            g.fill(x1, t.windowY - 1, x2, t.windowY, rke ? 0xFFB060FF : 0x80FFFFFF);
-            g.text(font, t.name, x1 + 4, y1 + 2, 0xFFFFFFFF, false);
+            if (t.showTitle) {
+                boolean hov = mx >= x1 && mx < x2 && my >= y1 && my < t.windowY;
+                g.fill(x1, y1, x2, t.windowY, hov ? (rke ? 0xE03A3150 : 0xC0333333) : (rke ? 0xE01A1424 : 0xA0000000));
+                g.fill(x1, t.windowY - 1, x2, t.windowY, rke ? 0xFFB060FF : 0x80FFFFFF);
+                g.text(font, t.name, x1 + 4, y1 + 2, 0xFFFFFFFF, false);
+            }
             if (!t.look.lockWindow) {
                 int c = rke ? 0xFFB060FF : 0xFFFFFFFF;
                 g.fill(x2 - 4, y2 - 1, x2, y2, c);
@@ -150,7 +152,9 @@ public final class SplitWindows {
     public static WindowHit hitAt(double mx, double my) {
         for (Rect r : rects) {
             if (mx >= r.x2 - 6 && mx <= r.x2 + 1 && my >= r.y2 - 6 && my <= r.y2 + 1) return new WindowHit(r.tab, true);
-            if (mx >= r.x1 && mx < r.x2 && my >= r.y1 && my < r.tab.windowY) return new WindowHit(r.tab, false);
+            // with the name bar it is the handle, without it the whole window
+            int handleBottom = r.tab.showTitle ? r.tab.windowY : r.y2;
+            if (mx >= r.x1 && mx < r.x2 && my >= r.y1 && my < handleBottom) return new WindowHit(r.tab, false);
         }
         return null;
     }

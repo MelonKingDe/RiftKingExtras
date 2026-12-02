@@ -80,6 +80,16 @@ public abstract class ChatScreenMixin extends Screen {
         }
     }
 
+    /** Typed in a tab like Party or Guild: sent with its command (/pc, /gc, /r, /fc ...). */
+    @org.spongepowered.asm.mixin.injection.ModifyVariable(method = "handleChatInput", at = @At("HEAD"), argsOnly = true, ordinal = 0, require = 0)
+    private String riftkingextras$route(String message) {
+        try {
+            return de.example.riftkingextras.chat.ChatCore.routeMessage(message);
+        } catch (Throwable t) {
+            return message;
+        }
+    }
+
     @Inject(method = "removed", at = @At("TAIL"), require = 0)
     private void riftkingextras$removed(CallbackInfo ci) {
         ChatUi.onScreenClosed();

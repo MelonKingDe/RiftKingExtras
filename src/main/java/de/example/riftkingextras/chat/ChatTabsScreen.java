@@ -24,7 +24,7 @@ public class ChatTabsScreen extends Screen {
     private final Screen parent;
     /** -1 = highlights, otherwise the index of the tab being edited. */
     private int selected;
-    private EditBox nameBox, valueBox;
+    private EditBox nameBox, valueBox, sendBox;
     private String pickType = null;   // rule picker: chosen type waiting for a value
     private boolean picking = false;
     private boolean lookMode = false;  // the window look of the selected window instead of its rules
@@ -52,13 +52,22 @@ public class ChatTabsScreen extends Screen {
         ph = Math.min(300, this.height - 20);
         px = (this.width - pw) / 2;
         py = (this.height - ph) / 2;
-        nameBox = new EditBox(this.font, px + 140, py + 30, pw - 150, 14, Component.literal("Name"));
+        int half = (pw - 150) / 2 - 3;
+        nameBox = new EditBox(this.font, px + 140, py + 30, half, 14, Component.literal("Name"));
         nameBox.setMaxLength(24);
         nameBox.setResponder(v -> {
             ChatSettings.Tab t = tab();
             if (t != null && !v.isBlank()) t.name = v;
         });
         addRenderableWidget(nameBox);
+        sendBox = new EditBox(this.font, px + 140 + half + 6, py + 30, half, 14, Component.literal("Send as"));
+        sendBox.setMaxLength(24);
+        sendBox.setHint(Component.literal("e.g. /pc (empty = normal)"));
+        sendBox.setResponder(v -> {
+            ChatSettings.Tab t = tab();
+            if (t != null) t.sendCommand = v.trim();
+        });
+        addRenderableWidget(sendBox);
         valueBox = new EditBox(this.font, px + 20, py + 60, pw - 40, 14, Component.literal("Value"));
         valueBox.setMaxLength(200);
         addRenderableWidget(valueBox);
@@ -72,8 +81,10 @@ public class ChatTabsScreen extends Screen {
 
     private void sync() {
         ChatSettings.Tab t = tab();
-        nameBox.setVisible(t != null && !picking);
+        nameBox.setVisible(t != null && !picking && !lookMode);
         if (t != null) nameBox.setValue(t.name);
+        sendBox.setVisible(t != null && !picking && !lookMode);
+        if (t != null) sendBox.setValue(t.sendCommand == null ? "" : t.sendCommand);
         valueBox.setVisible(picking && pickType != null);
     }
 
@@ -148,6 +159,7 @@ public class ChatTabsScreen extends Screen {
         if (t == null) return;
         int x = px + 140, w = pw - 150;
         g.text(this.font, "NAME", x, py + 22 + 0, 0xFF9C8FB8, false);
+        g.text(this.font, "SEND MESSAGES WITH", x + (pw - 150) / 2 + 3, py + 22, 0xFF9C8FB8, false);
         int y = py + 50;
         toggleRow(g, x, y, w, "Own window", "Also show this tab in its own chat window", t.ownWindow, mx, my, () -> t.ownWindow = !t.ownWindow);
         y += 24;
@@ -207,6 +219,10 @@ public class ChatTabsScreen extends Screen {
         y = lookToggle(g, x, y, w, "Align text right", look.alignRight, mx, my, () -> look.alignRight = !look.alignRight);
         y = lookToggle(g, x, y, w, "Use font shadow", look.fontShadow, mx, my, () -> look.fontShadow = !look.fontShadow);
         y = lookToggle(g, x, y, w, "New messages on top", look.newestOnTop, mx, my, () -> look.newestOnTop = !look.newestOnTop);
+        if (!main && tab() != null) {
+            ChatSettings.Tab t = tab();
+            y = lookToggle(g, x, y, w, "Show name bar (without it: drag the window itself)", t.showTitle, mx, my, () -> t.showTitle = !t.showTitle);
+        }
         if (main) {
             lookToggle(g, x, y, w, "Show tabs while the chat is closed", ChatSettings.d.showTabs, mx, my, () -> ChatSettings.d.showTabs = !ChatSettings.d.showTabs);
         }
