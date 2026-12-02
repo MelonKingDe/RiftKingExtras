@@ -231,7 +231,8 @@ public final class StylizedChat {
     private static int whiteFrom = -1;
 
     private static MutableComponent rebuild(List<Seg> segs, List<Rep> reps) {
-        reps.sort((x, y) -> Integer.compare(x.start, y.start));
+        // zero-length inserts (the space after the level) before a removal at the same place (the hidden emblem)
+        reps.sort((x, y) -> x.start != y.start ? Integer.compare(x.start, y.start) : Integer.compare(x.end - x.start, y.end - y.start));
         MutableComponent out = Component.empty();
         int pos = 0;
         for (Rep r : reps) {
