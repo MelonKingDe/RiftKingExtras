@@ -179,6 +179,7 @@ public class ClientSettingsScreen extends Screen {
     public ClientSettingsScreen(Screen parent, String moduleId) {
         super(Component.literal("RiftKingExtras"));
         this.parent = parent;
+        introStart = MiscConfig.settingsIntro ? System.currentTimeMillis() : 0;
         buildModules();
         if (moduleId != null) {
             for (Module m : modules) {
@@ -433,6 +434,8 @@ public class ClientSettingsScreen extends Screen {
                 null, null).with(
                 intCycle("Style", new int[]{0, 1, 2, 3}, () -> MiscConfig.hudStyle, v -> MiscConfig.hudStyle = v, i -> HudStyle.NAMES[i]),
                 toggle("Also on menus, storage and settings", () -> MiscConfig.hudStyleMenus, v -> MiscConfig.hudStyleMenus = v)));
+        modules.add(new Module("settingsintro", 3, "Settings animation", "When the settings open, the crystal pops up in the middle and flies to its place while the menu builds up. A click skips it.",
+                () -> MiscConfig.settingsIntro, v -> MiscConfig.settingsIntro = v));
         modules.add(new Module("pausequotes", 3, "Pause menu quotes", "A random quote at the bottom of the pause menu: tips for the mod, SkyBlock fun facts and some nonsense. A new one every time you open the menu.",
                 () -> MiscConfig.pauseQuotes, v -> MiscConfig.pauseQuotes = v));
         modules.add(new Module("rifttransition", 3, "Rift transition", "After every warp the screen opens like a rift: a glowing crack tears the purple open until the world is visible again.",
@@ -503,6 +506,94 @@ public class ClientSettingsScreen extends Screen {
     // ------------------------------------------------------------------ setup
 
     private record Frame(int px, int py, int pw, int ph) {}
+
+    // ------------------------------------------------------------------ opening animation
+
+    private static final long INTRO_MS = 1150;
+    private long introStart = 0;
+
+    private static float ease(float x) {
+        x = Math.max(0f, Math.min(1f, x));
+        return x < 0.5f ? 4 * x * x * x : 1 - (float) Math.pow(-2 * x + 2, 3) / 2;
+    }
+
+    private static float easeOut(float x) {
+        x = Math.max(0f, Math.min(1f, x));
+        return 1 - (float) Math.pow(1 - x, 3);
+    }
+
+    /**
+     * The opening: the crystal appears big in the middle with a flash, then flies to its place in the sidebar while
+     * the menu builds up piece by piece (panel, sidebar, then the content). A click or key skips it.
+     */
+    private void drawIntro(GuiGraphicsExtractor g) {
+        if (introStart == 0) return;
+        long age = System.currentTimeMillis() - introStart;
+        if (age >= INTRO_MS) {
+            introStart = 0;
+            return;
+        }
+        Frame f = frame();
+        int sw = this.width, sh = this.height;
+
+        // curtains: everything first, then the sidebar, then the content area are uncovered one after another
+        float all = 1f - easeOut((age - 380) / 260f);
+        float side = 1f - easeOut((age - 560) / 260f);
+        float content = 1f - easeOut((age - 700) / 380f);
+        if (all > 0) TrackerHud.rect(g, 0, 0, sw, sh, (int) (0xF0 * all) << 24 | 0x07050C);
+        if (side > 0) TrackerHud.rect(g, f.px() + 1, f.py() + 1, f.px() + SIDEBAR_W, f.py() + f.ph() - 1, (int) (0xFF * side) << 24 | (PANEL & 0xFFFFFF));
+        if (content > 0) {
+            // the content comes in from top to bottom
+            int reveal = Math.round((f.ph() - 2) * (1f - content));
+            TrackerHud.rect(g, f.px() + SIDEBAR_W + 1, f.py() + 1 + reveal, f.px() + f.pw() - 1, f.py() + f.ph() - 1, (int) (0xFF * Math.min(1f, content * 1.4f)) << 24 | (PANEL & 0xFFFFFF));
+        }
+
+        // the crystal: pop in the middle, then fly to the logo in the sidebar
+        float pop = easeOut(age / 320f);
+        float fly = ease((age - 330) / 520f);
+        float startH = Math.min(96, sh * 0.32f) * (0.6f + 0.4f * pop), endH = 26;
+        float h = startH + (endH - startH) * fly;
+        float cxStart = sw / 2f, cyStart = sh / 2f;
+        float cxEnd = f.px() + SIDEBAR_W / 2f - 22, cyEnd = f.py() + 8 + 16;
+        float cx = cxStart + (cxEnd - cxStart) * fly, cy = cyStart + (cyEnd - cyStart) * fly;
+        float fade = 1f - easeOut((age - 860) / 260f);
+
+        // flash rings and sparks at the start
+        if (age < 700) {
+            float r = age / 700f;
+            for (int ring = 0; ring < 2; ring++) {
+                float rr = Math.max(0, r - ring * 0.18f);
+                if (rr <= 0) continue;
+                int size = Math.round(20 + rr * 140);
+                int a = (int) (0xC0 * (1f - rr));
+                if (a <= 0) continue;
+                TrackerHud.border(g, Math.round(cxStart) - size, Math.round(cyStart) - size, Math.round(cxStart) + size, Math.round(cyStart) + size, a << 24 | 0xC890FF);
+            }
+            for (int i = 0; i < 14; i++) {
+                double ang = i * Math.PI * 2 / 14 + 0.3;
+                float dist = 12 + r * 120;
+                int px = Math.round(cxStart + (float) Math.cos(ang) * dist), py = Math.round(cyStart + (float) Math.sin(ang) * dist);
+                int a = (int) (0xFF * (1f - r));
+                TrackerHud.rect(g, px - 1, py - 1, px + 2, py + 2, a << 24 | (i % 3 == 0 ? 0xFFFFFF : 0xB060FF));
+            }
+        }
+        if (fade > 0.02f) {
+            // soft glow behind the crystal
+            int glowR = Math.round(h * 0.9f);
+            for (int k = 3; k >= 1; k--) {
+                int rr = glowR * k / 3;
+                TrackerHud.rrect(g, Math.round(cx) - rr, Math.round(cy) - rr, Math.round(cx) + rr, Math.round(cy) + rr, (int) (0x16 * fade) << 24 | 0xB060FF);
+            }
+            int ih = Math.max(6, Math.round(h)), iw = Math.round(ih * 64f / 80f);
+            Logo.crystal(g, Math.round(cx - iw / 2f), Math.round(cy - ih / 2f), ih);
+        }
+    }
+
+    @Override
+    public void extractRenderState(GuiGraphicsExtractor g, int mouseX, int mouseY, float delta) {
+        super.extractRenderState(g, mouseX, mouseY, delta);
+        drawIntro(g);
+    }
 
     private Frame frame() {
         int pw = Math.min(this.width - 24, 620), ph = Math.min(this.height - 24, 380);
@@ -866,6 +957,10 @@ public class ClientSettingsScreen extends Screen {
 
     @Override
     public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
+        if (introStart != 0) { // a click skips the opening animation
+            introStart = 0;
+            return true;
+        }
         if (super.mouseClicked(event, doubleClick)) return true; // the search box
         if (event.button() != 0) return false;
         if (event.y() >= viewTop && event.y() < viewBottom) {
@@ -927,6 +1022,7 @@ public class ClientSettingsScreen extends Screen {
 
     @Override
     public boolean keyPressed(KeyEvent event) {
+        if (introStart != 0 && event.key() != 256) introStart = 0;
         if (event.key() == 256 && open != null) { // Escape goes back from a module to the grid first
             open = null;
             scroll = 0;
