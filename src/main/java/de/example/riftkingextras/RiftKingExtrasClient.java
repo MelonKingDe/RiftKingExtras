@@ -368,6 +368,12 @@ public class RiftKingExtrasClient implements ClientModInitializer {
                         .then(ClientCommands.literal("browser").executes(ctx -> openScreen(RkeBrowserScreen::new)))
                         .then(ClientCommands.literal("doomscroll").executes(ctx -> openScreen(de.example.riftkingextras.doomscroll.DoomscrollingClient::createScreen)))
                         .then(ClientCommands.literal("call").executes(ctx -> { RiftPhone.ringNow(); return 1; }))
+                        .then(ClientCommands.literal("chatdebug").executes(ctx -> {
+                            String dump = de.example.riftkingextras.chat.ChatText.debugDump(15);
+                            Minecraft.getInstance().keyboardHandler.setClipboard(dump);
+                            ctx.getSource().sendFeedback(Component.literal("[RKE] The last 15 chat messages (text and tabs) are in your clipboard."));
+                            return 1;
+                        }))
                         .then(ClientCommands.literal("wrapped").executes(ctx -> openScreen(WrappedScreen::new)))
                         .then(ClientCommands.literal("dyes").executes(ctx -> openScreen(de.example.riftkingextras.dyes.RkeDyes::menu)))
                         .then(ClientCommands.literal("stalk")

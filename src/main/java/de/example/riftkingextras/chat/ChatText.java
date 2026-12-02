@@ -53,8 +53,11 @@ public final class ChatText {
         return StylizedChat.senderOf(plain(m), name -> false);
     }
 
+    /**
+     * Plain text for the rules: without color codes, and without invisible characters (zero-width, format and
+     * private-use characters that other mods put into messages, e.g. for their own badges), trimmed at the start.
+     */
     public static String strip(String s) {
-        if (s.indexOf('§') < 0 && s.indexOf('​') < 0) return s;
         StringBuilder b = new StringBuilder(s.length());
         for (int i = 0; i < s.length(); i++) {
             char c = s.charAt(i);
@@ -62,8 +65,39 @@ public final class ChatText {
                 i++;
                 continue;
             }
-            if (c == '​') continue;
+            int type = Character.getType(c);
+            if (type == Character.FORMAT || type == Character.PRIVATE_USE || type == Character.CONTROL || c == '​') continue;
             b.append(c);
+        }
+        int start = 0;
+        while (start < b.length() && Character.isWhitespace(b.charAt(start))) start++;
+        return b.substring(start);
+    }
+
+    /** The last chat messages with their plain text and the tabs they match (for /rke chatdebug). */
+    public static String debugDump(int count) {
+        StringBuilder out = new StringBuilder();
+        de.example.riftkingextras.mixin.ChatComponentAccessor chat = ChatCore.chat();
+        if (chat == null) return "";
+        java.util.List<GuiMessage> all = chat.rke$all();
+        for (int i = Math.min(count, all.size()) - 1; i >= 0; i--) {
+            GuiMessage m = all.get(i);
+            String raw = m.content().getString();
+            String plain = plain(m), sender = sender(m);
+            StringBuilder tabs = new StringBuilder();
+            for (ChatSettings.Tab t : ChatSettings.d.tabs) if (matchesTab(t, plain, sender)) tabs.append(t.name).append(' ');
+            out.append("plain: ").append(escape(plain)).append('\n');
+            out.append("raw:   ").append(escape(raw)).append('\n');
+            out.append("sender: ").append(sender).append("  tabs: ").append(tabs).append("\n\n");
+        }
+        return out.toString();
+    }
+
+    private static String escape(String s) {
+        StringBuilder b = new StringBuilder();
+        for (char c : s.toCharArray()) {
+            if (c < 0x20 || c > 0x7e) b.append(String.format("\\u%04x", (int) c));
+            else b.append(c);
         }
         return b.toString();
     }
