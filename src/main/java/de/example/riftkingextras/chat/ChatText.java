@@ -133,6 +133,7 @@ public final class ChatText {
             }
             int type = Character.getType(c);
             if (type == Character.FORMAT || type == Character.PRIVATE_USE || type == Character.CONTROL || c == '​') continue;
+            if (c == ' ' && b.length() > 0 && b.charAt(b.length() - 1) == ' ') continue;  // a removed symbol left two spaces
             b.append(c);
         }
         int start = 0;

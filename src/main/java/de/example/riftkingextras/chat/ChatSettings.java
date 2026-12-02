@@ -86,7 +86,7 @@ public final class ChatSettings {
         public boolean showTabs = false;
         public int offsetX = 0, offsetY = 0;
         public int mainWidth = 0;  // width of the main chat in px (0 = the vanilla chat width option)
-        public boolean visitorsTabAdded = false, discordRuleAdded = false, modTabsAdded = false, sendCommandsAdded = false;
+        public boolean visitorsTabAdded = false, discordRuleAdded = false, modTabsAdded = false, sendCommandsAdded = false, deathHideAdded = false;
         // tabs and highlights
         public List<Tab> tabs = new ArrayList<>();
         public List<Highlight> highlightRules = new ArrayList<>();
@@ -112,6 +112,8 @@ public final class ChatSettings {
         assignSendCommands(d);
         d.sendCommandsAdded = true;
         d.highlightRules.add(new Highlight(new Rule("MY_NAME", ""), 0xFFD54F, true, false));
+        d.highlightRules.add(deathRule());
+        d.deathHideAdded = true;
         return d;
     }
 
@@ -146,6 +148,11 @@ public final class ChatSettings {
         }
     }
 
+    /** Hides death messages like "\u2620 Name fell into the void." (they start with the skull). */
+    private static Highlight deathRule() {
+        return new Highlight(new Rule("STARTS_WITH", "\u2620"), -1, false, true);
+    }
+
     public static void load() {
         try {
             if (Files.exists(FILE)) {
@@ -158,6 +165,10 @@ public final class ChatSettings {
                     if (loaded.main == null) loaded.main = new Look();
                     for (Tab t : loaded.tabs) if (t.look == null) t.look = new Look();
                     for (Tab t : loaded.tabs) if (t.sendCommand == null) t.sendCommand = "";
+                    if (!loaded.deathHideAdded) {
+                        loaded.highlightRules.add(deathRule());
+                        loaded.deathHideAdded = true;
+                    }
                     if (!loaded.sendCommandsAdded) {
                         assignSendCommands(loaded);
                         loaded.sendCommandsAdded = true;

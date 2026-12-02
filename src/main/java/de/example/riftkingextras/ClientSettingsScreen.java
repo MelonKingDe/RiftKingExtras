@@ -402,8 +402,9 @@ public class ClientSettingsScreen extends Screen {
                 toggle("Player names in rank color", () -> MiscConfig.stylizedChatNames, v -> { MiscConfig.stylizedChatNames = v; MiscConfig.save(); }),
                 toggle("Hide the rank, only show the stylized name", () -> MiscConfig.stylizedChatHideRank, v -> { MiscConfig.stylizedChatHideRank = v; MiscConfig.save(); }),
                 toggle("Hide guild ranks after the name (e.g. [C], [FISH])", () -> MiscConfig.stylizedChatHideGuildRank, v -> { MiscConfig.stylizedChatHideGuildRank = v; MiscConfig.save(); }),
-                toggle("Hide emblems (the symbol between SkyBlock level and name)", () -> MiscConfig.stylizedChatHideEmblems, v -> { MiscConfig.stylizedChatHideEmblems = v; MiscConfig.save(); }),
-                toggle("Align names after the SkyBlock level ([5] like [305])", () -> MiscConfig.stylizedChatAlignLevels, v -> { MiscConfig.stylizedChatAlignLevels = v; MiscConfig.save(); })));
+                toggle("Hide emblems (symbols between SkyBlock level and name, also Ironman)", () -> MiscConfig.stylizedChatHideEmblems, v -> { MiscConfig.stylizedChatHideEmblems = v; MiscConfig.save(); }),
+                toggle("Align names after the SkyBlock level ([5] like [305])", () -> MiscConfig.stylizedChatAlignLevels, v -> { MiscConfig.stylizedChatAlignLevels = v; MiscConfig.save(); }),
+                toggle("White text for players without rank (instead of gray)", () -> MiscConfig.stylizedChatWhiteText, v -> { MiscConfig.stylizedChatWhiteText = v; MiscConfig.save(); })));
         modules.add(new Module("blendframes", 3, "Blend Frames", "Smoother motion: a blended frame is shown after every real frame (2x) or every other one (1.5x). Helps when your FPS is below the monitor's refresh rate. It does not add real FPS. F8 toggles it (rebindable). Based on Blend Frames by Brunu (MIT).",
                 () -> de.example.riftkingextras.blendframes.BlendConfig.mode != de.example.riftkingextras.blendframes.BlendMode.OFF,
                 v -> { de.example.riftkingextras.blendframes.BlendConfig.mode = v ? de.example.riftkingextras.blendframes.BlendMode.X2 : de.example.riftkingextras.blendframes.BlendMode.OFF; de.example.riftkingextras.blendframes.BlendConfig.save(); }).with(

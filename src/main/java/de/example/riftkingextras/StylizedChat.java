@@ -37,7 +37,7 @@ public final class StylizedChat {
     private static final Pattern PLAYER = Pattern.compile(
             "^(?<chan>(?i:Party|Guild|Officer|Co-op|Friend) > |From |To |\\[FC\\] )?"
                     + "(?<lvl>\\[\\d{1,3}\\] )?"
-                    + "(?<sym>[^\\x00-\\x7F]{1,2} )?"
+                    + "(?<sym>(?:[^\\x00-\\x7F]{1,2} ){1,3})?"
                     + RANK
                     + "(?<name>[A-Za-z0-9_]{1,16})"
                     + "(?<grank> \\[[A-Za-z0-9_+ ]{1,12}\\])?(?: \\[[^\\]]{1,24}\\])*(?: [^\\x00-\\x7F]{1,3})?: ");
@@ -70,6 +70,7 @@ public final class StylizedChat {
 
             List<Rep> reps = new ArrayList<>();
             int cursor = 0;
+            whiteFrom = -1;
 
             if (MiscConfig.stylizedChatPrefixes) {
                 Matcher m = CHANNEL.matcher(plain);
@@ -110,6 +111,7 @@ public final class StylizedChat {
                         if (rank != null && MiscConfig.stylizedChatHideRank && m.start("rank") >= cursor)
                             reps.add(new Rep(m.start("rank"), m.end("rank"), Component.empty()));
                         reps.add(new Rep(ns, ne, nameBadge(plain.substring(ns, ne), palette, nameStyle)));
+                        if ("gray".equals(palette) && MiscConfig.stylizedChatWhiteText) whiteFrom = Math.max(ne, m.end() - 2);
                         if (m.group("grank") != null && MiscConfig.stylizedChatHideGuildRank)
                             reps.add(new Rep(m.start("grank"), m.end("grank"), Component.empty()));
                         if (m.group("sym") != null && MiscConfig.stylizedChatHideEmblems && m.start("sym") >= cursor)
@@ -225,6 +227,9 @@ public final class StylizedChat {
         return Style.EMPTY;
     }
 
+    /** From this index on, gray text (messages of players without rank) is drawn white; -1 = off. */
+    private static int whiteFrom = -1;
+
     private static MutableComponent rebuild(List<Seg> segs, List<Rep> reps) {
         reps.sort((x, y) -> Integer.compare(x.start, y.start));
         MutableComponent out = Component.empty();
@@ -243,7 +248,15 @@ public final class StylizedChat {
         int pos = 0;
         for (Seg s : segs) {
             int a = Math.max(from, pos), b = Math.min(to, pos + s.text.length());
-            if (a < b) out.append(Component.literal(s.text.substring(a - pos, b - pos)).setStyle(s.style));
+            if (a < b) {
+                if (whiteFrom >= 0 && b > whiteFrom && s.style.getColor() != null && (s.style.getColor().getValue() & 0xFFFFFF) == 0xAAAAAA) {
+                    int split = Math.max(a, whiteFrom);
+                    if (split > a) out.append(Component.literal(s.text.substring(a - pos, split - pos)).setStyle(s.style));
+                    out.append(Component.literal(s.text.substring(split - pos, b - pos)).setStyle(s.style.withColor(ChatFormatting.WHITE)));
+                } else {
+                    out.append(Component.literal(s.text.substring(a - pos, b - pos)).setStyle(s.style));
+                }
+            }
             pos += s.text.length();
         }
     }
