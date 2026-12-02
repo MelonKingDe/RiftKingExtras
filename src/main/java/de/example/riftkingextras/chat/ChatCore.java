@@ -182,7 +182,7 @@ public final class ChatCore {
         sender = ChatText.sender(m);
         if (d.activeTab >= 0 && d.activeTab < d.tabs.size()) return ChatText.matchesTab(d.tabs.get(d.activeTab), plain, sender);
         for (ChatSettings.Tab t : d.tabs) {
-            if (t.ownWindow && t.hideFromMain && ChatText.matchesTab(t, plain, sender)) return false;
+            if (t.hideFromMain && ChatText.matchesTab(t, plain, sender)) return false;  // with or without own window
         }
         return true;
     }

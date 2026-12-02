@@ -151,7 +151,7 @@ public class ChatTabsScreen extends Screen {
         int y = py + 50;
         toggleRow(g, x, y, w, "Own window", "Also show this tab in its own chat window", t.ownWindow, mx, my, () -> t.ownWindow = !t.ownWindow);
         y += 24;
-        toggleRow(g, x, y, w, "Hide from main chat", "With its own window: not in the main chat any more", t.hideFromMain, mx, my, () -> t.hideFromMain = !t.hideFromMain);
+        toggleRow(g, x, y, w, "Hide from main chat", "Only in this tab (and its window), not in All", t.hideFromMain, mx, my, () -> t.hideFromMain = !t.hideFromMain);
         y += 24;
         if (t.ownWindow) {
             button(g, x, y, 90, 12, "Window look...", mx, my, () -> {
