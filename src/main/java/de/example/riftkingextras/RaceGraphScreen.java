@@ -98,6 +98,14 @@ public class RaceGraphScreen extends Screen {
             else pts.add(s);
         }
         if (before != null) pts.add(0, before); // so the line starts at the left edge
+        // your newest point is live (from the tracker), so your line moves while you farm
+        if (view != null && !view.boardId().isEmpty() && !pts.isEmpty()) {
+            TrackedCollection tracked = CollectionTracker.bySlug(view.boardId());
+            if (tracked != null && tracked.total() >= 0) {
+                RaceForecast.Sample lastStored = pts.get(pts.size() - 1);
+                if (now - lastStored.t() > 1000) pts.add(new RaceForecast.Sample(now, tracked.total(), lastStored.rival()));
+            }
+        }
         if (pts.size() < 2) {
             String msg = view == null ? "No race data yet." : "Not enough data yet: the history fills up with every race update.";
             g.text(font, msg, (px1 + px2 - font.width(msg)) / 2, (py1 + py2) / 2 - 4, 0xFF9AA0AA, false);
