@@ -48,6 +48,9 @@ public final class MiscFeatures {
         ScreenEvents.BEFORE_INIT.register((client, screen, width, height) -> {
             try {
                 RkeTitleScreen.replace(client, screen);
+                if (MiscConfig.rkeDisconnect && screen instanceof net.minecraft.client.gui.screens.DisconnectedScreen d) {
+                    client.gui.setScreen(new RkeDisconnectScreen(d));
+                }
             } catch (RuntimeException ignored) {
                 // the tick check is the fallback
             }

@@ -23,7 +23,8 @@
     "EntityRendererNametagMixin",
     "LivingEntityRendererMixin",
     "LevelLoadingScreenMixin",
-    "ScreenQuoteMixin"
+    "ScreenQuoteMixin",
+    "LoadingOverlayMixin"
   ],
   "injectors": {
     "defaultRequire": 1

@@ -434,6 +434,10 @@ public class ClientSettingsScreen extends Screen {
                 null, null).with(
                 intCycle("Style", new int[]{0, 1, 2, 3}, () -> MiscConfig.hudStyle, v -> MiscConfig.hudStyle = v, i -> HudStyle.NAMES[i]),
                 toggle("Also on menus, storage and settings", () -> MiscConfig.hudStyleMenus, v -> MiscConfig.hudStyleMenus = v)));
+        modules.add(new Module("rkeloading", 3, "Loading screen", "The loading screen at game start (and when resources reload) in the RKE style: crystal, pixel letters and a purple progress bar.",
+                () -> MiscConfig.rkeLoading, v -> MiscConfig.rkeLoading = v));
+        modules.add(new Module("rkedisconnect", 3, "Disconnect screen", "When you get disconnected: an RKE screen with the reason, the auto reconnect countdown and buttons for Rejoin, Cancel, Server list and Main menu.",
+                () -> MiscConfig.rkeDisconnect, v -> MiscConfig.rkeDisconnect = v));
         modules.add(new Module("settingsintro", 3, "Settings animation", "When the settings open, the crystal pops up in the middle and flies to its place while the menu builds up. A click skips it.",
                 () -> MiscConfig.settingsIntro, v -> MiscConfig.settingsIntro = v));
         modules.add(new Module("pausequotes", 3, "Pause menu quotes", "A random quote at the bottom of the pause menu: tips for the mod, SkyBlock fun facts and some nonsense. A new one every time you open the menu.",

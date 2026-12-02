@@ -39,6 +39,7 @@ final class AutoRejoin {
     private static String lastIp = null;
     private static ServerData lastServer = null;
     private static long reconnectAt = 0;
+    private static boolean reconnectCancelled = false; // the player pressed "Cancel reconnect"
     private static String status = "";
 
     private AutoRejoin() {}
@@ -221,12 +222,14 @@ final class AutoRejoin {
             lastServer = current;
             lastIp = current.ip;
             reconnectAt = 0;
+            reconnectCancelled = false;
             return;
         }
         Screen screen = mc.gui.screen();
-        if (screen instanceof DisconnectedScreen disconnected) {
-            if (!RkeConfig.rejoinReconnect || lastIp == null || !lastIp.toLowerCase(Locale.ROOT).contains("hypixel")) return;
-            if (banned(disconnected)) return;
+        if (screen instanceof DisconnectedScreen || screen instanceof RkeDisconnectScreen) {
+            if (!RkeConfig.rejoinReconnect || reconnectCancelled || lastIp == null || !lastIp.toLowerCase(Locale.ROOT).contains("hypixel")) return;
+            if (screen instanceof DisconnectedScreen disconnected && banned(disconnected)) return;
+            if (screen instanceof RkeDisconnectScreen rke && isBanReason(rke.reasonText())) return;
             long now = System.currentTimeMillis();
             if (reconnectAt == 0) reconnectAt = now + RkeConfig.rejoinReconnectDelay * 1000L;
             if (now >= reconnectAt) {
@@ -239,6 +242,47 @@ final class AutoRejoin {
             rejoining = false;
             reconnectAt = 0;
         }
+    }
+
+    private static boolean isBanReason(String text) {
+        String lower = text == null ? "" : text.toLowerCase(Locale.ROOT);
+        return lower.contains("banned") || lower.contains("ban id");
+    }
+
+    // ------------------------------------------------------------------ for the RKE disconnect screen
+
+    /** True while an automatic reconnect is counting down. */
+    static boolean reconnectPending() {
+        return RkeConfig.rejoinReconnect && !reconnectCancelled && reconnectAt > 0
+                && lastIp != null && lastIp.toLowerCase(Locale.ROOT).contains("hypixel");
+    }
+
+    static long millisLeft() {
+        return Math.max(0, reconnectAt - System.currentTimeMillis());
+    }
+
+    static int secondsLeft() {
+        return (int) ((millisLeft() + 999) / 1000);
+    }
+
+    static void cancelReconnect() {
+        reconnectCancelled = true;
+        reconnectAt = 0;
+    }
+
+    /** Rejoin the last server right now (any server, not only Hypixel). */
+    static void reconnectNow(Minecraft mc) {
+        if (lastIp == null) {
+            status = "No server to rejoin";
+            return;
+        }
+        reconnectAt = 0;
+        connect(mc);
+    }
+
+    static String lastServerName() {
+        if (lastServer != null && lastServer.name != null && !lastServer.name.isBlank()) return lastServer.name;
+        return lastIp == null ? "" : lastIp;
     }
 
     /** True if the disconnect reason talks about a ban (then reconnecting is pointless). */
