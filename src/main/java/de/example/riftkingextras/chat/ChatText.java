@@ -20,9 +20,19 @@ public final class ChatText {
     private static final Map<Component, String> SENDER = new MapMaker().weakKeys().makeMap();
     private static final Map<String, Pattern> PATTERNS = new java.util.concurrent.ConcurrentHashMap<>();
 
-    public static void remember(Component changed, String originalPlain, String sender) {
+    /** What RKE needs to build a message again with other settings (heads, badges, counter). */
+    public record Decor(Component original, String plain, String sender, int count) {}
+
+    private static final Map<Component, Decor> DECOR = new MapMaker().weakKeys().makeMap();
+
+    public static void remember(Component changed, Component original, String originalPlain, String sender, int count) {
         ORIGINAL.put(changed, originalPlain);
         if (sender != null) SENDER.put(changed, sender);
+        DECOR.put(changed, new Decor(original, originalPlain, sender, count));
+    }
+
+    public static Decor decor(Component c) {
+        return DECOR.get(c);
     }
 
     public static String plain(Component c) {

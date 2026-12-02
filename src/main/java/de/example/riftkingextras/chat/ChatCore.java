@@ -61,8 +61,6 @@ public final class ChatCore {
             }
         }
 
-        Component c = StylizedChat.process(message);
-
         boolean dup = false;
         if (d.stackDuplicates && lastMsg != null && !plain.isBlank() && plain.equals(lastPlain)) {
             List<GuiMessage> all = chat.rke$all();
@@ -74,15 +72,8 @@ public final class ChatCore {
             }
         }
         if (!dup) lastCount = 1;
-        if (lastCount > 1) c = Component.empty().append(c).append(Component.literal(" (x" + lastCount + ")").withStyle(ChatFormatting.GRAY));
-
-        if (d.chatHeads && sender != null) {
-            try {
-                c = Component.empty().append(Component.object(new PlayerSprite(profile(sender), true))).append(" ").append(c);
-            } catch (Throwable ignored) {
-            }
-        }
-        ChatText.remember(c, plain, sender);
+        Component c = build(message, sender, lastCount);
+        ChatText.remember(c, message, plain, sender, lastCount);
 
         reentrant = true;
         adding = true;
@@ -103,6 +94,44 @@ public final class ChatCore {
             }
         }
         return true;
+    }
+
+    /** The message as shown: badges, counter and head, with the current settings. */
+    private static Component build(Component original, String sender, int count) {
+        Component c = StylizedChat.process(original);
+        if (count > 1) c = Component.empty().append(c).append(Component.literal(" (x" + count + ")").withStyle(ChatFormatting.GRAY));
+        if (ChatSettings.d.chatHeads && sender != null) {
+            try {
+                c = Component.empty().append(Component.object(new PlayerSprite(profile(sender), true))).append(" ").append(c);
+            } catch (Throwable ignored) {
+            }
+        }
+        return c;
+    }
+
+    /** Builds every message in the chat again, so changed settings (heads, badges) apply to old messages too. */
+    public static void rebuildAll() {
+        ChatComponentAccessor chat = chat();
+        if (chat == null) return;
+        try {
+            List<GuiMessage> all = chat.rke$all();
+            for (int i = 0; i < all.size(); i++) {
+                GuiMessage m = all.get(i);
+                ChatText.Decor dc = ChatText.decor(m.content());
+                Component original = dc != null ? dc.original() : m.content();
+                String plain = dc != null ? dc.plain() : ChatText.plain(m);
+                String sender = dc != null ? dc.sender() : StylizedChat.senderOf(plain, ChatCore::inTabList);
+                int count = dc != null ? dc.count() : 1;
+                Component c = build(original, sender, count);
+                ChatText.remember(c, original, plain, sender, count);
+                GuiMessage nm = new GuiMessage(m.addedTime(), c, m.signature(), m.source(), m.tag());
+                if (m == lastMsg) lastMsg = nm;
+                all.set(i, nm);
+            }
+            HIGHLIGHT.clear();
+            chat.rke$refresh();
+        } catch (Throwable ignored) {
+        }
     }
 
     private static boolean inTabList(String name) {

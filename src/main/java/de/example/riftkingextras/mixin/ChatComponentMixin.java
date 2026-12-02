@@ -87,7 +87,7 @@ public abstract class ChatComponentMixin {
             target = "Lnet/minecraft/client/gui/components/ChatComponent$LineConsumer;accept(Lnet/minecraft/client/multiplayer/chat/GuiMessage$Line;IF)V"),
             index = 1, require = 0)
     private int riftkingextras$flip(int index) {
-        if (!ChatSettings.d.newestOnTop) return index;
+        if (!ChatSettings.d.main.newestOnTop) return index;
         ChatComponentAccessor a = (ChatComponentAccessor) (Object) this;
         int n = Math.min(a.rke$trimmed().size() - a.rke$scroll(), ((ChatComponent) (Object) this).getLinesPerPage());
         return Math.max(0, n - 1 - index);

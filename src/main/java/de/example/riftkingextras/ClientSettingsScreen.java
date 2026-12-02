@@ -205,6 +205,7 @@ public class ClientSettingsScreen extends Screen {
         F3Config.save();
         InvButtonsConfig.save();
         de.example.riftkingextras.chat.ChatSettings.save();
+        de.example.riftkingextras.chat.ChatCore.rebuildAll();
     }
 
     private static int indexOf(int[] values, int value) {
@@ -360,19 +361,19 @@ public class ClientSettingsScreen extends Screen {
                 () -> de.example.riftkingextras.chat.ChatSettings.d.splitChat, v -> { de.example.riftkingextras.chat.ChatSettings.d.splitChat = v; de.example.riftkingextras.chat.ChatSettings.save(); de.example.riftkingextras.chat.ChatCore.refresh(); }).with(
                 openScreen("Tabs, their rules and windows", "Edit tabs...", p -> new de.example.riftkingextras.chat.ChatTabsScreen(p, false))));
         modules.add(new Module("chat_heads", 4, "Chat Heads", "Player heads next to their messages.",
-                () -> de.example.riftkingextras.chat.ChatSettings.d.chatHeads, v -> { de.example.riftkingextras.chat.ChatSettings.d.chatHeads = v; de.example.riftkingextras.chat.ChatSettings.save(); }));
+                () -> de.example.riftkingextras.chat.ChatSettings.d.chatHeads, v -> { de.example.riftkingextras.chat.ChatSettings.d.chatHeads = v; de.example.riftkingextras.chat.ChatSettings.save(); de.example.riftkingextras.chat.ChatCore.rebuildAll(); }));
         modules.add(new Module("chat_smooth", 4, "Smooth Chat", "New messages slide in.",
                 () -> de.example.riftkingextras.chat.ChatSettings.d.smoothChat, v -> { de.example.riftkingextras.chat.ChatSettings.d.smoothChat = v; de.example.riftkingextras.chat.ChatSettings.save(); }));
-        modules.add(new Module("chat_look", 4, "Window look", "Background, rounded corners, tabs and text of the chat window. Move the window by dragging the tab bar, resize it with the corner at the top right (in the open chat).", null, null).with(
-                new SliderOpt("Background", 0, 100, () -> de.example.riftkingextras.chat.ChatSettings.d.background, v -> { de.example.riftkingextras.chat.ChatSettings.d.background = v; de.example.riftkingextras.chat.ChatSettings.save(); }, " %"),
-                new SliderOpt("Rounded corners", 0, 4, () -> de.example.riftkingextras.chat.ChatSettings.d.roundedCorners, v -> { de.example.riftkingextras.chat.ChatSettings.d.roundedCorners = v; de.example.riftkingextras.chat.ChatSettings.save(); }, " px"),
-                toggle("RKE style (dark purple window with accent border)", () -> de.example.riftkingextras.chat.ChatSettings.d.rkeStyle, v -> { de.example.riftkingextras.chat.ChatSettings.d.rkeStyle = v; de.example.riftkingextras.chat.ChatSettings.save(); }),
-                toggle("New messages on top (instead of the bottom)", () -> de.example.riftkingextras.chat.ChatSettings.d.newestOnTop, v -> { de.example.riftkingextras.chat.ChatSettings.d.newestOnTop = v; de.example.riftkingextras.chat.ChatSettings.save(); }),
-                toggle("Show window (background)", () -> de.example.riftkingextras.chat.ChatSettings.d.showWindow, v -> { de.example.riftkingextras.chat.ChatSettings.d.showWindow = v; de.example.riftkingextras.chat.ChatSettings.save(); }),
+        modules.add(new Module("chat_look", 4, "Window look", "Look of the main chat window. Each tab window has its own look: Chat tabs editor, tab, Window look. Move the main window by dragging the tab bar (also over the tabs), resize it with the corner above the top right (in the open chat).", null, null).with(
+                new SliderOpt("Background", 0, 100, () -> de.example.riftkingextras.chat.ChatSettings.d.main.background, v -> { de.example.riftkingextras.chat.ChatSettings.d.main.background = v; de.example.riftkingextras.chat.ChatSettings.save(); }, " %"),
+                new SliderOpt("Rounded corners", 0, 4, () -> de.example.riftkingextras.chat.ChatSettings.d.main.roundedCorners, v -> { de.example.riftkingextras.chat.ChatSettings.d.main.roundedCorners = v; de.example.riftkingextras.chat.ChatSettings.save(); }, " px"),
+                toggle("RKE style (dark purple window with accent border)", () -> de.example.riftkingextras.chat.ChatSettings.d.main.rkeStyle, v -> { de.example.riftkingextras.chat.ChatSettings.d.main.rkeStyle = v; de.example.riftkingextras.chat.ChatSettings.save(); }),
+                toggle("New messages on top (instead of the bottom)", () -> de.example.riftkingextras.chat.ChatSettings.d.main.newestOnTop, v -> { de.example.riftkingextras.chat.ChatSettings.d.main.newestOnTop = v; de.example.riftkingextras.chat.ChatSettings.save(); }),
+                toggle("Show window (background)", () -> de.example.riftkingextras.chat.ChatSettings.d.main.showWindow, v -> { de.example.riftkingextras.chat.ChatSettings.d.main.showWindow = v; de.example.riftkingextras.chat.ChatSettings.save(); }),
                 toggle("Show tabs while the chat is closed", () -> de.example.riftkingextras.chat.ChatSettings.d.showTabs, v -> { de.example.riftkingextras.chat.ChatSettings.d.showTabs = v; de.example.riftkingextras.chat.ChatSettings.save(); }),
-                toggle("Lock window (no moving or resizing)", () -> de.example.riftkingextras.chat.ChatSettings.d.lockWindow, v -> { de.example.riftkingextras.chat.ChatSettings.d.lockWindow = v; de.example.riftkingextras.chat.ChatSettings.save(); }),
-                toggle("Align text right", () -> de.example.riftkingextras.chat.ChatSettings.d.alignRight, v -> { de.example.riftkingextras.chat.ChatSettings.d.alignRight = v; de.example.riftkingextras.chat.ChatSettings.save(); }),
-                toggle("Use font shadow", () -> de.example.riftkingextras.chat.ChatSettings.d.fontShadow, v -> { de.example.riftkingextras.chat.ChatSettings.d.fontShadow = v; de.example.riftkingextras.chat.ChatSettings.save(); }),
+                toggle("Lock window (no moving or resizing)", () -> de.example.riftkingextras.chat.ChatSettings.d.main.lockWindow, v -> { de.example.riftkingextras.chat.ChatSettings.d.main.lockWindow = v; de.example.riftkingextras.chat.ChatSettings.save(); }),
+                toggle("Align text right", () -> de.example.riftkingextras.chat.ChatSettings.d.main.alignRight, v -> { de.example.riftkingextras.chat.ChatSettings.d.main.alignRight = v; de.example.riftkingextras.chat.ChatSettings.save(); }),
+                toggle("Use font shadow", () -> de.example.riftkingextras.chat.ChatSettings.d.main.fontShadow, v -> { de.example.riftkingextras.chat.ChatSettings.d.main.fontShadow = v; de.example.riftkingextras.chat.ChatSettings.save(); }),
                 new ActionOpt("Window position", "Reset", () -> { de.example.riftkingextras.chat.ChatSettings.d.offsetX = 0; de.example.riftkingextras.chat.ChatSettings.d.offsetY = 0; de.example.riftkingextras.chat.ChatSettings.save(); })));
         modules.add(new Module("chat_highlights", 4, "Highlights", "Color, sound or hide messages that match your rules. By default your name is highlighted with a sound.",
                 () -> de.example.riftkingextras.chat.ChatSettings.d.highlights, v -> { de.example.riftkingextras.chat.ChatSettings.d.highlights = v; de.example.riftkingextras.chat.ChatSettings.save(); de.example.riftkingextras.chat.ChatCore.clearHighlightCache(); }).with(

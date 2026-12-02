@@ -29,11 +29,16 @@ public final class StylizedChat {
 
     private static final Pattern CHANNEL = Pattern.compile("^(Party|Guild|Officer|Co-op|Friend) > ");
     private static final Pattern NPC = Pattern.compile("^\\[NPC\\] ");
+    private static final String RANK = "(?<rank>\\[(?<r>VIP[^\\]\\sA-Za-z0-9]{0,2}|MVP[^\\]\\sA-Za-z0-9]{0,3}|YOUTUBE|ADMIN|GM|MOD|HELPER|STAFF|OWNER|MOJANG|EVENTS|INNIT|PIG[^\\]\\sA-Za-z0-9]{0,3}|BUILD TEAM|[^\\x00-\\x7F])\\] )?";
+    /** Prefixes of SkyBlock and of mods that become a badge. */
+    private static final Pattern MOD_PREFIX = Pattern.compile("^\\[(SkyBlock|DyeAddons|FishMod|SkyHanni)\\] ");
+    /** "[SkyBlock] [MVP+] Name is visiting Your Island!" / "... Your Garden!" */
+    private static final Pattern VISIT = Pattern.compile("^\\[SkyBlock\\] " + RANK + "(?<name>[A-Za-z0-9_]{1,16}) is visiting Your (?:Island|Garden)!");
     private static final Pattern PLAYER = Pattern.compile(
             "^(?<chan>(?:Party|Guild|Officer|Co-op|Friend) > |From |To )?"
                     + "(?<lvl>\\[\\d{1,3}\\] )?"
                     + "(?<sym>[^\\x00-\\x7F]{1,2} )?"
-                    + "(?<rank>\\[(?<r>VIP[^\\]\\sA-Za-z0-9]{0,2}|MVP[^\\]\\sA-Za-z0-9]{0,3}|YOUTUBE|ADMIN|GM|MOD|HELPER|STAFF|OWNER|MOJANG|EVENTS|INNIT|PIG[^\\]\\sA-Za-z0-9]{0,3}|BUILD TEAM|[^\\x00-\\x7F])\\] )?"
+                    + RANK
                     + "(?<name>[A-Za-z0-9_]{1,16})"
                     + "(?: \\[[^\\]]{1,24}\\])?(?: [^\\x00-\\x7F]{1,3})?: ");
 
@@ -74,11 +79,24 @@ public final class StylizedChat {
                     cursor = m.end();
                 } else {
                     Matcher n = NPC.matcher(plain);
+                    Matcher mp = MOD_PREFIX.matcher(plain);
                     if (n.find()) reps.add(new Rep(0, n.end(), Component.empty().append(badge("NPC", "gold", styleAt(segs, 0))).append(" ")));
+                    else if (mp.find()) {
+                        reps.add(new Rep(0, mp.end(), Component.empty().append(badge(mp.group(1), mp.group(1).toLowerCase(java.util.Locale.ROOT), styleAt(segs, 0))).append(" ")));
+                        cursor = mp.end();
+                    }
                 }
             }
 
-            if (MiscConfig.stylizedChatNames) {
+            Matcher visit = MiscConfig.stylizedChatNames ? VISIT.matcher(plain) : null;
+            if (visit != null && visit.find()) {
+                int ns = visit.start("name"), ne = visit.end("name");
+                Style nameStyle = styleAt(segs, ns);
+                String rank = visit.group("r");
+                String palette = rank != null ? rankPalette(rank) : colorPalette(nameStyle.getColor());
+                if (rank != null && MiscConfig.stylizedChatHideRank) reps.add(new Rep(visit.start("rank"), visit.end("rank"), Component.empty()));
+                reps.add(new Rep(ns, ne, badge(plain.substring(ns, ne), palette, nameStyle)));
+            } else if (MiscConfig.stylizedChatNames) {
                 Matcher m = PLAYER.matcher(plain);
                 if (m.find()) {
                     int ns = m.start("name"), ne = m.end("name");

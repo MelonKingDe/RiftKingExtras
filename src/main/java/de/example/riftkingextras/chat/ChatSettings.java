@@ -27,12 +27,21 @@ public final class ChatSettings {
         }
     }
 
+    /** How one chat window looks. */
+    public static final class Look {
+        public int background = 50;          // percent
+        public int roundedCorners = 0;       // px
+        public boolean showWindow = true, lockWindow = false, alignRight = false, fontShadow = true;
+        public boolean rkeStyle = true, newestOnTop = false;
+    }
+
     public static final class Tab {
         public String name = "Tab";
         public List<Rule> rules = new ArrayList<>();
         public boolean ownWindow = false;     // also shown in its own window
         public boolean hideFromMain = false;  // and no longer in the main chat
         public int windowX = 4, windowY = 40, windowWidth = 220, windowLines = 8;
+        public Look look = new Look();
         public transient int unread = 0;
 
         public Tab() {}
@@ -69,12 +78,11 @@ public final class ChatSettings {
         // tools
         public boolean search = true, clickToCopy = true, textSelection = true, messageMenu = true, peekChat = true;
         public int copyModifier = 0;  // 0 = Ctrl, 1 = Alt
-        // window look
-        public int background = 50;          // percent
-        public int roundedCorners = 0;       // px
-        public boolean showWindow = true, showTabs = false, lockWindow = false, alignRight = false, fontShadow = true;
-        public boolean rkeStyle = true, newestOnTop = false;
+        // window look of the main chat window (each tab window has its own)
+        public Look main = new Look();
+        public boolean showTabs = false;
         public int offsetX = 0, offsetY = 0;
+        public boolean visitorsTabAdded = false;
         // tabs and highlights
         public List<Tab> tabs = new ArrayList<>();
         public List<Highlight> highlightRules = new ArrayList<>();
@@ -91,8 +99,15 @@ public final class ChatSettings {
         d.tabs.add(new Tab("Guild", new Rule("STARTS_WITH", "Guild >"), new Rule("STARTS_WITH", "Officer >")));
         d.tabs.add(new Tab("Co-op", new Rule("STARTS_WITH", "Co-op >")));
         d.tabs.add(new Tab("Private", new Rule("STARTS_WITH", "From "), new Rule("STARTS_WITH", "To ")));
+        d.tabs.add(visitorsTab());
+        d.visitorsTabAdded = true;
         d.highlightRules.add(new Highlight(new Rule("MY_NAME", ""), 0xFFD54F, true, false));
         return d;
+    }
+
+    /** Visitors on your island or garden: "[SkyBlock] Name is visiting Your Island!" / "... Your Garden!". */
+    private static Tab visitorsTab() {
+        return new Tab("Visitors", new Rule("REGEX", "^\\[SkyBlock\\] .+ is visiting Your (Island|Garden)!"));
     }
 
     public static void load() {
@@ -104,7 +119,14 @@ public final class ChatSettings {
                     if (loaded.highlightRules == null) loaded.highlightRules = new ArrayList<>();
                     loaded.historySize = Math.max(100, Math.min(10000, loaded.historySize));
                     if (loaded.activeTab >= loaded.tabs.size()) loaded.activeTab = -1;
+                    if (loaded.main == null) loaded.main = new Look();
+                    for (Tab t : loaded.tabs) if (t.look == null) t.look = new Look();
+                    if (!loaded.visitorsTabAdded) {
+                        loaded.tabs.add(visitorsTab());
+                        loaded.visitorsTabAdded = true;
+                    }
                     d = loaded;
+                    save();
                 }
             } else {
                 save();

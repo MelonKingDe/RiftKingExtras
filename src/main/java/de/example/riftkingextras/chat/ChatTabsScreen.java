@@ -27,6 +27,7 @@ public class ChatTabsScreen extends Screen {
     private EditBox nameBox, valueBox;
     private String pickType = null;   // rule picker: chosen type waiting for a value
     private boolean picking = false;
+    private boolean lookMode = false;  // the window look of the selected window instead of its rules
     private float scroll = 0;
 
     private record Hit(int x, int y, int w, int h, Runnable action) {}
@@ -79,6 +80,7 @@ public class ChatTabsScreen extends Screen {
     private void save() {
         ChatSettings.save();
         ChatCore.clearHighlightCache();
+        ChatCore.rebuildAll();
         ChatCore.refresh();
     }
 
@@ -95,7 +97,8 @@ public class ChatTabsScreen extends Screen {
         hits.clear();
         g.fill(0, 0, this.width, this.height, 0x90000000);
         RkeStyle.panel(g, px, py, px + pw, py + ph);
-        g.text(this.font, picking ? "Add a rule" : selected < 0 ? "Highlights" : "Chat tab", px + 10, py + 9, 0xFFFFFFFF, false);
+        String title = picking ? "Add a rule" : selected == -2 ? "Main chat window" : selected < 0 ? "Highlights" : lookMode ? "Window look: " + (tab() == null ? "" : tab().name) : "Chat tab";
+        g.text(this.font, title, px + 10, py + 9, 0xFFFFFFFF, false);
         button(g, px + pw - 18, py + 6, 12, 12, "x", mx, my, this::onClose);
         g.fill(px + 8, py + 21, px + pw - 8, py + 22, 0x55B060FF);
 
@@ -103,7 +106,9 @@ public class ChatTabsScreen extends Screen {
             drawPicker(g, mx, my);
         } else {
             drawSidebar(g, mx, my);
-            if (selected < 0) drawHighlights(g, mx, my);
+            if (selected == -2) drawLook(g, mx, my, ChatSettings.d.main, true);
+            else if (selected < 0) drawHighlights(g, mx, my);
+            else if (lookMode && tab() != null) drawLook(g, mx, my, tab().look, false);
             else drawTab(g, mx, my);
         }
         super.extractRenderState(g, mx, my, partial);
@@ -116,6 +121,7 @@ public class ChatTabsScreen extends Screen {
             int idx = i;
             row(g, x, y, w, 14, tabs.get(i).name + (tabs.get(i).ownWindow ? "  [window]" : ""), selected == i, mx, my, () -> {
                 selected = idx;
+                lookMode = false;
                 sync();
             });
             y += 16;
@@ -126,8 +132,13 @@ public class ChatTabsScreen extends Screen {
             sync();
         });
         y += 22;
-        row(g, x, y, w, 14, "Highlights", selected < 0, mx, my, () -> {
+        row(g, x, y, w, 14, "Highlights", selected == -1, mx, my, () -> {
             selected = -1;
+            sync();
+        });
+        y += 16;
+        row(g, x, y, w, 14, "Main chat window", selected == -2, mx, my, () -> {
+            selected = -2;
             sync();
         });
     }
@@ -141,7 +152,16 @@ public class ChatTabsScreen extends Screen {
         toggleRow(g, x, y, w, "Own window", "Also show this tab in its own chat window", t.ownWindow, mx, my, () -> t.ownWindow = !t.ownWindow);
         y += 24;
         toggleRow(g, x, y, w, "Hide from main chat", "With its own window: not in the main chat any more", t.hideFromMain, mx, my, () -> t.hideFromMain = !t.hideFromMain);
-        y += 28;
+        y += 24;
+        if (t.ownWindow) {
+            button(g, x, y, 90, 12, "Window look...", mx, my, () -> {
+                lookMode = true;
+                sync();
+            });
+            y += 16;
+        } else {
+            y += 4;
+        }
         g.text(this.font, "THIS TAB SHOWS", x, y + 2, 0xFF9C8FB8, false);
         button(g, x + w - 120, y, 18, 12, "^", mx, my, () -> move(-1));
         button(g, x + w - 100, y, 18, 12, "v", mx, my, () -> move(1));
@@ -164,6 +184,48 @@ public class ChatTabsScreen extends Screen {
             y += 22;
         }
         if (t.rules.isEmpty()) g.text(this.font, "No rules yet: this tab shows nothing. Add one with + Add.", x, y + 4, 0xFF9C8FB8, false);
+    }
+
+    private void drawLook(GuiGraphicsExtractor g, int mx, int my, ChatSettings.Look look, boolean main) {
+        int x = px + 140, w = pw - 150, y = py + 28;
+        if (!main) {
+            button(g, x, y, 60, 12, "< Rules", mx, my, () -> {
+                lookMode = false;
+                sync();
+            });
+            y += 16;
+        }
+        stepRow(g, x, y, w, "Background", look.background + " %", mx, my,
+                () -> look.background = Math.max(0, look.background - 10), () -> look.background = Math.min(100, look.background + 10));
+        y += 22;
+        stepRow(g, x, y, w, "Rounded corners", look.roundedCorners + " px", mx, my,
+                () -> look.roundedCorners = Math.max(0, look.roundedCorners - 1), () -> look.roundedCorners = Math.min(4, look.roundedCorners + 1));
+        y += 22;
+        y = lookToggle(g, x, y, w, "Show window", look.showWindow, mx, my, () -> look.showWindow = !look.showWindow);
+        y = lookToggle(g, x, y, w, "RKE style", look.rkeStyle, mx, my, () -> look.rkeStyle = !look.rkeStyle);
+        y = lookToggle(g, x, y, w, "Lock window", look.lockWindow, mx, my, () -> look.lockWindow = !look.lockWindow);
+        y = lookToggle(g, x, y, w, "Align text right", look.alignRight, mx, my, () -> look.alignRight = !look.alignRight);
+        y = lookToggle(g, x, y, w, "Use font shadow", look.fontShadow, mx, my, () -> look.fontShadow = !look.fontShadow);
+        y = lookToggle(g, x, y, w, "New messages on top", look.newestOnTop, mx, my, () -> look.newestOnTop = !look.newestOnTop);
+        if (main) {
+            lookToggle(g, x, y, w, "Show tabs while the chat is closed", ChatSettings.d.showTabs, mx, my, () -> ChatSettings.d.showTabs = !ChatSettings.d.showTabs);
+        }
+    }
+
+    private int lookToggle(GuiGraphicsExtractor g, int x, int y, int w, String label, boolean on, int mx, int my, Runnable action) {
+        RkeStyle.card(g, x, y, x + w, y + 18, false);
+        g.text(this.font, label, x + 5, y + 5, 0xFFFFFFFF, false);
+        toggle(g, x + w - 26, y + 4, on, mx, my, action);
+        hits.add(new Hit(x, y, w - 30, 18, action));
+        return y + 20;
+    }
+
+    private void stepRow(GuiGraphicsExtractor g, int x, int y, int w, String label, String value, int mx, int my, Runnable minus, Runnable plus) {
+        RkeStyle.card(g, x, y, x + w, y + 20, false);
+        g.text(this.font, label, x + 5, y + 6, 0xFFFFFFFF, false);
+        button(g, x + w - 76, y + 4, 14, 12, "-", mx, my, minus);
+        g.text(this.font, value, x + w - 56 + (36 - this.font.width(value)) / 2, y + 6, 0xFFE0D6F5, false);
+        button(g, x + w - 18, y + 4, 14, 12, "+", mx, my, plus);
     }
 
     private void move(int dir) {
@@ -224,14 +286,14 @@ public class ChatTabsScreen extends Screen {
 
     private void drawPicker(GuiGraphicsExtractor g, int mx, int my) {
         int x = px + 12, w = pw - 24, y = py + 28;
-        String target = selected < 0 ? "Highlights" : tab() == null ? "" : tab().name;
+        String target = selected == -1 ? "Highlights" : tab() == null ? "" : tab().name;
         button(g, x, y, 60, 12, "< " + (target.length() > 8 ? target.substring(0, 8) : target), mx, my, () -> {
             picking = false;
             sync();
         });
         y += 16;
         if (pickType == null) {
-            g.text(this.font, selected < 0 ? "Which messages should be highlighted?" : "What else should " + target + " show?", x, y, 0xFFFFFFFF, false);
+            g.text(this.font, selected == -1 ? "Which messages should be highlighted?" : "What else should " + target + " show?", x, y, 0xFFFFFFFF, false);
             y += 12;
             for (String[] t : TYPES) {
                 int yy = y;
@@ -272,7 +334,7 @@ public class ChatTabsScreen extends Screen {
     }
 
     private void addRule(ChatSettings.Rule r) {
-        if (selected < 0) {
+        if (selected == -1) {
             ChatSettings.d.highlightRules.add(new ChatSettings.Highlight(r, COLORS[0], false, false));
         } else if (tab() != null) {
             tab().rules.add(r);

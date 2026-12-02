@@ -20,7 +20,7 @@ public abstract class ChatTextAccessMixin {
             require = 0)
     private void riftkingextras$text(Args args) {
         FormattedCharSequence seq = args.get(4);
-        if (ChatSettings.d.alignRight && seq != null) {
+        if (ChatSettings.d.main.alignRight && seq != null) {
             int x = args.get(1);
             args.set(1, x + ChatUi.localWidth() - Minecraft.getInstance().font.width(seq));
         }

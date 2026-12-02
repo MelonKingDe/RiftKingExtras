@@ -94,18 +94,18 @@ public final class ChatUi {
             if (x < -4 || x > w + 8) return -1;
             int i = Mth.floor((bottomY - y) / lineH);
             if (i < 0 || i >= visible) return -1;
-            if (ChatSettings.d.newestOnTop) i = visible - 1 - i;
+            if (ChatSettings.d.main.newestOnTop) i = visible - 1 - i;
             return i + scroll;
         }
 
         public float lineTop(int index) {
             int p = index - scroll;
-            if (ChatSettings.d.newestOnTop) p = visible - 1 - p;
+            if (ChatSettings.d.main.newestOnTop) p = visible - 1 - p;
             return bottomY - (p + 1) * lineH;
         }
 
         public float textX(FormattedCharSequence seq) {
-            return ChatSettings.d.alignRight ? w - MC.font.width(seq) : 0;
+            return ChatSettings.d.main.alignRight ? w - MC.font.width(seq) : 0;
         }
     }
 
@@ -168,11 +168,11 @@ public final class ChatUi {
             }
         }
         if (slide > 0.01f) {
-            if (d.newestOnTop) g.enableScissor(0, blockTop, g.guiWidth(), g.guiHeight());
+            if (d.main.newestOnTop) g.enableScissor(0, blockTop, g.guiWidth(), g.guiHeight());
             else g.enableScissor(0, 0, g.guiWidth(), g.guiHeight() - 40 + d.offsetY + 2);
             scissor = true;
         }
-        g.pose().translate(d.offsetX, d.offsetY + (d.newestOnTop ? -slide : slide));
+        g.pose().translate(d.offsetX, d.offsetY + (d.main.newestOnTop ? -slide : slide));
     }
 
     public static void endChatRender(GuiGraphicsExtractor g) {
@@ -191,15 +191,15 @@ public final class ChatUi {
         boolean first = firstLine;
         firstLine = false;
         // forEachLine goes from the oldest visible line to the newest (index 0)
-        boolean top = d.newestOnTop ? index == 0 : first;
-        boolean bottom = d.newestOnTop ? first : index == 0;
+        boolean top = d.main.newestOnTop ? index == 0 : first;
+        boolean bottom = d.main.newestOnTop ? first : index == 0;
         int x1 = -4, x2 = width + 8;
-        if (d.showWindow) {
-            float bg = d.background / 100f;
+        if (d.main.showWindow) {
+            float bg = d.main.background / 100f;
             int a = Math.round(255 * Mth.clamp(alpha * bg, 0, 1));
-            int r = Math.min(d.rkeStyle ? Math.max(2, d.roundedCorners) : d.roundedCorners, entryHeight / 2);
-            if (a > 0) roundedFill(g, x1, yTop, x2, yBottom, (a << 24) | (d.rkeStyle ? 0x0E0E14 : 0), top, bottom, r);
-            if (d.rkeStyle) {
+            int r = Math.min(d.main.rkeStyle ? Math.max(2, d.main.roundedCorners) : d.main.roundedCorners, entryHeight / 2);
+            if (a > 0) roundedFill(g, x1, yTop, x2, yBottom, (a << 24) | (d.main.rkeStyle ? 0x0E0E14 : 0), top, bottom, r);
+            if (d.main.rkeStyle) {
                 int ba = Math.round(255 * Mth.clamp(alpha * 0.55f, 0, 1));
                 int border = (ba << 24) | 0xB060FF;
                 int sTop = top ? yTop + r : yTop, sBottom = bottom ? yBottom - r : yBottom;
@@ -250,7 +250,11 @@ public final class ChatUi {
 
     /** Text without shadow when the window look says so. */
     public static FormattedCharSequence shadowless(FormattedCharSequence seq) {
-        if (ChatSettings.d.fontShadow || seq == null) return seq;
+        return shadowless(seq, ChatSettings.d.main.fontShadow);
+    }
+
+    public static FormattedCharSequence shadowless(FormattedCharSequence seq, boolean shadow) {
+        if (shadow || seq == null) return seq;
         return sink -> seq.accept((i, style, cp) -> sink.accept(i, style.withoutShadow(), cp));
     }
 
@@ -281,6 +285,8 @@ public final class ChatUi {
 
     // window drag
     private static int dragMode = 0;  // 1 move, 2 resize, 3 move split window, 4 resize split window
+    private static boolean barPressed = false;
+    private static Hit barPress = null;
     private static ChatSettings.Tab dragTab;
     private static double dragStartX, dragStartY;
     private static int dragOrigX, dragOrigY, dragOrigW, dragOrigH;
@@ -317,6 +323,8 @@ public final class ChatUi {
         }
         searchBox = null;
         menuMsg = null;
+        barPressed = false;
+        barPress = null;
         selA = selB = null;
         selecting = false;
         dragMode = 0;
@@ -366,7 +374,7 @@ public final class ChatUi {
         }
 
         // the input field in the RKE style
-        if (d.rkeStyle) {
+        if (d.main.rkeStyle) {
             int h = g.guiHeight(), w = g.guiWidth();
             g.fill(2, h - 15, w - 2, h - 14, 0xAAB060FF);
             g.fill(2, h - 2, w - 2, h - 1, 0x66B060FF);
@@ -381,8 +389,8 @@ public final class ChatUi {
         int barY2 = geo.top() - 1, barY1 = barY2 - 12;
         int left = geo.left(), right = Math.max(geo.right(), left + 160);
         if (d.splitChat || d.search) {
-            g.fill(left, barY1, right, barY2, d.rkeStyle ? 0xB00E0E14 : 0x80000000);
-            g.fill(left, barY2 - 1, right, barY2, d.rkeStyle ? 0x66B060FF : 0x40FFFFFF);
+            g.fill(left, barY1, right, barY2, d.main.rkeStyle ? 0xB00E0E14 : 0x80000000);
+            g.fill(left, barY2 - 1, right, barY2, d.main.rkeStyle ? 0x66B060FF : 0x40FFFFFF);
         }
         int x = left + 2;
         if (d.splitChat) {
@@ -412,11 +420,12 @@ public final class ChatUi {
                 searchBox.setWidth(bw);
             }
         }
-        if (!d.lockWindow && (d.splitChat || d.search)) {
+        if (!d.main.lockWindow && (d.splitChat || d.search)) {
             // resize grip in the top right corner
-            int gx = right - 3, gy = barY1 - 3;
-            g.fill(gx, gy, gx + 4, gy + 1, 0xFFB060FF);
-            g.fill(gx + 3, gy, gx + 4, gy + 4, 0xFFB060FF);
+            int gx = right - 5, gy = barY1 - 5;
+            int gc = d.main.rkeStyle ? 0xFFB060FF : 0xFFFFFFFF;
+            g.fill(gx, gy, gx + 5, gy + 1, gc);
+            g.fill(gx + 4, gy, gx + 5, gy + 5, gc);
         }
 
         // split windows (frames, drag handles)
@@ -453,7 +462,7 @@ public final class ChatUi {
         int bw = badge.isEmpty() ? 0 : font.width(badge) + 4;
         w += bw;
         boolean hov = mx >= x && mx < x + w && my >= y && my < y + 12;
-        boolean rke = ChatSettings.d.rkeStyle;
+        boolean rke = ChatSettings.d.main.rkeStyle;
         if (active) {
             g.fill(x, y + 1, x + w, y + 11, rke ? 0x80B060FF : 0x50FFFFFF);
             g.fill(x, y + 10, x + w, y + 11, rke ? 0xFFB060FF : 0xFFFFFFFF);
@@ -653,17 +662,32 @@ public final class ChatUi {
                 && my >= searchBox.getY() && my < searchBox.getY() + searchBox.getHeight()) {
             return false;  // the widget takes it
         }
+        Geo geo = geo();
+        int barY2 = geo.top() - 1, barY1 = barY2 - 12;
+        int right = Math.max(geo.right(), geo.left() + 160);
+        boolean onBar = (d.splitChat || d.search) && mx >= geo.left() && mx < right && my >= barY1 && my < barY2;
+        Hit clicked = null;
         for (Hit h : hits) {
             if (h.in(mx, my) && button == 0) {
-                h.action.run();
-                return true;
+                clicked = h;
+                break;
             }
         }
-        Geo geo = geo();
+        if (onBar && button == 0 && !d.main.lockWindow) {
+            // press on the tab bar: a click runs the tab/button on release, dragging moves the window
+            barPress = clicked;
+            barPressed = true;
+            startDrag(0, mx, my, geo);
+            return true;
+        }
+        if (clicked != null) {
+            clicked.action.run();
+            return true;
+        }
         // split windows
         if (d.splitChat && button == 0) {
             SplitWindows.WindowHit wh = SplitWindows.hitAt(mx, my);
-            if (wh != null && !d.lockWindow) {
+            if (wh != null && !wh.tab().look.lockWindow) {
                 dragMode = wh.resize() ? 4 : 3;
                 dragTab = wh.tab();
                 dragStartX = mx;
@@ -675,16 +699,10 @@ public final class ChatUi {
                 return true;
             }
         }
-        // the main window: move with the tab bar, resize with the top right corner
-        int barY2 = geo.top() - 1, barY1 = barY2 - 12;
-        int right = Math.max(geo.right(), geo.left() + 160);
-        if (!d.lockWindow && button == 0 && (d.splitChat || d.search)) {
-            if (mx >= right - 6 && mx <= right + 2 && my >= barY1 - 5 && my <= barY1 + 3) {
+        // the main window: resize with the corner above the top right of the tab bar
+        if (!d.main.lockWindow && button == 0 && (d.splitChat || d.search)) {
+            if (mx >= right - 6 && mx <= right + 2 && my >= barY1 - 6 && my < barY1) {
                 startDrag(2, mx, my, geo);
-                return true;
-            }
-            if (mx >= geo.left() && mx < right && my >= barY1 && my < barY2) {
-                startDrag(1, mx, my, geo);
                 return true;
             }
         }
@@ -727,6 +745,10 @@ public final class ChatUi {
 
     public static boolean mouseDragged(double mx, double my) {
         ChatSettings.Data d = ChatSettings.d;
+        if (barPressed && dragMode == 0) {
+            if (Math.abs(mx - dragStartX) + Math.abs(my - dragStartY) < 3) return true;
+            dragMode = 1;
+        }
         switch (dragMode) {
             case 1 -> {
                 d.offsetX = dragOrigX + (int) Math.round(mx - dragStartX);
@@ -752,7 +774,7 @@ public final class ChatUi {
             }
             case 4 -> {
                 dragTab.windowWidth = Math.max(80, dragOrigW + (int) Math.round(mx - dragStartX));
-                dragTab.windowLines = Math.max(2, Math.min(40, dragOrigH + (int) Math.round((my - dragStartY) / 9)));
+                dragTab.windowLines = Math.max(2, Math.min(60, dragOrigH + (int) Math.round((my - dragStartY) / Math.max(1f, SplitWindows.rowHeight()))));
                 return true;
             }
             default -> {
@@ -773,6 +795,15 @@ public final class ChatUi {
     }
 
     public static boolean mouseReleased(double mx, double my) {
+        if (barPressed) {
+            barPressed = false;
+            Hit h = barPress;
+            barPress = null;
+            if (dragMode == 0) {
+                if (h != null) h.action.run();
+                return true;
+            }
+        }
         if (dragMode != 0) {
             if (dragMode == 2) MC.options.save();
             dragMode = 0;

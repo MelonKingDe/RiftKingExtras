@@ -49,7 +49,7 @@ public abstract class ChatScreenMixin extends Screen {
     @ModifyArg(method = "extractRenderState", at = @At(value = "INVOKE",
             target = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;fill(IIIII)V", ordinal = 0), index = 4, require = 0)
     private int riftkingextras$inputBackground(int color) {
-        return ChatSettings.d.rkeStyle ? 0xE00E0E14 : color;
+        return ChatSettings.d.main.rkeStyle ? 0xE00E0E14 : color;
     }
 
     @Inject(method = "mouseClicked", at = @At("HEAD"), cancellable = true, require = 0)

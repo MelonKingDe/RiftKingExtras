@@ -10,7 +10,10 @@ import net.minecraft.client.multiplayer.chat.GuiMessage;
 import net.minecraft.util.FormattedCharSequence;
 import net.minecraft.util.Mth;
 
-/** Tabs with "own window": an extra chat window that shows only the messages of that tab. */
+/**
+ * Tabs with "own window": an extra chat window that shows only the messages of that tab. Same text size and line
+ * spacing as the main chat (chat scale option), and its own window look.
+ */
 public final class SplitWindows {
     private SplitWindows() {}
 
@@ -24,11 +27,30 @@ public final class SplitWindows {
 
     private record Row(FormattedCharSequence text, float alpha) {}
 
+    private static float scale() {
+        return Math.max(0.05f, (float) (double) MC.options.chatScale().get());
+    }
+
+    private static int lineH() {
+        return (int) (9 * (MC.options.chatLineSpacing().get() + 1));
+    }
+
+    private static int textOff() {
+        double sp = MC.options.chatLineSpacing().get();
+        return lineH() - (int) Math.round(8 * (sp + 1) - 4 * sp);
+    }
+
+    /** Height of the window in screen pixels. */
+    public static int height(ChatSettings.Tab tab) {
+        return Math.round(tab.windowLines * lineH() * scale()) + 2;
+    }
+
     private static List<Row> rows(ChatSettings.Tab tab, Font font, boolean open) {
         List<Row> out = new ArrayList<>();
         ChatComponentAccessor chat = ChatCore.chat();
         if (chat == null) return out;
         int ticks = MC.gui.hud.getGuiTicks();
+        int wrap = Math.max(20, (int) ((tab.windowWidth - 6) / scale()));
         for (GuiMessage m : chat.rke$all()) {
             if (out.size() >= tab.windowLines) break;
             if (!ChatText.matchesTab(tab, ChatText.plain(m), ChatText.sender(m))) continue;
@@ -39,35 +61,64 @@ public final class SplitWindows {
                 a *= a;
                 if (a <= 0.01f) break;
             }
-            List<FormattedCharSequence> lines = font.split(m.content(), Math.max(20, tab.windowWidth - 6));
+            List<FormattedCharSequence> lines = font.split(m.content(), wrap);
             for (int i = lines.size() - 1; i >= 0 && out.size() < tab.windowLines; i--) out.add(new Row(lines.get(i), a));
         }
         return out;
     }
 
+    private static void rounded(GuiGraphicsExtractor g, int x1, int y1, int x2, int y2, int color, int r) {
+        r = Math.min(r, Math.min((x2 - x1) / 2, (y2 - y1) / 2));
+        if (r <= 0) {
+            g.fill(x1, y1, x2, y2, color);
+            return;
+        }
+        g.fill(x1, y1 + r, x2, y2 - r, color);
+        for (int k = 0; k < r; k++) {
+            double dy = r - k - 0.5;
+            int inset = (int) Math.round(r - Math.sqrt(Math.max(0, r * r - dy * dy)));
+            g.fill(x1 + inset, y1 + k, x2 - inset, y1 + k + 1, color);
+            g.fill(x1 + inset, y2 - k - 1, x2 - inset, y2 - k, color);
+        }
+    }
+
     private static void draw(GuiGraphicsExtractor g, Font font, ChatSettings.Tab tab, boolean open) {
-        ChatSettings.Data d = ChatSettings.d;
+        ChatSettings.Look look = tab.look;
         List<Row> rows = rows(tab, font, open);
+        float s = scale();
+        int lh = lineH();
         int x1 = tab.windowX, x2 = tab.windowX + tab.windowWidth;
-        int y2 = tab.windowY + tab.windowLines * 9 + 2;
-        if (open) {
-            int y1 = tab.windowY;
-            if (d.showWindow) {
-                g.fill(x1, y1, x2, y2, (Math.round(255 * d.background / 100f * 0.8f) << 24) | (d.rkeStyle ? 0x0E0E14 : 0));
-                if (d.rkeStyle) {
-                    g.fill(x1, y2 - 1, x2, y2, 0x88B060FF);
-                    g.fill(x1, y1, x1 + 1, y2, 0x88B060FF);
-                    g.fill(x2 - 1, y1, x2, y2, 0x88B060FF);
-                }
+        int y1 = tab.windowY, y2 = tab.windowY + height(tab);
+        int base = look.rkeStyle ? 0x0E0E14 : 0;
+        int r = look.rkeStyle ? Math.max(2, look.roundedCorners) : look.roundedCorners;
+        if (look.showWindow) {
+            if (open) {
+                rounded(g, x1, y1, x2, y2, (Math.round(255 * look.background / 100f) << 24) | base, r);
+            } else if (!rows.isEmpty()) {
+                float a = 0;
+                for (Row row : rows) a = Math.max(a, row.alpha);
+                int rowsH = Math.round(rows.size() * lh * s) + 2;
+                int by1 = look.newestOnTop ? y1 : y2 - rowsH, by2 = look.newestOnTop ? y1 + rowsH : y2;
+                rounded(g, x1, by1, x2, by2, (Math.round(255 * Mth.clamp(a * look.background / 100f, 0, 1)) << 24) | base, r);
+            }
+            if (open && look.rkeStyle) {
+                g.fill(x1, y2 - 1, x2, y2, 0x88B060FF);
+                g.fill(x1, y1, x1 + 1, y2, 0x88B060FF);
+                g.fill(x2 - 1, y1, x2, y2, 0x88B060FF);
             }
         }
+        int wrap = (int) ((tab.windowWidth - 6) / s);
         for (int i = 0; i < rows.size(); i++) {
-            Row r = rows.get(i);
-            int y = d.newestOnTop ? tab.windowY + 1 + i * 9 : y2 - 1 - (i + 1) * 9;
-            if (!open && d.showWindow) g.fill(x1, y, x2, y + 9, (Math.round(255 * Mth.clamp(r.alpha * d.background / 100f, 0, 1)) << 24) | (d.rkeStyle ? 0x0E0E14 : 0));
-            int a = Math.round(255 * r.alpha);
+            Row row = rows.get(i);
+            int a = Math.round(255 * row.alpha);
             if (a < 5) continue;
-            g.text(font, ChatUi.shadowless(r.text), x1 + 3, y + 1, (a << 24) | 0xFFFFFF);
+            float top = look.newestOnTop ? y1 + 1 + i * lh * s : y2 - 1 - (i + 1) * lh * s;
+            g.pose().pushMatrix();
+            g.pose().translate(x1 + 3, top);
+            g.pose().scale(s, s);
+            int tx = look.alignRight ? wrap - font.width(row.text) : 0;
+            g.text(font, ChatUi.shadowless(row.text, look.fontShadow), tx, textOff(), (a << 24) | 0xFFFFFF);
+            g.pose().popMatrix();
         }
     }
 
@@ -81,14 +132,16 @@ public final class SplitWindows {
         for (ChatSettings.Tab t : ChatSettings.d.tabs) {
             if (!t.ownWindow) continue;
             draw(g, font, t, true);
-            int x1 = t.windowX, x2 = t.windowX + t.windowWidth, y1 = t.windowY - 11, y2 = t.windowY + t.windowLines * 9 + 2;
+            int x1 = t.windowX, x2 = t.windowX + t.windowWidth, y1 = t.windowY - 11, y2 = t.windowY + height(t);
             boolean hov = mx >= x1 && mx < x2 && my >= y1 && my < t.windowY;
-            g.fill(x1, y1, x2, t.windowY, hov ? 0xE03A3150 : 0xE01A1424);
-            g.fill(x1, t.windowY - 1, x2, t.windowY, 0xFFB060FF);
+            boolean rke = t.look.rkeStyle;
+            g.fill(x1, y1, x2, t.windowY, hov ? (rke ? 0xE03A3150 : 0xC0333333) : (rke ? 0xE01A1424 : 0xA0000000));
+            g.fill(x1, t.windowY - 1, x2, t.windowY, rke ? 0xFFB060FF : 0x80FFFFFF);
             g.text(font, t.name, x1 + 4, y1 + 2, 0xFFFFFFFF, false);
-            if (!ChatSettings.d.lockWindow) {
-                g.fill(x2 - 4, y2 - 1, x2, y2, 0xFFB060FF);
-                g.fill(x2 - 1, y2 - 4, x2, y2, 0xFFB060FF);
+            if (!t.look.lockWindow) {
+                int c = rke ? 0xFFB060FF : 0xFFFFFFFF;
+                g.fill(x2 - 4, y2 - 1, x2, y2, c);
+                g.fill(x2 - 1, y2 - 4, x2, y2, c);
             }
             rects.add(new Rect(t, x1, y1, x2, y2));
         }
@@ -100,5 +153,10 @@ public final class SplitWindows {
             if (mx >= r.x1 && mx < r.x2 && my >= r.y1 && my < r.tab.windowY) return new WindowHit(r.tab, false);
         }
         return null;
+    }
+
+    /** Pixels per window line on screen (for resizing). */
+    public static float rowHeight() {
+        return lineH() * scale();
     }
 }
