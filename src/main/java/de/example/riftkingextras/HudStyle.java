@@ -12,7 +12,14 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
  * </ul>
  */
 final class HudStyle {
-    static final String[] NAMES = {"Original", "Void", "Rift Tear", "Aurora"};
+    static final String[] NAMES;
+
+    static {
+        String[] base = {"Original", "Void", "Rift Tear", "Aurora"};
+        NAMES = new String[base.length + HudStylesExtra.NAMES.length];
+        System.arraycopy(base, 0, NAMES, 0, base.length);
+        System.arraycopy(HudStylesExtra.NAMES, 0, NAMES, base.length, HudStylesExtra.NAMES.length);
+    }
     private static final String[] HUDS = {"tracker", "timewarp", "scoreboard", "inventory", "music", "social", "race",
             "stalk", "dyes", "preview"};
     private static final String[] MENUS = {"invscreen", "menus", "storage", "settings"};
@@ -35,7 +42,7 @@ final class HudStyle {
                 case 1 -> voidStyle(g, x, y, w, h, t, seed);
                 case 2 -> tearStyle(g, x, y, w, h, t, seed);
                 case 3 -> auroraStyle(g, x, y, w, h, t, seed);
-                default -> { }
+                default -> HudStylesExtra.draw(g, style - 4, x, y, w, h, t, seed);
             }
         } catch (RuntimeException ignored) {
         }

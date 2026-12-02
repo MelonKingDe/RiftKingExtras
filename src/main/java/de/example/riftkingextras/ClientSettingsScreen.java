@@ -496,7 +496,7 @@ public class ClientSettingsScreen extends Screen {
 
         modules.add(new Module("hudstyle", 3, "HUD style", "The look of all RKE HUDs: Original, Void (deep space with twinkling stars and a light running around the border), Rift Tear (a pulsing glowing crack with glitches) or Aurora (flowing northern lights).",
                 null, null).with(
-                intCycle("Style", new int[]{0, 1, 2, 3}, () -> MiscConfig.hudStyle, v -> MiscConfig.hudStyle = v, i -> HudStyle.NAMES[i]),
+                intCycle("Style", java.util.stream.IntStream.range(0, HudStyle.NAMES.length).toArray(), () -> MiscConfig.hudStyle, v -> MiscConfig.hudStyle = v, i -> HudStyle.NAMES[Math.max(0, Math.min(HudStyle.NAMES.length - 1, i))]),
                 toggle("Also on menus, storage and settings", () -> MiscConfig.hudStyleMenus, v -> MiscConfig.hudStyleMenus = v)));
         modules.add(new Module("blockoutline", 3, "Block outline", "The outline of the block you look at in the RKE colors: purple, softly pulsing, with a glow behind it.",
                 () -> MiscConfig.outlineEnabled, v -> MiscConfig.outlineEnabled = v).with(
