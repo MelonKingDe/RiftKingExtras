@@ -12,9 +12,9 @@ import org.slf4j.LoggerFactory;
 
 public final class BlendConfig {
 	private static final Logger LOGGER = LoggerFactory.getLogger("blendframes");
-	private static final Path FILE = FabricLoader.getInstance().getConfigDir().resolve("blendframes.properties");
+	private static final Path FILE = FabricLoader.getInstance().getConfigDir().resolve("riftkingextras-blendframes.properties");
 
-	public static volatile BlendMode mode = BlendMode.X2;
+	public static volatile BlendMode mode = BlendMode.OFF;
 	/** Only generate frames while the real frame rate is below the monitor refresh rate. */
 	public static volatile boolean auto = false;
 	/** Camera reprojection (rotation only) for the generated frames. */
@@ -30,7 +30,7 @@ public final class BlendConfig {
 		Properties props = new Properties();
 		try (Reader reader = Files.newBufferedReader(FILE)) {
 			props.load(reader);
-			mode = BlendMode.byId(props.getProperty("mode", BlendMode.X2.id));
+			mode = BlendMode.byId(props.getProperty("mode", BlendMode.OFF.id));
 			auto = Boolean.parseBoolean(props.getProperty("auto", "false"));
 			reprojection = Boolean.parseBoolean(props.getProperty("reprojection", "true"));
 		} catch (IOException e) {
