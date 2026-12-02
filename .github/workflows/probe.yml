@@ -1,0 +1,26 @@
+name: Probe
+on:
+  push:
+    branches: [probe]
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-java@v5
+        with: { distribution: temurin, java-version: '25' }
+      - uses: gradle/actions/setup-gradle@v5
+        with: { gradle-version: '9.5.1' }
+      - run: gradle compileJava -x buildMusicHelper -x compileKotlin || true
+      - name: Dump
+        shell: bash
+        run: |
+          set +e
+          MC=/home/runner/.gradle/caches/fabric-loom/26.2/minecraft-client.jar
+          echo "#####START"
+          for c in net.minecraft.client.gui.components.ChatComponent net.minecraft.client.gui.screens.ChatScreen net.minecraft.client.GuiMessage 'net.minecraft.client.GuiMessage$Line' net.minecraft.client.multiplayer.chat.GuiMessage 'net.minecraft.client.multiplayer.chat.GuiMessage$Line' net.minecraft.client.multiplayer.chat.GuiMessageTag net.minecraft.client.multiplayer.chat.GuiMessageSource 'net.minecraft.client.gui.components.ChatComponent$ChatGraphicsAccess' 'net.minecraft.client.gui.components.ChatComponent$DrawingBackgroundGraphicsAccess' 'net.minecraft.client.gui.components.ChatComponent$DisplayMode' 'net.minecraft.client.gui.components.ChatComponent$LineConsumer' net.minecraft.network.chat.contents.objects.PlayerSprite net.minecraft.network.chat.contents.ObjectContents 'net.minecraft.client.gui.components.ChatComponent$AlphaCalculator'; do echo "=== $c"; javap -p -cp "$MC" "$c" 2>&1 | head -90; done
+          javap -p -cp "$MC" net.minecraft.network.chat.Component | grep -i "object"
+          javap -p -cp "$MC" net.minecraft.client.Minecraft | grep -i "disconnect\|clearClientLevel\|clearDownloadedResourcePacks"
+          javap -p -c -cp "$MC" net.minecraft.client.Minecraft | grep -i "clearMessages" -B3 | head
+          javap -p -c -cp "$MC" net.minecraft.client.gui.components.ChatComponent | grep -E "^  [a-z].*\(|bipush|sipush 100|invoke.*(isChatFocused|getLinesPerPage|getHeight|getWidth|textBackgroundOpacity|chatOpacity|drawString|fill|textHighlight|accept|handle)" | head -200
+          echo "#####END"
