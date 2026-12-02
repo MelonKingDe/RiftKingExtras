@@ -61,6 +61,11 @@ public abstract class ChatComponentMixin {
         if (ChatCore.disconnecting && ChatSettings.d.keepWhenLeaving) ci.cancel();
     }
 
+    @Inject(method = "getWidth()I", at = @At("RETURN"), cancellable = true, require = 0)
+    private void riftkingextras$width(CallbackInfoReturnable<Integer> cir) {
+        if (ChatSettings.d.mainWidth > 0) cir.setReturnValue(ChatSettings.d.mainWidth);
+    }
+
     @Inject(method = "isChatFocused", at = @At("RETURN"), cancellable = true, require = 0)
     private void riftkingextras$peekFocus(CallbackInfoReturnable<Boolean> cir) {
         if (!cir.getReturnValueZ() && ChatUi.peeking()) cir.setReturnValue(true);

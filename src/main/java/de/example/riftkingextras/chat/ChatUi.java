@@ -116,7 +116,7 @@ public final class ChatUi {
         Geo g = new Geo();
         g.s = (float) (double) o.chatScale().get();
         if (g.s <= 0.01f) g.s = 0.01f;
-        g.w = Mth.ceil(ChatComponent.getWidth(o.chatWidth().get()) / g.s);
+        g.w = Mth.ceil(chatPixelWidth() / g.s);
         g.bottomY = Mth.floor((MC.getWindow().getGuiScaledHeight() - 40) / g.s);
         double sp = o.chatLineSpacing().get();
         g.lineH = (int) (9 * (sp + 1));
@@ -128,11 +128,17 @@ public final class ChatUi {
         return g;
     }
 
+    /** Width of the main chat in pixels: the width RKE stores when you resize it, otherwise the vanilla option. */
+    public static int chatPixelWidth() {
+        int w = ChatSettings.d.mainWidth;
+        return w > 0 ? w : ChatComponent.getWidth(MC.options.chatWidth().get());
+    }
+
     /** Width of the chat text area in local (scaled) pixels, for right-aligned text. */
     public static int localWidth() {
         Options o = MC.options;
         float s = (float) (double) o.chatScale().get();
-        return Mth.ceil(ChatComponent.getWidth(o.chatWidth().get()) / Math.max(0.01f, s));
+        return Mth.ceil(chatPixelWidth() / Math.max(0.01f, s));
     }
 
     // ------------------------------------------------------------------ chat rendering hooks
@@ -760,8 +766,9 @@ public final class ChatUi {
                 double s = o.chatScale().get();
                 int newW = (int) Math.round(dragOrigW + (mx - dragStartX));
                 int newH = (int) Math.round(dragOrigH - (my - dragStartY));
-                double wPx = newW / Math.max(0.01, s) - 12;
-                o.chatWidth().set(Mth.clamp((wPx - 40) / 280.0, 0.0, 1.0));
+                // the width is not limited to the vanilla maximum of 320 px
+                double wPx = newW - 12 * s;
+                d.mainWidth = (int) Mth.clamp(Math.round(wPx), 40, Math.max(40, MC.getWindow().getGuiScaledWidth()));
                 double hPx = newH / Math.max(0.01, s);
                 o.chatHeightFocused().set(Mth.clamp((hPx - 20) / 160.0, 0.0, 1.0));
                 MC.gui.hud.getChat().rescaleChat();
