@@ -26,14 +26,8 @@ final class CollectionRace {
             EliteDirectory.Board board = EliteDirectory.findCollection(RaceConfig.collection);
             EliteDirectory.Entry mine = EliteDirectory.rankOf(board.id(), me, myName);
 
-            String rivalName = RaceConfig.rival.trim();
-            EliteDirectory.Entry rival;
-            if (rivalName.isEmpty() || rivalName.equalsIgnoreCase("top")) {
-                rival = EliteDirectory.top1(board.id());
-            } else {
-                rival = EliteDirectory.findInTop(board.id(), rivalName, 200);
-                if (rival == null) rival = EliteDirectory.rankOf(board.id(), EliteDirectory.uuidOf(rivalName), rivalName);
-            }
+            // the HUD races against the first rival; the others are only in the graph (RaceTracks)
+            EliteDirectory.Entry rival = EliteDirectory.rival(board.id(), RaceTracks.specs(RaceConfig.rival).get(0));
             String title = board.collection() != null ? board.collection() : board.title() != null ? board.title() : board.id();
             view = new View(title, board.id(), Math.round(mine.amount()), mine.rank(), rival.ign(),
                     Math.round(rival.amount()), rival.rank(), System.currentTimeMillis(), null);

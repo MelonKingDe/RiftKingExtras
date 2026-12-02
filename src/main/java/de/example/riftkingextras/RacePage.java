@@ -17,7 +17,7 @@ public class RacePage extends ClientPage {
     @Override
     protected void build() {
         field("collection", "e.g. Timite", RaceConfig.collection, 40);
-        field("rival", "player name, or top", RaceConfig.rival, 16);
+        field("rival", "player, top or #2 (several: a, #3)", RaceConfig.rival, 80);
         field("deadline", "dd.MM.yyyy", RaceConfig.SHOWN.format(RaceConfig.deadlineDate()), 10);
     }
 

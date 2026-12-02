@@ -53,6 +53,7 @@ public final class CollectionApi {
         }
         SocialXp.sync(uuid);
         if (RaceConfig.enabled) CollectionRace.refresh(uuid, mc.player.getName().getString());
+        RaceTracks.refreshAll(uuid, mc.player.getName().getString());
         TrackedPlayers.syncAll();
     }
 
@@ -61,7 +62,10 @@ public final class CollectionApi {
         if (exec == null) return;
         exec.execute(() -> {
             Minecraft mc = Minecraft.getInstance();
-            if (mc.player != null) CollectionRace.refresh(mc.player.getUUID(), mc.player.getName().getString());
+            if (mc.player != null) {
+                CollectionRace.refresh(mc.player.getUUID(), mc.player.getName().getString());
+                RaceTracks.refreshAll(mc.player.getUUID(), mc.player.getName().getString());
+            }
         });
     }
 

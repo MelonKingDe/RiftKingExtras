@@ -112,6 +112,24 @@ final class EliteDirectory {
         return null;
     }
 
+    /** The player at a rank (1 = the first) of a leaderboard. */
+    static Entry atRank(String board, int rank) throws Exception {
+        JsonArray entries = get("/leaderboard/" + enc(board) + "?limit=" + Math.max(1, rank)).getAsJsonObject().getAsJsonArray("entries");
+        if (entries.size() < rank) throw new RuntimeException("Leaderboard has no #" + rank);
+        JsonObject o = entries.get(rank - 1).getAsJsonObject();
+        String name = str(o, "ign");
+        return new Entry(rank, name == null ? "?" : name, o.get("amount").getAsDouble());
+    }
+
+    /** A rival as typed: "top" (the number 1), "#3" (whoever is third) or a player name. */
+    static Entry rival(String board, String spec) throws Exception {
+        String s = spec.trim();
+        if (s.isEmpty() || s.equalsIgnoreCase("top")) return top1(board);
+        if (s.matches("#\\d{1,3}")) return atRank(board, Integer.parseInt(s.substring(1)));
+        Entry e = findInTop(board, s, 200);
+        return e != null ? e : rankOf(board, uuidOf(s), s);
+    }
+
     /** The current number 1 of a leaderboard. */
     static Entry top1(String board) throws Exception {
         JsonArray entries = get("/leaderboard/" + enc(board) + "?limit=1").getAsJsonObject().getAsJsonArray("entries");

@@ -17,6 +17,21 @@ public final class RaceConfig {
     public static volatile String rival = "top";         // "top" = the number 1, or a player name
     public static volatile String deadline = "";         // yyyy-MM-dd; empty = 60 days from the first start
 
+    /** More races that are only shown in the graph: a collection with one or more rivals. */
+    public static final class Track {
+        public String collection = "";
+        public String rivals = "top";   // comma separated: names, "top", "#2"
+
+        public Track() {}
+
+        public Track(String collection, String rivals) {
+            this.collection = collection;
+            this.rivals = rivals;
+        }
+    }
+
+    public static final java.util.List<Track> tracks = new java.util.concurrent.CopyOnWriteArrayList<>();
+
     public static int x = 8, y = 190;
     public static volatile float scale = 1.0f;
     public static volatile boolean forecast = true;       // rival forecast lines in the HUD
@@ -31,6 +46,7 @@ public final class RaceConfig {
         int x = 8, y = 190;
         float scale = 1.0f;
         boolean forecast = true;
+        java.util.List<Track> tracks = new java.util.ArrayList<>();
     }
 
     private RaceConfig() {}
@@ -46,6 +62,8 @@ public final class RaceConfig {
                     if (d.deadline != null) deadline = d.deadline;
                     x = d.x; y = d.y; forecast = d.forecast;
                     if (d.scale >= 0.25f && d.scale <= 2.0f) scale = d.scale;
+                    tracks.clear();
+                    if (d.tracks != null) for (Track t : d.tracks) if (t != null && t.collection != null && !t.collection.isBlank()) tracks.add(t);
                 }
             }
         } catch (Exception ignored) {}
@@ -60,6 +78,7 @@ public final class RaceConfig {
             Data d = new Data();
             d.enabled = enabled; d.collection = collection; d.rival = rival; d.deadline = deadline;
             d.x = x; d.y = y; d.scale = scale; d.forecast = forecast;
+            d.tracks = new java.util.ArrayList<>(tracks);
             Files.writeString(FILE, GSON.toJson(d));
         } catch (Exception ignored) {}
     }
