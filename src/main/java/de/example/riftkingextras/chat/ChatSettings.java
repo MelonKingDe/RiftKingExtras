@@ -82,7 +82,7 @@ public final class ChatSettings {
         public Look main = new Look();
         public boolean showTabs = false;
         public int offsetX = 0, offsetY = 0;
-        public boolean visitorsTabAdded = false, discordRuleAdded = false;
+        public boolean visitorsTabAdded = false, discordRuleAdded = false, modTabsAdded = false;
         // tabs and highlights
         public List<Tab> tabs = new ArrayList<>();
         public List<Highlight> highlightRules = new ArrayList<>();
@@ -102,6 +102,9 @@ public final class ChatSettings {
         d.tabs.add(visitorsTab());
         d.visitorsTabAdded = true;
         d.discordRuleAdded = true;
+        d.tabs.add(fcTab());
+        d.tabs.add(modsTab());
+        d.modTabsAdded = true;
         d.highlightRules.add(new Highlight(new Rule("MY_NAME", ""), 0xFFD54F, true, false));
         return d;
     }
@@ -109,6 +112,17 @@ public final class ChatSettings {
     /** Visitors on your island or garden: "[SkyBlock] Name is visiting Your Island!" / "... Your Garden!". */
     private static Tab visitorsTab() {
         return new Tab("Visitors", new Rule("REGEX", "^\\[SkyBlock\\] .+ is visiting Your (Island|Garden)!"));
+    }
+
+    /** FishMod's chat channel: "[FC] Name: ...". */
+    private static Tab fcTab() {
+        return new Tab("FC", new Rule("STARTS_WITH", "[FC]"));
+    }
+
+    /** Messages of mods. */
+    private static Tab modsTab() {
+        return new Tab("Mods", new Rule("STARTS_WITH", "[RKE]"), new Rule("STARTS_WITH", "[DyeAddons]"),
+                new Rule("STARTS_WITH", "[FishMod]"), new Rule("STARTS_WITH", "[SkyHanni]"));
     }
 
     public static void load() {
@@ -122,6 +136,11 @@ public final class ChatSettings {
                     if (loaded.activeTab >= loaded.tabs.size()) loaded.activeTab = -1;
                     if (loaded.main == null) loaded.main = new Look();
                     for (Tab t : loaded.tabs) if (t.look == null) t.look = new Look();
+                    if (!loaded.modTabsAdded) {
+                        loaded.tabs.add(fcTab());
+                        loaded.tabs.add(modsTab());
+                        loaded.modTabsAdded = true;
+                    }
                     if (!loaded.discordRuleAdded) {
                         // Discord bridge messages ("DISCORD > Name: ...") belong to the guild tab
                         for (Tab t : loaded.tabs) {
