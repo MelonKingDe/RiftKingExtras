@@ -28,22 +28,88 @@ public final class ChatText {
     public static void remember(Component changed, Component original, String originalPlain, String sender, int count) {
         ORIGINAL.put(changed, originalPlain);
         if (sender != null) SENDER.put(changed, sender);
-        DECOR.put(changed, new Decor(original, originalPlain, sender, count));
+        Decor dc = new Decor(original, originalPlain, sender, count);
+        DECOR.put(changed, dc);
+        try {
+            BY_TEXT.put(changed.getString(), dc);
+        } catch (Throwable ignored) {
+        }
+    }
+
+    /**
+     * Other mods sometimes replace a chat message by a copy of it. The copy is a new object, so it is also found by
+     * its text.
+     */
+    private static final Map<String, Decor> BY_TEXT = java.util.Collections.synchronizedMap(new java.util.LinkedHashMap<>(256, 0.75f, true) {
+        @Override
+        protected boolean removeEldestEntry(Map.Entry<String, Decor> eldest) {
+            return size() > 4000;
+        }
+    });
+
+    private static Decor byText(Component c) {
+        try {
+            Decor dc = BY_TEXT.get(c.getString());
+            if (dc != null) {
+                ORIGINAL.put(c, dc.plain());
+                if (dc.sender() != null) SENDER.put(c, dc.sender());
+                DECOR.put(c, dc);
+            }
+            return dc;
+        } catch (Throwable t) {
+            return null;
+        }
     }
 
     public static Decor decor(Component c) {
-        return DECOR.get(c);
+        Decor dc = DECOR.get(c);
+        return dc != null ? dc : byText(c);
     }
 
     public static String plain(Component c) {
         if (c == null) return "";
         String o = ORIGINAL.get(c);
         if (o != null) return o;
-        return CACHE.computeIfAbsent(c, k -> strip(k.getString()));
+        Decor dc = byText(c);
+        if (dc != null) return dc.plain();
+        return CACHE.computeIfAbsent(c, k -> strip(styledPlain(k)));
     }
 
     public static String plain(GuiMessage m) {
         return m == null ? "" : plain(m.content());
+    }
+
+    /**
+     * The text of a message as the rules expect it, also when it already carries RKE badges: a channel badge reads
+     * as "Guild >" again, name backgrounds and spacing are left out.
+     */
+    private static String styledPlain(Component c) {
+        StringBuilder b = new StringBuilder();
+        try {
+            c.visit((style, text) -> {
+                if (style.getFont() instanceof net.minecraft.network.chat.FontDescription.Resource r && r.id().getNamespace().equals("riftkingextras")) {
+                    String path = r.id().getPath();
+                    if (path.startsWith("pillbg_") || path.equals("space")) return java.util.Optional.empty();
+                    if (path.startsWith("pill_")) {
+                        String t = text.replace("\u200b", "");
+                        String inner = t.startsWith("[") && t.endsWith("]") && t.length() > 2 ? t.substring(1, t.length() - 1) : t;
+                        for (String ch : new String[]{"Party", "Guild", "Officer", "Co-op", "Friend", "Discord"}) {
+                            if (ch.equalsIgnoreCase(inner)) {
+                                b.append(ch).append(" >");
+                                return java.util.Optional.empty();
+                            }
+                        }
+                        b.append(t);
+                        return java.util.Optional.empty();
+                    }
+                }
+                b.append(text);
+                return java.util.Optional.empty();
+            }, net.minecraft.network.chat.Style.EMPTY);
+        } catch (Throwable t) {
+            return c.getString();
+        }
+        return b.toString();
     }
 
     public static String sender(GuiMessage m) {
