@@ -147,6 +147,7 @@ public class RiftKingExtrasClient implements ClientModInitializer {
             safe("AutoUpdater", () -> AutoUpdater.tick(client));
             safe("FunFeatures", () -> FunFeatures.tick(client));
             safe("Wrapped", () -> Wrapped.tick(client));
+            safe("RiftVisuals", () -> RiftVisuals.tick(client));
             safe("StatsTracker", () -> StatsTracker.tick(client));
             safe("ActionBarReader", () -> ActionBarReader.tick(client));
             safe("NetStats", () -> NetStats.tick(client));

@@ -434,6 +434,13 @@ public class ClientSettingsScreen extends Screen {
                 null, null).with(
                 intCycle("Style", new int[]{0, 1, 2, 3}, () -> MiscConfig.hudStyle, v -> MiscConfig.hudStyle = v, i -> HudStyle.NAMES[i]),
                 toggle("Also on menus, storage and settings", () -> MiscConfig.hudStyleMenus, v -> MiscConfig.hudStyleMenus = v)));
+        modules.add(new Module("blockoutline", 3, "Block outline", "The outline of the block you look at in the RKE colors: purple, softly pulsing, with a glow behind it.",
+                () -> MiscConfig.outlineEnabled, v -> MiscConfig.outlineEnabled = v).with(
+                new SliderOpt("Thickness", 1, 5, () -> MiscConfig.outlineThickness, v -> MiscConfig.outlineThickness = v, ""),
+                toggle("Pulse", () -> MiscConfig.outlinePulse, v -> MiscConfig.outlinePulse = v),
+                toggle("Glow", () -> MiscConfig.outlineGlow, v -> MiscConfig.outlineGlow = v)));
+        modules.add(new Module("riftwater", 3, "Purple water in the Rift", "Water in the Rift turns purple, to fit the rift sky.",
+                () -> MiscConfig.riftWater, v -> MiscConfig.riftWater = v));
         modules.add(new Module("rkeloading", 3, "Loading screen", "The loading screen at game start (and when resources reload) in the RKE style: crystal, pixel letters and a purple progress bar.",
                 () -> MiscConfig.rkeLoading, v -> MiscConfig.rkeLoading = v));
         modules.add(new Module("rkedisconnect", 3, "Disconnect screen", "When you get disconnected: an RKE screen with the reason, the auto reconnect countdown and buttons for Rejoin, Cancel, Server list and Main menu.",

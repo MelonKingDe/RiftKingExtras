@@ -24,7 +24,9 @@
     "LivingEntityRendererMixin",
     "LevelLoadingScreenMixin",
     "ScreenQuoteMixin",
-    "LoadingOverlayMixin"
+    "LoadingOverlayMixin",
+    "BlockOutlineMixin",
+    "BiomeColorsMixin"
   ],
   "injectors": {
     "defaultRequire": 1
