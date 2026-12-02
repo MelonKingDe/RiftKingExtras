@@ -355,6 +355,12 @@ public class ClientSettingsScreen extends Screen {
                 () -> MiscConfig.updateCheck, v -> MiscConfig.updateCheck = v).with(
                 toggle("Install updates automatically", () -> MiscConfig.updateInstall, v -> MiscConfig.updateInstall = v),
                 new ActionOpt("Check now (and install)", "Check", () -> AutoUpdater.check(true))));
+        modules.add(new Module("doomscroll", 2, "Doomscroll and browser", "YouTube Shorts, Reels and TikTok in portrait (Doomscroll), or a normal 16:9 browser in the HUD. The mode decides which one is on the screen. Doomscroll: ] editor, \\ show/hide. Browser: B (rebindable), /rke browser.", null, null).with(
+                intCycle("Mode", new int[]{0, 1}, () -> MiscConfig.browserMode ? 1 : 0, v -> RkeBrowser.setMode(v == 1), i -> i == 1 ? "Browser (16:9)" : "Doomscroll (portrait)"),
+                openScreen("Shorts editor: platform, position, size, sign in", "Doomscroll...", de.example.riftkingextras.doomscroll.DoomscrollingClient::createScreen),
+                openScreen("The browser, big and usable", "Browser...", RkeBrowserScreen::new),
+                toggle("Browser window in the HUD (browser mode)", () -> MiscConfig.browserHud, v -> MiscConfig.browserHud = v),
+                new SliderOpt("Browser window width", 120, 800, () -> MiscConfig.browserHudWidth, v -> MiscConfig.browserHudWidth = v, " px")));
         modules.add(new Module("dyes", 2, "Dyes", "Dye tracking from DyeAddons: drops, progress, rotation, calculators, guides and statistics for every dye. Also /dyeaddons.", null, null).with(
                 openScreen("Your dyes with progress, guide, calculator and statistics", "Dye menu", de.example.riftkingextras.dyes.RkeDyes::menu),
                 openScreen("All dye settings (overlays, messages, sounds, QoL timers)", "Settings", de.example.riftkingextras.dyes.RkeDyes::settings),

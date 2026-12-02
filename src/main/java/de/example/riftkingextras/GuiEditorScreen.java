@@ -47,6 +47,20 @@ public class GuiEditorScreen extends Screen {
         public boolean same(Item o) { return o instanceof Entry e && e.kind == kind; }
     }
 
+    private record BrowserItem() implements Item {
+        public String name() { return "Browser"; }
+        public int x(int sw) { return Math.max(0, Math.min(sw - w(), MiscConfig.browserHudX)); }
+        public int y(int sh) { return Math.max(0, Math.min(sh - h(), MiscConfig.browserHudY)); }
+        public int w() { return RkeBrowser.hudWidth(); }
+        public int h() { return RkeBrowser.hudHeight(); }
+        public float scale() { return MiscConfig.browserHudWidth / 240f; }
+        public void draw(GuiGraphicsExtractor g, int x, int y) { RkeBrowser.drawWindow(g, x, y); }
+        public void moveTo(int x, int y) { MiscConfig.browserHudX = x; MiscConfig.browserHudY = y; }
+        public void setScale(float s) { MiscConfig.browserHudWidth = Math.max(120, Math.min(1200, Math.round(240 * s))); }
+        public void reset() { MiscConfig.browserHudX = 8; MiscConfig.browserHudY = 8; MiscConfig.browserHudWidth = 240; }
+        public boolean same(Item other) { return other instanceof BrowserItem; }
+    }
+
     private record DyeItem(de.example.riftkingextras.dyes.gui.overlay.AbstractOverlay o) implements Item {
         public String name() { return "Dyes: " + de.example.riftkingextras.dyes.RkeDyes.name(o); }
         public int x(int sw) { return de.example.riftkingextras.dyes.RkeDyes.left(o); }
@@ -90,6 +104,7 @@ public class GuiEditorScreen extends Screen {
             } catch (RuntimeException ignored) {
             }
         }
+        if (RkeBrowser.hudShown()) out.add(new BrowserItem());
         try {
             for (var o : de.example.riftkingextras.dyes.RkeDyes.overlays()) out.add(new DyeItem(o));
         } catch (Throwable ignored) {
@@ -280,6 +295,7 @@ public class GuiEditorScreen extends Screen {
         } catch (Throwable ignored) {
         }
         RkeConfig.save();
+        MiscConfig.save();
         ScoreboardConfig.save();
         MusicConfig.save();
         RaceConfig.save();

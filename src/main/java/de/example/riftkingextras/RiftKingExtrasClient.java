@@ -99,6 +99,13 @@ public class RiftKingExtrasClient implements ClientModInitializer {
         // Rift transition after a warp (on top of everything else in the HUD)
         HudElementRegistry.addLast(Identifier.fromNamespaceAndPath(MOD_ID, "rift_transition"),
                 (graphics, tracker) -> FunFeatures.renderTransition(graphics));
+        HudElementRegistry.attachElementAfter(net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements.PLAYER_LIST,
+                Identifier.fromNamespaceAndPath(MOD_ID, "browser"), (graphics, tracker) -> {
+                    try {
+                        RkeBrowser.renderHud(graphics);
+                    } catch (RuntimeException ignored) {
+                    }
+                });
         HudElementRegistry.addLast(Identifier.fromNamespaceAndPath(MOD_ID, "rift_phone"), (graphics, tracker) -> {
             FourthWall.frame();
             RiftPhone.render(graphics);
@@ -154,6 +161,7 @@ public class RiftKingExtrasClient implements ClientModInitializer {
             safe("RiftVisuals", () -> RiftVisuals.tick(client));
             safe("FourthWall", () -> FourthWall.tick(client));
             safe("RiftPhone", () -> RiftPhone.tick(client));
+            safe("RkeBrowser", () -> RkeBrowser.tick(client));
             safe("StatsTracker", () -> StatsTracker.tick(client));
             safe("ActionBarReader", () -> ActionBarReader.tick(client));
             safe("NetStats", () -> NetStats.tick(client));
@@ -179,6 +187,7 @@ public class RiftKingExtrasClient implements ClientModInitializer {
         });
 
         MusicKeybinds.register(category);
+        RkeBrowser.registerKey(category);
         MusicManager.applyEnabled();
         CollectionApi.startScheduler();
         registerCommands();
@@ -352,6 +361,8 @@ public class RiftKingExtrasClient implements ClientModInitializer {
                                 })))
                         .then(ClientCommands.literal("f3").executes(ctx -> openScreen(F3Page::new)))
                         .then(ClientCommands.literal("keybinds").executes(ctx -> openScreen(KeybindsPage::new)))
+                        .then(ClientCommands.literal("browser").executes(ctx -> openScreen(RkeBrowserScreen::new)))
+                        .then(ClientCommands.literal("doomscroll").executes(ctx -> openScreen(de.example.riftkingextras.doomscroll.DoomscrollingClient::createScreen)))
                         .then(ClientCommands.literal("call").executes(ctx -> { RiftPhone.ringNow(); return 1; }))
                         .then(ClientCommands.literal("wrapped").executes(ctx -> openScreen(WrappedScreen::new)))
                         .then(ClientCommands.literal("dyes").executes(ctx -> openScreen(de.example.riftkingextras.dyes.RkeDyes::menu)))

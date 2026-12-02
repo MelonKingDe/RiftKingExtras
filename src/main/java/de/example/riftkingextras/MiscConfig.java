@@ -42,6 +42,11 @@ public final class MiscConfig {
     public static volatile boolean shootingStars = true;   // shooting stars in the rift sky
     public static volatile boolean waterSparkle = true;    // glints on the water surface
     public static volatile boolean waterSparkleEverywhere = false;
+    public static volatile boolean browserMode = false;    // false = Doomscroll (portrait), true = browser (16:9)
+    public static volatile boolean browserHud = true;      // show the browser as a window in the HUD
+    public static volatile int browserHudX = 8, browserHudY = 8, browserHudWidth = 240;
+    public static volatile String browserHome = "https://www.youtube.com";
+    public static volatile String browserLastUrl = "";
     public static volatile boolean riftWallpaper = true;   // live wallpaper in the main menu
     public static volatile boolean wallpaperLightning = true;
     public static volatile boolean wallpaperGlitch = true;
@@ -95,6 +100,9 @@ public final class MiscConfig {
         int hudStyle = 0;
         boolean pauseQuotes = true, settingsIntro = true, rkeLoading = true, rkeDisconnect = true;
         boolean outlineEnabled = true, outlinePulse = true, outlineGlow = true, riftWater = true;
+        boolean browserMode = false, browserHud = true;
+        int browserHudX = 8, browserHudY = 8, browserHudWidth = 240;
+        String browserHome = "https://www.youtube.com", browserLastUrl = "";
         boolean fourthWall = true, riftPhone = true, riftWallpaper = true, wallpaperLightning = true, wallpaperGlitch = true;
         boolean riftLight = true, shootingStars = true, waterSparkle = true, waterSparkleEverywhere = false;
         int outlineThickness = 2;
@@ -126,6 +134,10 @@ public final class MiscConfig {
                     outlineEnabled = d.outlineEnabled; outlinePulse = d.outlinePulse; outlineGlow = d.outlineGlow; riftWater = d.riftWater;
                     outlineThickness = Math.max(1, Math.min(5, d.outlineThickness));
                     fourthWall = d.fourthWall; riftPhone = d.riftPhone;
+                    browserMode = d.browserMode; browserHud = d.browserHud;
+                    browserHudX = d.browserHudX; browserHudY = d.browserHudY; browserHudWidth = Math.max(120, Math.min(1200, d.browserHudWidth));
+                    if (d.browserHome != null && !d.browserHome.isBlank()) browserHome = d.browserHome;
+                    browserLastUrl = d.browserLastUrl == null ? "" : d.browserLastUrl;
                     riftWallpaper = d.riftWallpaper; wallpaperLightning = d.wallpaperLightning; wallpaperGlitch = d.wallpaperGlitch;
                     riftLight = d.riftLight; shootingStars = d.shootingStars; waterSparkle = d.waterSparkle; waterSparkleEverywhere = d.waterSparkleEverywhere;
                     funTransition = d.funTransition; funTrail = d.funTrail; funTrailOthers = d.funTrailOthers;
@@ -165,6 +177,8 @@ public final class MiscConfig {
             d.hudStyle = hudStyle; d.hudStyleMenus = hudStyleMenus; d.pauseQuotes = pauseQuotes; d.settingsIntro = settingsIntro; d.rkeLoading = rkeLoading; d.rkeDisconnect = rkeDisconnect;
             d.outlineEnabled = outlineEnabled; d.outlinePulse = outlinePulse; d.outlineGlow = outlineGlow; d.riftWater = riftWater; d.outlineThickness = outlineThickness;
             d.fourthWall = fourthWall; d.riftPhone = riftPhone;
+            d.browserMode = browserMode; d.browserHud = browserHud; d.browserHudX = browserHudX; d.browserHudY = browserHudY;
+            d.browserHudWidth = browserHudWidth; d.browserHome = browserHome; d.browserLastUrl = browserLastUrl;
             d.riftWallpaper = riftWallpaper; d.wallpaperLightning = wallpaperLightning; d.wallpaperGlitch = wallpaperGlitch;
             d.riftLight = riftLight; d.shootingStars = shootingStars; d.waterSparkle = waterSparkle; d.waterSparkleEverywhere = waterSparkleEverywhere;
             d.funTransition = funTransition; d.funTrail = funTrail; d.funTrailOthers = funTrailOthers; d.funTrailDensity = funTrailDensity;

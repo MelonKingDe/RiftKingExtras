@@ -3,7 +3,7 @@
   "id": "riftkingextras",
   "version": "${version}",
   "name": "RiftKingExtras",
-  "description": "Client-side extras for Hypixel SkyBlock in the RiftKing style. Includes the dye tracking of DyeAddons by Anlg (Apache 2.0).",
+  "description": "Client-side extras for Hypixel SkyBlock in the RiftKing style. Includes the dye tracking of DyeAddons by Anlg (Apache 2.0). Includes Doomscroll by xFlxme (MIT).",
   "license": "MIT",
   "environment": "client",
   "mixins": [
@@ -16,7 +16,8 @@
       {
         "value": "de.example.riftkingextras.dyes.DyeAddons",
         "adapter": "kotlin"
-      }
+      },
+      "de.example.riftkingextras.doomscroll.DoomscrollingClient"
     ],
     "skyblockapi:imc/pv-profile": [
       "de.example.riftkingextras.dyes.api.PvListener::onPvLoad"
@@ -31,9 +32,11 @@
   },
   "icon": "assets/riftkingextras/icon.png",
   "breaks": {
-    "dyeaddons": "*"
+    "dyeaddons": "*",
+    "doomscrolling": "*"
   },
   "contributors": [
-    "Anlg (DyeAddons)"
+    "Anlg (DyeAddons)",
+    "xFlxme (Doomscroll)"
   ]
 }

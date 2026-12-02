@@ -379,3 +379,5 @@ friend's permission for personal use. RiftKingExtras contains its own implementa
 The dye features are based on [DyeAddons](https://github.com/AlexanderMartens/DyeAddons) by Anlg, licensed under the
 Apache License 2.0 (see `LICENSE-DyeAddons`). The code was moved into the package `de.example.riftkingextras.dyes`
 and adapted for RiftKingExtras.
+Doomscroll (YouTube Shorts, Reels and TikTok in game) is based on [Doomscroll](https://github.com/FlxmeMC/doomscroll) by
+xFlxme, MIT license (see `LICENSE-Doomscroll`), moved into the package `de.example.riftkingextras.doomscroll`.
