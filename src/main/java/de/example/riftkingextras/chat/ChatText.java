@@ -187,7 +187,8 @@ public final class ChatText {
                 String me = myName();
                 if (me.isEmpty()) return false;
                 if (me.equalsIgnoreCase(sender)) return false;  // not your own messages
-                return Pattern.compile("(?i)(?<![A-Za-z0-9_])" + Pattern.quote(me) + "(?![A-Za-z0-9_])").matcher(plain).find();
+                Pattern p = PATTERNS.computeIfAbsent("\u0000me:" + me, k -> Pattern.compile("(?i)(?<![A-Za-z0-9_])" + Pattern.quote(me) + "(?![A-Za-z0-9_])"));
+                return p.matcher(plain).find();
             }
             case "PLAYER":
                 return sender != null && sender.equalsIgnoreCase(v.trim());

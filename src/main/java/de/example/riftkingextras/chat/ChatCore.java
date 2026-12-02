@@ -26,6 +26,8 @@ public final class ChatCore {
     private ChatCore() {}
 
     private static boolean reentrant = false;
+    /** Goes up whenever the messages in the chat change (for caches like the tab windows). */
+    public static int version = 0;
     private static final ChatSettings.Rule MY_NAME = new ChatSettings.Rule("MY_NAME", "");
     /** True while a message is being added (not while the chat is rebuilt). */
     public static boolean adding = false;
@@ -67,7 +69,9 @@ public final class ChatCore {
             List<GuiMessage> all = chat.rke$all();
             if (!all.isEmpty() && all.get(0) == lastMsg) {
                 all.remove(0);
-                chat.rke$refresh();
+                // only the lines of that one message go, instead of rebuilding the whole (long) chat history
+                List<GuiMessage.Line> lines = chat.rke$trimmed();
+                while (!lines.isEmpty() && lines.get(0).parent() == lastMsg) lines.remove(0);
                 lastCount++;
                 dup = true;
             }
@@ -86,6 +90,7 @@ public final class ChatCore {
         }
         List<GuiMessage> all = chat.rke$all();
         lastMsg = all.isEmpty() ? null : all.get(0);
+        version++;
         lastPlain = plain;
 
         if (d.splitChat) {
@@ -135,6 +140,7 @@ public final class ChatCore {
             }
             HIGHLIGHT.clear();
             chat.rke$refresh();
+            version++;
         } catch (Throwable ignored) {
         }
     }
@@ -219,6 +225,7 @@ public final class ChatCore {
     /** Rebuilds the visible lines after a filter change. */
     public static void refresh() {
         ChatComponentAccessor c = chat();
+        version++;
         if (c != null) {
             c.rke$refresh();
             try {
@@ -234,5 +241,6 @@ public final class ChatCore {
         if (c == null) return;
         c.rke$all().removeIf(x -> x == m);
         c.rke$refresh();
+        version++;
     }
 }

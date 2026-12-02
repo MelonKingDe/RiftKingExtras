@@ -178,7 +178,16 @@ public final class Wrapped {
     private static void maybeSave(long now) {
         if (now - lastSave > 60_000) {
             lastSave = now;
-            save();
+            // written in the background, so the game does not wait for the disk every minute
+            if (data == null) return;
+            String json = GSON.toJson(data);
+            java.nio.file.Path f = file(data.year);
+            java.util.concurrent.CompletableFuture.runAsync(() -> {
+                try {
+                    Files.writeString(f, json, StandardCharsets.UTF_8);
+                } catch (Exception ignored) {
+                }
+            });
         }
     }
 

@@ -45,24 +45,46 @@ public final class SplitWindows {
         return Math.round(tab.windowLines * lineH() * scale()) + 2;
     }
 
+    /** The wrapped lines of a tab window, newest first; only rebuilt when the chat or the window changed. */
+    private record Line(FormattedCharSequence text, GuiMessage msg) {}
+
+    private record Cache(int version, int wrap, int lines, int rulesHash, List<Line> list) {}
+
+    private static final java.util.Map<ChatSettings.Tab, Cache> CACHE = new java.util.IdentityHashMap<>();
+
+    private static List<Line> lines(ChatSettings.Tab tab, Font font, int wrap) {
+        int rulesHash = 1;
+        for (ChatSettings.Rule r : tab.rules) rulesHash = rulesHash * 31 + java.util.Objects.hash(r.type, r.value, r.enabled);
+        Cache c = CACHE.get(tab);
+        if (c != null && c.version == ChatCore.version && c.wrap == wrap && c.lines == tab.windowLines && c.rulesHash == rulesHash) return c.list;
+        List<Line> out = new ArrayList<>();
+        ChatComponentAccessor chat = ChatCore.chat();
+        if (chat != null) {
+            for (GuiMessage m : chat.rke$all()) {
+                if (out.size() >= tab.windowLines) break;
+                if (!ChatText.matchesTab(tab, ChatText.plain(m), ChatText.sender(m))) continue;
+                List<FormattedCharSequence> split = font.split(m.content(), wrap);
+                for (int i = split.size() - 1; i >= 0 && out.size() < tab.windowLines; i--) out.add(new Line(split.get(i), m));
+            }
+        }
+        if (CACHE.size() > 64) CACHE.clear();
+        CACHE.put(tab, new Cache(ChatCore.version, wrap, tab.windowLines, rulesHash, out));
+        return out;
+    }
+
     private static List<Row> rows(ChatSettings.Tab tab, Font font, boolean open) {
         List<Row> out = new ArrayList<>();
-        ChatComponentAccessor chat = ChatCore.chat();
-        if (chat == null) return out;
-        int ticks = MC.gui.hud.getGuiTicks();
         int wrap = Math.max(20, (int) ((tab.windowWidth - 6) / scale()));
-        for (GuiMessage m : chat.rke$all()) {
-            if (out.size() >= tab.windowLines) break;
-            if (!ChatText.matchesTab(tab, ChatText.plain(m), ChatText.sender(m))) continue;
+        int ticks = MC.gui.hud.getGuiTicks();
+        for (Line l : lines(tab, font, wrap)) {
             float a = 1;
             if (!open) {
-                double t = (ticks - m.addedTime()) / 200.0;
+                double t = (ticks - l.msg.addedTime()) / 200.0;
                 a = (float) Mth.clamp((1 - t) * 10, 0, 1);
                 a *= a;
-                if (a <= 0.01f) break;
+                if (a <= 0.01f) break;  // older lines are faded too
             }
-            List<FormattedCharSequence> lines = font.split(m.content(), wrap);
-            for (int i = lines.size() - 1; i >= 0 && out.size() < tab.windowLines; i--) out.add(new Row(lines.get(i), a));
+            out.add(new Row(l.text, a));
         }
         return out;
     }
