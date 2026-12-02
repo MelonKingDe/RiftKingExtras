@@ -24,6 +24,7 @@ final class HudStylesExtra {
 
     static void draw(GuiGraphicsExtractor g, int index, int x, int y, int w, int h, float t, int seed) {
         G = g;
+        PixelRuns.begin(g);
         cx1 = x + 1;
         cy1 = y + 1;
         cx2 = x + w - 1;
@@ -61,11 +62,13 @@ final class HudStylesExtra {
             case 29 -> rainOnGlass(x, y, w, h, t, seed);
             default -> { }
         }
+        PixelRuns.flush();
     }
 
     // ------------------------------------------------------------------ helpers
 
     private static void r(int x1, int y1, int x2, int y2, int c) {
+        PixelRuns.flush();
         x1 = Math.max(x1, cx1);
         y1 = Math.max(y1, cy1);
         x2 = Math.min(x2, cx2);
@@ -74,7 +77,8 @@ final class HudStylesExtra {
     }
 
     private static void px(int x, int y, int c) {
-        r(x, y, x + 1, y + 1, c);
+        if (x < cx1 || y < cy1 || x >= cx2 || y >= cy2 || (c >>> 24) == 0) return;
+        PixelRuns.add(x, y, PixelRuns.quantize(c));
     }
 
     private static float hash(int a, int b) {
@@ -115,6 +119,7 @@ final class HudStylesExtra {
     }
 
     private static void text(String s, int x, int y, int c) {
+        PixelRuns.flush();
         Font font = Minecraft.getInstance().font;
         G.text(font, s, x, y, c, false);
     }
@@ -218,7 +223,7 @@ final class HudStylesExtra {
         int per = 2 * (w - 3 + h - 3);
         for (int d = 0; d < per; d++) {
             int[] p = perimeter(x, y, w, h, d);
-            px(p[0], p[1], argb(0.9f, hue(t * 0.15f + d / (float) per)));
+            px(p[0], p[1], argb(0.9f, hue(t * 0.15f + (d / 6) * 6 / (float) per)));
         }
     }
 

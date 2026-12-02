@@ -86,6 +86,7 @@ final class GlowBorder {
         int[][] ring = perimeter(w, h);
         int n = ring.length;
         int tail = Math.max(10, n * 3 / 10);
+        PixelRuns.begin(g);
         for (int streak = 0; streak < 2; streak++) {
             double head = ((progress + streak * 0.5) % 1.0) * n;
             for (int i = 0; i < tail; i++) {
@@ -95,8 +96,9 @@ final class GlowBorder {
                 int alpha = (int) (255 * fade * fade);
                 if (alpha < 12) continue;
                 int[] p = ring[index];
-                TrackerHud.rect(g, x + p[0], y + p[1], x + p[0] + 1, y + p[1] + 1, (alpha << 24) | rgb);
+                PixelRuns.add(x + p[0], y + p[1], PixelRuns.quantize((alpha << 24) | rgb));
             }
+            PixelRuns.flush();
         }
     }
 }
