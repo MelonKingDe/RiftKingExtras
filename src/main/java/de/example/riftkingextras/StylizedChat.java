@@ -33,7 +33,7 @@ public final class StylizedChat {
             "^(?<chan>(?:Party|Guild|Officer|Co-op|Friend) > |From |To )?"
                     + "(?<lvl>\\[\\d{1,3}\\] )?"
                     + "(?<sym>[^\\x00-\\x7F]{1,2} )?"
-                    + "(?<rank>\\[(?<r>VIP\\+?|MVP\\+{0,2}|YOUTUBE|ADMIN|GM|MOD|HELPER|STAFF|OWNER|MOJANG|EVENTS|INNIT|PIG\\+\\+\\+|BUILD TEAM)\\] )?"
+                    + "(?<rank>\\[(?<r>VIP[^\\]\\sA-Za-z0-9]{0,2}|MVP[^\\]\\sA-Za-z0-9]{0,3}|YOUTUBE|ADMIN|GM|MOD|HELPER|STAFF|OWNER|MOJANG|EVENTS|INNIT|PIG[^\\]\\sA-Za-z0-9]{0,3}|BUILD TEAM|[^\\x00-\\x7F])\\] )?"
                     + "(?<name>[A-Za-z0-9_]{1,16})"
                     + "(?: \\[[^\\]]{1,24}\\])?(?: [^\\x00-\\x7F]{1,3})?: ");
 
@@ -123,10 +123,14 @@ public final class StylizedChat {
         };
     }
 
+    /**
+     * VIP/VIP+ green, MVP/MVP+ blue, MVP++ gold, everything else red: YouTube and the staff rank, which Hypixel now
+     * shows as one symbol in brackets (the "H" logo from the server resource pack) instead of OWNER, ADMIN, MOD, HELPER.
+     * The plus signs may be replaced by other symbols, so only their number counts.
+     */
     private static String rankPalette(String rank) {
         if (rank.startsWith("VIP")) return "green";
-        if (rank.equals("MVP++")) return "gold";
-        if (rank.startsWith("MVP")) return "blue";
+        if (rank.startsWith("MVP")) return rank.length() - 3 >= 2 ? "gold" : "blue";
         return "red";
     }
 
