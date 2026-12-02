@@ -80,9 +80,9 @@ final class PlatformImpl implements McPlatform {
 				KeyMappingHelper.registerKeyMapping(new KeyMapping(translationKey, keyCode, category))
 		);
 
-		// Not addLast: the last layer (subtitles) is deferred and then drawn on top of open screens.
-		HudElementRegistry.attachElementAfter(
-				VanillaHudElements.PLAYER_LIST,
+		// RKE: on the same layer as the other RKE HUDs (before the chat), not on top of chat and tab list.
+		HudElementRegistry.attachElementBefore(
+				VanillaHudElements.CHAT,
 				Identifier.fromNamespaceAndPath(DoomscrollingClient.MOD_ID, "shorts_hud"),
 				(guiGraphics, deltaTracker) -> hooks.renderHud(new Mc26Canvas(guiGraphics))
 		);
