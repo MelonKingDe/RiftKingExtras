@@ -41,6 +41,7 @@ final class AutoRejoin {
     private static long reconnectAt = 0;
     private static boolean reconnectCancelled = false; // the player pressed "Cancel reconnect"
     private static String status = "";
+    private static long statusUntil = 0;           // > 0: a one-time message that disappears at this time
 
     private AutoRejoin() {}
 
@@ -167,6 +168,7 @@ final class AutoRejoin {
             }
         }
         long left = Math.max(0, (phaseUntil - now + 999) / 1000);
+        statusUntil = 0;
         status = switch (phase) {
             case WAIT_LOBBY -> "In Limbo: /lobby in " + left + "s";
             case WAIT_PLAY -> "Rejoining SkyBlock in " + left + "s";
@@ -197,6 +199,7 @@ final class AutoRejoin {
             phaseUntil = now + RkeConfig.rejoinWarpDelay * 1000L;
         }
         long left = Math.max(0, (phaseUntil - now + 999) / 1000);
+        statusUntil = 0;
         status = phase == Phase.WAIT_WARP ? "Warping to " + (destination == 1 ? "the Garden" : "your island") + " in " + left + "s" : "Warping...";
     }
 
@@ -273,7 +276,7 @@ final class AutoRejoin {
     /** Rejoin the last server right now (any server, not only Hypixel). */
     static void reconnectNow(Minecraft mc) {
         if (lastIp == null) {
-            status = "No server to rejoin";
+            tempStatus("No server to rejoin");
             return;
         }
         reconnectAt = 0;
@@ -304,16 +307,26 @@ final class AutoRejoin {
         return false;
     }
 
+    /** A message that only stays a few seconds (reconnect results). */
+    private static void tempStatus(String text) {
+        status = text;
+        statusUntil = System.currentTimeMillis() + 6000;
+    }
+
     /** Connects to the last server again. */
     private static void connect(Minecraft mc) {
         String problem = ServerJoin.connect(mc, new TitleScreen(), lastIp, lastServer);
-        status = problem == null ? "Reconnecting..." : "Reconnect failed: " + problem;
+        tempStatus(problem == null ? "Reconnecting..." : "Reconnect failed: " + problem);
     }
 
     // ------------------------------------------------------------------ countdown on the screen
 
     static void render(GuiGraphicsExtractor g) {
         Minecraft mc = Minecraft.getInstance();
+        if (statusUntil > 0 && System.currentTimeMillis() > statusUntil) {
+            status = "";
+            statusUntil = 0;
+        }
         if (!RkeConfig.rejoinEnabled || status.isEmpty() || mc.player == null) return;
         Font font = mc.font;
         int w = font.width(status) + 16;
