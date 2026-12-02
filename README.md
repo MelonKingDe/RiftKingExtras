@@ -383,3 +383,5 @@ Doomscroll (YouTube Shorts, Reels and TikTok in game) is based on [Doomscroll](h
 xFlxme, MIT license (see `LICENSE-Doomscroll`), moved into the package `de.example.riftkingextras.doomscroll`.
 Frame blending is based on [Blend Frames](https://github.com/BRUNOXUU/blend-frames) by Brunu, MIT license (see
 `LICENSE-BlendFrames`), moved into the package `de.example.riftkingextras.blendframes`.
+Stylized chat prefixes follow the idea of [SkyOcean](https://github.com/meowdding/SkyOcean); the code and the badge
+font are written for RiftKingExtras, no SkyOcean assets are used.

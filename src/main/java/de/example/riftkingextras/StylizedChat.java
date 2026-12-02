@@ -1,0 +1,190 @@
+package de.example.riftkingextras;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+import net.minecraft.ChatFormatting;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.FontDescription;
+import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.network.chat.Style;
+import net.minecraft.network.chat.TextColor;
+import net.minecraft.resources.Identifier;
+
+/**
+ * Stylized chat: channel prefixes (Party &gt;, Guild &gt;, Co-op &gt;, [NPC] ...) become small colored badges, and player
+ * names in chat become a badge in the color of their Hypixel rank (none gray, VIP/VIP+ green, MVP/MVP+ blue,
+ * MVP++ gold, YouTube and staff red). Optionally the rank tag is hidden so only the badge is left.
+ *
+ * <p>Runs when the message is added to the chat window (after all chat listeners), so other features still see the
+ * original text. The badges are a bitmap font (assets/riftkingextras/font/pill_*.json); a zero-width space with an
+ * advance of -1 between the glyphs closes the 1 px gap that bitmap fonts leave between characters.
+ */
+public final class StylizedChat {
+    private StylizedChat() {}
+
+    private static final String JOIN = "​";
+
+    private static final Pattern CHANNEL = Pattern.compile("^(Party|Guild|Officer|Co-op|Friend) > ");
+    private static final Pattern NPC = Pattern.compile("^\\[NPC\\] ");
+    private static final Pattern PLAYER = Pattern.compile(
+            "^(?<chan>(?:Party|Guild|Officer|Co-op|Friend) > |From |To )?"
+                    + "(?<lvl>\\[\\d{1,3}\\] )?"
+                    + "(?<sym>[^\\x00-\\x7F]{1,2} )?"
+                    + "(?<rank>\\[(?<r>VIP\\+?|MVP\\+{0,2}|YOUTUBE|ADMIN|GM|MOD|HELPER|STAFF|OWNER|MOJANG|EVENTS|INNIT|PIG\\+\\+\\+|BUILD TEAM)\\] )?"
+                    + "(?<name>[A-Za-z0-9_]{1,16})"
+                    + "(?: \\[[^\\]]{1,24}\\])?(?: [^\\x00-\\x7F]{1,3})?: ");
+
+    private record Seg(String text, Style style) {}
+
+    private record Rep(int start, int end, Component with) {}
+
+    public static Component process(Component message) {
+        if (message == null || !MiscConfig.stylizedChat || !(MiscConfig.stylizedChatPrefixes || MiscConfig.stylizedChatNames)) return message;
+        try {
+            List<Seg> segs = flatten(message);
+            StringBuilder sb = new StringBuilder();
+            for (Seg s : segs) sb.append(s.text);
+            String plain = sb.toString();
+            if (plain.length() < 4 || plain.contains(JOIN)) return message;
+
+            List<Rep> reps = new ArrayList<>();
+            int cursor = 0;
+
+            if (MiscConfig.stylizedChatPrefixes) {
+                Matcher m = CHANNEL.matcher(plain);
+                if (m.find()) {
+                    String chan = m.group(1);
+                    reps.add(new Rep(0, m.end(), Component.empty().append(badge(chan, channelPalette(chan), styleAt(segs, 0))).append(" ")));
+                    cursor = m.end();
+                } else {
+                    Matcher n = NPC.matcher(plain);
+                    if (n.find()) reps.add(new Rep(0, n.end(), Component.empty().append(badge("NPC", "gold", styleAt(segs, 0))).append(" ")));
+                }
+            }
+
+            if (MiscConfig.stylizedChatNames) {
+                Matcher m = PLAYER.matcher(plain);
+                if (m.find()) {
+                    int ns = m.start("name"), ne = m.end("name");
+                    Style nameStyle = styleAt(segs, ns);
+                    String rank = m.group("r");
+                    boolean context = m.group("chan") != null || m.group("lvl") != null || rank != null;
+                    String palette = rank != null ? rankPalette(rank) : colorPalette(nameStyle.getColor());
+                    // Without a channel, level or rank tag only a gray name (a player without rank) counts, so server
+                    // lines like "Sacks: ..." stay as they are.
+                    if (context || ("gray".equals(palette) && ne - ns >= 3 && nameStyle.getColor() != null)) {
+                        if (rank != null && MiscConfig.stylizedChatHideRank && m.start("rank") >= cursor)
+                            reps.add(new Rep(m.start("rank"), m.end("rank"), Component.empty()));
+                        reps.add(new Rep(ns, ne, badge(plain.substring(ns, ne), palette, nameStyle)));
+                    }
+                }
+            }
+            if (reps.isEmpty()) return message;
+            return rebuild(segs, reps);
+        } catch (Throwable t) {
+            return message;
+        }
+    }
+
+    /** A badge: "[" + text + "]" in the pill font of the palette, with zero-width joiners between the glyphs. */
+    public static MutableComponent badge(String text, String palette, Style base) {
+        StringBuilder sb = new StringBuilder("[");
+        for (int i = 0; i < text.length(); i++) sb.append(JOIN).append(text.charAt(i));
+        sb.append(JOIN).append(']');
+        Style style = base.withFont(new FontDescription.Resource(Identifier.fromNamespaceAndPath(RiftKingExtrasClient.MOD_ID, "pill_" + palette)))
+                .withColor(ChatFormatting.WHITE).withBold(false).withItalic(false).withUnderlined(false)
+                .withStrikethrough(false).withObfuscated(false).withoutShadow();
+        return Component.literal(sb.toString()).setStyle(style);
+    }
+
+    private static String channelPalette(String chan) {
+        return switch (chan) {
+            case "Party" -> "party";
+            case "Guild" -> "guild";
+            case "Officer" -> "officer";
+            case "Co-op" -> "coop";
+            default -> "friend";
+        };
+    }
+
+    private static String rankPalette(String rank) {
+        if (rank.startsWith("VIP")) return "green";
+        if (rank.equals("MVP++")) return "gold";
+        if (rank.startsWith("MVP")) return "blue";
+        return "red";
+    }
+
+    private static String colorPalette(TextColor color) {
+        if (color == null) return "gray";
+        int rgb = color.getValue() & 0xFFFFFF;
+        if (rgb == 0x55FF55 || rgb == 0x00AA00) return "green";
+        if (rgb == 0x55FFFF || rgb == 0x00AAAA || rgb == 0x5555FF) return "blue";
+        if (rgb == 0xFFAA00) return "gold";
+        if (rgb == 0xFF5555 || rgb == 0xAA0000) return "red";
+        return "gray";
+    }
+
+    private static Style styleAt(List<Seg> segs, int index) {
+        int pos = 0;
+        for (Seg s : segs) {
+            if (index < pos + s.text.length()) return s.style;
+            pos += s.text.length();
+        }
+        return Style.EMPTY;
+    }
+
+    private static MutableComponent rebuild(List<Seg> segs, List<Rep> reps) {
+        reps.sort((x, y) -> Integer.compare(x.start, y.start));
+        MutableComponent out = Component.empty();
+        int pos = 0;
+        for (Rep r : reps) {
+            if (r.start < pos) continue;
+            emit(out, segs, pos, r.start);
+            out.append(r.with);
+            pos = r.end;
+        }
+        emit(out, segs, pos, Integer.MAX_VALUE);
+        return out;
+    }
+
+    private static void emit(MutableComponent out, List<Seg> segs, int from, int to) {
+        int pos = 0;
+        for (Seg s : segs) {
+            int a = Math.max(from, pos), b = Math.min(to, pos + s.text.length());
+            if (a < b) out.append(Component.literal(s.text.substring(a - pos, b - pos)).setStyle(s.style));
+            pos += s.text.length();
+        }
+    }
+
+    /** Flattens the component into styled strings and resolves legacy section-sign color codes inside the text. */
+    private static List<Seg> flatten(Component message) {
+        List<Seg> out = new ArrayList<>();
+        message.visit((style, text) -> {
+            if (text.indexOf('§') < 0) {
+                if (!text.isEmpty()) out.add(new Seg(text, style));
+                return Optional.empty();
+            }
+            Style cur = style;
+            StringBuilder buf = new StringBuilder();
+            for (int i = 0; i < text.length(); i++) {
+                char c = text.charAt(i);
+                if (c == '§' && i + 1 < text.length()) {
+                    ChatFormatting f = ChatFormatting.getByCode(text.charAt(i + 1));
+                    if (f != null) {
+                        if (buf.length() > 0) { out.add(new Seg(buf.toString(), cur)); buf.setLength(0); }
+                        cur = f == ChatFormatting.RESET ? style : cur.applyLegacyFormat(f);
+                        i++;
+                        continue;
+                    }
+                }
+                buf.append(c);
+            }
+            if (buf.length() > 0) out.add(new Seg(buf.toString(), cur));
+            return Optional.empty();
+        }, Style.EMPTY);
+        return out;
+    }
+}

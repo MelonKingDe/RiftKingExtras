@@ -355,6 +355,11 @@ public class ClientSettingsScreen extends Screen {
                 () -> MiscConfig.updateCheck, v -> MiscConfig.updateCheck = v).with(
                 toggle("Install updates automatically", () -> MiscConfig.updateInstall, v -> MiscConfig.updateInstall = v),
                 new ActionOpt("Check now (and install)", "Check", () -> AutoUpdater.check(true))));
+        modules.add(new Module("stylizedchat", 3, "Stylized chat", "Party, Guild, Officer, Co-op, Friend and NPC prefixes become small colored badges, and player names become a badge in the color of their rank: no rank gray, VIP/VIP+ green, MVP/MVP+ blue, MVP++ gold, YouTube and staff red.",
+                () -> MiscConfig.stylizedChat, v -> { MiscConfig.stylizedChat = v; MiscConfig.save(); }).with(
+                toggle("Chat prefixes (Party, Guild, Co-op, NPC ...)", () -> MiscConfig.stylizedChatPrefixes, v -> { MiscConfig.stylizedChatPrefixes = v; MiscConfig.save(); }),
+                toggle("Player names in rank color", () -> MiscConfig.stylizedChatNames, v -> { MiscConfig.stylizedChatNames = v; MiscConfig.save(); }),
+                toggle("Hide the rank, only show the stylized name", () -> MiscConfig.stylizedChatHideRank, v -> { MiscConfig.stylizedChatHideRank = v; MiscConfig.save(); })));
         modules.add(new Module("blendframes", 3, "Blend Frames", "Smoother motion: a blended frame is shown after every real frame (2x) or every other one (1.5x). Helps when your FPS is below the monitor's refresh rate. It does not add real FPS. F8 toggles it (rebindable). Based on Blend Frames by Brunu (MIT).",
                 () -> de.example.riftkingextras.blendframes.BlendConfig.mode != de.example.riftkingextras.blendframes.BlendMode.OFF,
                 v -> { de.example.riftkingextras.blendframes.BlendConfig.mode = v ? de.example.riftkingextras.blendframes.BlendMode.X2 : de.example.riftkingextras.blendframes.BlendMode.OFF; de.example.riftkingextras.blendframes.BlendConfig.save(); }).with(

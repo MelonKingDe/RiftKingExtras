@@ -27,7 +27,8 @@
     "LoadingOverlayMixin",
     "BlockOutlineMixin",
     "BiomeColorsMixin",
-    "LightmapMixin"
+    "LightmapMixin",
+    "ChatComponentStylizeMixin"
   ],
   "injectors": {
     "defaultRequire": 1
