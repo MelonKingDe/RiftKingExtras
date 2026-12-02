@@ -18,20 +18,10 @@ jobs:
           set +e
           MC=/home/runner/.gradle/caches/fabric-loom/26.2/minecraft-client.jar
           echo "#####START"
-          C=net.minecraft.client.gui.components.ChatComponent
-          javap -p -c -cp "$MC" $C > /tmp/cc.txt
-          for m in 'private void extractRenderState(net.minecraft.client.gui.components.ChatComponent$ChatGraphicsAccess' 'lambda$extractRenderState$1' 'lambda$extractRenderState$0' 'public void extractRenderState(net.minecraft.client.gui.GuiGraphicsExtractor' 'public void captureClickableText' 'private int forEachLine' 'public void setVisibleMessageFilter' 'private void refreshTrimmedMessages' 'public boolean isChatFocused' 'private double getScale' 'private int getLineHeight' 'public void clearMessages' 'private void addMessage(' 'public void scrollChat'; do echo "--- $m"; awk -v m="$m" 'index($0,m){p=1} p{print} p&&/^$/{p=0}' /tmp/cc.txt | grep -v "^$" | head -260; done
-          echo "--- DBGA"; javap -p -c -cp "$MC" 'net.minecraft.client.gui.components.ChatComponent$DrawingBackgroundGraphicsAccess' | head -120
-          echo "--- callers clearMessages"; for cls in $(unzip -l "$MC" | awk '{print $4}' | grep '^net/minecraft/client/.*\.class$' ); do :; done
-          for c in net.minecraft.client.Minecraft net.minecraft.client.multiplayer.ClientPacketListener net.minecraft.client.KeyboardHandler net.minecraft.client.gui.Gui; do javap -p -c -cp "$MC" $c | awk '/^  [a-z].*\(/{h=$0} /clearMessages/{print "'$c'", h, $0}'; done
-          echo "--- Gui chat"; javap -p -c -cp "$MC" net.minecraft.client.gui.Gui | grep -n "ChatComponent\.\(extractRenderState\|captureClickableText\)\|^  [a-z].*Chat" | head
-          javap -p -c -cp "$MC" net.minecraft.client.gui.Gui | awk '/extractChat|ChatComponent.extractRenderState/{print}' | head
-          echo "--- ChatScreen render/click"; javap -p -c -cp "$MC" net.minecraft.client.gui.screens.ChatScreen > /tmp/cs.txt
-          for m in 'public void extractRenderState(net.minecraft.client.gui.GuiGraphicsExtractor' 'public boolean mouseClicked' 'public boolean keyPressed'; do echo "--- $m"; awk -v m="$m" 'index($0,m){p=1} p{print} p&&/^$/{p=0}' /tmp/cs.txt | grep -E "invoke|getfield|bipush|sipush|ireturn|^  [a-z]" | head -80; done
-          javap -p -cp "$MC" net.minecraft.client.gui.components.events.ContainerEventHandler | grep -i "mouse"
-          javap -p -cp "$MC" net.minecraft.client.gui.components.events.GuiEventListener | grep -i "mouse\|key"
-          javap -p -cp "$MC" net.minecraft.world.item.component.ResolvableProfile | grep "static"
-          javap -p -cp "$MC" net.minecraft.client.input.MouseButtonEvent; javap -p -cp "$MC" net.minecraft.client.input.KeyEvent | head -20
-          javap -p -cp "$MC" 'net.minecraft.client.gui.components.ChatComponent$State'
-          javap -p -cp "$MC" net.minecraft.client.gui.GuiGraphicsExtractor | grep -i "enableScissor\|disableScissor\|textHighlight\|fill(\|text(" | head
+          javap -p -cp "$MC" net.minecraft.client.gui.Hud | grep -i "chat\|disconnect\|clear\|extract" | head -30
+          for c in net.minecraft.client.gui.Hud net.minecraft.client.gui.Gui net.minecraft.client.Minecraft net.minecraft.client.multiplayer.ClientPacketListener net.minecraft.client.multiplayer.ClientLevel; do javap -p -c -cp "$MC" $c | awk -v c=$c '/^  [a-z].*\(/{h=$0} /clearMessages|storeState|restoreState|ChatComponent."<init>"|onDisconnected|clearCache/{print c, h, $0}'; done
+          echo "--- Hud chat render"; javap -p -c -cp "$MC" net.minecraft.client.gui.Hud | awk '/^  [a-z].*\(/{h=$0} /ChatComponent.extractRenderState|getChat/{print h; print $0}' | head -20
+          echo "--- ChatComponent\$1"; javap -p -c -cp "$MC" 'net.minecraft.client.gui.components.ChatComponent$1' | head -150
+          echo "--- DFGA"; javap -p -cp "$MC" 'net.minecraft.client.gui.components.ChatComponent$DrawingFocusedGraphicsAccess'
+          javap -p -cp "$MC" net.minecraft.client.gui.ActiveTextCollector | head -30
           echo "#####END"
