@@ -17,7 +17,7 @@ public record HudBounds(
 		int footerHeight
 ) {
 
-	public static final int SCREEN_MARGIN = 6;
+	public static final int SCREEN_MARGIN = 0;  // RKE: the HUD can go right up to the edge of the screen
 	public static final int FRAME_BORDER = 2;
 	public static final int PROGRESS_BAR_H = 3;
 

@@ -82,7 +82,7 @@ public final class ChatSettings {
         public Look main = new Look();
         public boolean showTabs = false;
         public int offsetX = 0, offsetY = 0;
-        public boolean visitorsTabAdded = false;
+        public boolean visitorsTabAdded = false, discordRuleAdded = false;
         // tabs and highlights
         public List<Tab> tabs = new ArrayList<>();
         public List<Highlight> highlightRules = new ArrayList<>();
@@ -96,11 +96,12 @@ public final class ChatSettings {
     private static Data defaults() {
         Data d = new Data();
         d.tabs.add(new Tab("Party", new Rule("STARTS_WITH", "Party >")));
-        d.tabs.add(new Tab("Guild", new Rule("STARTS_WITH", "Guild >"), new Rule("STARTS_WITH", "Officer >")));
+        d.tabs.add(new Tab("Guild", new Rule("STARTS_WITH", "Guild >"), new Rule("STARTS_WITH", "Officer >"), new Rule("STARTS_WITH", "DISCORD")));
         d.tabs.add(new Tab("Co-op", new Rule("STARTS_WITH", "Co-op >")));
         d.tabs.add(new Tab("Private", new Rule("STARTS_WITH", "From "), new Rule("STARTS_WITH", "To ")));
         d.tabs.add(visitorsTab());
         d.visitorsTabAdded = true;
+        d.discordRuleAdded = true;
         d.highlightRules.add(new Highlight(new Rule("MY_NAME", ""), 0xFFD54F, true, false));
         return d;
     }
@@ -121,6 +122,15 @@ public final class ChatSettings {
                     if (loaded.activeTab >= loaded.tabs.size()) loaded.activeTab = -1;
                     if (loaded.main == null) loaded.main = new Look();
                     for (Tab t : loaded.tabs) if (t.look == null) t.look = new Look();
+                    if (!loaded.discordRuleAdded) {
+                        // Discord bridge messages ("DISCORD > Name: ...") belong to the guild tab
+                        for (Tab t : loaded.tabs) {
+                            if (t.name.equalsIgnoreCase("Guild") && t.rules.stream().noneMatch(r -> "DISCORD".equalsIgnoreCase(r.value))) {
+                                t.rules.add(new Rule("STARTS_WITH", "DISCORD"));
+                            }
+                        }
+                        loaded.discordRuleAdded = true;
+                    }
                     if (!loaded.visitorsTabAdded) {
                         loaded.tabs.add(visitorsTab());
                         loaded.visitorsTabAdded = true;

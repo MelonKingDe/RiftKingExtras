@@ -881,10 +881,6 @@ public class ClientSettingsScreen extends Screen {
             if (m.enabled != null) {
                 float t = animate("sw" + m.id, m.enabled.getAsBoolean() ? 1f : 0f);
                 drawSwitch(g, x + cardW - 8 - 24, y + 7, t);
-                hit(x + cardW - 8 - 24, y + 5, 24, 16, true, () -> {
-                    m.setEnabled.accept(!m.enabled.getAsBoolean());
-                    saveAll();
-                });
             }
             if (!m.options.isEmpty()) {
                 boolean hoverBtn = inside(mouseX, mouseY, x + 8, y + cardH - 17, 56, 12) && mouseY >= viewTop && mouseY < viewBottom;
@@ -894,8 +890,19 @@ public class ClientSettingsScreen extends Screen {
                 if (!m.options.isEmpty()) {
                     open = m;
                     scroll = 0;
+                } else if (m.enabled != null) {
+                    // a card without settings page: a click anywhere on it switches the module
+                    m.setEnabled.accept(!m.enabled.getAsBoolean());
+                    saveAll();
                 }
             });
+            if (m.enabled != null) {
+                // added after the card, so the switch gets the click first (hits are checked from the last one)
+                hit(x + cardW - 8 - 24, y + 5, 24, 16, true, () -> {
+                    m.setEnabled.accept(!m.enabled.getAsBoolean());
+                    saveAll();
+                });
+            }
         }
         g.disableScissor();
         if (list.isEmpty()) {

@@ -173,6 +173,11 @@ public final class LunarHudRenderer {
 		UiCanvas target = privateMode.begin(game);
 		if (target != null) {
 			drawCard(target, game, font, screenWidth, screenHeight, mouseX, mouseY, interactive, forceShowControls, editorMode);
+			if (target == game && game instanceof de.example.riftkingextras.doomscroll.platform.Mc26Canvas mc) {
+				// the RKE glow border like the other HUDs (not in private mode, that draws into its own window)
+				HudBounds b = HudBounds.compute(controller.config(), screenWidth, screenHeight);
+				de.example.riftkingextras.RkeStyle.glow(mc.graphics(), b.x(), b.y(), b.width(), b.height(), "doomscroll");
+			}
 			privateMode.end();
 		} else if (interactive) {
 			keepCursor(game);

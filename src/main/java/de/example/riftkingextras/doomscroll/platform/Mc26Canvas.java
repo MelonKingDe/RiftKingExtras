@@ -6,10 +6,15 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.resources.Identifier;
 
-final class Mc26Canvas implements UiCanvas {
+public final class Mc26Canvas implements UiCanvas {
 
 	private final GuiGraphicsExtractor g;
 	private int scissors;
+
+	/** The vanilla graphics behind this canvas (for the RKE glow border). */
+	public GuiGraphicsExtractor graphics() {
+		return g;
+	}
 
 	Mc26Canvas(GuiGraphicsExtractor g) {
 		this.g = g;

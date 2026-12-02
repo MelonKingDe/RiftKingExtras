@@ -15,6 +15,11 @@ public final class RkeStyle {
         GlowBorder.decorate(g, x1, y1, x2 - x1, y2 - y1, "dyes");
     }
 
+    /** The glow border of the RKE HUDs around (x, y, w, h), if it is switched on. */
+    public static void glow(GuiGraphicsExtractor g, int x, int y, int w, int h, String feature) {
+        GlowBorder.decorate(g, x, y, w, h, feature);
+    }
+
     /** A button in the settings style (no glow). */
     public static void button(GuiGraphicsExtractor g, int x1, int y1, int x2, int y2) {
         TrackerHud.rrect(g, x1, y1, x2, y2, 0xE01A1424);
