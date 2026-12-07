@@ -203,15 +203,15 @@ public class RiftInventoryScreen extends AbstractContainerScreen<InventoryMenu> 
     /** A slot: dark box, a light background in the rarity color (like the inventory HUD) and a 1 pixel frame. */
     private static void box(GuiGraphicsExtractor g, int x, int y, ItemStack stack) {
         int rarity = ItemRarity.colorOf(stack);
-        int frame = stack.isEmpty() ? ItemRarity.EMPTY : rarity != 0 ? rarity : ItemRarity.FALLBACK;
+        int frame = ItemRarity.frame(stack, rarity);
         TrackerHud.rrect(g, x, y, x + 18, y + 18, SLOT_BG);
-        if (rarity != 0) TrackerHud.rrect(g, x, y, x + 18, y + 18, TrackerHud.withAlpha(rarity, 0x30));
+        if (rarity != 0) TrackerHud.rrect(g, x, y, x + 18, y + 18, RkeColors.withAlpha(rarity, 0x30));
         TrackerHud.border(g, x, y, x + 18, y + 18, frame);
     }
 
     private static void drawBanner(GuiGraphicsExtractor g, int x, int y) {
-        TrackerHud.rrect(g, x, y, x + BANNER_W, y + BANNER_H, TrackerHud.withAlpha(ACCENT, 0x24));
-        TrackerHud.border(g, x, y, x + BANNER_W, y + BANNER_H, TrackerHud.withAlpha(ACCENT, 0x70));
+        TrackerHud.rrect(g, x, y, x + BANNER_W, y + BANNER_H, RkeColors.withAlpha(ACCENT, 0x24));
+        TrackerHud.border(g, x, y, x + BANNER_W, y + BANNER_H, RkeColors.withAlpha(ACCENT, 0x70));
     }
 
     /** A dark gray-purple button with a pixel icon that shows what it does. */

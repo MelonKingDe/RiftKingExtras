@@ -188,11 +188,6 @@ public final class InventoryHud {
         return currentSet().clone();
     }
 
-    private static boolean allEmpty(ItemStack[] stacks) {
-        for (ItemStack s : stacks) if (!s.isEmpty()) return false;
-        return true;
-    }
-
     /** The selected hotbar slot (0-8) of the player, or -1. */
     static int selectedHotbar() {
         Player p = Minecraft.getInstance().player;
@@ -276,16 +271,16 @@ public final class InventoryHud {
 
         // bottom row: speed (left), time/level bar (middle), rift damage or defense (right)
         boolean rift = SkyBlockState.inRift;
-        String speed = "\u2726 " + (StatsTracker.speed < 0 ? "-" : fmt(StatsTracker.speed));
+        String speed = "\u2726 " + (StatsTracker.speed < 0 ? "-" : TrackerHud.fmt(StatsTracker.speed));
         g.text(font, speed, PAD, BOTTOM_Y, StatsTracker.speedLive ? 0xFFE8C468 : 0xFF8A8F98, true);
 
         String stat;
         int statColor;
         if (rift) { // Rift: rift damage
-            stat = (StatsTracker.riftDamage < 0 ? "-" : fmt(StatsTracker.riftDamage)) + " \u2694";
+            stat = (StatsTracker.riftDamage < 0 ? "-" : TrackerHud.fmt(StatsTracker.riftDamage)) + " \u2694";
             statColor = StatsTracker.riftDamageLive ? 0xFFFF8080 : 0xFF8A8F98;
         } else {    // everywhere else: defense
-            stat = "\u2748 " + (StatsTracker.defense < 0 ? "-" : fmt(StatsTracker.defense));
+            stat = "\u2748 " + (StatsTracker.defense < 0 ? "-" : TrackerHud.fmt(StatsTracker.defense));
             statColor = StatsTracker.defenseLive ? 0xFF7BD88F : 0xFF8A8F98;
         }
         g.text(font, stat, W - PAD - font.width(stat), BOTTOM_Y, statColor, true);
@@ -296,16 +291,12 @@ public final class InventoryHud {
         bar(g, font, midX, BOTTOM_Y, midW, bottom.frac(), bottom.text(), rift ? RIFT : LEVEL);
     }
 
-    private static String fmt(long v) {
-        return String.format(Locale.US, "%,d", v);
-    }
-
     /** A bar with a rounded track, a colored fill and the value centered in it. */
     private static void bar(GuiGraphicsExtractor g, Font font, int x, int y, int w, double frac, String text, int color) {
         TrackerHud.rrect(g, x, y, x + w, y + BAR_H, 0x33FFFFFF);
         int fill = (int) Math.round(w * frac);
-        if (fill >= 4) TrackerHud.rrect(g, x, y, x + fill, y + BAR_H, TrackerHud.withAlpha(color, 0xCC));
-        else if (fill > 0) TrackerHud.rect(g, x, y + 1, x + fill, y + BAR_H - 1, TrackerHud.withAlpha(color, 0xCC));
+        if (fill >= 4) TrackerHud.rrect(g, x, y, x + fill, y + BAR_H, RkeColors.withAlpha(color, 0xCC));
+        else if (fill > 0) TrackerHud.rect(g, x, y + 1, x + fill, y + BAR_H - 1, RkeColors.withAlpha(color, 0xCC));
         // small text, so it fits into the thin bar
         float textScale = 0.75f;
         Matrix3x2fStack pose = g.pose();
@@ -324,7 +315,7 @@ public final class InventoryHud {
     /** Like above; [cooldown] (hotbar only) darkens the item and shows the seconds until its ability is ready. */
     private static void slot(GuiGraphicsExtractor g, Font font, ItemStack stack, int rarity, int x, int y,
                              boolean selected, AbilityCooldowns.State cooldown) {
-        int bg = rarity != 0 ? TrackerHud.withAlpha(rarity, 0x26) : 0x1AFFFFFF;
+        int bg = rarity != 0 ? RkeColors.withAlpha(rarity, 0x26) : 0x1AFFFFFF;
         TrackerHud.rrect(g, x, y, x + SLOT, y + SLOT, bg);
         if (rarity != 0) TrackerHud.border(g, x, y, x + SLOT, y + SLOT, rarity);
 

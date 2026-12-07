@@ -75,7 +75,7 @@ public final class StalkHud {
                 case OFFLINE -> TrackerHud.RED;
                 default -> TrackerHud.MUTED;
             };
-            TrackerHud.rrect(g, cx, cy, cx2, cy + ROW - 2, TrackerHud.withAlpha(color, 0x1A));
+            TrackerHud.rrect(g, cx, cy, cx2, cy + ROW - 2, RkeColors.withAlpha(color, 0x1A));
             TrackerHud.rect(g, cx, cy + 1, cx + 3, cy + ROW - 3, color);
 
             // status dot and name

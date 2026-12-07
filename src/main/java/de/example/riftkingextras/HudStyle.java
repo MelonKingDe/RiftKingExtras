@@ -150,11 +150,6 @@ final class HudStyle {
 
     private static final int[] AURORA = {0x9A40FF, 0xFF50C8, 0x40D8FF, 0x6A2AFF};
 
-    private static int lerp(int a, int b, float k) {
-        int ar = a >> 16 & 0xFF, ag = a >> 8 & 0xFF, ab = a & 0xFF, br = b >> 16 & 0xFF, bg = b >> 8 & 0xFF, bb = b & 0xFF;
-        return (int) (ar + (br - ar) * k) << 16 | (int) (ag + (bg - ag) * k) << 8 | (int) (ab + (bb - ab) * k);
-    }
-
     private static void auroraStyle(GuiGraphicsExtractor g, int x, int y, int w, int h, float t, int seed) {
         for (int band = 0; band < 2; band++) {
             float speed = band == 0 ? 0.5f : -0.35f;
@@ -166,7 +161,7 @@ final class HudStyle {
                 float hue = (u * 0.35f + t * 0.08f + band * 0.5f) % 1f;
                 if (hue < 0) hue += 1f;
                 float pos = hue * AURORA.length;
-                int c = lerp(AURORA[(int) pos % AURORA.length], AURORA[((int) pos + 1) % AURORA.length], pos - (int) pos);
+                int c = RkeColors.rgb(AURORA[(int) pos % AURORA.length], AURORA[((int) pos + 1) % AURORA.length], pos - (int) pos);
                 float bright = 0.6f + 0.4f * (float) Math.sin(u * 2.2f + t * 1.3f + band * 3);
                 int cy = y + (int) (h * center), half = Math.max(2, (int) (h * thick / 2));
                 // soft: three layers getting thinner and stronger toward the middle

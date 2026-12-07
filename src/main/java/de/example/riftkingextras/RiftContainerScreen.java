@@ -141,7 +141,7 @@ public class RiftContainerScreen extends AbstractContainerScreen<ChestMenu> {
         GlowBorder.decorate(g, l, t, W, panelHeight, "menus");
         g.text(this.font, this.title, l + 8, t + 4, 0xFFFFFFFF, false);
         TrackerHud.rect(g, l + 6, t + TrackerHud.HEADER_H - 2, l + W - 6, t + TrackerHud.HEADER_H - 1,
-                TrackerHud.withAlpha(0xFFB060FF, 0x99));
+                RkeColors.withAlpha(0xFFB060FF, 0x99));
 
         if (navigatorVisible()) drawNavigator(g, l, t, mouseX, mouseY);
 
@@ -155,10 +155,10 @@ public class RiftContainerScreen extends AbstractContainerScreen<ChestMenu> {
             Slot s = slots.get(i);
             ItemStack stack = s.getItem();
             int color = i < rarity.length ? rarity[i] : 0;
-            int frame = stack.isEmpty() ? ItemRarity.EMPTY : color != 0 ? color : ItemRarity.FALLBACK;
+            int frame = ItemRarity.frame(stack, color);
             int x = l + s.x - 1, y = t + s.y - 1;
             TrackerHud.rrect(g, x, y, x + 18, y + 18, SLOT_BG);
-            if (color != 0) TrackerHud.rrect(g, x, y, x + 18, y + 18, TrackerHud.withAlpha(color, 0x30));
+            if (color != 0) TrackerHud.rrect(g, x, y, x + 18, y + 18, RkeColors.withAlpha(color, 0x30));
             if (!isFiller(stack)) TrackerHud.border(g, x, y, x + 18, y + 18, frame);
         }
     }

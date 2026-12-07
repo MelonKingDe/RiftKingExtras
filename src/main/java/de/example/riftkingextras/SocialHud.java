@@ -6,8 +6,6 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 import org.joml.Matrix3x2fStack;
 
 import java.lang.management.ManagementFactory;
-import java.text.NumberFormat;
-import java.util.Locale;
 
 /** The Social XP HUD: coop Social XP (from Elite), the XP gained since the game started, and the time played. */
 public final class SocialHud {
@@ -53,15 +51,6 @@ public final class SocialHud {
         pose.popMatrix();
     }
 
-    private static String fmt(long v) {
-        return NumberFormat.getIntegerInstance(Locale.US).format(v);
-    }
-
-    private static String hms(long ms) {
-        long s = Math.max(0, ms / 1000);
-        return String.format(Locale.ROOT, "%d:%02d:%02d", s / 3600, (s % 3600) / 60, s % 60);
-    }
-
     private static void drawContent(GuiGraphicsExtractor g) {
         Font font = Minecraft.getInstance().font;
         Matrix3x2fStack pose = g.pose();
@@ -82,12 +71,12 @@ public final class SocialHud {
         // card
         int cx = TrackerHud.PAD, cx2 = w - TrackerHud.PAD, cy = TrackerHud.HEADER_H;
         int tx = cx + 8, rx = cx2 - 5;
-        TrackerHud.rrect(g, cx, cy, cx2, cy + CARD_H, TrackerHud.withAlpha(PINK, 0x26));
+        TrackerHud.rrect(g, cx, cy, cx2, cy + CARD_H, RkeColors.withAlpha(PINK, 0x26));
         TrackerHud.rect(g, cx, cy + 1, cx + 3, cy + CARD_H - 1, PINK);
 
         g.text(font, "SOCIAL XP (COOP)", tx, cy + 3, TrackerHud.LIGHT, false);
 
-        String rank = social.rank > 0 ? "#" + fmt(social.rank) : "#-";
+        String rank = social.rank > 0 ? "#" + TrackerHud.fmt(social.rank) : "#-";
         int rw = font.width(rank);
         TrackerHud.rrect(g, rx - rw - 4, cy + 2, rx + 1, cy + 12, 0x33FFFFFF);
         g.text(font, rank, rx - rw - 1, cy + 3, TrackerHud.GOLD, false);
@@ -97,14 +86,14 @@ public final class SocialHud {
         pose.pushMatrix();
         pose.translate(tx, cy + 13);
         pose.scale(1.25f, 1.25f);
-        g.text(font, total >= 0 ? fmt(total) : "loading...", 0, 0, 0xFFFFFFFF, true);
+        g.text(font, total >= 0 ? TrackerHud.fmt(total) : "loading...", 0, 0, 0xFFFFFFFF, true);
         pose.popMatrix();
-        TrackerHud.right(g, font, "+" + fmt(social.sessionGain()), rx, cy + 16, TrackerHud.GREEN);
+        TrackerHud.right(g, font, "+" + TrackerHud.fmt(social.sessionGain()), rx, cy + 16, TrackerHud.GREEN);
 
         // time played since the game started, and the XP per hour of that time
         long played = System.currentTimeMillis() - GAME_START;
         double hours = Math.max(0.01, played / 3_600_000.0);
-        g.text(font, "Played " + hms(played), tx, cy + 28, TrackerHud.MUTED, false);
-        TrackerHud.right(g, font, fmt((long) (social.sessionGain() / hours)) + "/h", rx, cy + 28, TrackerHud.MUTED);
+        g.text(font, "Played " + TrackerHud.fmtHms(played), tx, cy + 28, TrackerHud.MUTED, false);
+        TrackerHud.right(g, font, TrackerHud.fmt((long) (social.sessionGain() / hours)) + "/h", rx, cy + 28, TrackerHud.MUTED);
     }
 }

@@ -45,11 +45,6 @@ public final class TimewarpHud {
         pose.popMatrix();
     }
 
-    private static String fmtHms(long ms) {
-        long s = Math.max(0, ms / 1000);
-        return String.format(Locale.ROOT, "%d:%02d:%02d", s / 3600, (s % 3600) / 60, s % 60);
-    }
-
     private static void drawContent(GuiGraphicsExtractor g) {
         Font font = Minecraft.getInstance().font;
         Matrix3x2fStack pose = g.pose();
@@ -70,7 +65,7 @@ public final class TimewarpHud {
         boolean running = TimewarpTracker.running();
         int accent = running ? TEAL : TrackerHud.GREEN;
 
-        TrackerHud.rrect(g, cx, cy, cx2, cy + CARD_H, TrackerHud.withAlpha(accent, 0x26));
+        TrackerHud.rrect(g, cx, cy, cx2, cy + CARD_H, RkeColors.withAlpha(accent, 0x26));
         TrackerHud.rect(g, cx, cy + 1, cx + 3, cy + CARD_H - 1, accent);
 
         g.text(font, "MINION TIME WARP", tx, cy + 3, TrackerHud.LIGHT, false);
@@ -80,14 +75,14 @@ public final class TimewarpHud {
         int statusColor = running ? TrackerHud.GOLD : TrackerHud.GREEN;
         if (!running) {
             boolean bright = (System.currentTimeMillis() / 600) % 2 == 0;
-            statusColor = bright ? TrackerHud.GREEN : TrackerHud.withAlpha(TrackerHud.GREEN, 0xA0);
+            statusColor = bright ? TrackerHud.GREEN : RkeColors.withAlpha(TrackerHud.GREEN, 0xA0);
         }
         int sw = font.width(status);
         TrackerHud.rrect(g, rx - sw - 4, cy + 2, rx + 1, cy + 12, 0x33FFFFFF);
         g.text(font, status, rx - sw - 1, cy + 3, statusColor, false);
 
         // remaining time (bigger) or READY
-        String big = running ? fmtHms(TimewarpTracker.remainingMs()) : "READY";
+        String big = running ? TrackerHud.fmtHms(TimewarpTracker.remainingMs()) : "READY";
         pose.pushMatrix();
         pose.translate(tx, cy + 13);
         pose.scale(1.25f, 1.25f);
@@ -104,6 +99,6 @@ public final class TimewarpHud {
         int barX1 = cx + 4, barX2 = cx2 - 4, barY = cy + CARD_H - 5;
         TrackerHud.rect(g, barX1, barY, barX2, barY + 3, 0x22FFFFFF);
         int fill = (int) ((barX2 - barX1) * TimewarpTracker.progress());
-        if (fill > 0) TrackerHud.rect(g, barX1, barY, barX1 + fill, barY + 3, TrackerHud.withAlpha(accent, 0xE0));
+        if (fill > 0) TrackerHud.rect(g, barX1, barY, barX1 + fill, barY + 3, RkeColors.withAlpha(accent, 0xE0));
     }
 }

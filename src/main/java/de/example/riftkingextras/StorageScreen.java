@@ -236,7 +236,7 @@ public class StorageScreen extends AbstractContainerScreen<AbstractContainerMenu
                 TrackerHud.border(g, tx - 1, ty - 1, tx + TILE_W + 1, ty + th + 1, ACCENT);
                 TrackerHud.border(g, tx, ty, tx + TILE_W, ty + th, ACCENT);
             } else {
-                TrackerHud.border(g, tx, ty, tx + TILE_W, ty + th, hover ? TrackerHud.withAlpha(ACCENT, 0xAA) : 0x33FFFFFF);
+                TrackerHud.border(g, tx, ty, tx + TILE_W, ty + th, hover ? RkeColors.withAlpha(ACCENT, 0xAA) : 0x33FFFFFF);
             }
             g.text(this.font, StorageTitles.labelFor(key), tx + PAD + 2, ty + 3, isSelected ? ACCENT : 0xFFFFFFFF, false);
 
@@ -346,9 +346,9 @@ public class StorageScreen extends AbstractContainerScreen<AbstractContainerMenu
             place(s, x, y);
             ItemStack stack = s.getItem();
             int rarity = ItemRarity.colorOf(stack);
-            int frame = stack.isEmpty() ? ItemRarity.EMPTY : rarity != 0 ? rarity : ItemRarity.FALLBACK;
+            int frame = ItemRarity.frame(stack, rarity);
             TrackerHud.rrect(g, x - 1, y - 1, x + 17, y + 17, SLOT_BG);
-            if (rarity != 0) TrackerHud.rrect(g, x - 1, y - 1, x + 17, y + 17, TrackerHud.withAlpha(rarity, 0x30));
+            if (rarity != 0) TrackerHud.rrect(g, x - 1, y - 1, x + 17, y + 17, RkeColors.withAlpha(rarity, 0x30));
             TrackerHud.border(g, x - 1, y - 1, x + 17, y + 17, frame);
         }
 

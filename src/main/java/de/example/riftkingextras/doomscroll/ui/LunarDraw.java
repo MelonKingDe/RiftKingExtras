@@ -5,7 +5,6 @@ import net.minecraft.client.gui.Font;
 
 public final class LunarDraw {
 
-	public static final int COLOR_YT_BLACK = 0xE80E0A16;
 	public static final int COLOR_SURFACE_ELEVATED = 0xE01A1424;
 	public static final int COLOR_SURFACE_HOVER = 0xF02A1F3A;
 	public static final int COLOR_OVERLAY_PILL = 0xB80E0A16;

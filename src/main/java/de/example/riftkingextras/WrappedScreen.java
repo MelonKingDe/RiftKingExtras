@@ -132,12 +132,6 @@ public class WrappedScreen extends Screen {
 
     // ------------------------------------------------------------------ drawing
 
-    private static int mix(int a, int b, float t) {
-        t = Math.max(0, Math.min(1, t));
-        int ar = a >> 16 & 0xFF, ag = a >> 8 & 0xFF, ab = a & 0xFF, br = b >> 16 & 0xFF, bg = b >> 8 & 0xFF, bb = b & 0xFF;
-        return 0xFF000000 | (int) (ar + (br - ar) * t) << 16 | (int) (ag + (bg - ag) * t) << 8 | (int) (ab + (bb - ab) * t);
-    }
-
     private static int alpha(int color, float a) {
         return (int) (Math.max(0.02f, Math.min(1f, a)) * 255) << 24 | (color & 0xFFFFFF);
     }
@@ -150,7 +144,7 @@ public class WrappedScreen extends Screen {
         for (int i = 0; i < bands; i++) {
             float k = i / (float) bands;
             float wave = 0.5f + 0.5f * (float) Math.sin(t * 0.6f + k * 3.2f);
-            int c = mix(mix(s.colorA(), s.colorB(), k), 0xFF08060E, 0.25f + 0.25f * wave);
+            int c = RkeColors.opaque(RkeColors.opaque(s.colorA(), s.colorB(), k), 0xFF08060E, 0.25f + 0.25f * wave);
             int y1 = i * this.height / bands, y2 = (i + 1) * this.height / bands;
             TrackerHud.rect(g, 0, y1, this.width, y2, c);
         }

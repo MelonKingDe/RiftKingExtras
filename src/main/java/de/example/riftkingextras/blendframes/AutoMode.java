@@ -32,14 +32,6 @@ final class AutoMode {
 		return active;
 	}
 
-	static double refreshRate() {
-		return refreshRate;
-	}
-
-	static double smoothedFps() {
-		return smoothedFps;
-	}
-
 	/** Called once per real frame with the current real frame interval. */
 	static void update(double realIntervalMs) {
 		long now = System.nanoTime();
@@ -70,15 +62,5 @@ final class AutoMode {
 	/** Keep previous-frame copies fresh when close to switching on, so the switch is seamless. */
 	static boolean standby() {
 		return active || smoothedFps < refreshRate * STANDBY_BELOW;
-	}
-
-	/** For tests: pretend the monitor has this refresh rate (0 = detect again). */
-	static void overrideRefreshRate(double hz) {
-		if (hz > 0) {
-			refreshRate = hz;
-			lastMonitorCheckNs = Long.MAX_VALUE / 2;
-		} else {
-			lastMonitorCheckNs = 0;
-		}
 	}
 }

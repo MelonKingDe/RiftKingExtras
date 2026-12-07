@@ -96,12 +96,14 @@ public final class TrackerHud {
         rect(g, x2 - 2, y2 - 2, x2 - 1, y2 - 1, color);
     }
 
-    static int withAlpha(int color, int alpha) {
-        return (alpha << 24) | (color & 0xFFFFFF);
-    }
-
     static String fmt(long value) {
         return NumberFormat.getIntegerInstance(Locale.US).format(value);
+    }
+
+    /** Always with hours: H:MM:SS. */
+    static String fmtHms(long ms) {
+        long s = Math.max(0, ms / 1000);
+        return String.format(Locale.ROOT, "%d:%02d:%02d", s / 3600, (s % 3600) / 60, s % 60);
     }
 
     static String fmtTime(long ms) {
@@ -183,7 +185,7 @@ public final class TrackerHud {
         int color = c.colorArgb();
         int tx = cx + 8, rx = cx2 - 5;
 
-        rrect(g, cx, cy, cx2, cy + ch, withAlpha(color, 0x26)); // card, tinted with the collection color
+        rrect(g, cx, cy, cx2, cy + ch, RkeColors.withAlpha(color, 0x26)); // card, tinted with the collection color
         rect(g, cx, cy + 1, cx + 3, cy + ch - 1, color);        // colored bar on the left
 
         String name = c.name.length() > 18 ? c.name.substring(0, 18) : c.name;
@@ -222,7 +224,7 @@ public final class TrackerHud {
         double idle = c.idleFraction();
         if (idle >= 0) {
             int bw = (int) ((cx2 - cx - 8) * (1.0 - idle));
-            if (bw > 0) rect(g, cx + 4, cy + ch - 2, cx + 4 + bw, cy + ch - 1, withAlpha(color, 0xB0));
+            if (bw > 0) rect(g, cx + 4, cy + ch - 2, cx + 4 + bw, cy + ch - 1, RkeColors.withAlpha(color, 0xB0));
         }
     }
 

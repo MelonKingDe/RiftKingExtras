@@ -171,7 +171,7 @@ public final class MusicHud {
 
         // card: cover, title, artist, progress
         int cx = TrackerHud.PAD, cx2 = w - TrackerHud.PAD, cy = TrackerHud.HEADER_H;
-        TrackerHud.rrect(g, cx, cy, cx2, cy + CARD_H, TrackerHud.withAlpha(accent, 0x26));
+        TrackerHud.rrect(g, cx, cy, cx2, cy + CARD_H, RkeColors.withAlpha(accent, 0x26));
         TrackerHud.rect(g, cx, cy + 1, cx + 3, cy + CARD_H - 1, accent);
 
         int textX = cx + 10;
@@ -181,7 +181,7 @@ public final class MusicHud {
                 g.blit(RenderPipelines.GUI_TEXTURED, MusicArt.ID, coverX, coverY, 0f, 0f, COVER, COVER,
                         MusicArt.SIZE, MusicArt.SIZE, MusicArt.SIZE, MusicArt.SIZE);
             } else {
-                TrackerHud.rrect(g, coverX, coverY, coverX + COVER, coverY + COVER, TrackerHud.withAlpha(accent, 0x44));
+                TrackerHud.rrect(g, coverX, coverY, coverX + COVER, coverY + COVER, RkeColors.withAlpha(accent, 0x44));
                 g.text(font, "\u266A", coverX + (COVER - font.width("\u266A")) / 2, coverY + (COVER - 8) / 2, 0xFFFFFFFF, true);
             }
             TrackerHud.border(g, coverX - 1, coverY - 1, coverX + COVER + 1, coverY + COVER + 1, 0x33FFFFFF);

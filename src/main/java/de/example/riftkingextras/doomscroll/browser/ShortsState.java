@@ -27,7 +27,6 @@ public record ShortsState(
 		String currentUrl
 ) {
 
-	public static final ShortsState INITIAL = initialFor(FeedPlatform.YOUTUBE_SHORTS);
 
 	public static ShortsState initialFor(FeedPlatform platform) {
 		FeedPlatform active = platform != null ? platform : FeedPlatform.YOUTUBE_SHORTS;

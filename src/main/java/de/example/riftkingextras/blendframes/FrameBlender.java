@@ -3,7 +3,6 @@ package de.example.riftkingextras.blendframes;
 import com.mojang.blaze3d.pipeline.RenderTarget;
 import com.mojang.blaze3d.pipeline.TextureTarget;
 import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.blaze3d.GpuFormat;
 import com.mojang.blaze3d.systems.CommandEncoder;
 import com.mojang.blaze3d.systems.RenderPass;
 import com.mojang.blaze3d.systems.GpuSurface;
@@ -91,32 +90,6 @@ public final class FrameBlender {
 	/** Generating, or close enough to switching on that the previous-frame copies are kept fresh. */
 	public static boolean isWarm() {
 		return BlendConfig.mode != BlendMode.OFF && (!BlendConfig.auto || AutoMode.standby());
-	}
-
-	public static double monitorRefreshRate() {
-		return AutoMode.refreshRate();
-	}
-
-	public static double smoothedRealFps() {
-		return AutoMode.smoothedFps();
-	}
-
-	/** For tests: pretend the monitor runs at this refresh rate (0 = detect again). */
-	public static void overrideMonitorRefreshRate(double hz) {
-		AutoMode.overrideRefreshRate(hz);
-	}
-
-	public static double pacingPosition() {
-		return PACER.position();
-	}
-
-	/** Share of on-screen time taken by blended frames; 0.5 means perfectly even pacing, -1 unknown. */
-	public static double pacingBlendShare() {
-		return PACER.blendShare();
-	}
-
-	public static double pacingFrameIntervalMs() {
-		return PACER.realIntervalMs();
 	}
 
 	/**

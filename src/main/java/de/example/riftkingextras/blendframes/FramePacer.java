@@ -42,7 +42,6 @@ final class FramePacer {
 	/** Fraction of the real frame interval after the blended frame at which the held frame is due. */
 	private double position = 0.5;
 	/** Smoothed share of on-screen time taken by the blended frame; 0.5 is perfectly even, -1 unknown. */
-	private double blendShare = -1;
 
 	/** Called once per real frame, at the end-of-frame blit. */
 	void onRealFrame() {
@@ -79,14 +78,6 @@ final class FramePacer {
 		if (this.writeTimestamp(encoder, slot * 2 + 1)) this.hasHeld[slot] = true;
 	}
 
-	double position() {
-		return this.position;
-	}
-
-	double blendShare() {
-		return this.blendShare;
-	}
-
 	double realIntervalMs() {
 		return this.realIntervalNs / 1e6;
 	}
@@ -117,7 +108,6 @@ final class FramePacer {
 		if (blendTime < 0 || heldTime < 0 || blendTime + heldTime == 0) return;
 
 		double share = (double) blendTime / (blendTime + heldTime);
-		this.blendShare = this.blendShare < 0 ? share : this.blendShare * 0.9 + share * 0.1;
 		// Blended frame on screen too briefly -> make the held frame due later, and vice versa.
 		this.position = Math.clamp(this.position + GAIN * (0.5 - share), 0.0, 1.0);
 	}

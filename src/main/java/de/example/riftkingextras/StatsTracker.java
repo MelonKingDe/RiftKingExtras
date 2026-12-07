@@ -316,10 +316,6 @@ final class StatsTracker {
         return System.currentTimeMillis() - time < FRESH_MS;
     }
 
-    private static String fmt(long v) {
-        return String.format(Locale.US, "%,d", v);
-    }
-
     private static String hearts(float v) {
         return v == Math.floor(v) ? String.valueOf((int) v) : String.format(Locale.US, "%.1f", v);
     }
@@ -332,7 +328,7 @@ final class StatsTracker {
         boolean skyBlockNormal = SkyBlockState.onSkyBlock && !SkyBlockState.inRift;
         if (skyBlockNormal) {
             if (health >= 0 && maxHealth > 0 && fresh(lastHealthMs)) {
-                return new BarInfo(Math.min(1.0, health / (double) maxHealth), fmt(health) + "/" + fmt(maxHealth));
+                return new BarInfo(Math.min(1.0, health / (double) maxHealth), TrackerHud.fmt(health) + "/" + TrackerHud.fmt(maxHealth));
             }
             return new BarInfo(0, "-");
         }
@@ -345,7 +341,7 @@ final class StatsTracker {
 
     static BarInfo manaBar() {
         if (mana < 0 || maxMana <= 0 || !fresh(lastManaMs)) return new BarInfo(0, "-");
-        return new BarInfo(Math.min(1.0, mana / (double) maxMana), fmt(mana) + "/" + fmt(maxMana));
+        return new BarInfo(Math.min(1.0, mana / (double) maxMana), TrackerHud.fmt(mana) + "/" + TrackerHud.fmt(maxMana));
     }
 
     static BarInfo riftBar(Minecraft mc) {

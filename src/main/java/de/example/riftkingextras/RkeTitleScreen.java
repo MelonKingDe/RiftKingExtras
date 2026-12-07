@@ -177,24 +177,16 @@ public class RkeTitleScreen extends Screen {
         return v;
     }
 
-    private static int mix(int a, int b, float t) {
-        int r = Math.round(((a >> 16) & 255) * (1 - t) + ((b >> 16) & 255) * t);
-        int g = Math.round(((a >> 8) & 255) * (1 - t) + ((b >> 8) & 255) * t);
-        int bl = Math.round((a & 255) * (1 - t) + (b & 255) * t);
-        int al = Math.round(((a >>> 24) & 255) * (1 - t) + ((b >>> 24) & 255) * t);
-        return (al << 24) | (r << 16) | (g << 8) | bl;
-    }
-
     /** A big menu button with an icon, a label and a sliding accent bar. */
     private void menuButton(GuiGraphicsExtractor g, String key, int x, int y, int w, int h, String icon, String label,
                             boolean primary, int mouseX, int mouseY, float dt, Runnable run) {
         boolean over = mouseX >= x && mouseX < x + w && mouseY >= y && mouseY < y + h;
         float t = animate(key, over, dt);
-        int bg = primary ? mix(0xC05A2D8C, 0xE07A3DB8, t) : mix(0x80181820, 0xC02A2533, t);
+        int bg = primary ? RkeColors.argb(0xC05A2D8C, 0xE07A3DB8, t) : RkeColors.argb(0x80181820, 0xC02A2533, t);
         TrackerHud.rrect(g, x, y, x + w, y + h, bg);
-        TrackerHud.border(g, x, y, x + w, y + h, primary ? mix(0xFF8F5AD0, 0xFFD9C8FF, t) : mix(0x33FFFFFF, ACCENT, t));
+        TrackerHud.border(g, x, y, x + w, y + h, primary ? RkeColors.argb(0xFF8F5AD0, 0xFFD9C8FF, t) : RkeColors.argb(0x33FFFFFF, ACCENT, t));
         int bar = Math.round(3 + t * 3);
-        TrackerHud.rect(g, x, y + 3, x + bar, y + h - 3, primary ? 0xFFFFFFFF : mix(0x00B060FF, ACCENT, Math.max(0.3f, t)));
+        TrackerHud.rect(g, x, y + 3, x + bar, y + h - 3, primary ? 0xFFFFFFFF : RkeColors.argb(0x00B060FF, ACCENT, Math.max(0.3f, t)));
         int slide = Math.round(t * 4);
         if (icon != null) ButtonIcons.draw(g, icon, x + 12 + slide, y + (h - 10) / 2, primary || over ? 0xFFFFFFFF : 0xFFC9B4F0);
         g.text(this.font, label, x + (icon != null ? 28 : 12) + slide, y + (h - 8) / 2, primary || over ? 0xFFFFFFFF : 0xFFE6E6EE, true);
@@ -207,8 +199,8 @@ public class RkeTitleScreen extends Screen {
         int w = Math.max(20, this.font.width(text) + 10);
         boolean over = mouseX >= x && mouseX < x + w && mouseY >= y && mouseY < y + 18;
         float t = animate(key, over, dt);
-        TrackerHud.rrect(g, x, y, x + w, y + 18, mix(0x80181820, 0xC02A2533, t));
-        TrackerHud.border(g, x, y, x + w, y + 18, mix(0x33FFFFFF, ACCENT, t));
+        TrackerHud.rrect(g, x, y, x + w, y + 18, RkeColors.argb(0x80181820, 0xC02A2533, t));
+        TrackerHud.border(g, x, y, x + w, y + 18, RkeColors.argb(0x33FFFFFF, ACCENT, t));
         g.text(this.font, text, x + (w - this.font.width(text)) / 2, y + 5, over ? 0xFFFFFFFF : 0xFFC9B4F0, false);
         if (over && tip != null) {
             int tw = this.font.width(tip) + 8;
@@ -269,7 +261,7 @@ public class RkeTitleScreen extends Screen {
         int sideW = Math.min(230, Math.max(180, w / 3));
         int sx = (int) (-sideW * (1 - fade) * (1 - fade));
         TrackerHud.rect(g, sx, 0, sx + sideW, h, (int) (0xB0 * fade) << 24 | 0x0E0E14);
-        TrackerHud.rect(g, sx + sideW - 1, 0, sx + sideW, h, TrackerHud.withAlpha(ACCENT, (int) (0x99 * fade)));
+        TrackerHud.rect(g, sx + sideW - 1, 0, sx + sideW, h, RkeColors.withAlpha(ACCENT, (int) (0x99 * fade)));
         GlowBorder.decorate(g, sx - 4, -4, sideW + 4, h + 8, "settings");
 
         int y = Math.max(14, h / 2 - 150);

@@ -126,13 +126,6 @@ abstract class ClientPage extends Screen {
         return current;
     }
 
-    protected static int lerpColor(int a, int b, float t) {
-        int r = Math.round(((a >> 16) & 255) * (1 - t) + ((b >> 16) & 255) * t);
-        int g = Math.round(((a >> 8) & 255) * (1 - t) + ((b >> 8) & 255) * t);
-        int bl = Math.round((a & 255) * (1 - t) + (b & 255) * t);
-        return 0xFF000000 | (r << 16) | (g << 8) | bl;
-    }
-
     protected static boolean inside(double mx, double my, int x, int y, int w, int h) {
         return mx >= x && mx < x + w && my >= y && my < y + h;
     }
@@ -173,7 +166,7 @@ abstract class ClientPage extends Screen {
     /** An animated switch with its click area. */
     protected void switchAt(GuiGraphicsExtractor g, String key, int x, int y, boolean on, Runnable toggle) {
         float t = animate(key, on ? 1f : 0f);
-        TrackerHud.rrect(g, x, y, x + 24, y + 12, lerpColor(OFF_TRACK, ACCENT, t));
+        TrackerHud.rrect(g, x, y, x + 24, y + 12, RkeColors.opaque(OFF_TRACK, ACCENT, t));
         int knob = x + 2 + Math.round(t * 12);
         TrackerHud.rrect(g, knob, y + 2, knob + 8, y + 10, 0xFFFFFFFF);
         hit(x - 2, y - 2, 28, 16, toggle);

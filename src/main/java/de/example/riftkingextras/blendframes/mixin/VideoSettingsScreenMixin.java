@@ -1,10 +1,5 @@
 package de.example.riftkingextras.blendframes.mixin;
 
-import com.mojang.serialization.Codec;
-import de.example.riftkingextras.blendframes.BlendConfig;
-import de.example.riftkingextras.blendframes.BlendMode;
-import java.util.Arrays;
-import net.minecraft.client.OptionInstance;
 import net.minecraft.client.Options;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.gui.screens.options.OptionsSubScreen;

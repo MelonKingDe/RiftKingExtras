@@ -181,7 +181,7 @@ public final class ScoreboardHud {
         int titleX = alignedX(ScoreboardConfig.titleAlign, w, titleW);
         if (ScoreboardConfig.showLogo) titleX = Logo.crystal(g, titleX, 3, 9);
         text(g, font, s.title(), titleX, 4, shadow);
-        TrackerHud.rect(g, 6, TrackerHud.HEADER_H - 2, w - 6, TrackerHud.HEADER_H - 1, TrackerHud.withAlpha(accent, 0x99));
+        TrackerHud.rect(g, 6, TrackerHud.HEADER_H - 2, w - 6, TrackerHud.HEADER_H - 1, RkeColors.withAlpha(accent, 0x99));
 
         // lines
         int y = TrackerHud.HEADER_H + ScoreboardModel.TOP;

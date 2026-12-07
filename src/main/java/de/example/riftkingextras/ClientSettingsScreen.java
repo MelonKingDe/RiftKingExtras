@@ -738,23 +738,12 @@ public class ClientSettingsScreen extends Screen {
         return current;
     }
 
-    private static int lerpColor(int a, int b, float t) {
-        int r = Math.round(((a >> 16) & 255) * (1 - t) + ((b >> 16) & 255) * t);
-        int g = Math.round(((a >> 8) & 255) * (1 - t) + ((b >> 8) & 255) * t);
-        int bl = Math.round((a & 255) * (1 - t) + (b & 255) * t);
-        return 0xFF000000 | (r << 16) | (g << 8) | bl;
-    }
-
     private void hit(int x, int y, int w, int h, boolean scrolling, Runnable onClick) {
         hits.add(new Hit(x, y, w, h, scrolling, onClick));
     }
 
-    private static boolean inside(double mx, double my, int x, int y, int w, int h) {
-        return mx >= x && mx < x + w && my >= y && my < y + h;
-    }
-
     private void drawSwitch(GuiGraphicsExtractor g, int x, int y, float t) {
-        TrackerHud.rrect(g, x, y, x + 24, y + 12, lerpColor(OFF_TRACK, ACCENT, t));
+        TrackerHud.rrect(g, x, y, x + 24, y + 12, RkeColors.opaque(OFF_TRACK, ACCENT, t));
         int knob = x + 2 + Math.round(t * 12);
         TrackerHud.rrect(g, knob, y + 2, knob + 8, y + 10, 0xFFFFFFFF);
     }
@@ -842,9 +831,9 @@ public class ClientSettingsScreen extends Screen {
         for (int i = 0; i < CATEGORIES.length; i++) {
             int cy = y + 62 + i * 24;
             boolean selected = open == null && (search == null || search.getValue().isBlank()) ? i == category : i == category && open != null;
-            boolean hover = inside(mouseX, mouseY, x + 6, cy, SIDEBAR_W - 12, 20);
+            boolean hover = ClientPage.inside(mouseX, mouseY, x + 6, cy, SIDEBAR_W - 12, 20);
             float t = animate("cat" + i, i == category ? 1f : hover ? 0.4f : 0f);
-            if (t > 0) TrackerHud.rrect(g, x + 6, cy, x + SIDEBAR_W - 6, cy + 20, TrackerHud.withAlpha(ACCENT, (int) (0x38 * t)));
+            if (t > 0) TrackerHud.rrect(g, x + 6, cy, x + SIDEBAR_W - 6, cy + 20, RkeColors.withAlpha(ACCENT, (int) (0x38 * t)));
             if (i == category) TrackerHud.rect(g, x + 6, cy + 2, x + 9, cy + 18, ACCENT);
             ButtonIcons.draw(g, CATEGORY_ICONS[i], x + 15, cy + 5, i == category ? 0xFFFFFFFF : 0xFFC9B4F0);
             g.text(this.font, CATEGORIES[i], x + 32, cy + 6, i == category ? 0xFFFFFFFF : 0xFFC9B4F0, false);
@@ -860,12 +849,12 @@ public class ClientSettingsScreen extends Screen {
 
         // GUI editor: all HUDs at once, drag and drop, mouse wheel to resize
         int gy = Math.max(y + 62 + CATEGORIES.length * 24 + 4, y + f.ph() - 50);
-        boolean gh = inside(mouseX, mouseY, x + 10, gy, SIDEBAR_W - 20, 18);
+        boolean gh = ClientPage.inside(mouseX, mouseY, x + 10, gy, SIDEBAR_W - 20, 18);
         drawButton(g, x + 10, gy, SIDEBAR_W - 20, 18, "GUI EDITOR", gh);
         hit(x + 10, gy, SIDEBAR_W - 20, 18, false, () -> this.minecraft.gui.setScreen(new GuiEditorScreen(this)));
 
         int by = y + f.ph() - 26;
-        boolean hover = inside(mouseX, mouseY, x + 10, by, SIDEBAR_W - 20, 16);
+        boolean hover = ClientPage.inside(mouseX, mouseY, x + 10, by, SIDEBAR_W - 20, 16);
         drawButton(g, x + 10, by, SIDEBAR_W - 20, 16, "Done", hover);
         hit(x + 10, by, SIDEBAR_W - 20, 16, false, this::onClose);
     }
@@ -901,10 +890,10 @@ public class ClientSettingsScreen extends Screen {
             int y = viewTop - Math.round(scroll) + (i / cols) * (cardH + 8);
             if (y + cardH < viewTop || y > viewBottom) continue;
 
-            boolean hover = inside(mouseX, mouseY, x, y, cardW, cardH) && mouseY >= viewTop && mouseY < viewBottom;
+            boolean hover = ClientPage.inside(mouseX, mouseY, x, y, cardW, cardH) && mouseY >= viewTop && mouseY < viewBottom;
             float lift = animate("card" + m.id, hover ? 1f : 0f);
             TrackerHud.rrect(g, x, y, x + cardW, y + cardH, CARD);
-            TrackerHud.border(g, x, y, x + cardW, y + cardH, lerpColor(0xFF2A2A33, ACCENT, lift));
+            TrackerHud.border(g, x, y, x + cardW, y + cardH, RkeColors.opaque(0xFF2A2A33, ACCENT, lift));
 
             g.text(this.font, ellipsize(m.name, cardW - 50), x + 8, y + 8, 0xFFFFFFFF, true);
             List<String> lines = wrap(m.description, cardW - 16);
@@ -915,7 +904,7 @@ public class ClientSettingsScreen extends Screen {
                 drawSwitch(g, x + cardW - 8 - 24, y + 7, t);
             }
             if (!m.options.isEmpty()) {
-                boolean hoverBtn = inside(mouseX, mouseY, x + 8, y + cardH - 17, 56, 12) && mouseY >= viewTop && mouseY < viewBottom;
+                boolean hoverBtn = ClientPage.inside(mouseX, mouseY, x + 8, y + cardH - 17, 56, 12) && mouseY >= viewTop && mouseY < viewBottom;
                 drawButton(g, x + 8, y + cardH - 17, 56, 12, "Settings", hoverBtn);
             }
             hit(x, y, cardW, cardH, true, () -> {
@@ -957,7 +946,7 @@ public class ClientSettingsScreen extends Screen {
         int cx0 = f.px() + SIDEBAR_W + 12, cx1 = f.px() + f.pw() - 12;
 
         // back button and title
-        boolean hoverBack = inside(mouseX, mouseY, cx0, f.py() + 12, 44, 16);
+        boolean hoverBack = ClientPage.inside(mouseX, mouseY, cx0, f.py() + 12, 44, 16);
         drawButton(g, cx0, f.py() + 12, 44, 16, "< Back", hoverBack);
         hit(cx0, f.py() + 12, 44, 16, false, () -> {
             open = null;
@@ -1013,7 +1002,7 @@ public class ClientSettingsScreen extends Screen {
         } else if (opt instanceof CycleOpt c) {
             int w = 110, x = right - 8 - w;
             String value = ellipsize(c.value.get(), w - 24);
-            boolean hover = inside(mouseX, mouseY, x, y + 2, w, 16) && visible;
+            boolean hover = ClientPage.inside(mouseX, mouseY, x, y + 2, w, 16) && visible;
             TrackerHud.rrect(g, x, y + 2, x + w, y + 18, hover ? BTN_HOVER : BTN);
             TrackerHud.border(g, x, y + 2, x + w, y + 18, hover ? ACCENT : BTN_BORDER);
             g.text(this.font, "<", x + 5, y + 6, 0xFFC9B4F0, false);
@@ -1029,7 +1018,7 @@ public class ClientSettingsScreen extends Screen {
             });
         } else if (opt instanceof ActionOpt a) {
             int w = Math.max(60, this.font.width(a.button) + 16), x = right - 8 - w;
-            drawButton(g, x, y + 2, w, 16, a.button, inside(mouseX, mouseY, x, y + 2, w, 16) && visible);
+            drawButton(g, x, y + 2, w, 16, a.button, ClientPage.inside(mouseX, mouseY, x, y + 2, w, 16) && visible);
             hit(x, y + 2, w, 16, true, a.run);
         } else if (opt instanceof SliderOpt sl) {
             int value = sl.get.getAsInt();
@@ -1040,12 +1029,12 @@ public class ClientSettingsScreen extends Screen {
             int knobX = trackX + Math.round(t * trackW);
             TrackerHud.rrect(g, trackX, trackY - 1, trackX + trackW, trackY + 2, OFF_TRACK);
             TrackerHud.rrect(g, trackX, trackY - 1, knobX, trackY + 2, ACCENT);
-            boolean hoverKnob = inside(mouseX, mouseY, knobX - 5, y + 3, 10, 12) && visible;
+            boolean hoverKnob = ClientPage.inside(mouseX, mouseY, knobX - 5, y + 3, 10, 12) && visible;
             TrackerHud.rrect(g, knobX - 4, trackY - 4, knobX + 4, trackY + 5, dragging == sl || hoverKnob ? 0xFFFFFFFF : 0xFFE6E6EE);
             sliders.add(new SliderArea(trackX, y, trackW, sl));
 
             // value box: click the left half for -1, the right half for +1
-            boolean hoverBox = inside(mouseX, mouseY, boxX, y + 2, boxW, 16) && visible;
+            boolean hoverBox = ClientPage.inside(mouseX, mouseY, boxX, y + 2, boxW, 16) && visible;
             TrackerHud.rrect(g, boxX, y + 2, boxX + boxW, y + 18, hoverBox ? BTN_HOVER : BTN);
             TrackerHud.border(g, boxX, y + 2, boxX + boxW, y + 18, hoverBox ? ACCENT : BTN_BORDER);
             String text = sl.shown(value);
@@ -1101,7 +1090,7 @@ public class ClientSettingsScreen extends Screen {
         }
         for (int i = hits.size() - 1; i >= 0; i--) {
             Hit h = hits.get(i);
-            if (!inside(event.x(), event.y(), h.x(), h.y(), h.w(), h.h())) continue;
+            if (!ClientPage.inside(event.x(), event.y(), h.x(), h.y(), h.w(), h.h())) continue;
             if (h.scrolling() && (event.y() < viewTop || event.y() >= viewBottom)) continue;
             h.onClick().run();
             return true;
@@ -1138,7 +1127,7 @@ public class ClientSettingsScreen extends Screen {
     public boolean mouseScrolled(double mouseX, double mouseY, double scrollX, double scrollY) {
         Frame f = frame();
         int viewH = f.py() + f.ph() - 10 - (f.py() + 44);
-        if (inside(mouseX, mouseY, f.px() + SIDEBAR_W, f.py(), f.pw() - SIDEBAR_W, f.ph())) {
+        if (ClientPage.inside(mouseX, mouseY, f.px() + SIDEBAR_W, f.py(), f.pw() - SIDEBAR_W, f.ph())) {
             scroll = (float) Math.max(0, Math.min(Math.max(0, contentHeight - viewH), scroll - scrollY * 20));
             return true;
         }

@@ -99,11 +99,6 @@ public final class PrivateOverlay implements AutoCloseable {
 		return failure;
 	}
 
-	/** True while the window is on screen. */
-	public boolean isShown() {
-		return shown;
-	}
-
 	long presents() {
 		return presents;
 	}

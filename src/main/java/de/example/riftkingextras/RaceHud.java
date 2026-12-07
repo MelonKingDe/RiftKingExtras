@@ -7,7 +7,6 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import org.joml.Matrix3x2fStack;
 
-import java.text.NumberFormat;
 import java.time.Duration;
 import java.time.Instant;
 import java.time.ZoneId;
@@ -53,10 +52,6 @@ public final class RaceHud {
         drawContent(g);
         FunFeatures.racePost(g, W, h());
         pose.popMatrix();
-    }
-
-    private static String fmt(long v) {
-        return NumberFormat.getIntegerInstance(Locale.US).format(v);
     }
 
     private static String cut(String text, int max) {
@@ -121,7 +116,7 @@ public final class RaceHud {
         // ---- panel and header ----
         TrackerHud.rrect(g, 0, 0, w, h, 0xE60E0E14);
         TrackerHud.rrect(g, 0, 0, w, headerH, 0x30000000);
-        TrackerHud.border(g, 0, 0, w, h, TrackerHud.withAlpha(PURPLE, 0x99));
+        TrackerHud.border(g, 0, 0, w, h, RkeColors.withAlpha(PURPLE, 0x99));
         GlowBorder.decorate(g, 0, 0, w, h, "race");
 
         Component titleText = bold(cut(cleanTitle, 14), ChatFormatting.GOLD);
@@ -138,20 +133,20 @@ public final class RaceHud {
 
         // ---- you and the rival ----
         g.text(font, "You", cx, cy, 0xFFB8BEC8, false);
-        TrackerHud.right(g, font, mine >= 0 ? fmt(mine) : "...", cx + iw, cy, 0xFF55FF55);
+        TrackerHud.right(g, font, mine >= 0 ? TrackerHud.fmt(mine) : "...", cx + iw, cy, 0xFF55FF55);
         cy += rowH;
         g.text(font, cut(rivalName, 18), cx, cy, 0xFFB8BEC8, false);
-        TrackerHud.right(g, font, rivalAmount >= 0 ? fmt(rivalAmount) : "...", cx + iw, cy, 0xFFFF5555);
+        TrackerHud.right(g, font, rivalAmount >= 0 ? TrackerHud.fmt(rivalAmount) : "...", cx + iw, cy, 0xFFFF5555);
         cy += rowH + 3;
 
         // ---- stat cards ----
         if (lead) {
-            card(g, font, cx, cy, iw, cardH, "LEAD", bold("+" + fmt(-gap), ChatFormatting.AQUA));
+            card(g, font, cx, cy, iw, cardH, "LEAD", bold("+" + TrackerHud.fmt(-gap), ChatFormatting.AQUA));
         } else {
             int cw = (iw - 4) / 2;
-            card(g, font, cx, cy, cw, cardH, "GAP", bold(known ? fmt(gap) : "-", ChatFormatting.YELLOW));
+            card(g, font, cx, cy, cw, cardH, "GAP", bold(known ? TrackerHud.fmt(gap) : "-", ChatFormatting.YELLOW));
             card(g, font, cx + cw + 4, cy, iw - cw - 4, cardH, "NEED / DAY",
-                    bold(known && !passed ? fmt(need) : "-", ChatFormatting.AQUA));
+                    bold(known && !passed ? TrackerHud.fmt(need) : "-", ChatFormatting.AQUA));
         }
         cy += cardH + 5;
 
@@ -180,7 +175,7 @@ public final class RaceHud {
             TrackerHud.rect(g, cx, fy - 3, cx + iw, fy - 2, 0x22FFFFFF);
             g.text(font, cut(f.text(), 34), cx, fy, f.color(), false);
             if (f.myPerDay() >= 0) {
-                String rates = "You " + fmt(Math.round(f.myPerDay())) + "/d  \u2022  " + cut(rivalName, 12) + " " + fmt(Math.round(f.rivalPerDay())) + "/d";
+                String rates = "You " + TrackerHud.fmt(Math.round(f.myPerDay())) + "/d  \u2022  " + cut(rivalName, 12) + " " + TrackerHud.fmt(Math.round(f.rivalPerDay())) + "/d";
                 g.text(font, rates, cx, fy + rowH - 1, 0xFF9AA0AA, false);
             }
         }
