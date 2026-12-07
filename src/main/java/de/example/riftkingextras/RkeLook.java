@@ -37,7 +37,7 @@ public final class RkeLook {
         try {
             String name = "rke_look_" + (MiscConfig.lookStrong ? "strong" : "soft") + (MiscConfig.lookOutline ? "_outline" : "");
             PostChain chain = mc.getShaderManager().getPostChain(Identifier.fromNamespaceAndPath(RiftKingExtrasClient.MOD_ID, name), LevelTargetBundle.MAIN_TARGETS);
-            if (chain != null) chain.process(mc.getMainRenderTarget(), pool);
+            if (chain != null) chain.process(mc.mainRenderTarget, pool);
         } catch (Throwable t) {
             failed = true; // a graphics driver that cannot run it: switch the filter off instead of failing every frame
             System.err.println("[RiftKingExtras] RKE Look filter disabled: " + t);
