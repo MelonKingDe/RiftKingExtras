@@ -380,6 +380,11 @@ public class RiftKingExtrasClient implements ClientModInitializer {
                             ctx.getSource().sendFeedback(Component.literal("[RKE] The last 15 chat messages (text and tabs) are in your clipboard."));
                             return 1;
                         }))
+                        .then(ClientCommands.literal("storagedebug").executes(ctx -> {
+                            Minecraft.getInstance().keyboardHandler.setClipboard(StorageScreen.debugDump());
+                            ctx.getSource().sendFeedback(Component.literal("[RKE] The last clicks in the storage screen are in your clipboard."));
+                            return 1;
+                        }))
                         .then(ClientCommands.literal("wrapped").executes(ctx -> openScreen(WrappedScreen::new)))
                         .then(ClientCommands.literal("dyes").executes(ctx -> openScreen(de.example.riftkingextras.dyes.RkeDyes::menu)))
                         .then(ClientCommands.literal("stalk")

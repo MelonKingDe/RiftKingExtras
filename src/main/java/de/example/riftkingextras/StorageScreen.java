@@ -405,8 +405,27 @@ public class StorageScreen extends AbstractContainerScreen<AbstractContainerMenu
     // ------------------------------------------------------------------ input
 
     private void openPage(String key) {
+        if (selected == null && chest != null && clickOverviewButton(key)) return;
         LocalPlayer player = Minecraft.getInstance().player;
         if (player != null) player.connection.sendCommand(StorageTitles.commandFor(key.substring(0, 2), Integer.parseInt(key.substring(2))));
+    }
+
+    /** In the Storage overview the pages are items ("Ender Chest Page 3", "Backpack Slot 5"): clicking one opens it. */
+    private boolean clickOverviewButton(String key) {
+        boolean ec = key.startsWith("EC");
+        String number = key.substring(2);
+        java.util.regex.Pattern p = java.util.regex.Pattern.compile(ec ? "(?i)ender chest page " + number + "\\b" : "(?i)backpack slot " + number + "\\b");
+        int chestSlots = chest.getRowCount() * 9;
+        for (int i = 0; i < chestSlots && i < this.menu.slots.size(); i++) {
+            Slot s = this.menu.slots.get(i);
+            if (s.hasItem() && p.matcher(ScoreboardModel.plain(s.getItem().getHoverName())).find()) {
+                this.slotClicked(s, s.index, 0, net.minecraft.world.inventory.ContainerInput.PICKUP);
+                debug("overview: clicked slot " + s.index + " for " + key);
+                return true;
+            }
+        }
+        debug("overview: no button found for " + key + ", sending the command");
+        return false;
     }
 
     private void setScrollFromMouse(Layout l, double mouseY) {
@@ -430,8 +449,49 @@ public class StorageScreen extends AbstractContainerScreen<AbstractContainerMenu
         return null;
     }
 
+    // the last clicks, for /rke storagedebug
+    private static final java.util.ArrayDeque<String> DEBUG = new java.util.ArrayDeque<>();
+
+    private static void debug(String line) {
+        synchronized (DEBUG) {
+            DEBUG.addLast(line);
+            while (DEBUG.size() > 25) DEBUG.removeFirst();
+        }
+    }
+
+    /** The last clicks in the storage screen with what was under the mouse. */
+    public static String debugDump() {
+        synchronized (DEBUG) {
+            return DEBUG.isEmpty() ? "(no clicks in the storage screen yet)" : String.join("\n", DEBUG);
+        }
+    }
+
+    /** The real slot under the mouse (slot positions are absolute here), or null. */
+    private Slot slotAt(double mx, double my) {
+        for (Slot s : this.menu.slots) {
+            if (s.isActive() && mx >= s.x - 1 && mx < s.x + 17 && my >= s.y - 1 && my < s.y + 17) return s;
+        }
+        return null;
+    }
+
     @Override
     public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
+        boolean handled = clicked(event, doubleClick);
+        try {
+            Slot s = slotAt(event.x(), event.y());
+            var player = Minecraft.getInstance().player;
+            debug(String.format(Locale.ROOT, "click %.0f,%.0f b%d | title='%s' page=%s chest=%s menuId=%d playerMenuId=%d pageSlots=%d slot=%s item='%s' carried='%s' handled=%s focus=%s",
+                    event.x(), event.y(), event.button(), ScoreboardModel.plain(this.title), selected == null ? "-" : selected.key(),
+                    chest != null, this.menu.containerId, player == null ? -1 : player.containerMenu.containerId, pageSlots.size(),
+                    s == null ? "none" : s.index + "@" + s.x + "," + s.y, s == null ? "" : s.getItem().getHoverName().getString(),
+                    this.menu.getCarried().getHoverName().getString(), handled,
+                    this.getFocused() == null ? "-" : this.getFocused().getClass().getSimpleName()));
+        } catch (Throwable ignored) {
+        }
+        return handled;
+    }
+
+    private boolean clicked(MouseButtonEvent event, boolean doubleClick) {
         double mx = event.x(), my = event.y();
         Layout l = layout();
         if (event.button() == 0) {
