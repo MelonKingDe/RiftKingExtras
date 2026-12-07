@@ -403,6 +403,11 @@ public class ClientSettingsScreen extends Screen {
                 () -> de.example.riftkingextras.chat.ChatSettings.d.messageMenu, v -> { de.example.riftkingextras.chat.ChatSettings.d.messageMenu = v; de.example.riftkingextras.chat.ChatSettings.save(); }));
         modules.add(new Module("chat_peek", 4, "Peek Chat", "Hold a key to see the full chat while playing. Key: Z (change it in Controls, RiftKingExtras Chat).",
                 () -> de.example.riftkingextras.chat.ChatSettings.d.peekChat, v -> { de.example.riftkingextras.chat.ChatSettings.d.peekChat = v; de.example.riftkingextras.chat.ChatSettings.save(); }));
+        modules.add(new Module("rkelook", 3, "RKE Look", "Minecraft in the RKE style: a violet screen filter on the world (grading and vignette, optionally outlines around blocks and mobs) and RKE hotbar, hearts, XP bar and crosshair.",
+                () -> MiscConfig.lookFilter, v -> { MiscConfig.lookFilter = v; MiscConfig.save(); }).with(
+                intCycle("Filter strength", new int[]{0, 1}, () -> MiscConfig.lookStrong ? 1 : 0, v -> { MiscConfig.lookStrong = v == 1; MiscConfig.save(); }, v -> v == 1 ? "Strong" : "Soft"),
+                toggle("Outlines around blocks and mobs", () -> MiscConfig.lookOutline, v -> { MiscConfig.lookOutline = v; MiscConfig.save(); }),
+                toggle("RKE hotbar, hearts, XP bar and crosshair (reloads the textures)", RkeLook::uiPackOn, RkeLook::setUiPack)));
         modules.add(new Module("stylizedchat", 4, "Stylized chat", "Party, Guild, Officer, Co-op, Friend and NPC prefixes become small colored badges, and player names become a badge in the color of their rank: no rank gray, VIP/VIP+ green, MVP/MVP+ blue, MVP++ gold, YouTube and staff red.",
                 () -> MiscConfig.stylizedChat, v -> { MiscConfig.stylizedChat = v; MiscConfig.save(); }).with(
                 toggle("Chat prefixes (Party, Guild, Co-op, NPC ...)", () -> MiscConfig.stylizedChatPrefixes, v -> { MiscConfig.stylizedChatPrefixes = v; MiscConfig.save(); }),

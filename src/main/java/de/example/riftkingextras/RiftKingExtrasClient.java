@@ -153,6 +153,7 @@ public class RiftKingExtrasClient implements ClientModInitializer {
         // Key to open the settings (default: H, changeable under Options > Controls)
         KeyMapping.Category category = KeyMapping.Category.register(
                 Identifier.fromNamespaceAndPath(MOD_ID, "main"));
+        RkeLook.init();
         de.example.riftkingextras.chat.ChatUi.init(KeyMapping.Category.register(Identifier.fromNamespaceAndPath(MOD_ID, "chat")));
         KeyMapping openSettings = KeyMappingHelper.registerKeyMapping(new KeyMapping(
                 "key.riftkingextras.open_settings", InputConstants.Type.KEYSYM, InputConstants.KEY_H, category));

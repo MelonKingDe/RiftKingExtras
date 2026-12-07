@@ -32,7 +32,8 @@
     "ChatComponentAccessor",
     "ChatTextAccessMixin",
     "ChatScreenMixin",
-    "HudChatMixin"
+    "HudChatMixin",
+    "GameRendererLookMixin"
   ],
   "injectors": {
     "defaultRequire": 1
