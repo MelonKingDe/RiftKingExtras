@@ -17,10 +17,11 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 public abstract class GameRendererLookMixin {
     @Shadow @Final private Minecraft minecraft;
     @Shadow @Final private CrossFrameResourcePool resourcePool;
+    @Shadow @Final private com.mojang.blaze3d.pipeline.RenderTarget mainRenderTarget;
 
     @Inject(method = "render(Lnet/minecraft/client/DeltaTracker;Z)V",
             at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/fog/FogRenderer;endFrame()V"), require = 0)
     private void riftkingextras$look(DeltaTracker delta, boolean renderLevel, CallbackInfo ci) {
-        RkeLook.apply(this.minecraft, this.resourcePool);
+        RkeLook.apply(this.minecraft, this.mainRenderTarget, this.resourcePool);
     }
 }

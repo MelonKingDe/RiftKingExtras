@@ -32,12 +32,12 @@ public final class RkeLook {
     }
 
     /** After the world was drawn, before the HUD: the screen filter. */
-    public static void apply(Minecraft mc, GraphicsResourceAllocator pool) {
+    public static void apply(Minecraft mc, com.mojang.blaze3d.pipeline.RenderTarget target, GraphicsResourceAllocator pool) {
         if (!MiscConfig.lookFilter || failed || mc.level == null) return;
         try {
             String name = "rke_look_" + (MiscConfig.lookStrong ? "strong" : "soft") + (MiscConfig.lookOutline ? "_outline" : "");
             PostChain chain = mc.getShaderManager().getPostChain(Identifier.fromNamespaceAndPath(RiftKingExtrasClient.MOD_ID, name), LevelTargetBundle.MAIN_TARGETS);
-            if (chain != null) chain.process(mc.mainRenderTarget, pool);
+            if (chain != null) chain.process(target, pool);
         } catch (Throwable t) {
             failed = true; // a graphics driver that cannot run it: switch the filter off instead of failing every frame
             System.err.println("[RiftKingExtras] RKE Look filter disabled: " + t);
