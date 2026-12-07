@@ -158,7 +158,14 @@ public final class RkeBrowser {
                 org.lwjgl.glfw.GLFW.GLFW_KEY_B, category));
     }
 
+    /** Pauses all video and audio of the browser page (RKE off switch). */
+    static void pauseMedia() {
+        WebPage p = page;
+        if (p != null) p.eval("document.querySelectorAll('video,audio').forEach(function(m){try{m.pause()}catch(e){}})");
+    }
+
     static void tick(Minecraft mc) {
+        if (!MiscConfig.doomscrollEnabled) return;
         if (openKey != null) {
             while (openKey.consumeClick()) {
                 if (mc.gui.screen() == null) mc.gui.setScreen(new RkeBrowserScreen(null));
@@ -220,6 +227,7 @@ public final class RkeBrowser {
     }
 
     static void renderHud(GuiGraphicsExtractor g) {
+        if (!MiscConfig.doomscrollEnabled) return;
         Minecraft mc = Minecraft.getInstance();
         if (!hudShown() || mc.player == null || mc.gui.screen() instanceof RkeBrowserScreen
                 || mc.gui.screen() instanceof GuiEditorScreen) return;

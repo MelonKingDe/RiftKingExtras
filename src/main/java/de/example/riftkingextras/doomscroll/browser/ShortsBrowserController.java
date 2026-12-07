@@ -600,6 +600,17 @@ public final class ShortsBrowserController {
 
 	// ------------------------------------------------------------------ HUD and comments
 
+	/** RKE off switch: hide the HUD and pause the video, so nothing plays in the background. */
+	public void hideAndPause() {
+		config.hudVisible = false;
+		saveSoon();
+		setCommentsOpen(false);
+		try {
+			callBridge("setPaused", true);
+		} catch (Throwable ignored) {
+		}
+	}
+
 	public void toggleHudVisible() {
 		if (!allowToggle("hud")) return;
 		config.hudVisible = !config.hudVisible;

@@ -413,7 +413,15 @@ public class ClientSettingsScreen extends Screen {
                         v -> v == 1 ? "1.5x" : "2x"),
                 toggle("Only when needed (FPS below refresh rate)", () -> de.example.riftkingextras.blendframes.BlendConfig.auto, v -> { de.example.riftkingextras.blendframes.BlendConfig.auto = v; de.example.riftkingextras.blendframes.BlendConfig.save(); }),
                 toggle("Camera reprojection (no double image when turning)", () -> de.example.riftkingextras.blendframes.BlendConfig.reprojection, v -> { de.example.riftkingextras.blendframes.BlendConfig.reprojection = v; de.example.riftkingextras.blendframes.BlendConfig.save(); })));
-        modules.add(new Module("doomscroll", 2, "Doomscroll and browser", "YouTube Shorts, Reels and TikTok in portrait (Doomscroll), or a normal 16:9 browser in the HUD. The mode decides which one is on the screen. Doomscroll: ] editor, \\ show/hide. Browser: B (rebindable), /rke browser.", null, null).with(
+        modules.add(new Module("doomscroll", 2, "Doomscroll and browser", "YouTube Shorts, Reels and TikTok in portrait (Doomscroll), or a normal 16:9 browser in the HUD. The mode decides which one is on the screen. Doomscroll: ] editor, \\ show/hide. Browser: B (rebindable), /rke browser. Switched off: nothing is shown or played, and its keys do nothing.",
+                () -> MiscConfig.doomscrollEnabled, v -> {
+                    MiscConfig.doomscrollEnabled = v;
+                    MiscConfig.save();
+                    if (!v) {
+                        try { de.example.riftkingextras.doomscroll.DoomscrollingClient.controller().hideAndPause(); } catch (Throwable ignored) {}
+                        try { RkeBrowser.pauseMedia(); } catch (Throwable ignored) {}
+                    }
+                }).with(
                 intCycle("Mode", new int[]{0, 1}, () -> MiscConfig.browserMode ? 1 : 0, v -> RkeBrowser.setMode(v == 1), i -> i == 1 ? "Browser (16:9)" : "Doomscroll (portrait)"),
                 openScreen("Shorts editor: platform, position, size, sign in", "Doomscroll...", de.example.riftkingextras.doomscroll.DoomscrollingClient::createScreen),
                 openScreen("The browser, big and usable", "Browser...", RkeBrowserScreen::new),

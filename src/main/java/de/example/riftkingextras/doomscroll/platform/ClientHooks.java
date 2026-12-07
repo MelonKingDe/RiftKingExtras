@@ -58,6 +58,11 @@ final class ClientHooks {
 
 	void tick(Minecraft minecraft) {
 		McPlatform platform = McPlatform.get();
+		if (!de.example.riftkingextras.MiscConfig.doomscrollEnabled) {
+			// switched off in the RKE settings: no page work, and key presses are dropped
+			for (Binding binding : bindings) while (binding.key.consumeClick()) { }
+			return;
+		}
 		tickGuard.run(() -> controller.tick(minecraft, platform.isOverlayScreen(platform.currentScreen(minecraft))));
 		keyGuard.run(() -> {
 			boolean screenOpen = platform.currentScreen(minecraft) != null;
@@ -80,6 +85,7 @@ final class ClientHooks {
 	}
 
 	void renderHud(UiCanvas canvas) {
+		if (!de.example.riftkingextras.MiscConfig.doomscrollEnabled) return;
 		hudGuard.run(() -> {
 			if (!hudHidden()) {
 				hudRenderer.renderHud(canvas);
@@ -93,6 +99,7 @@ final class ClientHooks {
 	}
 
 	void chatRender(UiCanvas canvas, Font font, Screen screen, int mouseX, int mouseY) {
+		if (!de.example.riftkingextras.MiscConfig.doomscrollEnabled) return;
 		chatGuard.run(() -> {
 			if (!chatCardShown()) return;
 			hudRenderer.handleMouseMove(mouseX, mouseY, screen.width, screen.height);
@@ -105,20 +112,24 @@ final class ClientHooks {
 	}
 
 	boolean allowChatClick(Screen screen, double mouseX, double mouseY, int button) {
+		if (!de.example.riftkingextras.MiscConfig.doomscrollEnabled) return true;
 		return !inputGuard.call(() -> chatCardShown()
 				&& hudRenderer.handleMouseClick(mouseX, mouseY, button, screen.width, screen.height, true, false), false);
 	}
 
 	boolean allowChatDrag(Screen screen, double mouseX, double mouseY) {
+		if (!de.example.riftkingextras.MiscConfig.doomscrollEnabled) return true;
 		return !inputGuard.call(() -> chatCardShown()
 				&& hudRenderer.handleMouseDrag(mouseX, mouseY, screen.width, screen.height), false);
 	}
 
 	boolean allowChatRelease() {
+		if (!de.example.riftkingextras.MiscConfig.doomscrollEnabled) return true;
 		return !inputGuard.call(hudRenderer::handleMouseRelease, false);
 	}
 
 	boolean allowChatScroll(Screen screen, double mouseX, double mouseY, double amount) {
+		if (!de.example.riftkingextras.MiscConfig.doomscrollEnabled) return true;
 		return !inputGuard.call(() -> chatCardShown()
 				&& hudRenderer.handleMouseScroll(mouseX, mouseY, amount, screen.width, screen.height), false);
 	}
