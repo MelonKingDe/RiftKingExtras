@@ -57,21 +57,21 @@ public class RiftKingExtrasClient implements ClientModInitializer {
         AutoUpdater.init();
 
         HudElementRegistry.attachElementAfter(VanillaHudElements.CHAT, de.example.riftkingextras.chat.ChatUi.hudId(),
-                (graphics, tracker) -> de.example.riftkingextras.chat.ChatUi.renderHud(graphics));
+                (graphics, tracker) -> safe("hud", () -> de.example.riftkingextras.chat.ChatUi.renderHud(graphics)));
 
         HudElementRegistry.attachElementBefore(VanillaHudElements.CHAT,
                 Identifier.fromNamespaceAndPath(MOD_ID, "tracker"),
-                (graphics, tracker) -> TrackerHud.render(graphics));
+                (graphics, tracker) -> safe("hud", () -> TrackerHud.render(graphics)));
 
         // Second, separate HUD: Minion Time Warp cooldown
         HudElementRegistry.attachElementBefore(VanillaHudElements.CHAT,
                 Identifier.fromNamespaceAndPath(MOD_ID, "timewarp"),
-                (graphics, tracker) -> TimewarpHud.render(graphics));
+                (graphics, tracker) -> safe("hud", () -> TimewarpHud.render(graphics)));
 
         // Scoreboard HUD, and hiding the vanilla sidebar while it is shown
         HudElementRegistry.attachElementBefore(VanillaHudElements.CHAT,
                 Identifier.fromNamespaceAndPath(MOD_ID, "scoreboard"),
-                (graphics, tracker) -> ScoreboardHud.render(graphics));
+                (graphics, tracker) -> safe("hud", () -> ScoreboardHud.render(graphics)));
         if (ScoreboardConfig.hideVanilla) { // set "hideVanilla": false in the scoreboard config to skip this
             hookVanillaSidebar();
         } else {
@@ -81,7 +81,7 @@ public class RiftKingExtrasClient implements ClientModInitializer {
         // Fourth HUD: bars, equipment, armor, inventory and hotbar
         HudElementRegistry.attachElementBefore(VanillaHudElements.CHAT,
                 Identifier.fromNamespaceAndPath(MOD_ID, "inventory"),
-                (graphics, tracker) -> InventoryHud.render(graphics));
+                (graphics, tracker) -> safe("hud", () -> InventoryHud.render(graphics)));
         InventoryHud.setHookInfo("hotbar: " + hookVanilla(n -> n.equals("HOTBAR"), InventoryHud::hidesHotbar)
                 + " | hearts, xp, action bar: " + hookVanilla(
                 n -> n.equals("HEALTH_BAR") || n.equals("ARMOR_BAR") || n.equals("FOOD_BAR") || n.equals("MOUNT_HEALTH")
@@ -97,11 +97,11 @@ public class RiftKingExtrasClient implements ClientModInitializer {
         // Auto rejoin countdown
         HudElementRegistry.attachElementBefore(VanillaHudElements.CHAT,
                 Identifier.fromNamespaceAndPath(MOD_ID, "rejoin"),
-                (graphics, tracker) -> AutoRejoin.render(graphics));
+                (graphics, tracker) -> safe("hud", () -> AutoRejoin.render(graphics)));
 
         // Rift transition after a warp (on top of everything else in the HUD)
         HudElementRegistry.addLast(Identifier.fromNamespaceAndPath(MOD_ID, "rift_transition"),
-                (graphics, tracker) -> FunFeatures.renderTransition(graphics));
+                (graphics, tracker) -> safe("hud", () -> FunFeatures.renderTransition(graphics)));
         HudElementRegistry.attachElementAfter(net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements.PLAYER_LIST,
                 Identifier.fromNamespaceAndPath(MOD_ID, "browser"), (graphics, tracker) -> {
                     try {
@@ -109,30 +109,30 @@ public class RiftKingExtrasClient implements ClientModInitializer {
                     } catch (RuntimeException ignored) {
                     }
                 });
-        HudElementRegistry.addLast(Identifier.fromNamespaceAndPath(MOD_ID, "rift_phone"), (graphics, tracker) -> {
+        HudElementRegistry.addLast(Identifier.fromNamespaceAndPath(MOD_ID, "rift_phone"), (graphics, tracker) -> safe("hud", () -> {
             FourthWall.frame();
             RiftPhone.render(graphics);
-        });
+        }));
 
         // Stalking HUD
         HudElementRegistry.attachElementBefore(VanillaHudElements.CHAT,
                 Identifier.fromNamespaceAndPath(MOD_ID, "stalk"),
-                (graphics, tracker) -> StalkHud.render(graphics));
+                (graphics, tracker) -> safe("hud", () -> StalkHud.render(graphics)));
 
         // Collection race HUD
         HudElementRegistry.attachElementBefore(VanillaHudElements.CHAT,
                 Identifier.fromNamespaceAndPath(MOD_ID, "race"),
-                (graphics, tracker) -> RaceHud.render(graphics));
+                (graphics, tracker) -> safe("hud", () -> RaceHud.render(graphics)));
 
         // Social XP HUD
         HudElementRegistry.attachElementBefore(VanillaHudElements.CHAT,
                 Identifier.fromNamespaceAndPath(MOD_ID, "social"),
-                (graphics, tracker) -> SocialHud.render(graphics));
+                (graphics, tracker) -> safe("hud", () -> SocialHud.render(graphics)));
 
         // Fifth HUD: music (now playing + synced lyrics)
         HudElementRegistry.attachElementBefore(VanillaHudElements.CHAT,
                 Identifier.fromNamespaceAndPath(MOD_ID, "music"),
-                (graphics, tracker) -> MusicHud.render(graphics));
+                (graphics, tracker) -> safe("hud", () -> MusicHud.render(graphics)));
 
         // Game messages: action bar (overlay) feeds the stats bars, normal chat feeds the Time Warp countdown
         ClientReceiveMessageEvents.GAME.register((message, overlay) -> {
@@ -240,9 +240,9 @@ public class RiftKingExtrasClient implements ClientModInitializer {
             if (f.getType() != Identifier.class || !match.test(name)) continue;
             try {
                 Identifier id = (Identifier) f.get(null);
-                HudElementRegistry.replaceElement(id, original -> (graphics, tracker) -> {
+                HudElementRegistry.replaceElement(id, original -> (graphics, tracker) -> safe("hud", () -> {
                     if (!hide.getAsBoolean()) ScoreboardHud.callOriginal(original, graphics, tracker);
-                });
+                }));
                 info.append(name).append(" ok; ");
             } catch (Exception e) {
                 info.append(name).append(" FAILED; ");
@@ -271,9 +271,9 @@ public class RiftKingExtrasClient implements ClientModInitializer {
 
         for (Identifier id : ids) {
             try {
-                HudElementRegistry.replaceElement(id, original -> (graphics, tracker) -> {
+                HudElementRegistry.replaceElement(id, original -> (graphics, tracker) -> safe("hud", () -> {
                     if (!ScoreboardHud.hidesVanilla()) ScoreboardHud.callOriginal(original, graphics, tracker);
-                });
+                }));
                 ScoreboardHud.setHookInfo("hooked " + id);
                 return;
             } catch (RuntimeException e) {

@@ -68,6 +68,8 @@ final class MotesPrices {
         return id.isEmpty() ? null : id;
     }
 
+    private static final HttpClient HTTP = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(10)).build();
+
     private static void refreshIfDue() {
         long now = System.currentTimeMillis();
         if (loading || now - lastLoad < REFRESH_MS) return;
@@ -75,7 +77,7 @@ final class MotesPrices {
         lastLoad = now;
         Thread t = new Thread(() -> {
             try {
-                HttpClient http = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(10)).build();
+                HttpClient http = HTTP;
                 HttpRequest req = HttpRequest.newBuilder(URI.create(URL)).timeout(Duration.ofSeconds(30)).GET().build();
                 HttpResponse<String> res = http.send(req, HttpResponse.BodyHandlers.ofString());
                 if (res.statusCode() != 200) throw new IllegalStateException("HTTP " + res.statusCode());

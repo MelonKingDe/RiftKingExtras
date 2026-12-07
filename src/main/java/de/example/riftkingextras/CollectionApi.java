@@ -54,6 +54,7 @@ public final class CollectionApi {
         SocialXp.sync(uuid);
         if (RaceConfig.enabled) CollectionRace.refresh(uuid, mc.player.getName().getString());
         RaceTracks.refreshAll(uuid, mc.player.getName().getString());
+        RaceForecast.flush();
         TrackedPlayers.syncAll();
     }
 
@@ -65,6 +66,7 @@ public final class CollectionApi {
             if (mc.player != null) {
                 CollectionRace.refresh(mc.player.getUUID(), mc.player.getName().getString());
                 RaceTracks.refreshAll(mc.player.getUUID(), mc.player.getName().getString());
+                RaceForecast.flush();
             }
         });
     }

@@ -65,8 +65,24 @@ final class RaceForecast {
         list.add(new Sample(now, mine, rivalAmount));
         list.removeIf(s -> now - s.t() > KEEP_MS);
         if (list.size() > 3000) list.subList(0, list.size() - 3000).clear();
+        dirty = true;
+    }
+
+    private static volatile boolean dirty = false;
+
+    /**
+     * Writes the history file if something changed. Called once after an update (background thread) instead of after
+     * every single point, and the file is written without holding the lock the HUD needs every frame.
+     */
+    static void flush() {
+        if (!dirty) return;
+        String json;
+        synchronized (RaceForecast.class) {
+            dirty = false;
+            json = GSON.toJson(history());
+        }
         try {
-            Files.writeString(FILE, GSON.toJson(history), StandardCharsets.UTF_8);
+            Files.writeString(FILE, json, StandardCharsets.UTF_8);
         } catch (Exception ignored) {
         }
     }
@@ -93,7 +109,21 @@ final class RaceForecast {
         return d == 0 ? 0 : (n * sxy - sx * sy) / d;
     }
 
-    static synchronized Result compute(String board, String rival, long mine, long rivalAmount, double daysLeft) {
+    private static final java.util.Map<String, Object[]> COMPUTED = new java.util.concurrent.ConcurrentHashMap<>();
+
+    /** Same as {@link #computeNow}, but the HUD asks every frame: the result is reused for half a second. */
+    static Result compute(String board, String rival, long mine, long rivalAmount, double daysLeft) {
+        String k = board + "|" + rival + "|" + mine + "|" + rivalAmount + "|" + Math.round(daysLeft * 100);
+        long now = System.currentTimeMillis();
+        Object[] c = COMPUTED.get(k);
+        if (c != null && now - (long) c[0] < 500) return (Result) c[1];
+        Result r = computeNow(board, rival, mine, rivalAmount, daysLeft);
+        if (COMPUTED.size() > 64) COMPUTED.clear();
+        COMPUTED.put(k, new Object[]{now, r});
+        return r;
+    }
+
+    static synchronized Result computeNow(String board, String rival, long mine, long rivalAmount, double daysLeft) {
         if (board == null || board.isEmpty() || mine < 0 || rivalAmount < 0) return new Result("Forecast: -", 0xFF9AA0AA, -1, -1);
         List<Sample> all = history().get(key(board, rival));
         long now = System.currentTimeMillis();
