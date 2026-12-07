@@ -21,17 +21,17 @@ import java.util.Locale;
  */
 public class RaceGraphScreen extends Screen {
     private static final int ME = 0xFF55FF55, ACCENT = 0xFFB060FF;
-    private static final long[] RANGES = {24L * 3600_000, 7L * 24 * 3600_000, 30L * 24 * 3600_000};
-    private static final String[] RANGE_NAMES = {"24H", "7D", "30D"};
+    private static final long[] RANGES = {3600_000L, 24L * 3600_000, 7L * 24 * 3600_000, 30L * 24 * 3600_000};
+    private static final String[] RANGE_NAMES = {"1H", "24H", "7D", "30D"};
     private static final DateTimeFormatter DAY = DateTimeFormatter.ofPattern("dd.MM.").withZone(ZoneId.systemDefault());
     private static final DateTimeFormatter HOUR = DateTimeFormatter.ofPattern("HH:mm").withZone(ZoneId.systemDefault());
     private static final DateTimeFormatter FULL = DateTimeFormatter.ofPattern("dd.MM. HH:mm").withZone(ZoneId.systemDefault());
 
     private final Screen parent;
-    private int range = 1;
+    private int range = 2;
     // layout of the plot (set while drawing, used for the buttons)
     private int px1, py1, px2, py2;
-    private final int[] buttonX = new int[3];
+    private final int[] buttonX = new int[4];
     private int buttonY;
 
     public RaceGraphScreen(Screen parent) {
@@ -220,7 +220,7 @@ public class RaceGraphScreen extends Screen {
             long t = tStart + (now - tStart) * i / 4;
             int gx = xOf(t, tStart, tEnd);
             TrackerHud.rect(g, gx, py1, gx + 1, py2, 0x10FFFFFF);
-            String label = (range == 0 ? HOUR : DAY).format(Instant.ofEpochMilli(t));
+            String label = (range <= 1 ? HOUR : DAY).format(Instant.ofEpochMilli(t));
             g.text(font, label, gx - font.width(label) / 2, py2 + 4, 0xFF7A8090, false);
         }
         int nowX = xOf(now, tStart, tEnd);

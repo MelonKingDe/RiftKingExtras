@@ -252,7 +252,7 @@ public class ClientSettingsScreen extends Screen {
         modules.add(new Module("racegraph", 0, "Race Graph", "The race history graph as a HUD: you (green) and your rivals over time, with the forecast. Pages and rivals: History... in Collection Race.",
                 () -> RaceConfig.graphHud, v -> { RaceConfig.graphHud = v; RaceConfig.save(); if (v) CollectionApi.raceRefreshNow(); }).with(
                 move(HudKind.RACE_GRAPH),
-                intCycle("Time range", new int[]{0, 1, 2}, () -> RaceConfig.graphRange, v -> { RaceConfig.graphRange = v; RaceConfig.save(); }, v -> v == 0 ? "24 hours" : v == 1 ? "7 days" : "30 days"),
+                intCycle("Time range", new int[]{0, 1, 2, 3}, () -> RaceConfig.graphRange, v -> { RaceConfig.graphRange = v; RaceConfig.save(); }, v -> v == 0 ? "1 hour" : v == 1 ? "24 hours" : v == 2 ? "7 days" : "30 days"),
                 intCycle("Page", new int[]{-1, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9}, () -> RaceConfig.graphPage, v -> { RaceConfig.graphPage = v; RaceConfig.save(); }, v -> v < 0 ? "Same as the graph screen" : "Page " + (v + 1)),
                 intCycle("Flip through all pages", new int[]{0, 5, 10, 20, 30, 60}, () -> RaceConfig.graphCycle, v -> { RaceConfig.graphCycle = v; RaceConfig.save(); }, v -> v == 0 ? "Off" : "Every " + v + " s"),
                 openScreen("The graph, big, with pages and rivals", "History...", RaceGraphScreen::new)));

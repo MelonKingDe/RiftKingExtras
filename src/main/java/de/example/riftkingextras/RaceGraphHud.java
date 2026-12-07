@@ -19,8 +19,8 @@ final class RaceGraphHud {
 
     private static final int W = 220, H = 112;
     private static final int ME = 0xFF55FF55;
-    private static final long[] RANGES = {24L * 3600_000, 7L * 24 * 3600_000, 30L * 24 * 3600_000};
-    private static final String[] RANGE_NAMES = {"24H", "7D", "30D"};
+    private static final long[] RANGES = {3600_000L, 24L * 3600_000, 7L * 24 * 3600_000, 30L * 24 * 3600_000};
+    private static final String[] RANGE_NAMES = {"1H", "24H", "7D", "30D"};
 
     static int scaledWidth() { return (int) Math.ceil(W * RaceConfig.gscale); }
     static int scaledHeight() { return (int) Math.ceil(H * RaceConfig.gscale); }
@@ -115,7 +115,7 @@ final class RaceGraphHud {
 
         List<String[]> pages = RaceTracks.pages();
         int page = currentPage(pages.size());
-        int range = Math.max(0, Math.min(2, RaceConfig.graphRange));
+        int range = Math.max(0, Math.min(3, RaceConfig.graphRange));
         Data d = data(page, range);
 
         String head = "RACE  " + d.title.toUpperCase(Locale.ROOT);
