@@ -184,14 +184,14 @@ final class RaceGraphHud {
         if (project) {
             for (int cx = nowX; cx < px2; cx += 3) {
                 long t = tStart + Math.round((tEnd - tStart) * (cx - px1) / (double) (px2 - px1));
-                TrackerHud.rect(g, cx, yOf(lastMe[1] + d.myPerDay * (t - lastMe[0]) / 86_400_000.0, min, max, py1, py2), cx + 1,
-                        yOf(lastMe[1] + d.myPerDay * (t - lastMe[0]) / 86_400_000.0, min, max, py1, py2) + 1, 0x9955FF55);
+                int ym = yOf(lastMe[1] + d.myPerDay * (t - lastMe[0]) / 86_400_000.0, min, max, py1, py2);
+                TrackerHud.rect(g, cx, ym - 1, cx + 2, ym + 1, 0x9955FF55);
                 for (int i = 0; i < d.rivals.size(); i++) {
                     List<long[]> rp = d.rivals.get(i).pts;
                     if (rp.isEmpty() || d.rivalPerDay[i] < 0) continue;
                     long[] rl = rp.get(rp.size() - 1);
                     int yr = yOf(rl[1] + d.rivalPerDay[i] * (t - rl[0]) / 86_400_000.0, min, max, py1, py2);
-                    TrackerHud.rect(g, cx, yr, cx + 1, yr + 1, (d.rivals.get(i).color & 0xFFFFFF) | 0x99000000);
+                    TrackerHud.rect(g, cx, yr - 1, cx + 2, yr + 1, (d.rivals.get(i).color & 0xFFFFFF) | 0x99000000);
                 }
             }
         }
@@ -199,12 +199,12 @@ final class RaceGraphHud {
         // legend
         float lx = 5;
         int ly = H - 11;
-        TrackerHud.rect(g, (int) lx, ly + 3, (int) lx + 6, ly + 4, ME);
+        TrackerHud.rect(g, (int) lx, ly + 2, (int) lx + 6, ly + 4, ME);
         small(g, font, "You", lx + 8, ly, 0xFFB8BEC8);
         lx += 8 + font.width("You") * 0.75f + 6;
         for (Series s : d.rivals) {
             if (lx > W - 20) break;
-            TrackerHud.rect(g, (int) lx, ly + 3, (int) lx + 6, ly + 4, s.color);
+            TrackerHud.rect(g, (int) lx, ly + 2, (int) lx + 6, ly + 4, s.color);
             small(g, font, s.name, lx + 8, ly, 0xFFB8BEC8);
             lx += 8 + font.width(s.name) * 0.75f + 6;
         }
@@ -214,8 +214,9 @@ final class RaceGraphHud {
         return py2 - (int) Math.round((py2 - py1) * (v - min) / (max - min));
     }
 
+    /** One column of a line, 2 px thick (easier to see in a small HUD). */
     private static void line(GuiGraphicsExtractor g, int cx, int prev, int y, int color) {
         int a = prev < 0 ? y : prev;
-        TrackerHud.rect(g, cx, Math.min(a, y), cx + 1, Math.max(a, y) + 1, color);
+        TrackerHud.rect(g, cx, Math.min(a, y) - 1, cx + 1, Math.max(a, y) + 1, color);
     }
 }
