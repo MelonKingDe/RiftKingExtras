@@ -42,7 +42,9 @@
     "ParticleGlowMixin",
     "OverlayTextureMixin",
     "CameraFeelMixin",
-    "WidgetSoundMixin"
+    "WidgetSoundMixin",
+    "ClickDebugScreenMixin",
+    "ClickDebugGameModeMixin"
   ],
   "injectors": {
     "defaultRequire": 1

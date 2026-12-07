@@ -203,6 +203,12 @@ public class RiftKingExtrasClient implements ClientModInitializer {
         registerCommands();
     }
 
+    private static int clickDebug(net.fabricmc.fabric.api.client.command.v2.FabricClientCommandSource source) {
+        Minecraft.getInstance().keyboardHandler.setClipboard(ClickDebug.dump());
+        source.sendFeedback(Component.literal("[RKE] The last clicks in menus are in your clipboard - paste them to Claude."));
+        return 1;
+    }
+
     /** Replaces vanilla screens with the RiftKingExtras ones (storage overlay, chest menus, inventory). */
     private static void replaceScreens(Minecraft client) {
         if (client.player == null) return;
@@ -380,11 +386,8 @@ public class RiftKingExtrasClient implements ClientModInitializer {
                             ctx.getSource().sendFeedback(Component.literal("[RKE] The last 15 chat messages (text and tabs) are in your clipboard."));
                             return 1;
                         }))
-                        .then(ClientCommands.literal("storagedebug").executes(ctx -> {
-                            Minecraft.getInstance().keyboardHandler.setClipboard(StorageScreen.debugDump());
-                            ctx.getSource().sendFeedback(Component.literal("[RKE] The last clicks in the storage screen are in your clipboard."));
-                            return 1;
-                        }))
+                        .then(ClientCommands.literal("storagedebug").executes(ctx -> clickDebug(ctx.getSource())))
+                        .then(ClientCommands.literal("clickdebug").executes(ctx -> clickDebug(ctx.getSource())))
                         .then(ClientCommands.literal("wrapped").executes(ctx -> openScreen(WrappedScreen::new)))
                         .then(ClientCommands.literal("dyes").executes(ctx -> openScreen(de.example.riftkingextras.dyes.RkeDyes::menu)))
                         .then(ClientCommands.literal("stalk")
