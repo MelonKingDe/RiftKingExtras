@@ -26,6 +26,9 @@ public final class RkeLook {
             FabricLoader.getInstance().getModContainer(RiftKingExtrasClient.MOD_ID).ifPresent(mod ->
                     ResourceManagerHelper.registerBuiltinResourcePack(Identifier.fromNamespaceAndPath(RiftKingExtrasClient.MOD_ID, "rke_look"),
                             mod, Component.literal("RKE Look"), ResourcePackActivationType.DEFAULT_ENABLED));
+            FabricLoader.getInstance().getModContainer(RiftKingExtrasClient.MOD_ID).ifPresent(mod ->
+                    ResourceManagerHelper.registerBuiltinResourcePack(Identifier.fromNamespaceAndPath(RiftKingExtrasClient.MOD_ID, "rke_font"),
+                            mod, Component.literal("RKE Font"), ResourcePackActivationType.NORMAL));
         } catch (Throwable t) {
             System.err.println("[RiftKingExtras] RKE Look pack: " + t);
         }
@@ -45,14 +48,31 @@ public final class RkeLook {
     }
 
     private static String packId(PackRepository repo) {
-        for (String id : repo.getAvailableIds()) if (id.endsWith("rke_look")) return id;
+        return packId(repo, "rke_look");
+    }
+
+    private static String packId(PackRepository repo, String suffix) {
+        for (String id : repo.getAvailableIds()) if (id.endsWith(suffix)) return id;
         return null;
     }
 
     public static boolean uiPackOn() {
+        return packOn("rke_look");
+    }
+
+    public static boolean fontPackOn() {
+        return packOn("rke_font");
+    }
+
+    /** Switches the RKE pixel font on or off (reloads the resources). */
+    public static void setFontPack(boolean on) {
+        setPack("rke_font", on);
+    }
+
+    private static boolean packOn(String suffix) {
         try {
             PackRepository repo = Minecraft.getInstance().getResourcePackRepository();
-            String id = packId(repo);
+            String id = packId(repo, suffix);
             return id != null && repo.getSelectedIds().contains(id);
         } catch (Throwable t) {
             return false;
@@ -61,10 +81,14 @@ public final class RkeLook {
 
     /** Switches the hotbar / hearts pack on or off (reloads the resources). */
     public static void setUiPack(boolean on) {
+        setPack("rke_look", on);
+    }
+
+    private static void setPack(String suffix, boolean on) {
         try {
             Minecraft mc = Minecraft.getInstance();
             PackRepository repo = mc.getResourcePackRepository();
-            String id = packId(repo);
+            String id = packId(repo, suffix);
             if (id == null || repo.getSelectedIds().contains(id) == on) return;
             if (on) repo.addPack(id);
             else repo.removePack(id);

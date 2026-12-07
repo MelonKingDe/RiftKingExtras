@@ -36,7 +36,13 @@
     "GameRendererLookMixin",
     "RiftTextureMixins",
     "RiftSimpleTextureMixin",
-    "RiftColormapMixin"
+    "RiftColormapMixin",
+    "ContainerLookMixin",
+    "ContainerLabelMixin",
+    "ParticleGlowMixin",
+    "OverlayTextureMixin",
+    "CameraFeelMixin",
+    "WidgetSoundMixin"
   ],
   "injectors": {
     "defaultRequire": 1
