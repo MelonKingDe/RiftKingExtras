@@ -46,6 +46,7 @@ public final class MiscConfig {
     public static volatile boolean browserHud = true;      // show the browser as a window in the HUD
     public static volatile boolean doomscrollEnabled = true; // the whole Doomscroll / browser feature
     public static volatile boolean lookFilter = true, lookStrong = false, lookOutline = false; // RKE Look screen filter
+    public static volatile boolean lookTextures = false; // Rift textures (recolored while loading)
     public static volatile boolean stylizedChat = true;    // stylized chat badges
     public static volatile boolean stylizedChatPrefixes = true;
     public static volatile boolean stylizedChatNames = true;
@@ -111,7 +112,7 @@ public final class MiscConfig {
         boolean pauseQuotes = true, settingsIntro = true, rkeLoading = true, rkeDisconnect = true;
         boolean outlineEnabled = true, outlinePulse = true, outlineGlow = true, riftWater = true;
         boolean browserMode = false, browserHud = true, doomscrollEnabled = true;
-        boolean lookFilter = true, lookStrong = false, lookOutline = false;
+        boolean lookFilter = true, lookStrong = false, lookOutline = false, lookTextures = false;
         boolean stylizedChat = true, stylizedChatPrefixes = true, stylizedChatNames = true, stylizedChatHideRank = false, stylizedChatHideGuildRank = false, stylizedChatHideEmblems = false, stylizedChatAlignLevels = true, stylizedChatWhiteText = true;
         int browserHudX = 8, browserHudY = 8, browserHudWidth = 240;
         String browserHome = "https://www.youtube.com", browserLastUrl = "";
@@ -147,7 +148,7 @@ public final class MiscConfig {
                     outlineThickness = Math.max(1, Math.min(5, d.outlineThickness));
                     fourthWall = d.fourthWall; riftPhone = d.riftPhone;
                     browserMode = d.browserMode; browserHud = d.browserHud; doomscrollEnabled = d.doomscrollEnabled;
-                    lookFilter = d.lookFilter; lookStrong = d.lookStrong; lookOutline = d.lookOutline;
+                    lookFilter = d.lookFilter; lookStrong = d.lookStrong; lookOutline = d.lookOutline; lookTextures = d.lookTextures;
                     stylizedChat = d.stylizedChat; stylizedChatPrefixes = d.stylizedChatPrefixes; stylizedChatNames = d.stylizedChatNames; stylizedChatHideRank = d.stylizedChatHideRank; stylizedChatHideGuildRank = d.stylizedChatHideGuildRank; stylizedChatHideEmblems = d.stylizedChatHideEmblems; stylizedChatAlignLevels = d.stylizedChatAlignLevels; stylizedChatWhiteText = d.stylizedChatWhiteText;
                     browserHudX = d.browserHudX; browserHudY = d.browserHudY; browserHudWidth = Math.max(120, Math.min(1200, d.browserHudWidth));
                     if (d.browserHome != null && !d.browserHome.isBlank()) browserHome = d.browserHome;
@@ -192,7 +193,7 @@ public final class MiscConfig {
             d.outlineEnabled = outlineEnabled; d.outlinePulse = outlinePulse; d.outlineGlow = outlineGlow; d.riftWater = riftWater; d.outlineThickness = outlineThickness;
             d.fourthWall = fourthWall; d.riftPhone = riftPhone;
             d.stylizedChat = stylizedChat; d.stylizedChatPrefixes = stylizedChatPrefixes; d.stylizedChatNames = stylizedChatNames; d.stylizedChatHideRank = stylizedChatHideRank; d.stylizedChatHideGuildRank = stylizedChatHideGuildRank; d.stylizedChatHideEmblems = stylizedChatHideEmblems; d.stylizedChatAlignLevels = stylizedChatAlignLevels; d.stylizedChatWhiteText = stylizedChatWhiteText;
-            d.browserMode = browserMode; d.browserHud = browserHud; d.doomscrollEnabled = doomscrollEnabled; d.lookFilter = lookFilter; d.lookStrong = lookStrong; d.lookOutline = lookOutline; d.browserHudX = browserHudX; d.browserHudY = browserHudY;
+            d.browserMode = browserMode; d.browserHud = browserHud; d.doomscrollEnabled = doomscrollEnabled; d.lookFilter = lookFilter; d.lookStrong = lookStrong; d.lookOutline = lookOutline; d.lookTextures = lookTextures; d.browserHudX = browserHudX; d.browserHudY = browserHudY;
             d.browserHudWidth = browserHudWidth; d.browserHome = browserHome; d.browserLastUrl = browserLastUrl;
             d.riftWallpaper = riftWallpaper; d.wallpaperLightning = wallpaperLightning; d.wallpaperGlitch = wallpaperGlitch;
             d.riftLight = riftLight; d.shootingStars = shootingStars; d.waterSparkle = waterSparkle; d.waterSparkleEverywhere = waterSparkleEverywhere;

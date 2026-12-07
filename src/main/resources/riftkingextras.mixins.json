@@ -33,7 +33,10 @@
     "ChatTextAccessMixin",
     "ChatScreenMixin",
     "HudChatMixin",
-    "GameRendererLookMixin"
+    "GameRendererLookMixin",
+    "RiftTextureMixins",
+    "RiftSimpleTextureMixin",
+    "RiftColormapMixin"
   ],
   "injectors": {
     "defaultRequire": 1
