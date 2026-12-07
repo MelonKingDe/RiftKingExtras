@@ -43,7 +43,7 @@ public class RaceGraphScreen extends Screen {
         return NumberFormat.getIntegerInstance(Locale.US).format(v);
     }
 
-    private static String shortNum(double v) {
+    static String shortNum(double v) {
         double a = Math.abs(v);
         if (a >= 1e9) return String.format(Locale.US, "%.2fB", v / 1e9);
         if (a >= 1e6) return String.format(Locale.US, "%.2fM", v / 1e6);
@@ -51,15 +51,15 @@ public class RaceGraphScreen extends Screen {
         return String.valueOf(Math.round(v));
     }
 
-    private static final int[] RIVAL_COLORS = {0xFFFF5555, 0xFFFFAA33, 0xFF55DDFF, 0xFFFF66CC, 0xFFFFFF55, 0xFFAA88FF};
-    private static int page = 0;
+    static final int[] RIVAL_COLORS = {0xFFFF5555, 0xFFFFAA33, 0xFF55DDFF, 0xFFFF66CC, 0xFFFFFF55, 0xFFAA88FF};
+    static int page = 0;
     /** Header buttons of the last frame. */
     private final List<int[]> navHits = new ArrayList<>(); // x, y, w, h, action (0 prev, 1 next, 2 add, 3 edit)
 
     /** One line of the graph: (time, value) points. */
     private record Series(String name, int color, List<long[]> pts) {}
 
-    private static double valueAt(List<long[]> pts, long t) {
+    static double valueAt(List<long[]> pts, long t) {
         if (pts.isEmpty() || t < pts.get(0)[0]) return Double.NaN;
         for (int i = 1; i < pts.size(); i++) {
             long[] a = pts.get(i - 1), b = pts.get(i);
@@ -71,7 +71,7 @@ public class RaceGraphScreen extends Screen {
         return pts.get(pts.size() - 1)[1];
     }
 
-    private static List<long[]> window(List<RaceForecast.Sample> all, long tStart, boolean mine) {
+    static List<long[]> window(List<RaceForecast.Sample> all, long tStart, boolean mine) {
         List<long[]> out = new ArrayList<>();
         long[] before = null;
         for (RaceForecast.Sample s : all) {

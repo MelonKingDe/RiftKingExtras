@@ -124,6 +124,11 @@ public class RiftKingExtrasClient implements ClientModInitializer {
                 Identifier.fromNamespaceAndPath(MOD_ID, "race"),
                 (graphics, tracker) -> safe("hud", () -> RaceHud.render(graphics)));
 
+        // Race graph HUD
+        HudElementRegistry.attachElementBefore(VanillaHudElements.CHAT,
+                Identifier.fromNamespaceAndPath(MOD_ID, "race_graph"),
+                (graphics, tracker) -> safe("hud", () -> RaceGraphHud.render(graphics)));
+
         // Social XP HUD
         HudElementRegistry.attachElementBefore(VanillaHudElements.CHAT,
                 Identifier.fromNamespaceAndPath(MOD_ID, "social"),

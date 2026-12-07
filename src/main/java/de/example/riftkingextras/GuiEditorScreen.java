@@ -80,6 +80,7 @@ public class GuiEditorScreen extends Screen {
             new Entry(HudKind.TIMEWARP, "Minion Time Warp", () -> RkeConfig.showTimewarp),
             new Entry(HudKind.SOCIAL, "Social XP", () -> RkeConfig.showSocial),
             new Entry(HudKind.RACE, "Collection Race", () -> RaceConfig.enabled),
+            new Entry(HudKind.RACE_GRAPH, "Race Graph", () -> RaceConfig.graphHud),
             new Entry(HudKind.STALK, "Stalking", () -> StalkConfig.enabled),
             new Entry(HudKind.MUSIC, "Music", () -> MusicConfig.enabled),
             new Entry(HudKind.SCOREBOARD, "Scoreboard", () -> ScoreboardConfig.enabled),

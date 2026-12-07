@@ -11,7 +11,8 @@ enum HudKind {
     MUSIC("Move music HUD"),
     SOCIAL("Move Social XP HUD"),
     RACE("Move race HUD"),
-    STALK("Move stalking HUD");
+    STALK("Move stalking HUD"),
+    RACE_GRAPH("Move race graph HUD");
 
     final String title;
 
@@ -29,6 +30,7 @@ enum HudKind {
             case SOCIAL -> RkeConfig.socX;
             case RACE -> RaceConfig.x;
             case STALK -> StalkConfig.x;
+            case RACE_GRAPH -> RaceConfig.gx;
         };
     }
 
@@ -42,6 +44,7 @@ enum HudKind {
             case SOCIAL -> RkeConfig.socY;
             case RACE -> RaceConfig.y;
             case STALK -> StalkConfig.y;
+            case RACE_GRAPH -> RaceConfig.gy;
         };
     }
 
@@ -55,6 +58,7 @@ enum HudKind {
             case SOCIAL -> RkeConfig.socScale;
             case RACE -> RaceConfig.scale;
             case STALK -> StalkConfig.scale;
+            case RACE_GRAPH -> RaceConfig.gscale;
         };
     }
 
@@ -68,6 +72,7 @@ enum HudKind {
             case SOCIAL -> RkeConfig.socX = v;
             case RACE -> RaceConfig.x = v;
             case STALK -> StalkConfig.x = v;
+            case RACE_GRAPH -> RaceConfig.gx = v;
         }
     }
 
@@ -81,6 +86,7 @@ enum HudKind {
             case SOCIAL -> RkeConfig.socY = v;
             case RACE -> RaceConfig.y = v;
             case STALK -> StalkConfig.y = v;
+            case RACE_GRAPH -> RaceConfig.gy = v;
         }
     }
 
@@ -94,6 +100,7 @@ enum HudKind {
             case SOCIAL -> RkeConfig.socScale = v;
             case RACE -> RaceConfig.scale = v;
             case STALK -> StalkConfig.scale = v;
+            case RACE_GRAPH -> RaceConfig.gscale = v;
         }
     }
 
@@ -107,6 +114,7 @@ enum HudKind {
             case SOCIAL -> SocialHud.scaledWidth();
             case RACE -> RaceHud.scaledWidth();
             case STALK -> StalkHud.scaledWidth();
+            case RACE_GRAPH -> RaceGraphHud.scaledWidth();
         };
     }
 
@@ -120,6 +128,7 @@ enum HudKind {
             case SOCIAL -> SocialHud.scaledHeight();
             case RACE -> RaceHud.scaledHeight();
             case STALK -> StalkHud.scaledHeight();
+            case RACE_GRAPH -> RaceGraphHud.scaledHeight();
         };
     }
 
@@ -150,6 +159,7 @@ enum HudKind {
             case SOCIAL -> SocialHud.draw(g, x, y);
             case RACE -> RaceHud.draw(g, x, y);
             case STALK -> StalkHud.draw(g, x, y);
+            case RACE_GRAPH -> RaceGraphHud.draw(g, x, y);
         }
     }
 
@@ -194,6 +204,11 @@ enum HudKind {
                 StalkConfig.x = -1;
                 StalkConfig.y = 260;
                 StalkConfig.scale = 1.0f;
+            }
+            case RACE_GRAPH -> {
+                RaceConfig.gx = 8;
+                RaceConfig.gy = 260;
+                RaceConfig.gscale = 1.0f;
             }
         }
     }

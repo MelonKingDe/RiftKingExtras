@@ -33,6 +33,13 @@ public final class RaceConfig {
     public static final java.util.List<Track> tracks = new java.util.concurrent.CopyOnWriteArrayList<>();
 
     public static int x = 8, y = 190;
+    // the race graph as a HUD
+    public static volatile boolean graphHud = false;
+    public static int gx = 8, gy = 260;
+    public static volatile float gscale = 1.0f;
+    public static volatile int graphRange = 1;      // 0 = 24H, 1 = 7D, 2 = 30D
+    public static volatile int graphPage = -1;      // -1 = the page open in the graph screen, otherwise a page index
+    public static volatile int graphCycle = 0;      // seconds per page when flipping through all pages, 0 = off
     public static volatile float scale = 1.0f;
     public static volatile boolean forecast = true;       // rival forecast lines in the HUD
 
@@ -47,6 +54,9 @@ public final class RaceConfig {
         float scale = 1.0f;
         boolean forecast = true;
         java.util.List<Track> tracks = new java.util.ArrayList<>();
+        boolean graphHud = false;
+        int gx = 8, gy = 260, graphRange = 1, graphPage = -1, graphCycle = 0;
+        float gscale = 1.0f;
     }
 
     private RaceConfig() {}
@@ -62,6 +72,9 @@ public final class RaceConfig {
                     if (d.deadline != null) deadline = d.deadline;
                     x = d.x; y = d.y; forecast = d.forecast;
                     if (d.scale >= 0.25f && d.scale <= 2.0f) scale = d.scale;
+                    graphHud = d.graphHud; gx = d.gx; gy = d.gy; graphRange = Math.max(0, Math.min(2, d.graphRange));
+                    graphPage = d.graphPage; graphCycle = Math.max(0, d.graphCycle);
+                    if (d.gscale >= 0.25f && d.gscale <= 2.0f) gscale = d.gscale;
                     tracks.clear();
                     if (d.tracks != null) for (Track t : d.tracks) if (t != null && t.collection != null && !t.collection.isBlank()) tracks.add(t);
                 }
@@ -79,6 +92,8 @@ public final class RaceConfig {
             d.enabled = enabled; d.collection = collection; d.rival = rival; d.deadline = deadline;
             d.x = x; d.y = y; d.scale = scale; d.forecast = forecast;
             d.tracks = new java.util.ArrayList<>(tracks);
+            d.graphHud = graphHud; d.gx = gx; d.gy = gy; d.gscale = gscale;
+            d.graphRange = graphRange; d.graphPage = graphPage; d.graphCycle = graphCycle;
             Files.writeString(FILE, GSON.toJson(d));
         } catch (Exception ignored) {}
     }
