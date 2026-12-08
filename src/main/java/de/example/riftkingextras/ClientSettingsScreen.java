@@ -1016,8 +1016,12 @@ public class ClientSettingsScreen extends Screen {
 
             // icon | divider | name
             int iconColor = on ? ACCENT : 0xFFE4E8EC;
-            String ini = initials(m.name);
-            g.text(this.font, ini, x + 15 - this.font.width(ini) / 2, y + 8, iconColor, false);
+            if (ModuleIcons.has(m.id)) {
+                ModuleIcons.draw(g, m.id, x + 10, y + 7, iconColor);
+            } else {
+                String ini = initials(m.name);
+                g.text(this.font, ini, x + 15 - this.font.width(ini) / 2, y + 8, iconColor, false);
+            }
             g.fill(x + 29, y + 5, x + 30, y + cardH - 5, on ? ACCENT : OUTLINE);
             g.text(this.font, ellipsize(m.name, cardW - 36 - 12), x + 35, y + 8, on ? 0xFFFFFFFF : 0xFFD0D5DA, false);
 
