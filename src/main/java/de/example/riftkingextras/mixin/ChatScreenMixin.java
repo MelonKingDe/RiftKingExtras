@@ -69,7 +69,7 @@ public abstract class ChatScreenMixin extends Screen {
     @ModifyArg(method = "mouseClicked", at = @At(value = "INVOKE",
             target = "Lnet/minecraft/client/gui/ActiveTextCollector$ClickableStyleFinder;<init>(Lnet/minecraft/client/gui/Font;II)V"), index = 2, require = 0)
     private int riftkingextras$clickY(int y) {
-        return y - ChatSettings.d.offsetY;
+        return y - ChatSettings.d.offsetY - Math.round(de.example.riftkingextras.chat.ChatUi.drop());
     }
 
     @Inject(method = "keyPressed", at = @At("HEAD"), cancellable = true, require = 0)

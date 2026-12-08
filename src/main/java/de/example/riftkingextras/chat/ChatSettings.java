@@ -85,6 +85,7 @@ public final class ChatSettings {
         public Look main = new Look();
         public boolean showTabs = false;
         public int offsetX = 0, offsetY = 0;
+        public boolean bottomWhenClosed = false; // chat closed: the newest message sits at the very bottom
         public int mainWidth = 0;  // width of the main chat in px (0 = the vanilla chat width option)
         public boolean visitorsTabAdded = false, discordRuleAdded = false, modTabsAdded = false, sendCommandsAdded = false, deathHideAdded = false;
         // tabs and highlights

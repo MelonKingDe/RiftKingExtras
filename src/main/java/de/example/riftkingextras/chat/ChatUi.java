@@ -61,7 +61,7 @@ public final class ChatUi {
         }
 
         public float sy(float ly) {
-            return ChatSettings.d.offsetY + ly * s;
+            return ChatSettings.d.offsetY + drop() + ly * s;
         }
 
         public float lx(double screenX) {
@@ -69,7 +69,7 @@ public final class ChatUi {
         }
 
         public float ly(double screenY) {
-            return (float) ((screenY - ChatSettings.d.offsetY) / s);
+            return (float) ((screenY - ChatSettings.d.offsetY - drop()) / s);
         }
 
         public int left() {
@@ -143,6 +143,23 @@ public final class ChatUi {
 
     // ------------------------------------------------------------------ chat rendering hooks
 
+    // chat closed: the whole chat slides down into the place of the input line (option), and back up when you open it
+    private static final float DROP = 38f;
+    private static float dropNow = 0f;
+    private static long dropFrame = 0;
+
+    /** How far the chat is moved down right now (0 while the chat is open), animated. */
+    public static float drop() {
+        boolean open = MC.gui.screen() instanceof ChatScreen;
+        float target = ChatSettings.d.bottomWhenClosed && !open ? DROP : 0f;
+        long now = System.nanoTime();
+        float dt = dropFrame == 0 ? 1f : Math.min(0.1f, (now - dropFrame) / 1e9f);
+        dropFrame = now;
+        dropNow += (target - dropNow) * (1f - (float) Math.exp(-dt * 16f));
+        if (Math.abs(target - dropNow) < 0.3f) dropNow = target;
+        return Math.round(dropNow);
+    }
+
     private static long lastNewMessage = 0;
     private static boolean firstLine = true;
     private static boolean scissor = false;
@@ -168,17 +185,17 @@ public final class ChatUi {
                     float p = t / 220f;
                     float e = 1 - (1 - p) * (1 - p) * (1 - p);
                     slide = (1 - e) * geo.lineH * geo.s;
-                    blockTop = Math.round((geo.bottomY - geo.visible * geo.lineH) * geo.s) + d.offsetY;
+                    blockTop = Math.round((geo.bottomY - geo.visible * geo.lineH) * geo.s) + d.offsetY + Math.round(drop());
                 }
             } catch (Throwable ignored) {
             }
         }
         if (slide > 0.01f) {
             if (d.main.newestOnTop) g.enableScissor(0, blockTop, g.guiWidth(), g.guiHeight());
-            else g.enableScissor(0, 0, g.guiWidth(), g.guiHeight() - 40 + d.offsetY + 2);
+            else g.enableScissor(0, 0, g.guiWidth(), g.guiHeight() - 40 + d.offsetY + Math.round(drop()) + 2);
             scissor = true;
         }
-        g.pose().translate(d.offsetX, d.offsetY + (d.main.newestOnTop ? -slide : slide));
+        g.pose().translate(d.offsetX, d.offsetY + drop() + (d.main.newestOnTop ? -slide : slide));
     }
 
     public static void endChatRender(GuiGraphicsExtractor g) {
