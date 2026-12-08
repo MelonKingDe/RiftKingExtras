@@ -156,6 +156,12 @@ final class Companion {
         bubbleUntil = now + 2500 + text.length() * 70L;
     }
 
+    /** Celebrates something (an achievement): jumps with stars and says the text. */
+    static void cheer(String text) {
+        if (!MiscConfig.petEnabled) return;
+        set(Mood.CELEBRATE, 5000, text);
+    }
+
     /** Pets the companion (double-tap sneak or the button in the settings). */
     static void pet() {
         set(Mood.HAPPY, 3500, pick(PET_LINES));

@@ -129,6 +129,11 @@ public class RiftKingExtrasClient implements ClientModInitializer {
                 Identifier.fromNamespaceAndPath(MOD_ID, "race_graph"),
                 (graphics, tracker) -> safe("hud", () -> RaceGraphHud.render(graphics)));
 
+        // Achievement popups
+        HudElementRegistry.attachElementBefore(VanillaHudElements.CHAT,
+                Identifier.fromNamespaceAndPath(MOD_ID, "achievements"),
+                (graphics, tracker) -> safe("hud", () -> Achievements.render(graphics)));
+
         // Companion
         HudElementRegistry.attachElementBefore(VanillaHudElements.CHAT,
                 Identifier.fromNamespaceAndPath(MOD_ID, "companion"),
@@ -153,6 +158,7 @@ public class RiftKingExtrasClient implements ClientModInitializer {
                 MiscFeatures.onChat(message.getString());
                 Wrapped.onChat(message.getString());
                 Companion.onChat(message.getString());
+                Achievements.onChat(message.getString());
             }
         });
 
@@ -192,6 +198,7 @@ public class RiftKingExtrasClient implements ClientModInitializer {
             safe("StorageGuiScale", () -> StorageGuiScale.tick(client));
             safe("Companion", () -> Companion.tick(client));
             safe("WindowIcon", () -> WindowIcon.tick(client));
+            safe("Achievements", () -> Achievements.tick(client));
             safe("screens", () -> replaceScreens(client));
             safe("MusicKeybinds", MusicKeybinds::tick);
             safe("InventoryHud", () -> InventoryHud.tick(client));
@@ -397,6 +404,7 @@ public class RiftKingExtrasClient implements ClientModInitializer {
                             return 1;
                         }))
                         .then(ClientCommands.literal("storagedebug").executes(ctx -> clickDebug(ctx.getSource())))
+                        .then(ClientCommands.literal("achievements").executes(ctx -> openScreen(AchievementsScreen::new)))
                         .then(ClientCommands.literal("clickdebug").executes(ctx -> clickDebug(ctx.getSource())))
                         .then(ClientCommands.literal("coop")
                                 .then(ClientCommands.literal("size").then(ClientCommands.argument("percent", com.mojang.brigadier.arguments.IntegerArgumentType.integer(30, 200)).executes(ctx -> {

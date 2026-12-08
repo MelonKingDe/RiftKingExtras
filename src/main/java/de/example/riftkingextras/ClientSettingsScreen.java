@@ -266,6 +266,10 @@ public class ClientSettingsScreen extends Screen {
                 intCycle("Theme", new int[]{0, 1}, () -> MiscConfig.theme, v -> { MiscConfig.theme = v; MiscConfig.save(); }, v -> Theme.NAMES[v]),
                 toggle("Server list, connecting and loading screens in the melon look", () -> MiscConfig.melonScreens, v -> { MiscConfig.melonScreens = v; MiscConfig.save(); }),
                 toggle("MelonClient logo as the window and taskbar icon (off: after a restart)", () -> MiscConfig.windowIcon, v -> { MiscConfig.windowIcon = v; MiscConfig.save(); if (v) WindowIcon.apply(net.minecraft.client.Minecraft.getInstance()); })));
+        modules.add(new Module("achievements", 2, "Achievements", "MelonClient achievements about play time and the Rift: hours played, sessions, days in a row, time in the Rift, motes, punchcards and a few secret ones. A popup with a sound when you unlock one. All of them: /mc achievements.",
+                () -> MiscConfig.achievements, v -> { MiscConfig.achievements = v; MiscConfig.save(); }).with(
+                toggle("Popup and sound when you unlock one", () -> MiscConfig.achievementPopups, v -> { MiscConfig.achievementPopups = v; MiscConfig.save(); }),
+                openScreen("All achievements and your progress", "Trophies...", AchievementsScreen::new)));
         modules.add(new Module("companion", 0, "Companion", "A little pixel buddy on your HUD. It celebrates rare drops, cheers on level ups, gets scared when you are hit, sleeps when you are AFK and loves pats (tap sneak twice).",
                 () -> MiscConfig.petEnabled, v -> { MiscConfig.petEnabled = v; MiscConfig.save(); }).with(
                 move(HudKind.PET),
