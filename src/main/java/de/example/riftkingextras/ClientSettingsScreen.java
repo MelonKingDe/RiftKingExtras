@@ -596,7 +596,7 @@ public class ClientSettingsScreen extends Screen {
         modules.add(new Module("headbob", 3, "Head bob", "Your character nods to the music while a song plays (see it in third person, F5).",
                 () -> MiscConfig.funHeadBob, v -> MiscConfig.funHeadBob = v).with(
                 new SliderOpt("Beats per minute", 60, 180, () -> MiscConfig.funBpm, v -> MiscConfig.funBpm = v, " BPM")));
-        modules.add(new Module("nametagicon", 3, "Nametag icon", "The RKE crystal left of the nametag of players that use MelonClient (you and everyone on the users list).",
+        modules.add(new Module("nametagicon", 3, "Nametag icon", "The MelonClient melon left of the nametag of players that use MelonClient (you and everyone on the users list).",
                 () -> MiscConfig.nametagIcon, v -> MiscConfig.nametagIcon = v));
         modules.add(new Module("riftsky", 3, "Rift sky", "An animated skybox in the RiftKing style: a slowly turning purple nebula with glowing rifts and twinkling stars.",
                 () -> MiscConfig.riftSky, v -> MiscConfig.riftSky = v).with(
