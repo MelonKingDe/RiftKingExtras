@@ -88,6 +88,7 @@ public class HudEditScreen extends Screen {
         MusicConfig.save();
         RaceConfig.save();
         StalkConfig.save();
+        MiscConfig.save();
     }
 
     @Override

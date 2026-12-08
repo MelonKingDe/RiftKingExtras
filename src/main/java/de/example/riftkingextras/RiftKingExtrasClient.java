@@ -129,6 +129,11 @@ public class RiftKingExtrasClient implements ClientModInitializer {
                 Identifier.fromNamespaceAndPath(MOD_ID, "race_graph"),
                 (graphics, tracker) -> safe("hud", () -> RaceGraphHud.render(graphics)));
 
+        // Companion
+        HudElementRegistry.attachElementBefore(VanillaHudElements.CHAT,
+                Identifier.fromNamespaceAndPath(MOD_ID, "companion"),
+                (graphics, tracker) -> safe("hud", () -> Companion.render(graphics)));
+
         // Social XP HUD
         HudElementRegistry.attachElementBefore(VanillaHudElements.CHAT,
                 Identifier.fromNamespaceAndPath(MOD_ID, "social"),
@@ -147,6 +152,7 @@ public class RiftKingExtrasClient implements ClientModInitializer {
                 AutoRejoin.onChat(message.getString());
                 MiscFeatures.onChat(message.getString());
                 Wrapped.onChat(message.getString());
+                Companion.onChat(message.getString());
             }
         });
 
@@ -184,6 +190,7 @@ public class RiftKingExtrasClient implements ClientModInitializer {
             safe("RkeTitleScreen", () -> RkeTitleScreen.tick(client));
             safe("Stalker", () -> Stalker.tick(client));
             safe("StorageGuiScale", () -> StorageGuiScale.tick(client));
+            safe("Companion", () -> Companion.tick(client));
             safe("screens", () -> replaceScreens(client));
             safe("MusicKeybinds", MusicKeybinds::tick);
             safe("InventoryHud", () -> InventoryHud.tick(client));

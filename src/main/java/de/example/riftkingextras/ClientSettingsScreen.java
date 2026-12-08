@@ -256,6 +256,12 @@ public class ClientSettingsScreen extends Screen {
                 intCycle("Page", new int[]{-1, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9}, () -> RaceConfig.graphPage, v -> { RaceConfig.graphPage = v; RaceConfig.save(); }, v -> v < 0 ? "Same as the graph screen" : "Page " + (v + 1)),
                 intCycle("Flip through all pages", new int[]{0, 5, 10, 20, 30, 60}, () -> RaceConfig.graphCycle, v -> { RaceConfig.graphCycle = v; RaceConfig.save(); }, v -> v == 0 ? "Off" : "Every " + v + " s"),
                 openScreen("The graph, big, with pages and rivals", "History...", RaceGraphScreen::new)));
+        modules.add(new Module("companion", 0, "Companion", "A little pixel buddy on your HUD. It celebrates rare drops, cheers on level ups, gets scared when you are hit, sleeps when you are AFK and loves pats (tap sneak twice).",
+                () -> MiscConfig.petEnabled, v -> { MiscConfig.petEnabled = v; MiscConfig.save(); }).with(
+                move(HudKind.PET),
+                intCycle("Look", new int[]{0, 1, 2}, () -> MiscConfig.petSkin, v -> { MiscConfig.petSkin = v; MiscConfig.save(); }, v -> Companion.SKINS[v]),
+                toggle("Speech bubbles", () -> MiscConfig.petBubbles, v -> { MiscConfig.petBubbles = v; MiscConfig.save(); }),
+                new ActionOpt("Give it a pat", "Pat", Companion::pet)));
         modules.add(new Module("social", 0, "Social XP", "Coop Social XP, the gain since start and the time played.",
                 () -> RkeConfig.showSocial, v -> RkeConfig.showSocial = v).with(move(HudKind.SOCIAL)));
 
