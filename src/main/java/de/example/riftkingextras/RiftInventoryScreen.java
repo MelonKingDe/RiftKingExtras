@@ -168,10 +168,11 @@ public class RiftInventoryScreen extends AbstractContainerScreen<InventoryMenu> 
         super.extractBackground(g, mouseX, mouseY, delta);
         int l = this.leftPos, t = this.topPos;
 
-        // panel and header, like the HUDs
-        TrackerHud.rrect(g, l, t, l + W, t + H, PANEL);
-        TrackerHud.border(g, l, t, l + W, t + H, 0x55FFFFFF);
-        GlowBorder.decorate(g, l, t, W, H, "invscreen");
+        // panel and header, like the HUDs; without the title bar the panel starts right above the buttons
+        int top = t + panelTopOffset();
+        TrackerHud.rrect(g, l, top, l + W, t + H, PANEL);
+        TrackerHud.border(g, l, top, l + W, t + H, 0x55FFFFFF);
+        GlowBorder.decorate(g, l, top, W, t + H - top, "invscreen");
         if (MiscConfig.invTitle) {
             TrackerHud.brand(g, this.font, l + 8, t + 4);
             String label = "INVENTORY";
@@ -179,7 +180,7 @@ public class RiftInventoryScreen extends AbstractContainerScreen<InventoryMenu> 
             g.text(this.font, label, labelRight - this.font.width(label), t + 4, TrackerHud.MUTED, false);
             TrackerHud.rect(g, l + 6, t + TrackerHud.HEADER_H - 2, l + W - 6, t + TrackerHud.HEADER_H - 1, 0x22FFFFFF);
         }
-        if (MiscConfig.invLogo) drawLogo(g, l + W / 2, t);
+        if (MiscConfig.invLogo) drawLogo(g, l + W / 2, top);
 
         // the two button columns
         drawBanner(g, l + LEFT_BANNER_X, t + BANNER_Y);
@@ -340,7 +341,7 @@ public class RiftInventoryScreen extends AbstractContainerScreen<InventoryMenu> 
         double mx = event.x(), my = event.y();
         int button = event.button(); // 0 = left, 1 = right
         int l = this.leftPos, t = this.topPos;
-        if (InvButtonsConfig.enabled && button == 0 && hit(mx, my, l + W - 15, t + 3, 11, 11)) {
+        if (editToggleShown() && button == 0 && hit(mx, my, l + W - 15, t + 3, 11, 11)) {
             InvButtons.editMode = !InvButtons.editMode; // the small pencil in the corner
             return true;
         }
@@ -371,9 +372,30 @@ public class RiftInventoryScreen extends AbstractContainerScreen<InventoryMenu> 
         return super.mouseClicked(event, doubleClick);
     }
 
+    /** Without the title bar the panel is shorter at the top. */
+    private static int panelTopOffset() {
+        return MiscConfig.invTitle ? 0 : BANNER_Y - 5;
+    }
+
+    /**
+     * The + for the edit mode sits in the title bar. Without the title bar it is hidden, except while you hold Shift
+     * (or the edit mode is on), so the buttons can still be edited.
+     */
+    private boolean editToggleShown() {
+        if (!InvButtonsConfig.enabled) return false;
+        if (MiscConfig.invTitle || InvButtons.editMode) return true;
+        try {
+            long win = this.minecraft.getWindow().handle();
+            return org.lwjgl.glfw.GLFW.glfwGetKey(win, org.lwjgl.glfw.GLFW.GLFW_KEY_LEFT_SHIFT) == org.lwjgl.glfw.GLFW.GLFW_PRESS
+                    || org.lwjgl.glfw.GLFW.glfwGetKey(win, org.lwjgl.glfw.GLFW.GLFW_KEY_RIGHT_SHIFT) == org.lwjgl.glfw.GLFW.GLFW_PRESS;
+        } catch (Throwable e) {
+            return false;
+        }
+    }
+
     /** The small button in the top right corner that switches the edit mode of the inventory buttons. */
     private void drawEditToggle(GuiGraphicsExtractor g, int l, int t, int mouseX, int mouseY) {
-        if (!InvButtonsConfig.enabled) return;
+        if (!editToggleShown()) return;
         int x = l + W - 15, y = t + 3;
         boolean over = hit(mouseX, mouseY, x, y, 11, 11);
         boolean on = InvButtons.editMode;
