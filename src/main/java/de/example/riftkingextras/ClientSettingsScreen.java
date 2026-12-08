@@ -418,10 +418,12 @@ public class ClientSettingsScreen extends Screen {
                 () -> de.example.riftkingextras.chat.ChatSettings.d.messageMenu, v -> { de.example.riftkingextras.chat.ChatSettings.d.messageMenu = v; de.example.riftkingextras.chat.ChatSettings.save(); }));
         modules.add(new Module("chat_peek", 4, "Peek Chat", "Hold a key to see the full chat while playing. Key: Z (change it in Controls, MelonClient Chat).",
                 () -> de.example.riftkingextras.chat.ChatSettings.d.peekChat, v -> { de.example.riftkingextras.chat.ChatSettings.d.peekChat = v; de.example.riftkingextras.chat.ChatSettings.save(); }));
-        modules.add(new Module("rkelook", 3, "RKE Look", "Minecraft in the RKE style: a violet screen filter on the world (grading and vignette, optionally outlines around blocks and mobs), RKE hotbar, hearts, XP bar, crosshair and violet block cracks, plus pixel font, glowing particles, camera feel and UI sounds.",
-                () -> MiscConfig.lookFilter, v -> { MiscConfig.lookFilter = v; MiscConfig.save(); }).with(
-                intCycle("Filter strength", new int[]{0, 1}, () -> MiscConfig.lookStrong ? 1 : 0, v -> { MiscConfig.lookStrong = v == 1; MiscConfig.save(); }, v -> v == 1 ? "Strong" : "Soft"),
-                toggle("Outlines around blocks and mobs", () -> MiscConfig.lookOutline, v -> { MiscConfig.lookOutline = v; MiscConfig.save(); }),
+        modules.add(new Module("rkelook", 3, "RKE Look", "Minecraft in the RKE style. Every part has its own switch: the violet screen filter (Off, Soft or Strong, with outlines), RKE hotbar, hearts, XP bar, crosshair and block cracks, Rift textures, pixel font, glowing particles, camera feel and UI sounds.",
+                null, null).with(
+                intCycle("Screen filter", new int[]{0, 1, 2}, () -> !MiscConfig.lookFilter ? 0 : MiscConfig.lookStrong ? 2 : 1,
+                        v -> { MiscConfig.lookFilter = v > 0; if (v > 0) MiscConfig.lookStrong = v == 2; MiscConfig.save(); },
+                        v -> v == 0 ? "Off" : v == 1 ? "Soft" : "Strong"),
+                toggle("Outlines around blocks and mobs (with the screen filter)", () -> MiscConfig.lookOutline, v -> { MiscConfig.lookOutline = v; MiscConfig.save(); }),
                 toggle("RKE hotbar, hearts, XP bar, crosshair and block cracks (reloads the textures)", RkeLook::uiPackOn, RkeLook::setUiPack),
                 toggle("Rift textures: everything recolored like the Rift (reloads the textures)", () -> MiscConfig.lookTextures, RiftTextures::set),
                 toggle("RKE pixel font for all text (reloads the textures)", RkeLook::fontPackOn, RkeLook::setFontPack),
