@@ -18,7 +18,11 @@ import java.util.Locale;
 final class CoopLogo {
     private CoopLogo() {}
 
-    record Logo(Identifier id, int width, int height) {}
+    /** A logo texture with the visible part (without empty border): u, v, cw, ch. */
+    record Logo(Identifier id, int width, int height, int u, int v, int cw, int ch) {}
+
+    /** True while MelonClient draws the co-op logo itself (then it must not be hidden). */
+    static boolean drawing = false;
 
     private static Logo cached = null;
     private static String cachedFor = null;
@@ -34,7 +38,19 @@ final class CoopLogo {
                 String ns = id.getNamespace();
                 if (ns.equals("minecraft") || ns.equals(RiftKingExtrasClient.MOD_ID) || ns.equals("realms")) continue;
                 try (InputStream in = e.getValue().open(); NativeImage img = NativeImage.read(in)) {
-                    out.add(new Logo(id, img.getWidth(), img.getHeight()));
+                    int w = img.getWidth(), h = img.getHeight(), x0 = w, y0 = h, x1 = -1, y1 = -1;
+                    for (int y = 0; y < h; y++) {
+                        for (int x = 0; x < w; x++) {
+                            if ((img.getPixel(x, y) >>> 24) > 16) {
+                                if (x < x0) x0 = x;
+                                if (y < y0) y0 = y;
+                                if (x > x1) x1 = x;
+                                if (y > y1) y1 = y;
+                            }
+                        }
+                    }
+                    if (x1 < 0) continue;
+                    out.add(new Logo(id, w, h, x0, y0, x1 - x0 + 1, y1 - y0 + 1));
                 } catch (Exception ignored) {
                 }
             }
@@ -62,10 +78,17 @@ final class CoopLogo {
             String ns = l.id().getNamespace().toLowerCase(Locale.ROOT);
             boolean match = norisk ? ns.contains("nrc") || ns.contains("norisk") : !partner.isEmpty() && (ns.contains(partner) || partner.contains(ns));
             if (!match) continue;
-            if (best == null || (float) l.width() / l.height() > (float) best.width() / best.height()) best = l; // the wordmark is the widest
+            if (best == null || (float) l.cw() / l.ch() > (float) best.cw() / best.ch()) best = l; // the wordmark is the widest
         }
         cached = best;
         return cached;
+    }
+
+    /** While the co-op mode shows the partner logo, the partner mod's own copy of it (e.g. on the HUD) is hidden. */
+    static boolean hide(Identifier id) {
+        if (drawing || !MiscConfig.coopMode || id == null) return false;
+        if (cachedFor == null) get(); // looked up once, again only after /mc coop changes something
+        return cached != null && cached.id().equals(id);
     }
 
     static void reset() {

@@ -113,18 +113,21 @@ public class RiftInventoryScreen extends AbstractContainerScreen<InventoryMenu> 
         int lh = 14, lw = Math.round(lh * (float) LOGO_TW / LOGO_TH);
         String partner = MiscConfig.coopMode ? MiscConfig.coopPartner.trim().toUpperCase(java.util.Locale.ROOT) : "";
         CoopLogo.Logo pl = MiscConfig.coopMode ? CoopLogo.get() : null;
-        if (pl != null) { // partner logo (from the partner's own mod)  x  MELON CLIENT
-            int ph = lh + 4, pw = Math.round(ph * (float) pl.width() / pl.height());
+        if (pl != null) { // partner logo (from the partner's own mod)  x  MELON CLIENT, both the same height
+            int ph = lh, pw = Math.round(ph * (float) pl.cw() / pl.ch());
             int xw = this.font.width("x");
             int total = pw + 10 + xw + 10 + lw;
-            int x = cx - total / 2, y = Math.max(2, panelTop - ph - 8);
+            int x = cx - total / 2, y = Math.max(2, panelTop - lh - 10);
+            CoopLogo.drawing = true;
             try {
-                g.blit(net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED, pl.id(), x, y, 0f, 0f, pw, ph, pl.width(), pl.height(), pl.width(), pl.height());
+                g.blit(net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED, pl.id(), x, y, pl.u(), pl.v(), pw, ph, pl.cw(), pl.ch(), pl.width(), pl.height());
             } catch (RuntimeException ignored) {
+            } finally {
+                CoopLogo.drawing = false;
             }
-            g.text(this.font, "x", x + pw + 10, y + (ph - 8) / 2, Theme.accent(), true);
+            g.text(this.font, "x", x + pw + 10, y + (lh - 8) / 2 + 1, Theme.accent(), true);
             try {
-                g.blit(net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED, INV_LOGO, x + pw + 20 + xw, y + 2, 0f, 0f, lw, lh, LOGO_TW, LOGO_TH, LOGO_TW, LOGO_TH);
+                g.blit(net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED, INV_LOGO, x + pw + 20 + xw, y, 0f, 0f, lw, lh, LOGO_TW, LOGO_TH, LOGO_TW, LOGO_TH);
             } catch (RuntimeException ignored) {
             }
             return;
