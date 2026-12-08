@@ -258,13 +258,13 @@ public class RkeTitleScreen extends Screen {
         int w = this.width, h = this.height;
         float fade = Math.min(1f, (System.currentTimeMillis() - opened) / 700f);
 
-        // dark, almost black, a little lighter in the middle and darker at the bottom
-        for (int y = 0; y < h; y += 2) {
+        // dark, almost black, a little lighter in the middle and darker at the bottom (not needed on the melon background)
+        if (!melon) for (int y = 0; y < h; y += 2) {
             float v = (float) y / Math.max(1, h);
             int alpha = (int) (0xE4 + 0x16 * v * v);
             TrackerHud.rect(g, 0, y, w, Math.min(h, y + 2), Math.min(0xFA, alpha) << 24 | 0x070A0B);
         }
-        for (int k = 0; k < 3; k++) { // soft light behind the logo
+        if (!melon) for (int k = 0; k < 3; k++) { // soft light behind the logo
             int rw = w / 4 + k * w / 10, rh = h / 7 + k * h / 16;
             ClientSettingsScreen.fillRound(g, w / 2 - rw, h / 4 - rh, w / 2 + rw, h / 4 + rh, Math.min(rw, rh), 0x06FFFFFF);
         }
@@ -345,26 +345,21 @@ public class RkeTitleScreen extends Screen {
         g.text(this.font, right, w - 6 - this.font.width(right), h - 12, 0xFF4F585E, false);
     }
 
-    /** Melon background: almost black with slow, soft dark green smoke drifting around. */
+    private static final Identifier MELON_BG = Identifier.fromNamespaceAndPath(RiftKingExtrasClient.MOD_ID, "textures/gui/melon_bg.png");
+
+    /**
+     * Melon background: almost black with soft dark green smoke and a faint light behind the logo. It is one smooth,
+     * finely dithered image, so there are no visible steps; it drifts very slowly.
+     */
     private static void melonBackground(GuiGraphicsExtractor g, int w, int h) {
         g.fill(0, 0, w, h, 0xFF07090A);
         double t = System.currentTimeMillis() / 1000.0;
-        softBlob(g, (int) (w * (0.30 + 0.10 * Math.sin(t * 0.07))), (int) (h * (0.70 + 0.08 * Math.cos(t * 0.05))), Math.max(w, h) / 3, 0x123A28, 0.22f, h);
-        softBlob(g, (int) (w * (0.75 + 0.08 * Math.cos(t * 0.06))), (int) (h * (0.35 + 0.10 * Math.sin(t * 0.045))), Math.max(w, h) / 4, 0x1B2A30, 0.20f, h);
-        softBlob(g, (int) (w * (0.55 + 0.12 * Math.sin(t * 0.04 + 1))), (int) (h * (0.95 + 0.05 * Math.sin(t * 0.08))), Math.max(w, h) / 3, 0x0E2A1E, 0.18f, h);
-    }
-
-    /** A round soft light: a few stacked discs drawn as horizontal strips. */
-    private static void softBlob(GuiGraphicsExtractor g, int cx, int cy, int r, int rgb, float strength, int screenH) {
-        for (int layer = 0; layer < 4; layer++) {
-            int rr = Math.round(r * (1f - layer * 0.22f));
-            int color = Math.round(255 * strength / 4f) << 24 | rgb;
-            for (int dy = -rr; dy < rr; dy += 3) {
-                int y = cy + dy;
-                if (y + 3 < 0 || y > screenH) continue;
-                int half = (int) Math.sqrt(Math.max(0, rr * rr - (dy + 1.5) * (dy + 1.5)));
-                if (half > 0) g.fill(cx - half, y, cx + half, y + 3, color);
-            }
+        int over = Math.max(8, w / 40); // a little larger than the screen, so it can drift without showing an edge
+        int dx = (int) Math.round(Math.sin(t * 0.05) * over * 0.8), dy = (int) Math.round(Math.cos(t * 0.04) * over * 0.5);
+        try {
+            g.blit(net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED, MELON_BG, -over + dx, -over + dy, 0f, 0f,
+                    w + 2 * over, h + 2 * over, 960, 540, 960, 540);
+        } catch (RuntimeException ignored) {
         }
     }
 
