@@ -238,8 +238,11 @@ public class RkeTitleScreen extends Screen {
 
     @Override
     public void extractBackground(GuiGraphicsExtractor g, int mouseX, int mouseY, float delta) {
-        boolean wallpaper = MiscConfig.riftWallpaper;
-        if (wallpaper) {
+        boolean melon = Theme.melon();
+        boolean wallpaper = MiscConfig.riftWallpaper && !melon; // the Rift wallpaper belongs to the Rift theme
+        if (melon) {
+            melonBackground(g, this.width, this.height);
+        } else if (wallpaper) {
             try {
                 RiftWallpaper.draw(g, this.width, this.height);
             } catch (RuntimeException e) {
@@ -340,6 +343,29 @@ public class RkeTitleScreen extends Screen {
         String right = LocalTime.now().format(CLOCK) + "  |  Copyright Mojang AB. Do not distribute!";
         if (6 + this.font.width(left) + 16 > w - 6 - this.font.width(right)) right = LocalTime.now().format(CLOCK);
         g.text(this.font, right, w - 6 - this.font.width(right), h - 12, 0xFF4F585E, false);
+    }
+
+    /** Melon background: almost black with slow, soft dark green smoke drifting around. */
+    private static void melonBackground(GuiGraphicsExtractor g, int w, int h) {
+        g.fill(0, 0, w, h, 0xFF07090A);
+        double t = System.currentTimeMillis() / 1000.0;
+        softBlob(g, (int) (w * (0.30 + 0.10 * Math.sin(t * 0.07))), (int) (h * (0.70 + 0.08 * Math.cos(t * 0.05))), Math.max(w, h) / 3, 0x123A28, 0.22f, h);
+        softBlob(g, (int) (w * (0.75 + 0.08 * Math.cos(t * 0.06))), (int) (h * (0.35 + 0.10 * Math.sin(t * 0.045))), Math.max(w, h) / 4, 0x1B2A30, 0.20f, h);
+        softBlob(g, (int) (w * (0.55 + 0.12 * Math.sin(t * 0.04 + 1))), (int) (h * (0.95 + 0.05 * Math.sin(t * 0.08))), Math.max(w, h) / 3, 0x0E2A1E, 0.18f, h);
+    }
+
+    /** A round soft light: a few stacked discs drawn as horizontal strips. */
+    private static void softBlob(GuiGraphicsExtractor g, int cx, int cy, int r, int rgb, float strength, int screenH) {
+        for (int layer = 0; layer < 4; layer++) {
+            int rr = Math.round(r * (1f - layer * 0.22f));
+            int color = Math.round(255 * strength / 4f) << 24 | rgb;
+            for (int dy = -rr; dy < rr; dy += 3) {
+                int y = cy + dy;
+                if (y + 3 < 0 || y > screenH) continue;
+                int half = (int) Math.sqrt(Math.max(0, rr * rr - (dy + 1.5) * (dy + 1.5)));
+                if (half > 0) g.fill(cx - half, y, cx + half, y + 3, color);
+            }
+        }
     }
 
     private void link(GuiGraphicsExtractor g, String key, int x, int y, String text, int mouseX, int mouseY, Runnable run) {
