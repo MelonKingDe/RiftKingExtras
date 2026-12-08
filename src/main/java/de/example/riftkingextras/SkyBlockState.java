@@ -27,7 +27,8 @@ final class SkyBlockState {
             if (onSkyBlock) {
                 for (Component line : board.lines()) {
                     String plain = ScoreboardModel.plain(line);
-                    if (plain.contains("The Garden") || plain.contains("Plot -")) garden = true;
+                    String letters = ScoreboardModel.letters(line);
+                    if (letters.contains("The Garden") || letters.contains("Plot -")) garden = true;
                     if (plain.startsWith("\u0444") || plain.contains("The Rift")) {
                         rift = true;
                         break;

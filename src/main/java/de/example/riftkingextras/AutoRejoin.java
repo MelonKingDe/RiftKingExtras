@@ -32,6 +32,9 @@ final class AutoRejoin {
     private static Phase phase = Phase.IDLE;
     private static long phaseUntil = 0;            // when the current wait is over
     private static int ticks = 0;
+    private static int warpTries = 0;              // warps sent by the rejoin; it gives up after MAX_WARPS
+    private static final int MAX_WARPS = 3;
+    private static boolean arrivedByChat = false;  // Hypixel said you are already there
     private static long offSince = 0;              // since when you are really outside SkyBlock (lobby or Limbo)
     private static final long OFF_CONFIRM_MS = 6_000L; // warps and server switches are shorter than this
 
@@ -50,6 +53,10 @@ final class AutoRejoin {
     /** Chat lines: Limbo is only visible in the chat. */
     static void onChat(String text) {
         String t = text.toLowerCase(Locale.ROOT);
+        if ((phase == Phase.WAIT_ARRIVAL || phase == Phase.WAIT_WARP)
+                && (t.contains("you are already") || t.contains("already on this island") || t.contains("already in"))) {
+            arrivedByChat = true;
+        }
         if (t.contains("you were spawned in limbo") || t.contains("/limbo for more information")
                 || t.contains("you are afk. move around to return from afk")) {
             inLimbo = true;
@@ -143,6 +150,8 @@ final class AutoRejoin {
         switch (phase) {
             case IDLE, WAIT_WARP, WAIT_ARRIVAL -> {
                 rejoining = true;
+                warpTries = 0;
+                arrivedByChat = false;
                 phase = inLimbo ? Phase.WAIT_LOBBY : Phase.WAIT_PLAY;
                 phaseUntil = now + RkeConfig.rejoinSkyblockDelay * 1000L;
             }
@@ -184,6 +193,15 @@ final class AutoRejoin {
             rejoining = false;
             phase = Phase.IDLE;
             status = "";
+            warpTries = 0;
+            arrivedByChat = false;
+            return;
+        }
+        if (warpTries >= MAX_WARPS && phase != Phase.WAIT_ARRIVAL) { // no endless warp loop
+            rejoining = false;
+            phase = Phase.IDLE;
+            warpTries = 0;
+            tempStatus("Could not warp to " + (destination == 1 ? "the Garden" : "your island") + " - stopped");
             return;
         }
         if (phase != Phase.WAIT_WARP && phase != Phase.WAIT_ARRIVAL) {
@@ -192,6 +210,7 @@ final class AutoRejoin {
         }
         if (phase == Phase.WAIT_WARP && now >= phaseUntil) {
             command(mc, destination == 1 ? "warp garden" : "is");
+            warpTries++;
             phase = Phase.WAIT_ARRIVAL;
             phaseUntil = now + 20_000L;
         } else if (phase == Phase.WAIT_ARRIVAL && now >= phaseUntil) {
@@ -199,13 +218,14 @@ final class AutoRejoin {
             phaseUntil = now + RkeConfig.rejoinWarpDelay * 1000L;
         }
         long left = Math.max(0, (phaseUntil - now + 999) / 1000);
-        statusUntil = 0;
+        if (statusUntil > 0) return; // a message like "could not warp" stays visible
         status = phase == Phase.WAIT_WARP ? "Warping to " + (destination == 1 ? "the Garden" : "your island") + " in " + left + "s" : "Warping...";
     }
 
     private static boolean atDestination(ScoreboardReader.Board board, int destination) {
+        if (arrivedByChat) return true;
         for (Component line : board.lines()) {
-            String s = line.getString();
+            String s = ScoreboardModel.letters(line);
             if (destination == 1 && (s.contains("The Garden") || s.contains("Plot -"))) return true;
             if (destination == 2 && s.contains("Your Island")) return true;
         }

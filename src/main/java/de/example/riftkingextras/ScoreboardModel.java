@@ -63,6 +63,14 @@ final class ScoreboardModel {
      * fancy letters (small caps, full width, math fonts) become normal letters, odd spaces become spaces.
      * Hypixel puts such characters into its lines, so matching on the raw text misses them.
      */
+    /**
+     * Only letters, digits, spaces and dashes of a sidebar line. Hypixel puts random emoji and symbols into the lines
+     * (e.g. "The Gar\uD83C\uDF20den"), which break a plain text search.
+     */
+    static String letters(Component line) {
+        return plain(line).replaceAll("[^\\p{L}\\p{N} -]", "").replaceAll(" {2,}", " ").strip();
+    }
+
     static String plain(Component line) {
         String s = line.getString();
         s = s.replaceAll("\u00A7.", "");                  // legacy color codes inside the text
