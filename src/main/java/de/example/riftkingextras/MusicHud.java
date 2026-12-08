@@ -153,8 +153,8 @@ public final class MusicHud {
         TrackerHud.border(g, 0, 0, w, h, 0x33FFFFFF);
         GlowBorder.decorate(g, 0, 0, w, h, "music");
 
-        // header: brand, and on the right the state (paused, volume, or MUSIC)
-        TrackerHud.brand(g, font, 8, 4);
+        // header: MUSIC, and on the right the state (paused or volume)
+        g.text(font, "MUSIC", 8, 4, 0xFFFFFFFF, false);
         String right;
         int rightColor = TrackerHud.MUTED;
         if (!s.playing() && !demo) {
@@ -164,9 +164,9 @@ public final class MusicHud {
             right = "VOL " + Math.round(s.volume() * 100) + "%";
             rightColor = accent;
         } else {
-            right = "MUSIC";
+            right = "";
         }
-        TrackerHud.right(g, font, right, w - 8, 4, rightColor);
+        if (!right.isEmpty()) TrackerHud.right(g, font, right, w - 8, 4, rightColor);
         TrackerHud.rect(g, 6, TrackerHud.HEADER_H - 2, w - 6, TrackerHud.HEADER_H - 1, 0x22FFFFFF);
 
         // card: cover, title, artist, progress

@@ -55,8 +55,7 @@ public final class StalkHud {
         TrackerHud.border(g, 0, 0, w, h, 0x33FFFFFF);
         GlowBorder.decorate(g, 0, 0, w, h, "stalk");
 
-        TrackerHud.brand(g, font, 8, 4);
-        TrackerHud.right(g, font, "STALKING", w - 8, 4, TrackerHud.MUTED);
+        g.text(font, "STALKING", 8, 4, 0xFFFFFFFF, false);
         TrackerHud.rect(g, 6, TrackerHud.HEADER_H - 2, w - 6, TrackerHud.HEADER_H - 1, 0x22FFFFFF);
 
         int cx = TrackerHud.PAD, cx2 = w - TrackerHud.PAD;

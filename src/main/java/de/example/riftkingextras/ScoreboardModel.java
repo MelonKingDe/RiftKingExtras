@@ -71,6 +71,13 @@ final class ScoreboardModel {
         return plain(line).replaceAll("[^\\p{L}\\p{N} -]", "").replaceAll(" {2,}", " ").strip();
     }
 
+    /** The default title: MELON (white) CLIENT (accent), or RIFTKING EXTRAS in the Rift theme. */
+    static Component melonTitle() {
+        boolean melon = Theme.melon();
+        return Component.literal(melon ? "MELON " : "RIFTKING ").withStyle(s -> s.withColor(0xFFFFFF).withBold(true))
+                .append(Component.literal(melon ? "CLIENT" : "EXTRAS").withStyle(s -> s.withColor(Theme.accent() & 0xFFFFFF).withBold(false)));
+    }
+
     static String plain(Component line) {
         String s = line.getString();
         s = s.replaceAll("\u00A7.", "");                  // legacy color codes inside the text
@@ -276,10 +283,12 @@ final class ScoreboardModel {
 
         // 4. title and size
         Component title = hypixelTitle;
-        if (!ScoreboardConfig.useHypixelTitle && !ScoreboardConfig.customTitle.isBlank()) {
+        if (ScoreboardConfig.melonTitle) {
+            title = melonTitle();
+        } else if (!ScoreboardConfig.useHypixelTitle && !ScoreboardConfig.customTitle.isBlank()) {
             title = AmpText.parse(ScoreboardConfig.customTitle);
         }
-        int width = Math.max(MIN_W, font.width(title) + 2 * SIDE_PAD + (ScoreboardConfig.showLogo ? ScoreboardHud.LOGO_W : 0));
+        int width = Math.max(MIN_W, font.width(title) + 2 * SIDE_PAD + (ScoreboardHud.logoShown() ? ScoreboardHud.LOGO_W : 0));
         int height = TrackerHud.HEADER_H + TOP;
         for (Line l : lines) {
             if (l.separator()) {

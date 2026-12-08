@@ -139,6 +139,11 @@ public final class ScoreboardHud {
     }
 
     /** Draws the HUD with its top-left corner at (x, y), scaled by the scoreboard scale. */
+    /** The melon logo in front of the title: always with the MelonClient title, otherwise when switched on. */
+    static boolean logoShown() {
+        return ScoreboardConfig.melonTitle || ScoreboardConfig.showLogo;
+    }
+
     static void draw(GuiGraphicsExtractor g, int x, int y) {
         ScoreboardModel.Snapshot s = layoutSnapshot();
         float scale = ScoreboardConfig.scale;
@@ -177,9 +182,9 @@ public final class ScoreboardHud {
         GlowBorder.decorate(g, 0, 0, w, h, "scoreboard");
 
         // header: the title (with the crystal in front if wanted), with an accent colored line below it
-        int titleW = font.width(s.title()) + (ScoreboardConfig.showLogo ? LOGO_W : 0);
+        int titleW = font.width(s.title()) + (logoShown() ? LOGO_W : 0);
         int titleX = alignedX(ScoreboardConfig.titleAlign, w, titleW);
-        if (ScoreboardConfig.showLogo) titleX = Logo.crystal(g, titleX, 3, 9);
+        if (logoShown()) titleX = Logo.crystal(g, titleX, 3, 9);
         text(g, font, s.title(), titleX, 4, shadow);
         TrackerHud.rect(g, 6, TrackerHud.HEADER_H - 2, w - 6, TrackerHud.HEADER_H - 1, RkeColors.withAlpha(accent, 0x99));
 

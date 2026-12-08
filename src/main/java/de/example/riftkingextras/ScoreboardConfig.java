@@ -56,6 +56,7 @@ public final class ScoreboardConfig {
     public static volatile boolean useHypixelTitle = true;
     public static volatile boolean showLogo = false; // the RiftKingExtras crystal in front of the title
     public static volatile String customTitle = "";
+    public static volatile boolean melonTitle = true; // MELON CLIENT with the logo as the title
     public static volatile boolean useCustomFooter = false;
     public static volatile String customFooter = "";
 
@@ -78,6 +79,7 @@ public final class ScoreboardConfig {
         int x = -1, y = -1;
         float scale = 1.0f;
         String accent = "#B060FF", customTitle = "", customFooter = "";
+        boolean melonTitle = true;
         List<Entry> entries = new ArrayList<>();
     }
 
@@ -112,6 +114,7 @@ public final class ScoreboardConfig {
                     if (d.scale >= 0.25f && d.scale <= 2.0f) scale = d.scale;
                     if (d.accent != null) accent = d.accent;
                     if (d.customTitle != null) customTitle = d.customTitle;
+                    melonTitle = d.melonTitle;
                     if (d.customFooter != null) customFooter = d.customFooter;
                     entries.clear();
                     if (d.entries != null) {
@@ -152,7 +155,7 @@ public final class ScoreboardConfig {
             d.useHypixelTitle = useHypixelTitle; d.useCustomFooter = useCustomFooter; d.showLogo = showLogo;
             d.numberFormat = numberFormat; d.textAlign = textAlign; d.titleAlign = titleAlign;
             d.lineSpacing = lineSpacing; d.x = x; d.y = y; d.scale = scale;
-            d.accent = accent; d.customTitle = customTitle; d.customFooter = customFooter;
+            d.accent = accent; d.customTitle = customTitle; d.melonTitle = melonTitle; d.customFooter = customFooter;
             d.entries = new ArrayList<>(entries);
             Files.writeString(FILE, GSON.toJson(d));
         } catch (Exception ignored) {}
