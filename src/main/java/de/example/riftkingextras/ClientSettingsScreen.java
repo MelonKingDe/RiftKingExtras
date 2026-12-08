@@ -263,7 +263,8 @@ public class ClientSettingsScreen extends Screen {
                 openScreen("The graph, big, with pages and rivals", "History...", RaceGraphScreen::new)));
         modules.add(new Module("theme", 3, "Theme", "The look of all HUDs, menus and the brand: Melon (green glass) or Rift (the purple RiftKingExtras look).",
                 null, null).with(
-                intCycle("Theme", new int[]{0, 1}, () -> MiscConfig.theme, v -> { MiscConfig.theme = v; MiscConfig.save(); }, v -> Theme.NAMES[v])));
+                intCycle("Theme", new int[]{0, 1}, () -> MiscConfig.theme, v -> { MiscConfig.theme = v; MiscConfig.save(); }, v -> Theme.NAMES[v]),
+                toggle("MelonClient logo as the window and taskbar icon (off: after a restart)", () -> MiscConfig.windowIcon, v -> { MiscConfig.windowIcon = v; MiscConfig.save(); if (v) WindowIcon.apply(Minecraft.getInstance()); })));
         modules.add(new Module("companion", 0, "Companion", "A little pixel buddy on your HUD. It celebrates rare drops, cheers on level ups, gets scared when you are hit, sleeps when you are AFK and loves pats (tap sneak twice).",
                 () -> MiscConfig.petEnabled, v -> { MiscConfig.petEnabled = v; MiscConfig.save(); }).with(
                 move(HudKind.PET),

@@ -191,6 +191,7 @@ public class RiftKingExtrasClient implements ClientModInitializer {
             safe("Stalker", () -> Stalker.tick(client));
             safe("StorageGuiScale", () -> StorageGuiScale.tick(client));
             safe("Companion", () -> Companion.tick(client));
+            safe("WindowIcon", () -> WindowIcon.tick(client));
             safe("screens", () -> replaceScreens(client));
             safe("MusicKeybinds", MusicKeybinds::tick);
             safe("InventoryHud", () -> InventoryHud.tick(client));
