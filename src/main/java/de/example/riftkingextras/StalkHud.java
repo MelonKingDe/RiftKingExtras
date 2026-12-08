@@ -19,7 +19,8 @@ public final class StalkHud {
     }
 
     static int width() { return W; }
-    static int height() { return TrackerHud.HEADER_H + rows() * ROW + 4; }
+    static int height() { return TOP + rows() * ROW + FOOTER; }
+    private static final int TOP = 5, FOOTER = 12;
     static int scaledWidth() { return (int) Math.ceil(width() * StalkConfig.scale); }
     static int scaledHeight() { return (int) Math.ceil(height() * StalkConfig.scale); }
 
@@ -55,11 +56,17 @@ public final class StalkHud {
         TrackerHud.border(g, 0, 0, w, h, 0x33FFFFFF);
         GlowBorder.decorate(g, 0, 0, w, h, "stalk");
 
-        g.text(font, "STALKING", 8, 4, 0xFFFFFFFF, false);
-        TrackerHud.rect(g, 6, TrackerHud.HEADER_H - 2, w - 6, TrackerHud.HEADER_H - 1, 0x22FFFFFF);
+        // "STALKING" small at the bottom instead of a title bar
+        TrackerHud.rect(g, 8, h - FOOTER, w - 8, h - FOOTER + 1, 0x1AFFFFFF);
+        var pose = g.pose();
+        pose.pushMatrix();
+        pose.translate(w / 2f - font.width("STALKING") * 0.75f / 2f, h - FOOTER + 3);
+        pose.scale(0.75f, 0.75f);
+        g.text(font, "STALKING", 0, 0, TrackerHud.MUTED, false);
+        pose.popMatrix();
 
         int cx = TrackerHud.PAD, cx2 = w - TrackerHud.PAD;
-        int cy = TrackerHud.HEADER_H;
+        int cy = TOP;
         List<Stalker.Info> infos = Stalker.infos();
 
         if (infos.isEmpty()) {

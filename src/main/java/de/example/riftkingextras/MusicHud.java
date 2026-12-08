@@ -157,10 +157,7 @@ public final class MusicHud {
         g.text(font, "MUSIC", 8, 4, 0xFFFFFFFF, false);
         String right;
         int rightColor = TrackerHud.MUTED;
-        if (!s.playing() && !demo) {
-            right = "PAUSED";
-            rightColor = TrackerHud.GOLD;
-        } else if (MusicState.volumeRecentlyChanged() && s.volume() >= 0) {
+        if (MusicState.volumeRecentlyChanged() && s.volume() >= 0) {
             right = "VOL " + Math.round(s.volume() * 100) + "%";
             rightColor = accent;
         } else {
@@ -203,6 +200,10 @@ public final class MusicHud {
 
         g.text(font, mmss(position), textX, cy + 38, TrackerHud.MUTED, false);
         TrackerHud.right(g, font, mmss(s.durationMs()), textRight, cy + 38, TrackerHud.MUTED);
+        if (!s.playing() && !demo) { // PAUSED in the middle between the two times
+            int mid = (textX + textRight) / 2;
+            g.text(font, "PAUSED", mid - font.width("PAUSED") / 2, cy + 38, TrackerHud.GOLD, false);
+        }
 
         // lyrics
         if (lyricsVisible()) {
