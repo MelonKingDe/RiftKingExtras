@@ -65,7 +65,7 @@ public final class StalkHud {
 
         if (infos.isEmpty()) {
             boolean editor = Minecraft.getInstance().gui.screen() != null;
-            g.text(font, editor ? "Player  -  SkyBlock - Hub" : "No players set (/rke stalk)", cx + 8, cy + 7, TrackerHud.MUTED, false);
+            g.text(font, editor ? "Player  -  SkyBlock - Hub" : "No players set (/mc stalk)", cx + 8, cy + 7, TrackerHud.MUTED, false);
             return;
         }
         String problem = Stalker.keyProblem();

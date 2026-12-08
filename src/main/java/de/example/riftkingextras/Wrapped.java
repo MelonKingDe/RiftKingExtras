@@ -21,7 +21,7 @@ import java.util.Set;
 
 /**
  * RKE Wrapped: collects your year in SkyBlock (one file per year) and shows it as a story at the end of the year
- * (31.12. to 7.1.), or at any time with /rke wrapped. Everything stays on your computer.
+ * (31.12. to 7.1.), or at any time with /mc wrapped. Everything stays on your computer.
  */
 public final class Wrapped {
     /** The data of one year. */
@@ -170,7 +170,7 @@ public final class Wrapped {
         if (storyTime() && !y.announced && storyYear() == y.year) {
             y.announced = true;
             ChatOut.send(Component.literal("[Melon] ").withStyle(ChatFormatting.LIGHT_PURPLE)
-                    .append(Component.literal("Your RKE Wrapped " + y.year + " is ready! Type /rke wrapped").withStyle(ChatFormatting.WHITE)));
+                    .append(Component.literal("Your Melon Wrapped " + y.year + " is ready! Type /mc wrapped").withStyle(ChatFormatting.WHITE)));
         }
         maybeSave(now);
     }

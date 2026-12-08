@@ -51,7 +51,7 @@ final class MusicArt {
         return pending;
     }
 
-    /** For /rke music status. */
+    /** For /mc music status. */
     static String info() {
         return (ready ? "loaded" : pending ? "loading" : "none") + " (images received: " + received
                 + ", last error: " + lastError + ")";

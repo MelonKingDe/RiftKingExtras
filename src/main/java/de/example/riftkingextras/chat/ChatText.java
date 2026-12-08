@@ -141,7 +141,7 @@ public final class ChatText {
         return b.substring(start);
     }
 
-    /** The last chat messages with their plain text and the tabs they match (for /rke chatdebug). */
+    /** The last chat messages with their plain text and the tabs they match (for /mc chatdebug). */
     public static String debugDump(int count) {
         StringBuilder out = new StringBuilder();
         de.example.riftkingextras.mixin.ChatComponentAccessor chat = ChatCore.chat();

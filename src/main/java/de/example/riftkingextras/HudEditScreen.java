@@ -8,7 +8,7 @@ import net.minecraft.network.chat.Component;
 
 import java.util.function.IntSupplier;
 
-/** Lets you place and resize one of the HUDs with sliders (live preview). Open with /rke hud or /rke timewarp hud. */
+/** Lets you place and resize one of the HUDs with sliders (live preview). Open with /mc hud or /mc timewarp hud. */
 public class HudEditScreen extends Screen {
     private final Screen parent;
     private final HudKind kind;

@@ -449,7 +449,7 @@ public class StorageScreen extends AbstractContainerScreen<AbstractContainerMenu
         return null;
     }
 
-    // the last clicks, for /rke storagedebug
+    // the last clicks, for /mc storagedebug
     private static final java.util.ArrayDeque<String> DEBUG = new java.util.ArrayDeque<>();
 
     private static void debug(String line) {

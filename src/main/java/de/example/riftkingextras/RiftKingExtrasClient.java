@@ -303,8 +303,10 @@ public class RiftKingExtrasClient implements ClientModInitializer {
     }
 
     private void registerCommands() {
-        ClientCommandRegistrationCallback.EVENT.register((dispatcher, registryAccess) ->
-                dispatcher.register(ClientCommands.literal("rke")
+        // /mc opens MelonClient; /mc still works (the old name)
+        ClientCommandRegistrationCallback.EVENT.register((dispatcher, registryAccess) -> {
+            for (String name : new String[]{"mc", "rke"}) {
+                dispatcher.register(ClientCommands.literal(name)
                         .executes(ctx -> openScreen(ClientSettingsScreen::new))
                         .then(ClientCommands.literal("version").executes(ctx -> {
                             ctx.getSource().sendFeedback(Component.literal("MelonClient " + version()));
@@ -432,7 +434,9 @@ public class RiftKingExtrasClient implements ClientModInitializer {
                             var source = ctx.getSource();
                             CollectionApi.test(line -> mc.execute(() -> source.sendFeedback(Component.literal(line))));
                             return 1;
-                        }))));
+                        })));
+            }
+        });
     }
 
     /** Opens a screen delayed, otherwise closing the chat overwrites it. */

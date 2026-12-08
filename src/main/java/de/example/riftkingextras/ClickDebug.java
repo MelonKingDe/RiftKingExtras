@@ -4,7 +4,7 @@ import net.minecraft.client.Minecraft;
 
 import java.util.ArrayDeque;
 
-/** A short log of clicks in menus, for /rke clickdebug: shows where a click gets stuck. */
+/** A short log of clicks in menus, for /mc clickdebug: shows where a click gets stuck. */
 public final class ClickDebug {
     private ClickDebug() {}
 

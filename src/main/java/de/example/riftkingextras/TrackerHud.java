@@ -165,7 +165,7 @@ public final class TrackerHud {
         List<TrackedCollection> list = new ArrayList<>(RkeConfig.collections);
         if (list.isEmpty()) {
             g.text(font, "No collections tracked.", 8, HEADER_H + 3, 0xFF9AA0A6, false);
-            g.text(font, "Open settings: /rke", 8, HEADER_H + 14, MUTED, false);
+            g.text(font, "Open settings: /mc", 8, HEADER_H + 14, MUTED, false);
             return;
         }
 

@@ -26,13 +26,13 @@ public final class TimewarpTracker {
     static void onChat(String plainMessage) {
         if (plainMessage == null) return;
         String text = plainMessage.trim().toLowerCase(Locale.ROOT);
-        if (text.contains("warped time")) lastWarpLine = plainMessage.trim(); // for /rke timewarp last
+        if (text.contains("warped time")) lastWarpLine = plainMessage.trim(); // for /mc timewarp last
 
         if (text.startsWith(PREFIX)) text = text.substring(PREFIX.length()).trim();
         if (text.startsWith(RkeConfig.timewarpMessage.trim().toLowerCase(Locale.ROOT))) start();
     }
 
-    /** The last chat line that contained "warped time" (shown by /rke timewarp last), to check what the mod sees. */
+    /** The last chat line that contained "warped time" (shown by /mc timewarp last), to check what the mod sees. */
     static String lastWarpLine() {
         return lastWarpLine;
     }

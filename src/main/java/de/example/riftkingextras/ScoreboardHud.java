@@ -62,7 +62,7 @@ public final class ScoreboardHud {
 
     // ---------- vanilla sidebar ----------
 
-    /** Describes how the vanilla sidebar was hooked (shown by /rke scoreboard status). */
+    /** Describes how the vanilla sidebar was hooked (shown by /mc scoreboard status). */
     static String hookInfo() {
         return hookInfo;
     }
@@ -97,7 +97,7 @@ public final class ScoreboardHud {
         }
     }
 
-    /** Lines for /rke scoreboard dump: what the mod reads from the sidebar and how it sorts each line. */
+    /** Lines for /mc scoreboard dump: what the mod reads from the sidebar and how it sorts each line. */
     static java.util.List<String> dump(Minecraft mc) {
         java.util.List<String> out = new java.util.ArrayList<>();
         ScoreboardReader.Board board = ScoreboardReader.read(mc);

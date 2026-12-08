@@ -384,7 +384,7 @@ final class StatsTracker {
 
     // ---------- debugging ----------
 
-    /** Lines for /rke stats: what the mod parsed and what it saw. */
+    /** Lines for /mc stats: what the mod parsed and what it saw. */
     static List<String> dump(Minecraft mc) {
         List<String> out = new ArrayList<>();
         BarInfo hp = healthBar(mc);

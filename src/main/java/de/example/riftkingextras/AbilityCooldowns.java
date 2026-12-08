@@ -122,7 +122,7 @@ final class AbilityCooldowns {
         }
     }
 
-    /** Lines for /rke stats: what was read from the hotbar and what happened at the last ability use. */
+    /** Lines for /mc stats: what was read from the hotbar and what happened at the last ability use. */
     static List<String> debug() {
         List<String> out = new ArrayList<>();
         StringBuilder sb = new StringBuilder();

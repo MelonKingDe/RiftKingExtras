@@ -96,7 +96,7 @@ public final class CollectionApi {
         }
     }
 
-    /** Debug helper for /rke test: runs one lookup per collection and reports every step. */
+    /** Debug helper for /mc test: runs one lookup per collection and reports every step. */
     static void test(Consumer<String> out) {
         Minecraft mc = Minecraft.getInstance();
         if (mc.player == null) {

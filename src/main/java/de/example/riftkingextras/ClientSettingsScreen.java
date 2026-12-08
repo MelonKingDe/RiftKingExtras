@@ -23,7 +23,7 @@ import java.util.function.Supplier;
 /**
  * The settings screen in the style of a client (Lunar, NoRisk): a sidebar with categories, a grid of module cards with
  * animated switches, and a settings page for every module with switches, selectors, color swatches and buttons.
- * Open with /rke or the key (default: H).
+ * Open with /mc or the key (default: H).
  */
 public class ClientSettingsScreen extends Screen {
     // glass look: see-through dark panels, outlined pill cards, melon green for everything that is on
@@ -447,7 +447,7 @@ public class ClientSettingsScreen extends Screen {
                         v -> v == 1 ? "1.5x" : "2x"),
                 toggle("Only when needed (FPS below refresh rate)", () -> de.example.riftkingextras.blendframes.BlendConfig.auto, v -> { de.example.riftkingextras.blendframes.BlendConfig.auto = v; de.example.riftkingextras.blendframes.BlendConfig.save(); }),
                 toggle("Camera reprojection (no double image when turning)", () -> de.example.riftkingextras.blendframes.BlendConfig.reprojection, v -> { de.example.riftkingextras.blendframes.BlendConfig.reprojection = v; de.example.riftkingextras.blendframes.BlendConfig.save(); })));
-        modules.add(new Module("doomscroll", 2, "Doomscroll and browser", "YouTube Shorts, Reels and TikTok in portrait (Doomscroll), or a normal 16:9 browser in the HUD. The mode decides which one is on the screen. Doomscroll: ] editor, \\ show/hide. Browser: B (rebindable), /rke browser. Switched off: nothing is shown or played, and its keys do nothing.",
+        modules.add(new Module("doomscroll", 2, "Doomscroll and browser", "YouTube Shorts, Reels and TikTok in portrait (Doomscroll), or a normal 16:9 browser in the HUD. The mode decides which one is on the screen. Doomscroll: ] editor, \\ show/hide. Browser: B (rebindable), /mc browser. Switched off: nothing is shown or played, and its keys do nothing.",
                 () -> MiscConfig.doomscrollEnabled, v -> {
                     MiscConfig.doomscrollEnabled = v;
                     MiscConfig.save();
@@ -564,7 +564,7 @@ public class ClientSettingsScreen extends Screen {
                 toggle("Glitches", () -> MiscConfig.wallpaperGlitch, v -> MiscConfig.wallpaperGlitch = v)));
         modules.add(new Module("fourthwall", 3, "Fourth wall", "Now and then (at most every 25 minutes) the mod talks to you in the chat: about how long you've been playing, the time, your deaths, or just about being a mod.",
                 () -> MiscConfig.fourthWall, v -> MiscConfig.fourthWall = v));
-        modules.add(new Module("riftphone", 3, "Rift phone", "Very rarely the Rift calls you. Press Y to answer and a voice from the other side talks to you in subtitles, N to decline. Try it with /rke call.",
+        modules.add(new Module("riftphone", 3, "Rift phone", "Very rarely the Rift calls you. Press Y to answer and a voice from the other side talks to you in subtitles, N to decline. Try it with /mc call.",
                 () -> MiscConfig.riftPhone, v -> MiscConfig.riftPhone = v).with(
                 new ActionOpt("Ring now", "Call", RiftPhone::ringNow)));
         modules.add(new Module("pausequotes", 3, "Pause menu quotes", "A random quote at the bottom of the pause menu: tips for the mod, SkyBlock fun facts and some nonsense. A new one every time you open the menu.",

@@ -14,7 +14,7 @@ import java.util.Random;
 
 /**
  * The Rift phone: very rarely your phone rings. Press Y to answer (N to decline) and a voice from the Rift talks to
- * you in subtitles. Nobody answers? A missed call in the chat. /rke call makes it ring right away.
+ * you in subtitles. Nobody answers? A missed call in the chat. /mc call makes it ring right away.
  */
 public final class RiftPhone {
     private enum State { IDLE, RINGING, TALKING }
@@ -38,7 +38,7 @@ public final class RiftPhone {
 
     private RiftPhone() {}
 
-    /** /rke call: ring now. */
+    /** /mc call: ring now. */
     static void ringNow() {
         startRinging();
     }

@@ -11,7 +11,7 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
-/** Records clicks in every menu screen for /rke clickdebug. */
+/** Records clicks in every menu screen for /mc clickdebug. */
 @Mixin(value = AbstractContainerScreen.class, priority = 1)
 public abstract class ClickDebugScreenMixin {
     @Inject(method = "mouseClicked", at = @At("HEAD"), require = 0)

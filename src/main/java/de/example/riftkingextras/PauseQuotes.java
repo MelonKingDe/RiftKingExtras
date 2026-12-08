@@ -12,12 +12,12 @@ import java.util.Random;
 public final class PauseQuotes {
     private static final String[] QUOTES = {
             // tips for the mod
-            "Tip: /rke wrapped shows your year so far.",
+            "Tip: /mc wrapped shows your year so far.",
             "Tip: In the GUI editor the arrow keys move a HUD by 1 pixel, with Shift by 10.",
-            "Tip: /rke race graph shows the whole history against your rival.",
+            "Tip: /mc race graph shows the whole history against your rival.",
             "Tip: Visuals \u2192 HUD style has Void, Rift Tear and Aurora.",
             "Tip: Right click in the GUI editor resets a HUD.",
-            "Tip: /rke dyes opens the dye menu directly.",
+            "Tip: /mc dyes opens the dye menu directly.",
             "Tip: The auto updater fetches new RKE versions by itself.",
             "Tip: In the Rift the tooltip shows what an item is worth at the Motes Grubber.",
             "Tip: Every McGrubber Burger adds 5 % to your motes sell price.",
