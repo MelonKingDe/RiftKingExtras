@@ -113,22 +113,29 @@ public class RiftInventoryScreen extends AbstractContainerScreen<InventoryMenu> 
         String partner = MiscConfig.coopMode ? MiscConfig.coopPartner.trim().toUpperCase(java.util.Locale.ROOT) : "";
         CoopLogo.Logo pl = MiscConfig.coopMode ? CoopLogo.get() : null;
         float ours = LOGO_TW / (float) LOGO_TH; // width per height of the MELON CLIENT logo
-        if (pl != null) { // partner logo  x  MELON CLIENT, both the same height, together exactly as wide as the inventory
+        if (pl != null) { // partner logo  x  MELON CLIENT: same letter height, on one line, together as wide as the inventory
             int xw = this.font.width("x"), gap = 7;
             float theirs = pl.cw() / (float) pl.ch();
-            int lh = Math.max(6, Math.round((W - 2 * gap - xw) / (theirs + ours)));
-            int pw = Math.round(lh * theirs), lw = W - 2 * gap - xw - pw;
-            int x = cx - W / 2, y = Math.max(2, panelTop - lh - 8);
+            float[] own = CoopLogo.ownBand();
+            float k = own[0] / Math.max(0.05f, pl.band()); // partner height per own height, so the letters match
+            float lhF = (W - 2 * gap - xw) / (k * theirs + ours);
+            int lh = Math.max(6, Math.round(lhF)), ph = Math.max(6, Math.round(lhF * k));
+            int pw = Math.round(ph * theirs), lw = W - 2 * gap - xw - pw;
+            // the letters of both sit on one middle line
+            float mid = Math.max(own[1] * lh, pl.bandMid() * ph);
+            int baseY = Math.max(2, panelTop - 8 - Math.round(Math.max(lh - own[1] * lh, ph - pl.bandMid() * ph) + mid));
+            int x = cx - W / 2;
+            int py = baseY + Math.round(mid - pl.bandMid() * ph), ly = baseY + Math.round(mid - own[1] * lh);
             CoopLogo.drawing = true;
             try {
-                g.blit(net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED, pl.id(), x, y, pl.u(), pl.v(), pw, lh, pl.cw(), pl.ch(), pl.width(), pl.height());
+                g.blit(net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED, pl.id(), x, py, pl.u(), pl.v(), pw, ph, pl.cw(), pl.ch(), pl.width(), pl.height());
             } catch (RuntimeException ignored) {
             } finally {
                 CoopLogo.drawing = false;
             }
-            g.text(this.font, "x", x + pw + gap, y + (lh - 8) / 2 + 1, Theme.accent(), true);
+            g.text(this.font, "x", x + pw + gap, baseY + Math.round(mid) - 4, Theme.accent(), true);
             try {
-                g.blit(net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED, INV_LOGO, x + pw + 2 * gap + xw, y, 0f, 0f, lw, lh, LOGO_TW, LOGO_TH, LOGO_TW, LOGO_TH);
+                g.blit(net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED, INV_LOGO, x + pw + 2 * gap + xw, ly, 0f, 0f, lw, lh, LOGO_TW, LOGO_TH, LOGO_TW, LOGO_TH);
             } catch (RuntimeException ignored) {
             }
             return;

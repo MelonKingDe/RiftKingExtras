@@ -19,7 +19,50 @@ final class CoopLogo {
     private CoopLogo() {}
 
     /** A logo texture with the visible part (without empty border): u, v, cw, ch. */
-    record Logo(Identifier id, int width, int height, int u, int v, int cw, int ch) {}
+    record Logo(Identifier id, int width, int height, int u, int v, int cw, int ch, float band, float bandMid) {}
+
+    /**
+     * Height of the lettering inside a logo, as a part of the visible height (band) and where its middle is (bandMid):
+     * the rows with many filled pixels are the letters, a tall symbol (lightning bolt, melon) only fills a few per row.
+     * So two logos can be scaled to the same letter height, which is what makes them look the same size.
+     */
+    static float[] textBand(NativeImage img, int x0, int y0, int w, int h) {
+        int[] rows = new int[h];
+        int max = 0;
+        for (int y = 0; y < h; y++) {
+            int c = 0;
+            for (int x = 0; x < w; x++) if ((img.getPixel(x0 + x, y0 + y) >>> 24) > 16) c++;
+            rows[y] = c;
+            max = Math.max(max, c);
+        }
+        int first = -1, last = -1;
+        for (int y = 0; y < h; y++) {
+            if (rows[y] > max * 0.35f) {
+                if (first < 0) first = y;
+                last = y;
+            }
+        }
+        if (first < 0) return new float[]{1f, 0.5f};
+        return new float[]{(last - first + 1) / (float) h, (first + last + 1) / 2f / h};
+    }
+
+    private static float[] ownBand = null;
+
+    /** The letter band of the MELON CLIENT logo (measured once). */
+    static float[] ownBand() {
+        if (ownBand != null) return ownBand;
+        ownBand = new float[]{0.77f, 0.48f};
+        try {
+            var res = Minecraft.getInstance().getResourceManager().getResource(Identifier.fromNamespaceAndPath(RiftKingExtrasClient.MOD_ID, "textures/gui/inv_logo.png"));
+            if (res.isPresent()) {
+                try (InputStream in = res.get().open(); NativeImage img = NativeImage.read(in)) {
+                    ownBand = textBand(img, 0, 0, img.getWidth(), img.getHeight());
+                }
+            }
+        } catch (Exception ignored) {
+        }
+        return ownBand;
+    }
 
     /** True while MelonClient draws the co-op logo itself (then it must not be hidden). */
     static boolean drawing = false;
@@ -50,7 +93,8 @@ final class CoopLogo {
                         }
                     }
                     if (x1 < 0) continue;
-                    out.add(new Logo(id, w, h, x0, y0, x1 - x0 + 1, y1 - y0 + 1));
+                    float[] band = textBand(img, x0, y0, x1 - x0 + 1, y1 - y0 + 1);
+                    out.add(new Logo(id, w, h, x0, y0, x1 - x0 + 1, y1 - y0 + 1, band[0], band[1]));
                 } catch (Exception ignored) {
                 }
             }
