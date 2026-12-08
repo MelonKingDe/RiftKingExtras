@@ -106,7 +106,7 @@ public class RiftInventoryScreen extends AbstractContainerScreen<InventoryMenu> 
 
     private static final net.minecraft.resources.Identifier INV_LOGO =
             net.minecraft.resources.Identifier.fromNamespaceAndPath(RiftKingExtrasClient.MOD_ID, "textures/gui/inv_logo.png");
-    private static final int LOGO_TW = 890, LOGO_TH = 101;
+    private static final int LOGO_TW = 941, LOGO_TH = 177;
 
     /** The big MELON (melon) CLIENT logo above the panel; in co-op mode with " x Partner" after it. */
     private void drawLogo(GuiGraphicsExtractor g, int cx, int panelTop) {

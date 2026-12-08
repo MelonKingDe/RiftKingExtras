@@ -51,7 +51,7 @@ final class CoopLogo {
     /** The letter band of the MELON CLIENT logo (measured once). */
     static float[] ownBand() {
         if (ownBand != null) return ownBand;
-        ownBand = new float[]{0.77f, 0.48f};
+        ownBand = new float[]{0.44f, 0.50f};
         try {
             var res = Minecraft.getInstance().getResourceManager().getResource(Identifier.fromNamespaceAndPath(RiftKingExtrasClient.MOD_ID, "textures/gui/inv_logo.png"));
             if (res.isPresent()) {
