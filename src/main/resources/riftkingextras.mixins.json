@@ -45,7 +45,10 @@
     "WidgetSoundMixin",
     "ClickDebugScreenMixin",
     "ClickDebugGameModeMixin",
-    "CoopLogoHideMixin"
+    "CoopLogoHideMixin",
+    "MelonScreenBackgroundMixin",
+    "MelonListMixin",
+    "MelonButtonMixin"
   ],
   "injectors": {
     "defaultRequire": 1

@@ -351,7 +351,7 @@ public class RkeTitleScreen extends Screen {
      * Melon background: almost black with soft dark green smoke and a faint light behind the logo. It is one smooth,
      * finely dithered image, so there are no visible steps; it drifts very slowly.
      */
-    private static void melonBackground(GuiGraphicsExtractor g, int w, int h) {
+    static void melonBackground(GuiGraphicsExtractor g, int w, int h) {
         g.fill(0, 0, w, h, 0xFF07090A);
         double t = System.currentTimeMillis() / 1000.0;
         int over = Math.max(8, w / 40); // a little larger than the screen, so it can drift without showing an edge
