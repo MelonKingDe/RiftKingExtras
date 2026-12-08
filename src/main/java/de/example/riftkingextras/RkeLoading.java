@@ -146,9 +146,13 @@ public final class RkeLoading {
         float pulse = 0.5f + 0.5f * (float) Math.sin(t * 2.4f);
 
         // soft glow behind the melon
-        for (int k = 4; k >= 1; k--) {
+        for (int k = 4; k >= 1; k--) { // round, soft: stacked discs drawn in thin strips
             int r = ch * (5 + k) / 10;
-            g.fill(cx - r, cy - r, cx + r, cy + r, a(alpha * (0.025f + 0.015f * pulse), 0x2BD67B));
+            int color = a(alpha * (0.025f + 0.015f * pulse), 0x2BD67B);
+            for (int dy = -r; dy < r; dy += 2) {
+                int half = (int) Math.sqrt(Math.max(0, r * r - (dy + 1) * (dy + 1)));
+                if (half > 0) g.fill(cx - half, cy + dy, cx + half, cy + dy + 2, color);
+            }
         }
         melon(g, cx, cy, ch, alpha);
 
