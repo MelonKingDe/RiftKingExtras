@@ -104,6 +104,33 @@ public class RiftInventoryScreen extends AbstractContainerScreen<InventoryMenu> 
         super.removed();
     }
 
+    private static final net.minecraft.resources.Identifier INV_LOGO =
+            net.minecraft.resources.Identifier.fromNamespaceAndPath(RiftKingExtrasClient.MOD_ID, "textures/gui/inv_logo.png");
+    private static final int LOGO_TW = 890, LOGO_TH = 101;
+
+    /** The big MELON (melon) CLIENT logo above the panel; in co-op mode with " x Partner" after it. */
+    private void drawLogo(GuiGraphicsExtractor g, int cx, int panelTop) {
+        int lh = 14, lw = Math.round(lh * (float) LOGO_TW / LOGO_TH);
+        String partner = MiscConfig.coopMode ? MiscConfig.coopPartner.trim().toUpperCase(java.util.Locale.ROOT) : "";
+        float ps = 1.6f; // partner text scale, about as tall as the logo
+        int partnerW = partner.isEmpty() ? 0 : Math.round((this.font.width("x") + 8 + this.font.width(partner)) * ps) + 10;
+        int total = lw + partnerW;
+        int x = cx - total / 2, y = Math.max(2, panelTop - lh - 10);
+        try {
+            g.blit(net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED, INV_LOGO, x, y, 0f, 0f, lw, lh, LOGO_TW, LOGO_TH, LOGO_TW, LOGO_TH);
+        } catch (RuntimeException ignored) {
+        }
+        if (!partner.isEmpty()) {
+            var pose = g.pose();
+            pose.pushMatrix();
+            pose.translate(x + lw + 10, y + (lh - 8 * ps) / 2f + 1);
+            pose.scale(ps, ps);
+            g.text(this.font, "x", 0, 0, Theme.accent(), true);
+            g.text(this.font, Component.literal(partner).withStyle(s -> s.withBold(true)), this.font.width("x") + 8, 0, 0xFFFFFFFF, true);
+            pose.popMatrix();
+        }
+    }
+
     // ------------------------------------------------------------------ drawing
 
     @Override
@@ -115,11 +142,14 @@ public class RiftInventoryScreen extends AbstractContainerScreen<InventoryMenu> 
         TrackerHud.rrect(g, l, t, l + W, t + H, PANEL);
         TrackerHud.border(g, l, t, l + W, t + H, 0x55FFFFFF);
         GlowBorder.decorate(g, l, t, W, H, "invscreen");
-        TrackerHud.brand(g, this.font, l + 8, t + 4);
-        String label = "INVENTORY";
-        int labelRight = l + W - 8 - (InvButtonsConfig.enabled ? 12 : 0); // room for the edit button
-        g.text(this.font, label, labelRight - this.font.width(label), t + 4, TrackerHud.MUTED, false);
-        TrackerHud.rect(g, l + 6, t + TrackerHud.HEADER_H - 2, l + W - 6, t + TrackerHud.HEADER_H - 1, 0x22FFFFFF);
+        if (MiscConfig.invTitle) {
+            TrackerHud.brand(g, this.font, l + 8, t + 4);
+            String label = "INVENTORY";
+            int labelRight = l + W - 8 - (InvButtonsConfig.enabled ? 12 : 0); // room for the edit button
+            g.text(this.font, label, labelRight - this.font.width(label), t + 4, TrackerHud.MUTED, false);
+            TrackerHud.rect(g, l + 6, t + TrackerHud.HEADER_H - 2, l + W - 6, t + TrackerHud.HEADER_H - 1, 0x22FFFFFF);
+        }
+        if (MiscConfig.invLogo) drawLogo(g, l + W / 2, t);
 
         // the two button columns
         drawBanner(g, l + LEFT_BANNER_X, t + BANNER_Y);

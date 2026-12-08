@@ -398,6 +398,13 @@ public class RiftKingExtrasClient implements ClientModInitializer {
                         }))
                         .then(ClientCommands.literal("storagedebug").executes(ctx -> clickDebug(ctx.getSource())))
                         .then(ClientCommands.literal("clickdebug").executes(ctx -> clickDebug(ctx.getSource())))
+                        .then(ClientCommands.literal("coop").then(ClientCommands.argument("name", com.mojang.brigadier.arguments.StringArgumentType.greedyString()).executes(ctx -> {
+                            MiscConfig.coopPartner = com.mojang.brigadier.arguments.StringArgumentType.getString(ctx, "name");
+                            MiscConfig.coopMode = true;
+                            MiscConfig.save();
+                            ctx.getSource().sendFeedback(Component.literal("[Melon] Co-op partner: " + MiscConfig.coopPartner));
+                            return 1;
+                        })))
                         .then(ClientCommands.literal("wrapped").executes(ctx -> openScreen(WrappedScreen::new)))
                         .then(ClientCommands.literal("dyes").executes(ctx -> openScreen(de.example.riftkingextras.dyes.RkeDyes::menu)))
                         .then(ClientCommands.literal("stalk")

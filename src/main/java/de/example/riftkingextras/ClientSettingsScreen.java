@@ -344,8 +344,11 @@ public class ClientSettingsScreen extends Screen {
                 move(HudKind.INVENTORY)));
 
         // ---- Inventory ----
-        modules.add(new Module("invscreen", 1, "Inventory screen", "The inventory (key E) with equipment and menu buttons.",
-                () -> RkeConfig.customInventory, v -> RkeConfig.customInventory = v));
+        modules.add(new Module("invscreen", 1, "Inventory screen", "The inventory (key E) with equipment and menu buttons, with the big MelonClient logo above it.",
+                () -> RkeConfig.customInventory, v -> RkeConfig.customInventory = v).with(
+                toggle("Big MelonClient logo above the inventory", () -> MiscConfig.invLogo, v -> { MiscConfig.invLogo = v; MiscConfig.save(); }),
+                toggle("Title bar (MELON CLIENT and INVENTORY)", () -> MiscConfig.invTitle, v -> { MiscConfig.invTitle = v; MiscConfig.save(); }),
+                toggle("Co-op mode: \"x Partner\" after the logo (name: /mc coop <name>)", () -> MiscConfig.coopMode, v -> { MiscConfig.coopMode = v; MiscConfig.save(); })));
         modules.add(new Module("invbuttons", 1, "Inventory buttons", "Buttons around the inventory that run a command. Edit them with the + in the corner of the inventory.",
                 () -> InvButtonsConfig.enabled, v -> InvButtonsConfig.enabled = v).with(
                 new ActionOpt("Open the inventory in edit mode", "Edit buttons", () -> {
