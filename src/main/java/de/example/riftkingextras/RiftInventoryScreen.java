@@ -217,21 +217,21 @@ public class RiftInventoryScreen extends AbstractContainerScreen<InventoryMenu> 
     /** A dark gray-purple button with a pixel icon that shows what it does. */
     private void drawIconButton(GuiGraphicsExtractor g, int x, int y, String icon, boolean hover) {
         TrackerHud.rrect(g, x, y, x + BTN, y + BTN, hover ? BTN_BG_HOVER : BTN_BG);
-        TrackerHud.border(g, x, y, x + BTN, y + BTN, hover ? ACCENT : BTN_BORDER);
+        TrackerHud.border(g, x, y, x + BTN, y + BTN, hover ? Theme.tint(ACCENT) : BTN_BORDER);
         ButtonIcons.draw(g, icon, x + (BTN - ButtonIcons.SIZE) / 2, y + (BTN - ButtonIcons.SIZE) / 2,
-                hover ? 0xFFFFFFFF : 0xFFC9B4F0);
+                hover ? 0xFFFFFFFF : Theme.tint(0xFFC9B4F0));
     }
 
     /** A custom dark gray-purple button with a short label. */
     private void drawButton(GuiGraphicsExtractor g, int x, int y, int w, int h, String label, boolean hover) {
         TrackerHud.rrect(g, x, y, x + w, y + h, hover ? BTN_BG_HOVER : BTN_BG);
-        TrackerHud.border(g, x, y, x + w, y + h, hover ? ACCENT : BTN_BORDER);
+        TrackerHud.border(g, x, y, x + w, y + h, hover ? Theme.tint(ACCENT) : BTN_BORDER);
         float scale = 0.7f;
         Matrix3x2fStack pose = g.pose();
         pose.pushMatrix();
         pose.translate(x + (w - this.font.width(label) * scale) / 2f, y + (h - 8 * scale) / 2f);
         pose.scale(scale, scale);
-        g.text(this.font, label, 0, 0, hover ? 0xFFFFFFFF : 0xFFD9C8FF, false);
+        g.text(this.font, label, 0, 0, hover ? 0xFFFFFFFF : Theme.tint(0xFFD9C8FF), false);
         pose.popMatrix();
     }
 
@@ -318,8 +318,8 @@ public class RiftInventoryScreen extends AbstractContainerScreen<InventoryMenu> 
         boolean over = hit(mouseX, mouseY, x, y, 11, 11);
         boolean on = InvButtons.editMode;
         TrackerHud.rrect(g, x, y, x + 11, y + 11, on ? 0xFF6A4C93 : over ? BTN_BG_HOVER : BTN_BG);
-        TrackerHud.border(g, x, y, x + 11, y + 11, on || over ? ACCENT : BTN_BORDER);
-        int c = on || over ? 0xFFFFFFFF : 0xFFC9B4F0;
+        TrackerHud.border(g, x, y, x + 11, y + 11, on || over ? Theme.tint(ACCENT) : BTN_BORDER);
+        int c = on || over ? 0xFFFFFFFF : Theme.tint(0xFFC9B4F0);
         TrackerHud.rect(g, x + 5, y + 3, x + 6, y + 8, c); // a plus
         TrackerHud.rect(g, x + 3, y + 5, x + 8, y + 6, c);
         if (over) {

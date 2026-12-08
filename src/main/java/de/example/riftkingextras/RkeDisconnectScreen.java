@@ -96,7 +96,7 @@ public class RkeDisconnectScreen extends Screen {
         int px = (this.width - pw) / 2, py = (this.height - ph) / 2;
 
         TrackerHud.rrect(g, px, py, px + pw, py + ph, 0xF00E0A16);
-        TrackerHud.border(g, px, py, px + pw, py + ph, 0x99B060FF);
+        TrackerHud.border(g, px, py, px + pw, py + ph, Theme.tint(0x99B060FF));
         GlowBorder.decorate(g, px, py, pw, ph, "menus");
 
         Logo.crystal(g, px + 12, py + 10, 16);
@@ -115,11 +115,11 @@ public class RkeDisconnectScreen extends Screen {
         if (pending) {
             int left = AutoRejoin.secondsLeft(), total = Math.max(1, RkeConfig.rejoinReconnectDelay);
             String txt = "Reconnecting in " + left + "s";
-            g.text(font, txt, px + (pw - font.width(txt)) / 2, y, 0xFFC890FF, false);
+            g.text(font, txt, px + (pw - font.width(txt)) / 2, y, Theme.tint(0xFFC890FF), false);
             int bw = pw - 60, bx = px + 30, byy = y + 12;
             TrackerHud.rrect(g, bx, byy, bx + bw, byy + 4, 0x33FFFFFF);
             float frac = 1f - Math.min(1f, AutoRejoin.millisLeft() / (total * 1000f));
-            TrackerHud.rrect(g, bx, byy, bx + Math.max(3, Math.round(bw * frac)), byy + 4, 0xFFB060FF);
+            TrackerHud.rrect(g, bx, byy, bx + Math.max(3, Math.round(bw * frac)), byy + 4, Theme.tint(0xFFB060FF));
             y += 26;
         }
 
@@ -137,9 +137,9 @@ public class RkeDisconnectScreen extends Screen {
         }
         for (Btn b : buttons) {
             boolean hover = mouseX >= b.x() && mouseX < b.x() + b.w() && mouseY >= b.y() && mouseY < b.y() + b.h();
-            int bg = b.primary() ? (hover ? 0xFF8A40E0 : 0xFF6A2AB0) : (hover ? 0x40B060FF : 0x20FFFFFF);
+            int bg = b.primary() ? (hover ? 0xFF8A40E0 : 0xFF6A2AB0) : (hover ? Theme.tint(0x40B060FF) : 0x20FFFFFF);
             TrackerHud.rrect(g, b.x(), b.y(), b.x() + b.w(), b.y() + b.h(), bg);
-            TrackerHud.border(g, b.x(), b.y(), b.x() + b.w(), b.y() + b.h(), hover ? 0xFFB060FF : 0x55B060FF);
+            TrackerHud.border(g, b.x(), b.y(), b.x() + b.w(), b.y() + b.h(), hover ? Theme.tint(0xFFB060FF) : Theme.tint(0x55B060FF));
             g.text(font, b.label(), b.x() + (b.w() - font.width(b.label())) / 2, b.y() + 6, 0xFFFFFFFF, false);
         }
     }

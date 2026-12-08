@@ -111,7 +111,7 @@ public class ChatTabsScreen extends Screen {
         String title = picking ? "Add a rule" : selected == -2 ? "Main chat window" : selected < 0 ? "Highlights" : lookMode ? "Window look: " + (tab() == null ? "" : tab().name) : "Chat tab";
         g.text(this.font, title, px + 10, py + 9, 0xFFFFFFFF, false);
         button(g, px + pw - 18, py + 6, 12, 12, "x", mx, my, this::onClose);
-        g.fill(px + 8, py + 21, px + pw - 8, py + 22, 0x55B060FF);
+        g.fill(px + 8, py + 21, px + pw - 8, py + 22, de.example.riftkingextras.Theme.tint(0x55B060FF));
 
         if (picking) {
             drawPicker(g, mx, my);
@@ -373,7 +373,7 @@ public class ChatTabsScreen extends Screen {
     private void button(GuiGraphicsExtractor g, int x, int y, int w, int h, String label, int mx, int my, Runnable action) {
         boolean hov = mx >= x && mx < x + w && my >= y && my < y + h;
         RkeStyle.button(g, x, y, x + w, y + h);
-        if (hov) g.fill(x + 1, y + 1, x + w - 1, y + h - 1, 0x40B060FF);
+        if (hov) g.fill(x + 1, y + 1, x + w - 1, y + h - 1, de.example.riftkingextras.Theme.tint(0x40B060FF));
         g.text(this.font, label, x + (w - this.font.width(label)) / 2, y + (h - 8) / 2, hov ? 0xFFFFFFFF : 0xFFE0D6F5, false);
         hits.add(new Hit(x, y, w, h, action));
     }

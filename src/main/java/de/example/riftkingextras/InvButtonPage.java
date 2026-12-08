@@ -149,7 +149,7 @@ public class InvButtonPage extends ClientPage {
             int bx = sx + i * 26, by = y + 5;
             if (i == 0) {
                 TrackerHud.rrect(g, bx, by, bx + 20, by + 20, 0xF02A2533);
-                TrackerHud.border(g, bx, by, bx + 20, by + 20, 0xFFB060FF);
+                TrackerHud.border(g, bx, by, bx + 20, by + 20, Theme.tint(0xFFB060FF));
             } else {
                 TrackerHud.rect(g, bx, by, bx + 20, by + 20, InvButtons.BACKGROUNDS[i]);
                 TrackerHud.border(g, bx, by, bx + 20, by + 20, 0x66FFFFFF);
@@ -210,7 +210,7 @@ public class InvButtonPage extends ClientPage {
             int cx = x0 + 4 + (i % cols) * CELL, cy = y + 4 + (i / cols) * CELL;
             boolean over = inside(mouseX, mouseY, cx, cy, CELL - 2, CELL - 2) && inView(mouseY);
             TrackerHud.rrect(g, cx, cy, cx + CELL - 2, cy + CELL - 2, over ? 0xFF3A3150 : 0xFF1E1A28);
-            if (over) TrackerHud.border(g, cx, cy, cx + CELL - 2, cy + CELL - 2, ACCENT);
+            if (over) TrackerHud.border(g, cx, cy, cx + CELL - 2, cy + CELL - 2, Theme.tint(ACCENT));
             g.item(c.stack(), cx + 2, cy + 2);
             hit(cx, cy, CELL - 2, CELL - 2, () -> {
                 button.iconItem = c.itemId();

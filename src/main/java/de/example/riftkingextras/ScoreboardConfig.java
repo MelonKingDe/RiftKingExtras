@@ -172,6 +172,6 @@ public final class ScoreboardConfig {
     static int accentArgb() {
         String a = accent == null ? "" : accent.trim();
         if (a.matches("#?[0-9A-Fa-f]{6}")) return 0xFF000000 | Integer.parseInt(a.replace("#", ""), 16);
-        return 0xFFB060FF;
+        return Theme.tint(0xFFB060FF);
     }
 }

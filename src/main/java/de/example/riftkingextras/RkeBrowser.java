@@ -208,15 +208,15 @@ public final class RkeBrowser {
         Font font = Minecraft.getInstance().font;
         int w = hudWidth(), vh = w * 9 / 16, h = hudHeight();
         TrackerHud.rrect(g, x, y, x + w, y + h, 0xE00E0A16);
-        TrackerHud.border(g, x, y, x + w, y + h, 0x66B060FF);
+        TrackerHud.border(g, x, y, x + w, y + h, Theme.tint(0x66B060FF));
         GlowBorder.decorate(g, x, y, w, h, "browser");
         Logo.crystal(g, x + 3, y + 2, 9);
         String title = host(url());
-        g.text(font, Component.literal(title.isEmpty() ? "Browser" : title), x + 14, y + 3, 0xFFD9C8FF, false);
+        g.text(font, Component.literal(title.isEmpty() ? "Browser" : title), x + 14, y + 3, Theme.tint(0xFFD9C8FF), false);
         if (page != null && page.loading()) {
             float k = (System.currentTimeMillis() % 1200) / 1200f;
             int bx = x + 1 + Math.round((w - 30) * k);
-            TrackerHud.rect(g, bx, y + HEADER - 1, bx + 28, y + HEADER, 0xFFB060FF);
+            TrackerHud.rect(g, bx, y + HEADER - 1, bx + 28, y + HEADER, Theme.tint(0xFFB060FF));
         }
         page();
         if (!drawPage(g, x + 1, y + HEADER + 1, w - 2, vh)) {

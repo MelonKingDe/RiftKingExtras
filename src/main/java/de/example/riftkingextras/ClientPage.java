@@ -166,7 +166,7 @@ abstract class ClientPage extends Screen {
     /** An animated switch with its click area. */
     protected void switchAt(GuiGraphicsExtractor g, String key, int x, int y, boolean on, Runnable toggle) {
         float t = animate(key, on ? 1f : 0f);
-        TrackerHud.rrect(g, x, y, x + 24, y + 12, RkeColors.opaque(OFF_TRACK, ACCENT, t));
+        TrackerHud.rrect(g, x, y, x + 24, y + 12, RkeColors.opaque(OFF_TRACK, Theme.tint(ACCENT), t));
         int knob = x + 2 + Math.round(t * 12);
         TrackerHud.rrect(g, knob, y + 2, knob + 8, y + 10, 0xFFFFFFFF);
         hit(x - 2, y - 2, 28, 16, toggle);
@@ -174,8 +174,8 @@ abstract class ClientPage extends Screen {
 
     protected void drawButton(GuiGraphicsExtractor g, int x, int y, int w, int h, String text, boolean hover, boolean enabled) {
         int bg = !enabled ? 0xFF1E1C24 : hover ? BTN_HOVER : BTN;
-        int border = !enabled ? 0xFF33303C : hover ? ACCENT : BTN_BORDER;
-        int color = !enabled ? 0xFF6B7078 : hover ? 0xFFFFFFFF : 0xFFD9C8FF;
+        int border = !enabled ? 0xFF33303C : hover ? Theme.tint(ACCENT) : BTN_BORDER;
+        int color = !enabled ? 0xFF6B7078 : hover ? 0xFFFFFFFF : Theme.tint(0xFFD9C8FF);
         TrackerHud.rrect(g, x, y, x + w, y + h, bg);
         TrackerHud.border(g, x, y, x + w, y + h, border);
         g.text(this.font, text, x + (w - this.font.width(text)) / 2, y + (h - 8) / 2 + 1, color, false);
@@ -200,10 +200,10 @@ abstract class ClientPage extends Screen {
         int x = right - w;
         boolean hover = enabled && inside(mouseX, mouseY, x, y, w, 16) && inView(mouseY);
         TrackerHud.rrect(g, x, y, x + w, y + 16, !enabled ? 0xFF1E1C24 : hover ? BTN_HOVER : BTN);
-        TrackerHud.border(g, x, y, x + w, y + 16, !enabled ? 0xFF33303C : hover ? ACCENT : BTN_BORDER);
+        TrackerHud.border(g, x, y, x + w, y + 16, !enabled ? 0xFF33303C : hover ? Theme.tint(ACCENT) : BTN_BORDER);
         if (enabled) {
-            g.text(this.font, "<", x + 5, y + 4, 0xFFC9B4F0, false);
-            g.text(this.font, ">", x + w - 5 - this.font.width(">"), y + 4, 0xFFC9B4F0, false);
+            g.text(this.font, "<", x + 5, y + 4, Theme.tint(0xFFC9B4F0), false);
+            g.text(this.font, ">", x + w - 5 - this.font.width(">"), y + 4, Theme.tint(0xFFC9B4F0), false);
         }
         String shown = ellipsize(value, w - 24);
         g.text(this.font, shown, x + (w - this.font.width(shown)) / 2, y + 4, enabled ? 0xFFFFFFFF : 0xFF9AA0A6, false);
@@ -264,7 +264,7 @@ abstract class ClientPage extends Screen {
             TrackerHud.rrect(g, x, viewTop, x + 3, viewBottom, 0x22FFFFFF);
             int thumb = Math.max(14, Math.round(viewH * (viewH / contentHeight)));
             int ty = viewTop + Math.round((viewH - thumb) * (scroll / (contentHeight - viewH)));
-            TrackerHud.rrect(g, x, ty, x + 3, ty + thumb, 0xAAC9B4F0);
+            TrackerHud.rrect(g, x, ty, x + 3, ty + thumb, Theme.tint(0xAAC9B4F0));
         }
     }
 

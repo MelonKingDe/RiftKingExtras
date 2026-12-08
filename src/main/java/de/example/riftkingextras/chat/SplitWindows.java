@@ -124,9 +124,9 @@ public final class SplitWindows {
                 rounded(g, x1, by1, x2, by2, (Math.round(255 * Mth.clamp(a * look.background / 100f, 0, 1)) << 24) | base, r);
             }
             if (open && look.rkeStyle) {
-                g.fill(x1, y2 - 1, x2, y2, 0x88B060FF);
-                g.fill(x1, y1, x1 + 1, y2, 0x88B060FF);
-                g.fill(x2 - 1, y1, x2, y2, 0x88B060FF);
+                g.fill(x1, y2 - 1, x2, y2, de.example.riftkingextras.Theme.tint(0x88B060FF));
+                g.fill(x1, y1, x1 + 1, y2, de.example.riftkingextras.Theme.tint(0x88B060FF));
+                g.fill(x2 - 1, y1, x2, y2, de.example.riftkingextras.Theme.tint(0x88B060FF));
             }
         }
         int wrap = (int) ((tab.windowWidth - 6) / s);
@@ -159,11 +159,11 @@ public final class SplitWindows {
             if (t.showTitle) {
                 boolean hov = mx >= x1 && mx < x2 && my >= y1 && my < t.windowY;
                 g.fill(x1, y1, x2, t.windowY, hov ? (rke ? 0xE03A3150 : 0xC0333333) : (rke ? 0xE01A1424 : 0xA0000000));
-                g.fill(x1, t.windowY - 1, x2, t.windowY, rke ? 0xFFB060FF : 0x80FFFFFF);
+                g.fill(x1, t.windowY - 1, x2, t.windowY, rke ? de.example.riftkingextras.Theme.tint(0xFFB060FF) : 0x80FFFFFF);
                 g.text(font, t.name, x1 + 4, y1 + 2, 0xFFFFFFFF, false);
             }
             if (!t.look.lockWindow) {
-                int c = rke ? 0xFFB060FF : 0xFFFFFFFF;
+                int c = rke ? de.example.riftkingextras.Theme.tint(0xFFB060FF) : 0xFFFFFFFF;
                 g.fill(x2 - 4, y2 - 1, x2, y2, c);
                 g.fill(x2 - 1, y2 - 4, x2, y2, c);
             }

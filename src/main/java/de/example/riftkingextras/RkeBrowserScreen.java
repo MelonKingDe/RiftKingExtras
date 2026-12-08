@@ -66,7 +66,7 @@ public class RkeBrowserScreen extends Screen {
         }
         int barY = vy - 22;
         TrackerHud.rrect(g, vx - 3, barY - 3, vx + vw + 3, vy + vh + 3, 0xF00E0A16);
-        TrackerHud.border(g, vx - 3, barY - 3, vx + vw + 3, vy + vh + 3, 0x88B060FF);
+        TrackerHud.border(g, vx - 3, barY - 3, vx + vw + 3, vy + vh + 3, Theme.tint(0x88B060FF));
         GlowBorder.decorate(g, vx - 3, barY - 3, vw + 6, vh + 25, "browser");
 
         buttons.clear();
@@ -86,8 +86,8 @@ public class RkeBrowserScreen extends Screen {
         }, false));
         for (Btn b : buttons) {
             boolean hover = mouseX >= b.x() && mouseX < b.x() + b.w() && mouseY >= b.y() && mouseY < b.y() + b.h();
-            TrackerHud.rrect(g, b.x(), b.y(), b.x() + b.w(), b.y() + b.h(), b.active() ? 0x806A2AB0 : hover ? 0x40B060FF : 0x20FFFFFF);
-            TrackerHud.border(g, b.x(), b.y(), b.x() + b.w(), b.y() + b.h(), hover ? 0xFFB060FF : 0x44B060FF);
+            TrackerHud.rrect(g, b.x(), b.y(), b.x() + b.w(), b.y() + b.h(), b.active() ? 0x806A2AB0 : hover ? Theme.tint(0x40B060FF) : 0x20FFFFFF);
+            TrackerHud.border(g, b.x(), b.y(), b.x() + b.w(), b.y() + b.h(), hover ? Theme.tint(0xFFB060FF) : Theme.tint(0x44B060FF));
             g.text(this.font, b.label(), b.x() + (b.w() - this.font.width(b.label())) / 2, b.y() + 5, 0xFFFFFFFF, false);
         }
 
@@ -96,7 +96,7 @@ public class RkeBrowserScreen extends Screen {
             TrackerHud.rect(g, vx, vy, vx + vw, vy + vh, 0xFF08060E);
             String st = RkeBrowser.status();
             if (st.isEmpty()) st = "Loading...";
-            g.text(this.font, st, vx + (vw - this.font.width(st)) / 2, vy + vh / 2 - 10, 0xFFC9B4F0, false);
+            g.text(this.font, st, vx + (vw - this.font.width(st)) / 2, vy + vh / 2 - 10, Theme.tint(0xFFC9B4F0), false);
             if (RkeBrowser.needsInstall()) {
                 String lbl = "Download Chrome for Testing";
                 int w = this.font.width(lbl) + 16, x = vx + (vw - w) / 2, y = vy + vh / 2 + 4;
@@ -110,7 +110,7 @@ public class RkeBrowserScreen extends Screen {
         if (page != null && page.loading()) {
             float k = (System.currentTimeMillis() % 1200) / 1200f;
             int lx = vx + Math.round((vw - 60) * k);
-            TrackerHud.rect(g, lx, vy - 2, lx + 60, vy, 0xFFB060FF);
+            TrackerHud.rect(g, lx, vy - 2, lx + 60, vy, Theme.tint(0xFFB060FF));
         }
         String hint = "Esc: close  •  Click the address bar to type an address";
         g.text(this.font, hint, (this.width - this.font.width(hint)) / 2, vy + vh + 6, 0x88FFFFFF, false);

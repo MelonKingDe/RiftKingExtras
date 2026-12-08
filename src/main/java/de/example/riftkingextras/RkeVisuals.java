@@ -28,21 +28,21 @@ public final class RkeVisuals {
             AbstractContainerScreenAccessor a = (AbstractContainerScreenAccessor) screen;
             int l = a.riftkingextras$leftPos(), t = a.riftkingextras$topPos();
             int w = a.riftkingextras$imageWidth(), h = a.riftkingextras$imageHeight();
-            TrackerHud.rrect(g, l - 1, t - 1, l + w + 1, t + h + 1, 0x558A4FD8); // soft glow
-            TrackerHud.rrect(g, l, t, l + w, t + h, PANEL);
-            TrackerHud.border(g, l, t, l + w, t + h, PANEL_BORDER);
+            TrackerHud.rrect(g, l - 1, t - 1, l + w + 1, t + h + 1, Theme.tint(0x558A4FD8)); // soft glow
+            TrackerHud.rrect(g, l, t, l + w, t + h, Theme.tint(PANEL));
+            TrackerHud.border(g, l, t, l + w, t + h, Theme.tint(PANEL_BORDER));
             for (Slot s : a.riftkingextras$getMenu().slots) {
                 if (!s.isActive()) continue;
                 int x = l + s.x - 1, y = t + s.y - 1;
-                g.fill(x, y, x + 18, y + 18, SLOT_BORDER);
-                g.fill(x + 1, y + 1, x + 17, y + 17, SLOT);
+                g.fill(x, y, x + 18, y + 18, Theme.tint(SLOT_BORDER));
+                g.fill(x + 1, y + 1, x + 17, y + 17, Theme.tint(SLOT));
             }
         } catch (Throwable ignored) {
         }
     }
 
     public static int labelColor(Object screen, int original) {
-        return MiscConfig.lookChests && isVanillaPanel(screen) ? 0xFFD9C8FF : original;
+        return MiscConfig.lookChests && isVanillaPanel(screen) ? Theme.tint(0xFFD9C8FF) : original;
     }
 
     public static boolean isVanillaPanel(Object screen) {

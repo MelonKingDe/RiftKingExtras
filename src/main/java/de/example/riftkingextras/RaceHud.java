@@ -75,7 +75,7 @@ public final class RaceHud {
     /** A stat card: dark box, accent bar on the left, grey label and a bold value. */
     private static void card(GuiGraphicsExtractor g, Font font, int x, int y, int w, int h, String label, Component value) {
         TrackerHud.rrect(g, x, y, x + w, y + h, 0x22FFFFFF);
-        TrackerHud.rect(g, x, y + 3, x + 1, y + h - 3, PURPLE);
+        TrackerHud.rect(g, x, y + 3, x + 1, y + h - 3, Theme.tint(PURPLE));
         g.text(font, label, x + 6, y + 4, 0xFF9AA0AA, false);
         g.text(font, value, x + 6, y + 5 + font.lineHeight, 0xFFFFFFFF, true);
     }
@@ -127,7 +127,7 @@ public final class RaceHud {
         int chipW = font.width(rank) + 10;
         TrackerHud.rrect(g, w - pad - chipW, 3, w - pad, headerH - 3, 0x5530D060);
         g.text(font, rank, w - pad - chipW + 5, 5, 0xFFFFFFFF, true);
-        accentLine(g, pad, headerH, w - pad * 2, PURPLE);
+        accentLine(g, pad, headerH, w - pad * 2, Theme.tint(PURPLE));
 
         int cx = pad, iw = w - pad * 2, cy = headerH + 1 + 5;
 
@@ -160,7 +160,7 @@ public final class RaceHud {
         TrackerHud.rrect(g, cx, cy, cx + iw, cy + 4, 0x33FFFFFF);
         if (progress > 0) {
             int filled = Math.max(4, (int) Math.round(iw * progress));
-            TrackerHud.rrect(g, cx, cy, cx + filled, cy + 4, PURPLE);
+            TrackerHud.rrect(g, cx, cy, cx + filled, cy + 4, Theme.tint(PURPLE));
         }
 
         // ---- rival forecast ----

@@ -99,8 +99,8 @@ public class RiftContainerScreen extends AbstractContainerScreen<ChestMenu> {
             boolean known = overview || StorageCache.peek(b.key()) != null;
 
             TrackerHud.rrect(g, bx, by, bx + w, by + BTN, current ? 0xFF6A4C93 : hover ? NAV_BG_HOVER : NAV_BG);
-            TrackerHud.border(g, bx, by, bx + w, by + BTN, current || hover ? 0xFFB060FF : NAV_BORDER);
-            int color = current || hover ? 0xFFFFFFFF : known ? 0xFFD9C8FF : 0xFF6B7078; // pages never opened are dim
+            TrackerHud.border(g, bx, by, bx + w, by + BTN, current || hover ? Theme.tint(0xFFB060FF) : NAV_BORDER);
+            int color = current || hover ? 0xFFFFFFFF : known ? Theme.tint(0xFFD9C8FF) : 0xFF6B7078; // pages never opened are dim
             g.text(this.font, b.label(), bx + (w - this.font.width(b.label())) / 2, by + 3, color, false);
         }
     }

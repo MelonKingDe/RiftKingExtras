@@ -140,8 +140,8 @@ public class GuiEditorScreen extends Screen {
         TrackerHud.rect(g, 0, 0, this.width, this.height, 0x50000000);
         // center lines, stronger while a HUD snaps to them
         int cx = this.width / 2, cy = this.height / 2;
-        TrackerHud.rect(g, cx, 0, cx + 1, this.height, snapX && dragging != null ? 0xC0B060FF : 0x18FFFFFF);
-        TrackerHud.rect(g, 0, cy, this.width, cy + 1, snapY && dragging != null ? 0xC0B060FF : 0x18FFFFFF);
+        TrackerHud.rect(g, cx, 0, cx + 1, this.height, snapX && dragging != null ? Theme.tint(0xC0B060FF) : 0x18FFFFFF);
+        TrackerHud.rect(g, 0, cy, this.width, cy + 1, snapY && dragging != null ? Theme.tint(0xC0B060FF) : 0x18FFFFFF);
     }
 
     @Override
@@ -159,8 +159,8 @@ public class GuiEditorScreen extends Screen {
             }
             int w = e.w(), h = e.h();
             boolean active = hover != null && hover.same(e) || selected != null && selected.same(e);
-            if (active) TrackerHud.rect(g, x, y, x + w, y + h, 0x22B060FF);
-            TrackerHud.border(g, x - 1, y - 1, x + w + 1, y + h + 1, active ? ACCENT : 0x66FFFFFF);
+            if (active) TrackerHud.rect(g, x, y, x + w, y + h, Theme.tint(0x22B060FF));
+            TrackerHud.border(g, x - 1, y - 1, x + w + 1, y + h + 1, active ? Theme.tint(ACCENT) : 0x66FFFFFF);
         }
 
         // name and size of the HUD under the mouse
@@ -171,7 +171,7 @@ public class GuiEditorScreen extends Screen {
             int ly = y >= 14 ? y - 13 : y + hover.h() + 2;
             int lx = Math.max(0, Math.min(x, this.width - lw));
             TrackerHud.rrect(g, lx, ly, lx + lw, ly + 12, 0xE0141018);
-            TrackerHud.border(g, lx, ly, lx + lw, ly + 12, ACCENT);
+            TrackerHud.border(g, lx, ly, lx + lw, ly + 12, Theme.tint(ACCENT));
             g.text(this.font, label, lx + 4, ly + 2, 0xFFFFFFFF, false);
         }
 
@@ -180,10 +180,10 @@ public class GuiEditorScreen extends Screen {
                 : "Drag to move  |  Arrow keys: 1 px (Shift: 10)  |  Mouse wheel to resize  |  Right click to reset  |  Esc to finish";
         int hw = this.font.width(help) + 12, hx = (this.width - hw) / 2, hy = this.height - 22;
         TrackerHud.rrect(g, hx, hy, hx + hw, hy + 16, 0xD0141018);
-        TrackerHud.border(g, hx, hy, hx + hw, hy + 16, 0x55B060FF);
-        g.text(this.font, help, hx + 6, hy + 4, 0xFFD9C8FF, false);
+        TrackerHud.border(g, hx, hy, hx + hw, hy + 16, Theme.tint(0x55B060FF));
+        g.text(this.font, help, hx + 6, hy + 4, Theme.tint(0xFFD9C8FF), false);
         String title = "GUI EDITOR";
-        g.text(this.font, title, (this.width - this.font.width(title)) / 2, 6, ACCENT, true);
+        g.text(this.font, title, (this.width - this.font.width(title)) / 2, 6, Theme.tint(ACCENT), true);
     }
 
     @Override

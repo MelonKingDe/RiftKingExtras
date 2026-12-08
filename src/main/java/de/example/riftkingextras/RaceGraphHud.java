@@ -110,7 +110,7 @@ final class RaceGraphHud {
     private static void drawContent(GuiGraphicsExtractor g) {
         Font font = Minecraft.getInstance().font;
         TrackerHud.rrect(g, 0, 0, W, H, 0xD00E0E14);
-        TrackerHud.border(g, 0, 0, W, H, 0x99B060FF);
+        TrackerHud.border(g, 0, 0, W, H, Theme.tint(0x99B060FF));
         GlowBorder.decorate(g, 0, 0, W, H, "race");
 
         List<String[]> pages = RaceTracks.pages();
@@ -160,7 +160,7 @@ final class RaceGraphHud {
         small(g, font, RaceGraphScreen.shortNum(min), 2, py2 - 6, 0xFF7A8090);
 
         int nowX = px1 + (int) Math.round((px2 - px1) * (now - tStart) / (double) (tEnd - tStart));
-        TrackerHud.rect(g, nowX, py1, nowX + 1, py2, 0x55B060FF);
+        TrackerHud.rect(g, nowX, py1, nowX + 1, py2, Theme.tint(0x55B060FF));
 
         int[] prevR = new int[d.rivals.size()];
         java.util.Arrays.fill(prevR, -1);

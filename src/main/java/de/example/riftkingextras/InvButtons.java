@@ -145,13 +145,13 @@ final class InvButtons {
     private static void drawBackground(GuiGraphicsExtractor g, int x, int y, int size, int background, boolean over, boolean empty) {
         if (empty) {
             TrackerHud.rrect(g, x, y, x + size, y + size, over ? 0xC02A2533 : 0x90181820);
-            TrackerHud.border(g, x, y, x + size, y + size, over ? 0xFFB060FF : 0x553A3150);
+            TrackerHud.border(g, x, y, x + size, y + size, over ? Theme.tint(0xFFB060FF) : 0x553A3150);
             return;
         }
         if (background <= 0 || background >= BACKGROUNDS.length) { // RiftKing: dark rounded panel with a purple edge
             TrackerHud.rrect(g, x, y, x + size, y + size, over ? 0xF03A3150 : 0xF02A2533);
-            TrackerHud.border(g, x, y, x + size, y + size, over ? 0xFFD9C8FF : 0xFF5B4B7A);
-            if (over) TrackerHud.rect(g, x + 2, y + size - 2, x + size - 2, y + size - 1, 0xFFB060FF);
+            TrackerHud.border(g, x, y, x + size, y + size, over ? Theme.tint(0xFFD9C8FF) : 0xFF5B4B7A);
+            if (over) TrackerHud.rect(g, x + 2, y + size - 2, x + size - 2, y + size - 1, Theme.tint(0xFFB060FF));
             return;
         }
         int c = BACKGROUNDS[background];

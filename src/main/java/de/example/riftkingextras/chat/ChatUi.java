@@ -207,7 +207,7 @@ public final class ChatUi {
             if (a > 0) roundedFill(g, x1, yTop, x2, yBottom, (a << 24) | (d.main.rkeStyle ? 0x0E0E14 : 0), top, bottom, r);
             if (d.main.rkeStyle) {
                 int ba = Math.round(255 * Mth.clamp(alpha * 0.55f, 0, 1));
-                int border = (ba << 24) | 0xB060FF;
+                int border = (ba << 24) | (de.example.riftkingextras.Theme.tint(0xFFB060FF) & 0xFFFFFF);
                 int sTop = top ? yTop + r : yTop, sBottom = bottom ? yBottom - r : yBottom;
                 if (sBottom > sTop) {
                     g.fill(x1, sTop, x1 + 1, sBottom, border);
@@ -385,10 +385,10 @@ public final class ChatUi {
         // the input field in the RKE style
         if (d.main.rkeStyle) {
             int h = g.guiHeight(), w = g.guiWidth();
-            g.fill(2, h - 15, w - 2, h - 14, 0xAAB060FF);
-            g.fill(2, h - 2, w - 2, h - 1, 0x66B060FF);
-            g.fill(1, h - 15, 2, h - 1, 0x66B060FF);
-            g.fill(w - 2, h - 15, w - 1, h - 1, 0x66B060FF);
+            g.fill(2, h - 15, w - 2, h - 14, de.example.riftkingextras.Theme.tint(0xAAB060FF));
+            g.fill(2, h - 2, w - 2, h - 1, de.example.riftkingextras.Theme.tint(0x66B060FF));
+            g.fill(1, h - 15, 2, h - 1, de.example.riftkingextras.Theme.tint(0x66B060FF));
+            g.fill(w - 2, h - 15, w - 1, h - 1, de.example.riftkingextras.Theme.tint(0x66B060FF));
         }
 
         // where typed messages go (the open tab)
@@ -396,7 +396,7 @@ public final class ChatUi {
         if (!cmd.isEmpty()) {
             String hint = "-> " + d.tabs.get(d.activeTab).name + " (" + cmd + ")";
             int hw = smallWidth(font, hint);
-            smallText(g, font, hint, g.guiWidth() - 6 - hw, g.guiHeight() - 11, 0xFFC9B4F0);
+            smallText(g, font, hint, g.guiWidth() - 6 - hw, g.guiHeight() - 11, de.example.riftkingextras.Theme.tint(0xFFC9B4F0));
         }
 
         // selection
@@ -407,7 +407,7 @@ public final class ChatUi {
         int left = geo.left(), right = Math.max(geo.right(), left + 160);
         if (d.splitChat || d.search) {
             g.fill(left, barY1, right, barY2, d.main.rkeStyle ? 0xB00E0E14 : 0x80000000);
-            g.fill(left, barY2 - 1, right, barY2, d.main.rkeStyle ? 0x66B060FF : 0x40FFFFFF);
+            g.fill(left, barY2 - 1, right, barY2, d.main.rkeStyle ? de.example.riftkingextras.Theme.tint(0x66B060FF) : 0x40FFFFFF);
         }
         int x = left + 2;
         if (d.splitChat) {
@@ -422,13 +422,13 @@ public final class ChatUi {
         int ix = right - 12;
         if (d.splitChat || d.highlights) {
             boolean hov = mx >= ix && mx < ix + 11 && my >= barY1 && my < barY2;
-            drawGear(g, ix + 2, barY1 + 2, hov ? 0xFFFFFFFF : 0xFFC9B4F0);
+            drawGear(g, ix + 2, barY1 + 2, hov ? 0xFFFFFFFF : de.example.riftkingextras.Theme.tint(0xFFC9B4F0));
             hits.add(new Hit(ix, barY1, 11, 12, () -> MC.gui.setScreen(new ChatTabsScreen(screen))));
             ix -= 12;
         }
         if (d.search) {
             boolean hov = mx >= ix && mx < ix + 11 && my >= barY1 && my < barY2;
-            drawLens(g, ix + 2, barY1 + 2, hov || (searchBox != null && searchBox.isVisible()) ? 0xFFFFFFFF : 0xFFC9B4F0);
+            drawLens(g, ix + 2, barY1 + 2, hov || (searchBox != null && searchBox.isVisible()) ? 0xFFFFFFFF : de.example.riftkingextras.Theme.tint(0xFFC9B4F0));
             hits.add(new Hit(ix, barY1, 11, 12, () -> toggleSearch(screen)));
             if (searchBox != null) {
                 int bw = Math.min(110, Math.max(40, ix - x - 4));
@@ -440,7 +440,7 @@ public final class ChatUi {
         if (!d.main.lockWindow && (d.splitChat || d.search)) {
             // resize grip in the top right corner
             int gx = right - 5, gy = barY1 - 5;
-            int gc = d.main.rkeStyle ? 0xFFB060FF : 0xFFFFFFFF;
+            int gc = d.main.rkeStyle ? de.example.riftkingextras.Theme.tint(0xFFB060FF) : 0xFFFFFFFF;
             g.fill(gx, gy, gx + 5, gy + 1, gc);
             g.fill(gx + 4, gy, gx + 5, gy + 5, gc);
         }
@@ -457,7 +457,7 @@ public final class ChatUi {
                 int dy = Math.round(geo.sy(top + geo.lineH / 2f)) - 4;
                 boolean hov = mx >= dx - 1 && mx < dx + 5 && my >= dy - 1 && my < dy + 9;
                 g.fill(dx - 1, dy - 1, dx + 4, dy + 9, hov ? 0xC03A3150 : 0x901A1424);
-                for (int k = 0; k < 3; k++) g.fill(dx + 1, dy + 1 + k * 3, dx + 2, dy + 2 + k * 3, hov ? 0xFFFFFFFF : 0xFFC9B4F0);
+                for (int k = 0; k < 3; k++) g.fill(dx + 1, dy + 1 + k * 3, dx + 2, dy + 2 + k * 3, hov ? 0xFFFFFFFF : de.example.riftkingextras.Theme.tint(0xFFC9B4F0));
                 GuiMessage m = geo.lines.get(li).parent();
                 hits.add(new Hit(dx - 1, dy - 1, 6, 10, () -> openMenu(m, dx + 6, dy)));
             }
@@ -468,7 +468,7 @@ public final class ChatUi {
         if (!feedback.isEmpty() && System.currentTimeMillis() - feedbackTime < 1000) {
             int w = font.width(feedback) + 6;
             g.fill(feedbackX + 6, feedbackY - 12, feedbackX + 6 + w, feedbackY - 1, 0xE01A1424);
-            g.text(font, feedback, feedbackX + 9, feedbackY - 10, 0xFFB060FF, false);
+            g.text(font, feedback, feedbackX + 9, feedbackY - 10, de.example.riftkingextras.Theme.tint(0xFFB060FF), false);
         }
     }
 
@@ -500,14 +500,14 @@ public final class ChatUi {
         boolean hov = mx >= x && mx < x + w && my >= y && my < y + 12;
         boolean rke = ChatSettings.d.main.rkeStyle;
         if (active) {
-            g.fill(x, y + 1, x + w, y + 11, rke ? 0x80B060FF : 0x50FFFFFF);
-            g.fill(x, y + 10, x + w, y + 11, rke ? 0xFFB060FF : 0xFFFFFFFF);
+            g.fill(x, y + 1, x + w, y + 11, rke ? de.example.riftkingextras.Theme.tint(0x80B060FF) : 0x50FFFFFF);
+            g.fill(x, y + 10, x + w, y + 11, rke ? de.example.riftkingextras.Theme.tint(0xFFB060FF) : 0xFFFFFFFF);
         } else if (mentioned && blinkOn()) {
             g.fill(x, y + 1, x + w, y + 11, 0xD0E0A020);  // your name was written here: blinks until you open the tab
         } else if (hov) {
-            g.fill(x, y + 1, x + w, y + 11, rke ? 0x40B060FF : 0x25FFFFFF);
+            g.fill(x, y + 1, x + w, y + 11, rke ? de.example.riftkingextras.Theme.tint(0x40B060FF) : 0x25FFFFFF);
         }
-        smallText(g, font, name, x + 3, y + 3.5f, active || hov ? 0xFFFFFFFF : rke ? 0xFFC9B4F0 : 0xFFAAAAAA);
+        smallText(g, font, name, x + 3, y + 3.5f, active || hov ? 0xFFFFFFFF : rke ? de.example.riftkingextras.Theme.tint(0xFFC9B4F0) : 0xFFAAAAAA);
         if (!badge.isEmpty()) {
             int bx = x + 3 + lw + 1;
             g.fill(bx, y + 2, bx + bw, y + 10, 0xFFD0453F);
@@ -673,7 +673,7 @@ public final class ChatUi {
         for (int i = 0; i < labels.size(); i++) {
             int iy = y + 2 + i * 12;
             boolean hov = mx >= x && mx < x + w && my >= iy && my < iy + 12;
-            if (hov) g.fill(x + 1, iy, x + w - 1, iy + 12, 0x50B060FF);
+            if (hov) g.fill(x + 1, iy, x + w - 1, iy + 12, de.example.riftkingextras.Theme.tint(0x50B060FF));
             g.text(font, labels.get(i), x + 6, iy + 2, hov ? 0xFFFFFFFF : 0xFFE0D6F5, false);
             Runnable a = actions.get(i);
             menuHits.add(new Hit(x, iy, w, 12, a));
@@ -923,8 +923,8 @@ public final class ChatUi {
             String label = unread > 0 ? names[i] + " " + unread : names[i];
             int w = smallWidth(font, label) + 6;
             boolean ment = i > 0 && d.tabs.get(i - 1).mentioned && blinkOn();
-            g.fill(x, barY1 + 1, x + w, barY1 + 11, active ? 0x80B060FF : ment ? 0xD0E0A020 : 0x600E0E14);
-            smallText(g, font, label, x + 3, barY1 + 3.5f, active ? 0xFFFFFFFF : 0xB0C9B4F0);
+            g.fill(x, barY1 + 1, x + w, barY1 + 11, active ? de.example.riftkingextras.Theme.tint(0x80B060FF) : ment ? 0xD0E0A020 : 0x600E0E14);
+            smallText(g, font, label, x + 3, barY1 + 3.5f, active ? 0xFFFFFFFF : de.example.riftkingextras.Theme.tint(0xB0C9B4F0));
             x += w + 1;
         }
     }

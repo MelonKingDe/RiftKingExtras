@@ -86,7 +86,7 @@ public class RaceGraphScreen extends Screen {
     private void navButton(GuiGraphicsExtractor g, Font font, int x, int y, String text, int action, int mouseX, int mouseY) {
         int bw = font.width(text) + 10;
         boolean hover = mouseX >= x && mouseX < x + bw && mouseY >= y && mouseY < y + 13;
-        TrackerHud.rrect(g, x, y, x + bw, y + 13, hover ? 0x50B060FF : 0x18FFFFFF);
+        TrackerHud.rrect(g, x, y, x + bw, y + 13, hover ? Theme.tint(0x50B060FF) : 0x18FFFFFF);
         g.text(font, text, x + 5, y + 3, hover ? 0xFFFFFFFF : 0xFFB8BEC8, false);
         navHits.add(new int[]{x, y, bw, 13, action});
     }
@@ -99,7 +99,7 @@ public class RaceGraphScreen extends Screen {
         int w = Math.min(this.width - 30, 560), h = Math.min(this.height - 30, 310);
         int x = (this.width - w) / 2, y = (this.height - h) / 2;
         TrackerHud.rrect(g, x, y, x + w, y + h, 0xF00E0E14);
-        TrackerHud.border(g, x, y, x + w, y + h, 0x99B060FF);
+        TrackerHud.border(g, x, y, x + w, y + h, Theme.tint(0x99B060FF));
         GlowBorder.decorate(g, x, y, w, h, "race");
 
         List<String[]> pages = RaceTracks.pages();
@@ -134,7 +134,7 @@ public class RaceGraphScreen extends Screen {
             bx -= bw;
             buttonX[i] = bx;
             boolean active = i == range, hover = mouseX >= bx && mouseX < bx + bw && mouseY >= buttonY && mouseY < buttonY + 13;
-            TrackerHud.rrect(g, bx, buttonY, bx + bw, buttonY + 13, active ? 0x80B060FF : hover ? 0x30FFFFFF : 0x18FFFFFF);
+            TrackerHud.rrect(g, bx, buttonY, bx + bw, buttonY + 13, active ? Theme.tint(0x80B060FF) : hover ? 0x30FFFFFF : 0x18FFFFFF);
             g.text(font, RANGE_NAMES[i], bx + 5, buttonY + 3, active ? 0xFFFFFFFF : 0xFFB8BEC8, false);
             bx -= 3;
         }
@@ -224,8 +224,8 @@ public class RaceGraphScreen extends Screen {
             g.text(font, label, gx - font.width(label) / 2, py2 + 4, 0xFF7A8090, false);
         }
         int nowX = xOf(now, tStart, tEnd);
-        TrackerHud.rect(g, nowX, py1, nowX + 1, py2, 0x55B060FF);
-        g.text(font, "now", nowX - font.width("now") / 2, py1 - 9, 0xFFB060FF, false);
+        TrackerHud.rect(g, nowX, py1, nowX + 1, py2, Theme.tint(0x55B060FF));
+        g.text(font, "now", nowX - font.width("now") / 2, py1 - 9, Theme.tint(0xFFB060FF), false);
 
         // lines; with one rival the gap between you two is shaded
         int prevMe = -1;
@@ -309,7 +309,7 @@ public class RaceGraphScreen extends Screen {
                 for (String l : lines) tw = Math.max(tw, font.width(l));
                 int tx = mouseX + 8 + tw + 8 > px2 ? mouseX - tw - 16 : mouseX + 8, ty = mouseY - 10;
                 TrackerHud.rrect(g, tx, ty, tx + tw + 8, ty + lines.size() * 10 + 6, 0xF0141018);
-                TrackerHud.border(g, tx, ty, tx + tw + 8, ty + lines.size() * 10 + 6, ACCENT);
+                TrackerHud.border(g, tx, ty, tx + tw + 8, ty + lines.size() * 10 + 6, Theme.tint(ACCENT));
                 for (int i = 0; i < lines.size(); i++) g.text(font, lines.get(i), tx + 4, ty + 4 + i * 10, colors.get(i), false);
             }
         }

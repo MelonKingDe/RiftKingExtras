@@ -147,7 +147,7 @@ public class KeybindsPage extends ClientPage {
             KeybindConfig.Bind bind = list.get(i);
             boolean waiting = capture == bind;
             card(g, x0, x1, y, 46);
-            TrackerHud.rect(g, x0, y + 3, x0 + 3, y + 43, bind.enabled ? ACCENT : 0xFF3A3A44);
+            TrackerHud.rect(g, x0, y + 3, x0 + 3, y + 43, bind.enabled ? Theme.tint(ACCENT) : 0xFF3A3A44);
 
             // line 1: command, edit, delete
             int deleteX = buttonRight(g, x1 - 6, y + 4, "Delete", mouseX, mouseY, () -> {

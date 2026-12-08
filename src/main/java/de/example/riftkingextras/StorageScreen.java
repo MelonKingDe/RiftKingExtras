@@ -233,12 +233,12 @@ public class StorageScreen extends AbstractContainerScreen<AbstractContainerMenu
 
             TrackerHud.rrect(g, tx, ty, tx + TILE_W, ty + th, 0xA0181820);
             if (isSelected) { // the open page is highlighted
-                TrackerHud.border(g, tx - 1, ty - 1, tx + TILE_W + 1, ty + th + 1, ACCENT);
-                TrackerHud.border(g, tx, ty, tx + TILE_W, ty + th, ACCENT);
+                TrackerHud.border(g, tx - 1, ty - 1, tx + TILE_W + 1, ty + th + 1, Theme.tint(ACCENT));
+                TrackerHud.border(g, tx, ty, tx + TILE_W, ty + th, Theme.tint(ACCENT));
             } else {
                 TrackerHud.border(g, tx, ty, tx + TILE_W, ty + th, hover ? RkeColors.withAlpha(ACCENT, 0xAA) : 0x33FFFFFF);
             }
-            g.text(this.font, StorageTitles.labelFor(key), tx + PAD + 2, ty + 3, isSelected ? ACCENT : 0xFFFFFFFF, false);
+            g.text(this.font, StorageTitles.labelFor(key), tx + PAD + 2, ty + 3, isSelected ? Theme.tint(ACCENT) : 0xFFFFFFFF, false);
 
             // status on the right of the header
             String status = "";
@@ -246,7 +246,7 @@ public class StorageScreen extends AbstractContainerScreen<AbstractContainerMenu
             if (!query.isEmpty() && page != null) {
                 int found = matchCounts.getOrDefault(page, 0);
                 status = found == 0 ? "-" : found + " found";
-                statusColor = found == 0 ? TrackerHud.MUTED : ACCENT;
+                statusColor = found == 0 ? TrackerHud.MUTED : Theme.tint(ACCENT);
             } else if (page != null && !isSelected) {
                 long minutes = Math.max(0, (System.currentTimeMillis() - page.time) / 60000);
                 status = minutes < 60 ? minutes + "m ago" : minutes < 2880 ? (minutes / 60) + "h ago" : (minutes / 1440) + "d ago";
@@ -285,7 +285,7 @@ public class StorageScreen extends AbstractContainerScreen<AbstractContainerMenu
                         hoverStack = stack;
                     }
                 }
-                if (match) TrackerHud.border(g, sx, sy, sx + CELL, sy + CELL, ACCENT);
+                if (match) TrackerHud.border(g, sx, sy, sx + CELL, sy + CELL, Theme.tint(ACCENT));
             }
         }
         g.disableScissor();
@@ -297,7 +297,7 @@ public class StorageScreen extends AbstractContainerScreen<AbstractContainerMenu
         if (max > 0) {
             int thumbH = Math.max(16, Math.round(trackH * (trackH / (float) contentHeight(rowHeights))));
             int thumbY = l.vy0() + Math.round((trackH - thumbH) * (scroll / max));
-            TrackerHud.rrect(g, trackX, thumbY, trackX + BAR_W, thumbY + thumbH, dragging ? ACCENT : 0xAAC9B4F0);
+            TrackerHud.rrect(g, trackX, thumbY, trackX + BAR_W, thumbY + thumbH, dragging ? Theme.tint(ACCENT) : Theme.tint(0xAAC9B4F0));
         }
 
         drawBottom(g, l, mouseX, mouseY);
@@ -369,9 +369,9 @@ public class StorageScreen extends AbstractContainerScreen<AbstractContainerMenu
             int base = enderChest ? 0xFF2A2533 : 0xFF33291F;
             TrackerHud.rrect(g, pos[0], pos[1], pos[0] + 16, pos[1] + 16, current ? 0xFF6A4C93 : hover ? 0xFF3A3150 : base);
             TrackerHud.border(g, pos[0], pos[1], pos[0] + 16, pos[1] + 16,
-                    current || hover ? ACCENT : enderChest ? 0xFF5B4B7A : 0xFF7A6240);
+                    current || hover ? Theme.tint(ACCENT) : enderChest ? 0xFF5B4B7A : 0xFF7A6240);
             String label = key.substring(2);
-            int color = current || hover ? 0xFFFFFFFF : known ? (enderChest ? 0xFFD9C8FF : 0xFFF0D9A0) : 0xFF6B7078;
+            int color = current || hover ? 0xFFFFFFFF : known ? (enderChest ? Theme.tint(0xFFD9C8FF) : 0xFFF0D9A0) : 0xFF6B7078;
             g.text(this.font, label, pos[0] + (16 - this.font.width(label)) / 2, pos[1] + 4, color, false);
         }
     }
