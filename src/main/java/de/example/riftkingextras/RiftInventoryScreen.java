@@ -112,6 +112,23 @@ public class RiftInventoryScreen extends AbstractContainerScreen<InventoryMenu> 
     private void drawLogo(GuiGraphicsExtractor g, int cx, int panelTop) {
         int lh = 14, lw = Math.round(lh * (float) LOGO_TW / LOGO_TH);
         String partner = MiscConfig.coopMode ? MiscConfig.coopPartner.trim().toUpperCase(java.util.Locale.ROOT) : "";
+        CoopLogo.Logo pl = MiscConfig.coopMode ? CoopLogo.get() : null;
+        if (pl != null) { // partner logo (from the partner's own mod)  x  MELON CLIENT
+            int ph = lh + 4, pw = Math.round(ph * (float) pl.width() / pl.height());
+            int xw = this.font.width("x");
+            int total = pw + 10 + xw + 10 + lw;
+            int x = cx - total / 2, y = Math.max(2, panelTop - ph - 8);
+            try {
+                g.blit(net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED, pl.id(), x, y, 0f, 0f, pw, ph, pl.width(), pl.height(), pl.width(), pl.height());
+            } catch (RuntimeException ignored) {
+            }
+            g.text(this.font, "x", x + pw + 10, y + (ph - 8) / 2, Theme.accent(), true);
+            try {
+                g.blit(net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED, INV_LOGO, x + pw + 20 + xw, y + 2, 0f, 0f, lw, lh, LOGO_TW, LOGO_TH, LOGO_TW, LOGO_TH);
+            } catch (RuntimeException ignored) {
+            }
+            return;
+        }
         float ps = 1.6f; // partner text scale, about as tall as the logo
         int partnerW = partner.isEmpty() ? 0 : Math.round((this.font.width("x") + 8 + this.font.width(partner)) * ps) + 10;
         int total = lw + partnerW;

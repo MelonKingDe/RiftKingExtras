@@ -398,11 +398,29 @@ public class RiftKingExtrasClient implements ClientModInitializer {
                         }))
                         .then(ClientCommands.literal("storagedebug").executes(ctx -> clickDebug(ctx.getSource())))
                         .then(ClientCommands.literal("clickdebug").executes(ctx -> clickDebug(ctx.getSource())))
-                        .then(ClientCommands.literal("coop").then(ClientCommands.argument("name", com.mojang.brigadier.arguments.StringArgumentType.greedyString()).executes(ctx -> {
+                        .then(ClientCommands.literal("coop")
+                                .then(ClientCommands.literal("logos").executes(ctx -> {
+                                    var list = CoopLogo.candidates();
+                                    if (list.isEmpty()) ctx.getSource().sendFeedback(Component.literal("[Melon] No logo textures of other mods found."));
+                                    for (var l : list) ctx.getSource().sendFeedback(Component.literal("[Melon] " + l.id() + "  (" + l.width() + "x" + l.height() + ")"));
+                                    return 1;
+                                }))
+                                .then(ClientCommands.literal("logo").then(ClientCommands.argument("id", com.mojang.brigadier.arguments.StringArgumentType.greedyString()).executes(ctx -> {
+                                    String id = com.mojang.brigadier.arguments.StringArgumentType.getString(ctx, "id").trim();
+                                    MiscConfig.coopLogo = id.equalsIgnoreCase("auto") ? "" : id;
+                                    MiscConfig.coopMode = true;
+                                    MiscConfig.save();
+                                    CoopLogo.reset();
+                                    ctx.getSource().sendFeedback(Component.literal("[Melon] Co-op logo: " + (MiscConfig.coopLogo.isEmpty() ? "automatic" : MiscConfig.coopLogo)));
+                                    return 1;
+                                })))
+                                .then(ClientCommands.argument("name", com.mojang.brigadier.arguments.StringArgumentType.greedyString()).executes(ctx -> {
                             MiscConfig.coopPartner = com.mojang.brigadier.arguments.StringArgumentType.getString(ctx, "name");
                             MiscConfig.coopMode = true;
                             MiscConfig.save();
-                            ctx.getSource().sendFeedback(Component.literal("[Melon] Co-op partner: " + MiscConfig.coopPartner));
+                            CoopLogo.reset();
+                            ctx.getSource().sendFeedback(Component.literal("[Melon] Co-op partner: " + MiscConfig.coopPartner
+                                    + (CoopLogo.get() != null ? " (logo: " + CoopLogo.get().id() + ")" : " (no logo found, the name is shown)")));
                             return 1;
                         })))
                         .then(ClientCommands.literal("wrapped").executes(ctx -> openScreen(WrappedScreen::new)))
