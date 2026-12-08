@@ -26,16 +26,21 @@ import java.util.function.Supplier;
  * Open with /rke or the key (default: H).
  */
 public class ClientSettingsScreen extends Screen {
-    private static final int ACCENT = 0xFFB060FF;
-    private static final int PANEL = 0xF00E0E14;
-    private static final int CARD = 0xB0181820;
-    private static final int OFF_TRACK = 0xFF3A3A44;
-    private static final int BTN = 0xFF2A2533, BTN_HOVER = 0xFF3A3150, BTN_BORDER = 0xFF5B4B7A;
-    private static final int SIDEBAR_W = 128;
+    // glass look: see-through dark panels, outlined pill cards, melon green for everything that is on
+    private static final int ACCENT = 0xFF2BD67B;
+    private static final int PANEL = 0x9A05080A, RAIL = 0xB8030506;
+    private static final int CARD = 0x14FFFFFF, CARD_HOVER = 0x24FFFFFF, CARD_ON = 0x222BD67B;
+    private static final int OUTLINE = 0xB0C8CDD2, OUTLINE_HOVER = 0xFFFFFFFF;
+    private static final int OFF_TRACK = 0xFF3A3F44;
+    private static final int BTN = 0x30FFFFFF, BTN_HOVER = 0x502BD67B, BTN_BORDER = 0x90C8CDD2;
+    private static final int RAIL_W = 44, GAP = 6;
+    private static final int SIDEBAR_W = RAIL_W + GAP; // where the main panel starts
     private static final String[] CATEGORIES = {"HUDs", "Inventory", "Tools", "Visuals", "Chat", "Fixes"};
     private static final String[] CATEGORY_ICONS = {"COL", "STO", "CFT", "SKL", "CHT", "QST"};
 
     private static int lastCategory = 0;
+    private String hoverText = null, railTip = null;
+    private int railTipX, railTipY;
     private static String lastSearch = "";
 
     // ------------------------------------------------------------------ model
@@ -665,7 +670,7 @@ public class ClientSettingsScreen extends Screen {
         float side = 1f - easeOut((age - 560) / 260f);
         float content = 1f - easeOut((age - 700) / 380f);
         if (all > 0) TrackerHud.rect(g, 0, 0, sw, sh, (int) (0xF0 * all) << 24 | 0x07050C);
-        if (side > 0) TrackerHud.rect(g, f.px() + 1, f.py() + 1, f.px() + SIDEBAR_W, f.py() + f.ph() - 1, (int) (0xFF * side) << 24 | (PANEL & 0xFFFFFF));
+        if (side > 0) TrackerHud.rect(g, f.px() + 1, f.py() + 1, f.px() + RAIL_W - 1, f.py() + f.ph() - 1, (int) (0xFF * side) << 24 | (PANEL & 0xFFFFFF));
         if (content > 0) {
             // the content comes in from top to bottom
             int reveal = Math.round((f.ph() - 2) * (1f - content));
@@ -675,10 +680,10 @@ public class ClientSettingsScreen extends Screen {
         // the crystal: pop in the middle, then fly to the logo in the sidebar
         float pop = easeOut(age / 320f);
         float fly = ease((age - 330) / 520f);
-        float startH = Math.min(96, sh * 0.32f) * (0.6f + 0.4f * pop), endH = 26;
+        float startH = Math.min(96, sh * 0.32f) * (0.6f + 0.4f * pop), endH = 24;
         float h = startH + (endH - startH) * fly;
         float cxStart = sw / 2f, cyStart = sh / 2f;
-        float cxEnd = f.px() + SIDEBAR_W / 2f - 22, cyEnd = f.py() + 8 + 16;
+        float cxEnd = f.px() + RAIL_W / 2f, cyEnd = f.py() + 8 + 12;
         float cx = cxStart + (cxEnd - cxStart) * fly, cy = cyStart + (cyEnd - cyStart) * fly;
         float fade = 1f - easeOut((age - 860) / 260f);
 
@@ -691,14 +696,14 @@ public class ClientSettingsScreen extends Screen {
                 int size = Math.round(20 + rr * 140);
                 int a = (int) (0xC0 * (1f - rr));
                 if (a <= 0) continue;
-                TrackerHud.border(g, Math.round(cxStart) - size, Math.round(cyStart) - size, Math.round(cxStart) + size, Math.round(cyStart) + size, a << 24 | 0xC890FF);
+                TrackerHud.border(g, Math.round(cxStart) - size, Math.round(cyStart) - size, Math.round(cxStart) + size, Math.round(cyStart) + size, a << 24 | 0x7CFFB4);
             }
             for (int i = 0; i < 14; i++) {
                 double ang = i * Math.PI * 2 / 14 + 0.3;
                 float dist = 12 + r * 120;
                 int px = Math.round(cxStart + (float) Math.cos(ang) * dist), py = Math.round(cyStart + (float) Math.sin(ang) * dist);
                 int a = (int) (0xFF * (1f - r));
-                TrackerHud.rect(g, px - 1, py - 1, px + 2, py + 2, a << 24 | (i % 3 == 0 ? 0xFFFFFF : 0xB060FF));
+                TrackerHud.rect(g, px - 1, py - 1, px + 2, py + 2, a << 24 | (i % 3 == 0 ? 0xFFFFFF : 0x2BD67B));
             }
         }
         if (fade > 0.02f) {
@@ -706,10 +711,10 @@ public class ClientSettingsScreen extends Screen {
             int glowR = Math.round(h * 0.9f);
             for (int k = 3; k >= 1; k--) {
                 int rr = glowR * k / 3;
-                TrackerHud.rrect(g, Math.round(cx) - rr, Math.round(cy) - rr, Math.round(cx) + rr, Math.round(cy) + rr, (int) (0x16 * fade) << 24 | 0xB060FF);
+                TrackerHud.rrect(g, Math.round(cx) - rr, Math.round(cy) - rr, Math.round(cx) + rr, Math.round(cy) + rr, (int) (0x16 * fade) << 24 | 0x2BD67B);
             }
-            int ih = Math.max(6, Math.round(h)), iw = Math.round(ih * 64f / 80f);
-            Logo.crystal(g, Math.round(cx - iw / 2f), Math.round(cy - ih / 2f), ih);
+            int ih = Math.max(6, Math.round(h));
+            Logo.melon(g, Math.round(cx - ih / 2f), Math.round(cy - ih / 2f), ih);
         }
     }
 
@@ -720,16 +725,17 @@ public class ClientSettingsScreen extends Screen {
     }
 
     private Frame frame() {
-        int pw = Math.min(this.width - 24, 620), ph = Math.min(this.height - 24, 380);
+        int pw = Math.min(this.width - 24, 660), ph = Math.min(this.height - 24, 390);
         return new Frame((this.width - pw) / 2, (this.height - ph) / 2, pw, ph);
     }
 
     @Override
     protected void init() {
         Frame f = frame();
-        search = new EditBox(this.font, f.px() + f.pw() - 10 - 130, f.py() + 12, 130, 16, Component.literal("Search"));
+        search = new EditBox(this.font, f.px() + f.pw() - 12 - 116, f.py() + 15, 116, 10, Component.literal("Search"));
         search.setMaxLength(24);
-        search.setHint(Component.literal("Search modules..."));
+        search.setBordered(false);
+        search.setHint(Component.literal("Search..."));
         search.setValue(lastSearch);
         this.addRenderableWidget(search);
     }
@@ -749,15 +755,68 @@ public class ClientSettingsScreen extends Screen {
     }
 
     private void drawSwitch(GuiGraphicsExtractor g, int x, int y, float t) {
-        TrackerHud.rrect(g, x, y, x + 24, y + 12, RkeColors.opaque(OFF_TRACK, ACCENT, t));
+        fillRound(g, x, y, x + 24, y + 12, 6, RkeColors.opaque(OFF_TRACK, ACCENT, t));
         int knob = x + 2 + Math.round(t * 12);
-        TrackerHud.rrect(g, knob, y + 2, knob + 8, y + 10, 0xFFFFFFFF);
+        fillRound(g, knob, y + 2, knob + 8, y + 10, 4, 0xFFFFFFFF);
     }
 
     private void drawButton(GuiGraphicsExtractor g, int x, int y, int w, int h, String text, boolean hover) {
-        TrackerHud.rrect(g, x, y, x + w, y + h, hover ? BTN_HOVER : BTN);
-        TrackerHud.border(g, x, y, x + w, y + h, hover ? ACCENT : BTN_BORDER);
-        g.text(this.font, text, x + (w - this.font.width(text)) / 2, y + (h - 8) / 2 + 1, hover ? 0xFFFFFFFF : 0xFFD9C8FF, false);
+        int r = Math.min(6, h / 2);
+        fillRound(g, x, y, x + w, y + h, r, hover ? BTN_HOVER : BTN);
+        outlineRound(g, x, y, x + w, y + h, r, hover ? ACCENT : BTN_BORDER);
+        g.text(this.font, text, x + (w - this.font.width(text)) / 2, y + (h - 8) / 2 + 1, hover ? 0xFFFFFFFF : 0xFFE4E8EC, false);
+    }
+
+    // ------------------------------------------------------------------ rounded shapes
+
+    /** How far row i of a rounded corner with radius r is pulled in. */
+    private static int inset(int r, int i) {
+        double dy = r - i - 0.5;
+        return r - (int) Math.round(Math.sqrt(Math.max(0, r * r - dy * dy)));
+    }
+
+    /** A filled rectangle with round corners of radius r. */
+    static void fillRound(GuiGraphicsExtractor g, int x0, int y0, int x1, int y1, int r, int color) {
+        r = Math.max(0, Math.min(r, Math.min(x1 - x0, y1 - y0) / 2));
+        for (int i = 0; i < r; i++) {
+            int in = inset(r, i);
+            g.fill(x0 + in, y0 + i, x1 - in, y0 + i + 1, color);
+            g.fill(x0 + in, y1 - 1 - i, x1 - in, y1 - i, color);
+        }
+        if (y1 - r > y0 + r) g.fill(x0, y0 + r, x1, y1 - r, color);
+    }
+
+    /** A 1 pixel outline with round corners of radius r. */
+    static void outlineRound(GuiGraphicsExtractor g, int x0, int y0, int x1, int y1, int r, int color) {
+        r = Math.max(1, Math.min(r, Math.min(x1 - x0, y1 - y0) / 2));
+        int r1 = r - 1;
+        for (int i = 0; i < r; i++) {
+            int a = inset(r, i);
+            if (i == 0) {
+                g.fill(x0 + a, y0, x1 - a, y0 + 1, color);
+                g.fill(x0 + a, y1 - 1, x1 - a, y1, color);
+                continue;
+            }
+            int j = i - 1;
+            int b = j < r1 ? 1 + inset(r1, j) : 1;
+            if (b <= a) b = a + 1;
+            g.fill(x0 + a, y0 + i, x0 + b, y0 + i + 1, color);
+            g.fill(x1 - b, y0 + i, x1 - a, y0 + i + 1, color);
+            g.fill(x0 + a, y1 - 1 - i, x0 + b, y1 - i, color);
+            g.fill(x1 - b, y1 - 1 - i, x1 - a, y1 - i, color);
+        }
+        if (y1 - r > y0 + r) {
+            g.fill(x0, y0 + r, x0 + 1, y1 - r, color);
+            g.fill(x1 - 1, y0 + r, x1, y1 - r, color);
+        }
+    }
+
+    /** Two letters for a module: the first letters of its words ("Race Graph" -> RG). */
+    private static String initials(String name) {
+        String[] words = name.replaceAll("[^A-Za-z0-9 ]", " ").trim().split(" +");
+        if (words.length == 0 || words[0].isEmpty()) return "?";
+        if (words.length == 1) return words[0].substring(0, Math.min(2, words[0].length())).toUpperCase(Locale.ROOT);
+        return ("" + words[0].charAt(0) + words[1].charAt(0)).toUpperCase(Locale.ROOT);
     }
 
     private String ellipsize(String text, int maxWidth) {
@@ -811,40 +870,58 @@ public class ClientSettingsScreen extends Screen {
         hits.clear();
         sliders.clear();
         lastSearch = search == null ? lastSearch : search.getValue();
+        hoverText = null;
+        railTip = null;
 
         Frame f = frame();
-        TrackerHud.rrect(g, f.px(), f.py(), f.px() + f.pw(), f.py() + f.ph(), PANEL);
-        TrackerHud.border(g, f.px(), f.py(), f.px() + f.pw(), f.py() + f.ph(), 0x55FFFFFF);
-        GlowBorder.decorate(g, f.px(), f.py(), f.pw(), f.ph(), "settings");
+        // the rail on the left and the see-through main panel
+        fillRound(g, f.px(), f.py(), f.px() + RAIL_W, f.py() + f.ph(), 8, RAIL);
+        outlineRound(g, f.px(), f.py(), f.px() + RAIL_W, f.py() + f.ph(), 8, 0x26FFFFFF);
+        int mx0 = f.px() + SIDEBAR_W;
+        fillRound(g, mx0, f.py(), f.px() + f.pw(), f.py() + f.ph(), 8, PANEL);
+        outlineRound(g, mx0, f.py(), f.px() + f.pw(), f.py() + f.ph(), 8, 0x26FFFFFF);
 
         drawSidebar(g, f, mouseX, mouseY);
         if (search != null) {
             search.visible = open == null;
             search.active = open == null;
+            if (open == null) { // search field: magnifier and a thin line, like the rest
+                int sx = search.getX() - 14, sy = search.getY() - 3;
+                boolean focused = search.isFocused();
+                outlineRound(g, sx - 4, sy - 2, search.getX() + search.getWidth() + 4, sy + 14, 7, focused ? ACCENT : 0x50FFFFFF);
+                g.text(this.font, "\u2315", sx, sy + 2, focused ? ACCENT : 0xFFC8CDD2, false);
+            }
         }
         if (open == null) drawGrid(g, f, mouseX, mouseY);
         else drawDetail(g, f, mouseX, mouseY);
+
+        // the description of the hovered card at the bottom, the name of the hovered rail button next to it
+        if (hoverText != null) {
+            g.text(this.font, ellipsize(hoverText, f.pw() - SIDEBAR_W - 24), mx0 + 12, f.py() + f.ph() - 14, 0xFF9AA3AB, false);
+        }
+        if (railTip != null) {
+            int tw = this.font.width(railTip) + 12;
+            fillRound(g, railTipX, railTipY, railTipX + tw, railTipY + 14, 7, 0xE6050809);
+            outlineRound(g, railTipX, railTipY, railTipX + tw, railTipY + 14, 7, ACCENT);
+            g.text(this.font, railTip, railTipX + 6, railTipY + 3, 0xFFFFFFFF, false);
+        }
     }
 
     private void drawSidebar(GuiGraphicsExtractor g, Frame f, int mouseX, int mouseY) {
         int x = f.px(), y = f.py();
-        TrackerHud.rect(g, x + SIDEBAR_W, y + 8, x + SIDEBAR_W + 1, y + f.ph() - 8, 0x22FFFFFF);
-
-        Logo.draw(g, x + SIDEBAR_W / 2, y + 8, 32);
-        String version = "v" + RiftKingExtrasClient.version();
-        g.text(this.font, version, x + (SIDEBAR_W - this.font.width(version)) / 2, y + 44, TrackerHud.MUTED, false);
+        int cx = x + RAIL_W / 2;
+        Logo.melon(g, cx - 12, y + 8, 24);
 
         for (int i = 0; i < CATEGORIES.length; i++) {
-            int cy = y + 62 + i * 24;
-            boolean selected = open == null && (search == null || search.getValue().isBlank()) ? i == category : i == category && open != null;
-            boolean hover = ClientPage.inside(mouseX, mouseY, x + 6, cy, SIDEBAR_W - 12, 20);
-            float t = animate("cat" + i, i == category ? 1f : hover ? 0.4f : 0f);
-            if (t > 0) TrackerHud.rrect(g, x + 6, cy, x + SIDEBAR_W - 6, cy + 20, RkeColors.withAlpha(ACCENT, (int) (0x38 * t)));
-            if (i == category) TrackerHud.rect(g, x + 6, cy + 2, x + 9, cy + 18, ACCENT);
-            ButtonIcons.draw(g, CATEGORY_ICONS[i], x + 15, cy + 5, i == category ? 0xFFFFFFFF : 0xFFC9B4F0);
-            g.text(this.font, CATEGORIES[i], x + 32, cy + 6, i == category ? 0xFFFFFFFF : 0xFFC9B4F0, false);
+            int by = y + 44 + i * 26;
+            boolean hover = ClientPage.inside(mouseX, mouseY, x + 7, by, RAIL_W - 14, 22);
+            float t = animate("cat" + i, i == category ? 1f : hover ? 0.45f : 0f);
+            if (t > 0) fillRound(g, x + 7, by, x + RAIL_W - 7, by + 22, 6, RkeColors.withAlpha(ACCENT, (int) (0x40 * t)));
+            if (i == category) outlineRound(g, x + 7, by, x + RAIL_W - 7, by + 22, 6, ACCENT);
+            ButtonIcons.draw(g, CATEGORY_ICONS[i], cx - 5, by + 6, i == category ? ACCENT : hover ? 0xFFFFFFFF : 0xFFC8CDD2);
+            if (hover) tip(CATEGORIES[i], x + RAIL_W + 4, by + 4);
             final int index = i;
-            hit(x + 6, cy, SIDEBAR_W - 12, 20, false, () -> {
+            hit(x + 7, by, RAIL_W - 14, 22, false, () -> {
                 category = index;
                 lastCategory = index;
                 open = null;
@@ -853,26 +930,34 @@ public class ClientSettingsScreen extends Screen {
             });
         }
 
-        // GUI editor: all HUDs at once, drag and drop, mouse wheel to resize
-        int gy = Math.max(y + 62 + CATEGORIES.length * 24 + 4, y + f.ph() - 50);
-        boolean gh = ClientPage.inside(mouseX, mouseY, x + 10, gy, SIDEBAR_W - 20, 18);
-        drawButton(g, x + 10, gy, SIDEBAR_W - 20, 18, "GUI EDITOR", gh);
-        hit(x + 10, gy, SIDEBAR_W - 20, 18, false, () -> this.minecraft.gui.setScreen(new GuiEditorScreen(this)));
+        // bottom: GUI editor (pencil), close (x)
+        railButton(g, "\u270E", "GUI Editor", cx, y + f.ph() - 52, mouseX, mouseY, () -> this.minecraft.gui.setScreen(new GuiEditorScreen(this)));
+        railButton(g, "\u2715", "Close", cx, y + f.ph() - 28, mouseX, mouseY, this::onClose);
+    }
 
-        int by = y + f.ph() - 26;
-        boolean hover = ClientPage.inside(mouseX, mouseY, x + 10, by, SIDEBAR_W - 20, 16);
-        drawButton(g, x + 10, by, SIDEBAR_W - 20, 16, "Done", hover);
-        hit(x + 10, by, SIDEBAR_W - 20, 16, false, this::onClose);
+    private void railButton(GuiGraphicsExtractor g, String glyph, String name, int cx, int by, int mouseX, int mouseY, Runnable action) {
+        int x0 = cx - 11, x1 = cx + 11;
+        boolean hover = ClientPage.inside(mouseX, mouseY, x0, by, 22, 20);
+        if (hover) fillRound(g, x0, by, x1, by + 20, 6, RkeColors.withAlpha(ACCENT, 0x40));
+        g.text(this.font, glyph, cx - this.font.width(glyph) / 2, by + 6, hover ? ACCENT : 0xFFC8CDD2, false);
+        if (hover) tip(name, cx + RAIL_W / 2 + 4, by + 3);
+        hit(x0, by, 22, 20, false, action);
+    }
+
+    private void tip(String text, int x, int y) {
+        railTip = text;
+        railTipX = x;
+        railTipY = y;
     }
 
     private void beginContent(GuiGraphicsExtractor g, Frame f) {
-        viewTop = f.py() + 44;
-        viewBottom = f.py() + f.ph() - 10;
+        viewTop = f.py() + 40;
+        viewBottom = f.py() + f.ph() - 22;
         g.enableScissor(f.px() + SIDEBAR_W + 4, viewTop, f.px() + f.pw() - 4, viewBottom);
     }
 
     private void drawGrid(GuiGraphicsExtractor g, Frame f, int mouseX, int mouseY) {
-        int cx0 = f.px() + SIDEBAR_W + 12, cx1 = f.px() + f.pw() - 12;
+        int cx0 = f.px() + SIDEBAR_W + 14, cx1 = f.px() + f.pw() - 16;
         boolean searching = search != null && !search.getValue().isBlank();
         String title = searching ? "Search" : CATEGORIES[category];
         Matrix3x2fStack pose = g.pose();
@@ -881,59 +966,73 @@ public class ClientSettingsScreen extends Screen {
         pose.scale(1.4f, 1.4f);
         g.text(this.font, title, 0, 0, 0xFFFFFFFF, true);
         pose.popMatrix();
+        String version = "RiftKingExtras v" + RiftKingExtrasClient.version();
+        g.text(this.font, version, cx0 + Math.round(this.font.width(title) * 1.4f) + 8, f.py() + 15, 0xFF6F787F, false);
 
         List<Module> list = visibleModules();
-        int cols = Math.max(1, Math.min(3, (cx1 - cx0 + 8) / 172));
-        int cardW = (cx1 - cx0 - (cols - 1) * 8) / cols, cardH = 60;
+        int gapX = 10, gapY = 10, cardH = 24;
+        int cols = Math.max(1, Math.min(3, (cx1 - cx0 + gapX) / 150));
+        int cardW = (cx1 - cx0 - (cols - 1) * gapX) / cols;
         int rows = (list.size() + cols - 1) / cols;
-        contentHeight = rows * (cardH + 8);
-        scroll = Math.max(0, Math.min(scroll, Math.max(0, contentHeight - (f.py() + f.ph() - 10 - (f.py() + 44)))));
+        contentHeight = rows * (cardH + gapY);
+        scroll = Math.max(0, Math.min(scroll, Math.max(0, contentHeight - ((f.py() + f.ph() - 22) - (f.py() + 40)))));
 
         beginContent(g, f);
         for (int i = 0; i < list.size(); i++) {
             Module m = list.get(i);
-            int x = cx0 + (i % cols) * (cardW + 8);
-            int y = viewTop - Math.round(scroll) + (i / cols) * (cardH + 8);
+            int x = cx0 + (i % cols) * (cardW + gapX);
+            int y = viewTop + 2 - Math.round(scroll) + (i / cols) * (cardH + gapY);
             if (y + cardH < viewTop || y > viewBottom) continue;
 
-            boolean hover = ClientPage.inside(mouseX, mouseY, x, y, cardW, cardH) && mouseY >= viewTop && mouseY < viewBottom;
+            boolean inView = mouseY >= viewTop && mouseY < viewBottom;
+            boolean hover = ClientPage.inside(mouseX, mouseY, x, y, cardW, cardH) && inView;
+            boolean on = m.enabled != null && m.enabled.getAsBoolean();
             float lift = animate("card" + m.id, hover ? 1f : 0f);
-            TrackerHud.rrect(g, x, y, x + cardW, y + cardH, CARD);
-            TrackerHud.border(g, x, y, x + cardW, y + cardH, RkeColors.opaque(0xFF2A2A33, ACCENT, lift));
+            float onT = animate("sw" + m.id, on ? 1f : 0f);
+            if (hover) hoverText = m.description;
 
-            g.text(this.font, ellipsize(m.name, cardW - 50), x + 8, y + 8, 0xFFFFFFFF, true);
-            List<String> lines = wrap(m.description, cardW - 16);
-            for (int l = 0; l < lines.size(); l++) g.text(this.font, lines.get(l), x + 8, y + 22 + l * 10, TrackerHud.MUTED, false);
+            int fill = on ? CARD_ON : hover ? CARD_HOVER : CARD;
+            int line = onT > 0.5f ? (hover ? 0xFF7CFFB4 : ACCENT) : RkeColors.argb(OUTLINE, OUTLINE_HOVER, lift);
+            fillRound(g, x, y, x + cardW, y + cardH, 7, fill);
+            outlineRound(g, x, y, x + cardW, y + cardH, 7, line);
+            if (on) outlineRound(g, x - 1, y - 1, x + cardW + 1, y + cardH + 1, 8, RkeColors.withAlpha(ACCENT, 0x50)); // soft glow
 
-            if (m.enabled != null) {
-                float t = animate("sw" + m.id, m.enabled.getAsBoolean() ? 1f : 0f);
-                drawSwitch(g, x + cardW - 8 - 24, y + 7, t);
-            }
-            if (!m.options.isEmpty()) {
-                boolean hoverBtn = ClientPage.inside(mouseX, mouseY, x + 8, y + cardH - 17, 56, 12) && mouseY >= viewTop && mouseY < viewBottom;
-                drawButton(g, x + 8, y + cardH - 17, 56, 12, "Settings", hoverBtn);
-            }
+            // icon | divider | name
+            int iconColor = on ? ACCENT : 0xFFE4E8EC;
+            String ini = initials(m.name);
+            g.text(this.font, ini, x + 15 - this.font.width(ini) / 2, y + 8, iconColor, false);
+            g.fill(x + 29, y + 5, x + 30, y + cardH - 5, on ? ACCENT : OUTLINE);
+            g.text(this.font, ellipsize(m.name, cardW - 36 - 12), x + 35, y + 8, on ? 0xFFFFFFFF : 0xFFD0D5DA, false);
+
             hit(x, y, cardW, cardH, true, () -> {
-                if (!m.options.isEmpty()) {
+                if (m.enabled != null) {
+                    m.setEnabled.accept(!m.enabled.getAsBoolean());
+                    saveAll();
+                } else if (!m.options.isEmpty()) {
                     open = m;
                     scroll = 0;
-                } else if (m.enabled != null) {
-                    // a card without settings page: a click anywhere on it switches the module
-                    m.setEnabled.accept(!m.enabled.getAsBoolean());
-                    saveAll();
                 }
             });
-            if (m.enabled != null) {
-                // added after the card, so the switch gets the click first (hits are checked from the last one)
-                hit(x + cardW - 8 - 24, y + 5, 24, 16, true, () -> {
-                    m.setEnabled.accept(!m.enabled.getAsBoolean());
-                    saveAll();
+            if (!m.options.isEmpty()) {
+                // the gear opens the settings (added after the card, so it gets the click first)
+                int gx = x + cardW - 11, gy = y + cardH - 11;
+                boolean hoverGear = ClientPage.inside(mouseX, mouseY, gx - 2, gy - 2, 11, 11) && inView;
+                Matrix3x2fStack p2 = g.pose();
+                p2.pushMatrix();
+                p2.translate(gx, gy);
+                p2.scale(0.75f, 0.75f);
+                g.text(this.font, "\u2699", 0, 0, hoverGear ? 0xFFFFFFFF : on ? ACCENT : 0xFF8A939B, false);
+                p2.popMatrix();
+                if (hoverGear) hoverText = "Settings of " + m.name;
+                hit(gx - 3, gy - 3, 13, 13, true, () -> {
+                    open = m;
+                    scroll = 0;
                 });
             }
         }
         g.disableScissor();
         if (list.isEmpty()) {
-            g.text(this.font, "Nothing found.", cx0, viewTop + 6, TrackerHud.MUTED, false);
+            g.text(this.font, "Nothing found.", cx0, viewTop + 6, 0xFF9AA3AB, false);
         }
         drawScrollbar(g, f);
     }
@@ -941,11 +1040,11 @@ public class ClientSettingsScreen extends Screen {
     private void drawScrollbar(GuiGraphicsExtractor g, Frame f) {
         int viewH = viewBottom - viewTop;
         if (contentHeight <= viewH) return;
-        int x = f.px() + f.pw() - 7;
-        TrackerHud.rrect(g, x, viewTop, x + 3, viewBottom, 0x22FFFFFF);
+        int x = f.px() + f.pw() - 8;
+        fillRound(g, x, viewTop, x + 3, viewBottom, 1, 0x1AFFFFFF);
         int thumb = Math.max(14, Math.round(viewH * (viewH / contentHeight)));
         int ty = viewTop + Math.round((viewH - thumb) * (scroll / (contentHeight - viewH)));
-        TrackerHud.rrect(g, x, ty, x + 3, ty + thumb, 0xAAC9B4F0);
+        fillRound(g, x, ty, x + 3, ty + thumb, 1, ACCENT);
     }
 
     private void drawDetail(GuiGraphicsExtractor g, Frame f, int mouseX, int mouseY) {
@@ -986,7 +1085,8 @@ public class ClientSettingsScreen extends Screen {
             Opt opt = open.options.get(i);
             int y = y0 + i * rowH;
             if (y + rowH < viewTop || y > viewBottom) continue;
-            TrackerHud.rrect(g, cx0, y, cx1, y + rowH - 3, CARD);
+            fillRound(g, cx0, y, cx1, y + rowH - 3, 6, CARD);
+            outlineRound(g, cx0, y, cx1, y + rowH - 3, 6, 0x40FFFFFF);
             int labelW = opt instanceof SliderOpt ? (cx1 - cx0) - 200 : (cx1 - cx0) / 2 - 8;
             g.text(this.font, ellipsize(opt.label, Math.max(40, labelW)), cx0 + 8, y + 7, 0xFFFFFFFF, false);
             drawOption(g, opt, cx1, y, mouseX, mouseY);

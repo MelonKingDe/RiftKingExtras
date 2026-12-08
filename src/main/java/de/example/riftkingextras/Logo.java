@@ -4,34 +4,41 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.resources.Identifier;
 
-/** The RiftKingExtras logo (crystal + RKE) shown in the settings and the main menu. */
+/** The RiftKingExtras logo: the white melon slice. */
 final class Logo {
-    private static final Identifier TEXTURE =
-            Identifier.fromNamespaceAndPath(RiftKingExtrasClient.MOD_ID, "textures/gui/logo.png");
-    private static final int TEX_W = 354;
-    private static final int TEX_H = 170;
-
-    private static final Identifier CRYSTAL =
-            Identifier.fromNamespaceAndPath(RiftKingExtrasClient.MOD_ID, "textures/gui/crystal.png");
+    private static final Identifier MELON =
+            Identifier.fromNamespaceAndPath(RiftKingExtrasClient.MOD_ID, "textures/gui/melon.png");
 
     private Logo() {}
 
-    /** The small crystal in front of "RIFTKING EXTRAS" in the HUD headers; returns the x where the text starts. */
-    static int crystal(GuiGraphicsExtractor graphics, int x, int y, int height) {
-        int width = Math.round(height * 64f / 80f);
+    /** The melon logo, size x size pixels at x, y. */
+    static void melon(GuiGraphicsExtractor graphics, int x, int y, int size) {
         try {
-            graphics.blit(RenderPipelines.GUI_TEXTURED, CRYSTAL, x, y, 0f, 0f, width, height, 64, 80, 64, 80);
+            graphics.blit(RenderPipelines.GUI_TEXTURED, MELON, x, y, 0f, 0f, size, size, 128, 128, 128, 128);
         } catch (RuntimeException ignored) {
-            // no icon then
+            // no logo then
         }
-        return x + width + 3;
     }
 
-    /** Draws the logo centered on cx; returns the y coordinate below it. */
+    /** The small logo in front of "RIFTKING EXTRAS" in the HUD headers; returns the x where the text starts. */
+    static int crystal(GuiGraphicsExtractor graphics, int x, int y, int height) {
+        melon(graphics, x, y, height);
+        return x + height + 3;
+    }
+
+    /** The melon with "RIFTKING EXTRAS" below, centered on cx, height pixels tall; returns the y below it. */
     static int draw(GuiGraphicsExtractor graphics, int cx, int top, int height) {
-        int width = Math.round(height * (float) TEX_W / TEX_H);
-        graphics.blit(RenderPipelines.GUI_TEXTURED, TEXTURE, cx - width / 2, top, 0f, 0f, width, height,
-                TEX_W, TEX_H, TEX_W, TEX_H);
+        int size = Math.round(height * 0.66f);
+        melon(graphics, cx - size / 2, top, size);
+        var font = net.minecraft.client.Minecraft.getInstance().font;
+        String name = "RIFTKING EXTRAS";
+        float scale = Math.max(0.6f, height / 60f);
+        var pose = graphics.pose();
+        pose.pushMatrix();
+        pose.translate(cx - font.width(name) * scale / 2f, top + size + 4);
+        pose.scale(scale, scale);
+        graphics.text(font, name, 0, 0, 0xFFFFFFFF, true);
+        pose.popMatrix();
         return top + height;
     }
 }
