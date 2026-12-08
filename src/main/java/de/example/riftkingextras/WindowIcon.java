@@ -26,7 +26,7 @@ final class WindowIcon {
     }
 
     static void apply(Minecraft mc) {
-        if (Minecraft.ON_OSX) return; // macOS has no window icons (the Dock shows the app)
+        if (System.getProperty("os.name", "").toLowerCase(java.util.Locale.ROOT).contains("mac")) return; // macOS: the Dock shows the app
         List<ByteBuffer> buffers = new ArrayList<>();
         GLFWImage.Buffer images = null;
         try {
