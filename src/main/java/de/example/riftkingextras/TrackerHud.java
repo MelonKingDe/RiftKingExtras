@@ -65,7 +65,7 @@ public final class TrackerHud {
 
     /** Single place for filled rectangles (if the method name differs in a Minecraft version, fix it here). */
     static void rect(GuiGraphicsExtractor g, int x1, int y1, int x2, int y2, int color) {
-        g.fill(x1, y1, x2, y2, color);
+        g.fill(x1, y1, x2, y2, Theme.tint(color)); // violets of the old look turn green in the Melon theme
     }
 
     /** Rectangle with rounded corners (radius 2), built from non-overlapping parts so translucent colors stay even. */

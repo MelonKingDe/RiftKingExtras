@@ -110,44 +110,54 @@ public class RiftInventoryScreen extends AbstractContainerScreen<InventoryMenu> 
 
     /** The big MELON (melon) CLIENT logo above the panel; in co-op mode with " x Partner" after it. */
     private void drawLogo(GuiGraphicsExtractor g, int cx, int panelTop) {
-        int lh = 14, lw = Math.round(lh * (float) LOGO_TW / LOGO_TH);
         String partner = MiscConfig.coopMode ? MiscConfig.coopPartner.trim().toUpperCase(java.util.Locale.ROOT) : "";
         CoopLogo.Logo pl = MiscConfig.coopMode ? CoopLogo.get() : null;
-        if (pl != null) { // partner logo (from the partner's own mod)  x  MELON CLIENT, both the same height
-            int ph = lh, pw = Math.round(ph * (float) pl.cw() / pl.ch());
-            int xw = this.font.width("x");
-            int total = pw + 10 + xw + 10 + lw;
-            int x = cx - total / 2, y = Math.max(2, panelTop - lh - 10);
+        float ours = LOGO_TW / (float) LOGO_TH; // width per height of the MELON CLIENT logo
+        if (pl != null) { // partner logo  x  MELON CLIENT, both the same height, together exactly as wide as the inventory
+            int xw = this.font.width("x"), gap = 7;
+            float theirs = pl.cw() / (float) pl.ch();
+            int lh = Math.max(6, Math.round((W - 2 * gap - xw) / (theirs + ours)));
+            int pw = Math.round(lh * theirs), lw = W - 2 * gap - xw - pw;
+            int x = cx - W / 2, y = Math.max(2, panelTop - lh - 8);
             CoopLogo.drawing = true;
             try {
-                g.blit(net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED, pl.id(), x, y, pl.u(), pl.v(), pw, ph, pl.cw(), pl.ch(), pl.width(), pl.height());
+                g.blit(net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED, pl.id(), x, y, pl.u(), pl.v(), pw, lh, pl.cw(), pl.ch(), pl.width(), pl.height());
             } catch (RuntimeException ignored) {
             } finally {
                 CoopLogo.drawing = false;
             }
-            g.text(this.font, "x", x + pw + 10, y + (lh - 8) / 2 + 1, Theme.accent(), true);
+            g.text(this.font, "x", x + pw + gap, y + (lh - 8) / 2 + 1, Theme.accent(), true);
             try {
-                g.blit(net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED, INV_LOGO, x + pw + 20 + xw, y, 0f, 0f, lw, lh, LOGO_TW, LOGO_TH, LOGO_TW, LOGO_TH);
+                g.blit(net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED, INV_LOGO, x + pw + 2 * gap + xw, y, 0f, 0f, lw, lh, LOGO_TW, LOGO_TH, LOGO_TW, LOGO_TH);
             } catch (RuntimeException ignored) {
             }
             return;
         }
-        float ps = 1.6f; // partner text scale, about as tall as the logo
-        int partnerW = partner.isEmpty() ? 0 : Math.round((this.font.width("x") + 8 + this.font.width(partner)) * ps) + 10;
-        int total = lw + partnerW;
-        int x = cx - total / 2, y = Math.max(2, panelTop - lh - 10);
+        if (!partner.isEmpty()) { // no partner logo found: MELON CLIENT  x  NAME as text, as wide as the inventory
+            int xw = this.font.width("x"), gap = 7;
+            int nameW = this.font.width(Component.literal(partner).withStyle(st -> st.withBold(true)));
+            float ps = 1.4f;
+            int lw = Math.max(40, W - 2 * gap - Math.round((xw + nameW) * ps));
+            int lh = Math.round(lw / ours);
+            int x = cx - W / 2, y = Math.max(2, panelTop - Math.max(lh, Math.round(8 * ps)) - 8);
+            try {
+                g.blit(net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED, INV_LOGO, x, y, 0f, 0f, lw, lh, LOGO_TW, LOGO_TH, LOGO_TW, LOGO_TH);
+            } catch (RuntimeException ignored) {
+            }
+            var pose = g.pose();
+            pose.pushMatrix();
+            pose.translate(x + lw + gap, y + (lh - 8 * ps) / 2f + 1);
+            pose.scale(ps, ps);
+            g.text(this.font, "x", 0, 0, Theme.accent(), true);
+            g.text(this.font, Component.literal(partner).withStyle(st -> st.withBold(true)), xw + Math.round(gap / ps), 0, 0xFFFFFFFF, true);
+            pose.popMatrix();
+            return;
+        }
+        int lw = W, lh = Math.round(W / ours); // alone: exactly as wide as the inventory
+        int x = cx - W / 2, y = Math.max(2, panelTop - lh - 8);
         try {
             g.blit(net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED, INV_LOGO, x, y, 0f, 0f, lw, lh, LOGO_TW, LOGO_TH, LOGO_TW, LOGO_TH);
         } catch (RuntimeException ignored) {
-        }
-        if (!partner.isEmpty()) {
-            var pose = g.pose();
-            pose.pushMatrix();
-            pose.translate(x + lw + 10, y + (lh - 8 * ps) / 2f + 1);
-            pose.scale(ps, ps);
-            g.text(this.font, "x", 0, 0, Theme.accent(), true);
-            g.text(this.font, Component.literal(partner).withStyle(s -> s.withBold(true)), this.font.width("x") + 8, 0, 0xFFFFFFFF, true);
-            pose.popMatrix();
         }
     }
 

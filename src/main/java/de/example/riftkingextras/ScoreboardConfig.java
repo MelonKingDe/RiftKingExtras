@@ -174,7 +174,7 @@ public final class ScoreboardConfig {
     /** The accent color as ARGB (falls back to purple for an invalid value). */
     static int accentArgb() {
         String a = accent == null ? "" : accent.trim();
-        if (a.matches("#?[0-9A-Fa-f]{6}")) return 0xFF000000 | Integer.parseInt(a.replace("#", ""), 16);
+        if (a.matches("#?[0-9A-Fa-f]{6}")) return Theme.tint(0xFF000000 | Integer.parseInt(a.replace("#", ""), 16));
         return Theme.tint(0xFFB060FF);
     }
 }
