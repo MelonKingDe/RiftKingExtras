@@ -20,6 +20,10 @@ public final class RiftVisuals {
     /** The color of the outline lines (ARGB). */
     public static int outlineColor() {
         float pulse = MiscConfig.outlinePulse ? 0.5f + 0.5f * (float) Math.sin(System.currentTimeMillis() / 1000.0 * 2.6) : 1f;
+        if (Theme.melon()) { // melon green, pulsing toward a light mint
+            int r = (int) (0x2B + (0xA8 - 0x2B) * pulse), g = (int) (0xD6 + (0xFF - 0xD6) * pulse), b = (int) (0x7B + (0xC8 - 0x7B) * pulse);
+            return 0xFF000000 | r << 16 | g << 8 | b;
+        }
         int a = 0xFF, r = (int) (0xB0 + (0xE8 - 0xB0) * pulse), g = (int) (0x60 + (0xC8 - 0x60) * pulse), b = 0xFF;
         return a << 24 | r << 16 | g << 8 | b;
     }
@@ -33,7 +37,7 @@ public final class RiftVisuals {
         if (!MiscConfig.outlineGlow) return 0;
         float pulse = 0.5f + 0.5f * (float) Math.sin(System.currentTimeMillis() / 1000.0 * 2.6);
         int a = (int) (0x30 + 0x30 * pulse);
-        return a << 24 | 0xB060FF;
+        return a << 24 | (Theme.melon() ? 0x2BD67B : 0xB060FF);
     }
 
     // ------------------------------------------------------------------ rift light

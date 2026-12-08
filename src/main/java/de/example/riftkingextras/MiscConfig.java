@@ -52,6 +52,7 @@ public final class MiscConfig {
     public static volatile boolean melonScreens = true; // server list and connecting screens in the melon look
     public static volatile boolean invLogo = true, invTitle = true, coopMode = false; // inventory screen
     public static volatile String coopPartner = "", coopLogo = "";
+    public static volatile int coopSize = 88; // partner logo size in percent of "same letter height"
     public static volatile boolean petEnabled = true, petBubbles = true; // companion
     public static volatile int petSkin = 0, petX = -1, petY = -1;
     public static volatile float petScale = 1.0f;
@@ -127,6 +128,7 @@ public final class MiscConfig {
         boolean melonScreens = true;
         boolean invLogo = true, invTitle = true, coopMode = false;
         String coopPartner = "", coopLogo = "";
+        int coopSize = 88;
         boolean petEnabled = true, petBubbles = true;
         int petSkin = 0, petX = -1, petY = -1;
         float petScale = 1.0f;
@@ -170,7 +172,7 @@ public final class MiscConfig {
                     theme = d.theme == 1 ? 1 : 0;
                     windowIcon = d.windowIcon;
                     melonScreens = d.melonScreens;
-                    invLogo = d.invLogo; invTitle = d.invTitle; coopMode = d.coopMode; coopPartner = d.coopPartner == null ? "" : d.coopPartner; coopLogo = d.coopLogo == null ? "" : d.coopLogo;
+                    invLogo = d.invLogo; invTitle = d.invTitle; coopMode = d.coopMode; coopPartner = d.coopPartner == null ? "" : d.coopPartner; coopLogo = d.coopLogo == null ? "" : d.coopLogo; coopSize = d.coopSize >= 30 && d.coopSize <= 200 ? d.coopSize : 88;
                     petEnabled = d.petEnabled; petBubbles = d.petBubbles; petSkin = d.petSkin; petX = d.petX; petY = d.petY; petScale = d.petScale > 0.2f && d.petScale < 5f ? d.petScale : 1.0f;
                     lookChests = d.lookChests; lookParticles = d.lookParticles; lookHitColor = d.lookHitColor; camLean = d.camLean; camShake = d.camShake; uiSounds = d.uiSounds;
                     stylizedChat = d.stylizedChat; stylizedChatPrefixes = d.stylizedChatPrefixes; stylizedChatNames = d.stylizedChatNames; stylizedChatHideRank = d.stylizedChatHideRank; stylizedChatHideGuildRank = d.stylizedChatHideGuildRank; stylizedChatHideEmblems = d.stylizedChatHideEmblems; stylizedChatAlignLevels = d.stylizedChatAlignLevels; stylizedChatWhiteText = d.stylizedChatWhiteText;
@@ -217,7 +219,7 @@ public final class MiscConfig {
             d.outlineEnabled = outlineEnabled; d.outlinePulse = outlinePulse; d.outlineGlow = outlineGlow; d.riftWater = riftWater; d.outlineThickness = outlineThickness;
             d.fourthWall = fourthWall; d.riftPhone = riftPhone;
             d.stylizedChat = stylizedChat; d.stylizedChatPrefixes = stylizedChatPrefixes; d.stylizedChatNames = stylizedChatNames; d.stylizedChatHideRank = stylizedChatHideRank; d.stylizedChatHideGuildRank = stylizedChatHideGuildRank; d.stylizedChatHideEmblems = stylizedChatHideEmblems; d.stylizedChatAlignLevels = stylizedChatAlignLevels; d.stylizedChatWhiteText = stylizedChatWhiteText;
-            d.browserMode = browserMode; d.browserHud = browserHud; d.doomscrollEnabled = doomscrollEnabled; d.lookFilter = lookFilter; d.lookStrong = lookStrong; d.lookOutline = lookOutline; d.lookTextures = lookTextures; d.lookChests = lookChests; d.lookParticles = lookParticles; d.lookHitColor = lookHitColor; d.camLean = camLean; d.camShake = camShake; d.uiSounds = uiSounds; d.theme = theme; d.windowIcon = windowIcon; d.melonScreens = melonScreens; d.invLogo = invLogo; d.invTitle = invTitle; d.coopMode = coopMode; d.coopPartner = coopPartner; d.coopLogo = coopLogo; d.petEnabled = petEnabled; d.petBubbles = petBubbles; d.petSkin = petSkin; d.petX = petX; d.petY = petY; d.petScale = petScale; d.browserHudX = browserHudX; d.browserHudY = browserHudY;
+            d.browserMode = browserMode; d.browserHud = browserHud; d.doomscrollEnabled = doomscrollEnabled; d.lookFilter = lookFilter; d.lookStrong = lookStrong; d.lookOutline = lookOutline; d.lookTextures = lookTextures; d.lookChests = lookChests; d.lookParticles = lookParticles; d.lookHitColor = lookHitColor; d.camLean = camLean; d.camShake = camShake; d.uiSounds = uiSounds; d.theme = theme; d.windowIcon = windowIcon; d.melonScreens = melonScreens; d.invLogo = invLogo; d.invTitle = invTitle; d.coopMode = coopMode; d.coopPartner = coopPartner; d.coopLogo = coopLogo; d.coopSize = coopSize; d.petEnabled = petEnabled; d.petBubbles = petBubbles; d.petSkin = petSkin; d.petX = petX; d.petY = petY; d.petScale = petScale; d.browserHudX = browserHudX; d.browserHudY = browserHudY;
             d.browserHudWidth = browserHudWidth; d.browserHome = browserHome; d.browserLastUrl = browserLastUrl;
             d.riftWallpaper = riftWallpaper; d.wallpaperLightning = wallpaperLightning; d.wallpaperGlitch = wallpaperGlitch;
             d.riftLight = riftLight; d.shootingStars = shootingStars; d.waterSparkle = waterSparkle; d.waterSparkleEverywhere = waterSparkleEverywhere;

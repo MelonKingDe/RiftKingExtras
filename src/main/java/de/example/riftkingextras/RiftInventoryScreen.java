@@ -117,7 +117,7 @@ public class RiftInventoryScreen extends AbstractContainerScreen<InventoryMenu> 
             int xw = this.font.width("x"), gap = 7;
             float theirs = pl.cw() / (float) pl.ch();
             float[] own = CoopLogo.ownBand();
-            float k = own[0] / Math.max(0.05f, pl.band()); // partner height per own height, so the letters match
+            float k = own[0] / Math.max(0.05f, pl.band()) * MiscConfig.coopSize / 100f; // partner height per own height, so the letters match (fine tuning: /mc coop size)
             float lhF = (W - 2 * gap - xw) / (k * theirs + ours);
             int lh = Math.max(6, Math.round(lhF)), ph = Math.max(6, Math.round(lhF * k));
             int pw = Math.round(ph * theirs), lw = W - 2 * gap - xw - pw;

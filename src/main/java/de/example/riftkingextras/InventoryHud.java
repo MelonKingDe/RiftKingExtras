@@ -343,6 +343,6 @@ public final class InventoryHud {
             g.text(font, text, 0, 0, 0xFFFFFFFF, true);
             pose.popMatrix();
         }
-        if (selected) TrackerHud.border(g, x - 1, y - 1, x + SLOT + 1, y + SLOT + 1, SELECTED);
+        if (selected) TrackerHud.border(g, x - 1, y - 1, x + SLOT + 1, y + SLOT + 1, Theme.melon() ? 0xFF2BD67B : SELECTED);
     }
 }

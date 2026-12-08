@@ -399,6 +399,12 @@ public class RiftKingExtrasClient implements ClientModInitializer {
                         .then(ClientCommands.literal("storagedebug").executes(ctx -> clickDebug(ctx.getSource())))
                         .then(ClientCommands.literal("clickdebug").executes(ctx -> clickDebug(ctx.getSource())))
                         .then(ClientCommands.literal("coop")
+                                .then(ClientCommands.literal("size").then(ClientCommands.argument("percent", com.mojang.brigadier.arguments.IntegerArgumentType.integer(30, 200)).executes(ctx -> {
+                                    MiscConfig.coopSize = com.mojang.brigadier.arguments.IntegerArgumentType.getInteger(ctx, "percent");
+                                    MiscConfig.save();
+                                    ctx.getSource().sendFeedback(Component.literal("[Melon] Partner logo size: " + MiscConfig.coopSize + "%"));
+                                    return 1;
+                                })))
                                 .then(ClientCommands.literal("logos").executes(ctx -> {
                                     var list = CoopLogo.candidates();
                                     if (list.isEmpty()) ctx.getSource().sendFeedback(Component.literal("[Melon] No logo textures of other mods found."));
