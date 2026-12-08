@@ -20,7 +20,7 @@ import net.minecraft.world.phys.Vec3;
  */
 public final class NametagIcon {
     private static final Identifier CRYSTAL = Identifier.fromNamespaceAndPath(RiftKingExtrasClient.MOD_ID, "textures/gui/crystal.png");
-    private static final Identifier MELON = Identifier.fromNamespaceAndPath(RiftKingExtrasClient.MOD_ID, "textures/gui/nametag_melon.png");
+    private static final Identifier MELON = Identifier.fromNamespaceAndPath(RiftKingExtrasClient.MOD_ID, "textures/gui/melon.png");
     private static final float ICON_H = 9f, GAP = 1f;
 
     private NametagIcon() {}
