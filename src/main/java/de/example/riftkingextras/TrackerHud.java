@@ -69,11 +69,12 @@ public final class TrackerHud {
     }
 
     /** Rectangle with rounded corners (radius 2), built from non-overlapping parts so translucent colors stay even. */
-    /** The "RIFTKING EXTRAS" brand with the crystal in front, as in every HUD header; x, y = its top left. */
+    /** The brand with the melon in front, as in every HUD header: MELON CLIENT (or RIFTKING EXTRAS in the Rift theme). */
     static void brand(GuiGraphicsExtractor g, Font font, int x, int y) {
         int textX = Logo.crystal(g, x - 1, y - 1, 9);
-        g.text(font, "RIFTKING", textX, y, 0xFFFFFFFF, false);
-        g.text(font, "EXTRAS", textX + font.width("RIFTKING "), y, 0xFFB060FF, false);
+        String first = Theme.melon() ? "MELON" : "RIFTKING", second = Theme.melon() ? "CLIENT" : "EXTRAS";
+        g.text(font, first, textX, y, 0xFFFFFFFF, false);
+        g.text(font, second, textX + font.width(first + " "), y, Theme.accent(), false);
     }
 
     static void rrect(GuiGraphicsExtractor g, int x1, int y1, int x2, int y2, int color) {

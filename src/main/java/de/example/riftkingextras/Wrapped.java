@@ -169,7 +169,7 @@ public final class Wrapped {
         // tell once at the end of the year that the story is ready
         if (storyTime() && !y.announced && storyYear() == y.year) {
             y.announced = true;
-            ChatOut.send(Component.literal("[RKE] ").withStyle(ChatFormatting.LIGHT_PURPLE)
+            ChatOut.send(Component.literal("[Melon] ").withStyle(ChatFormatting.LIGHT_PURPLE)
                     .append(Component.literal("Your RKE Wrapped " + y.year + " is ready! Type /rke wrapped").withStyle(ChatFormatting.WHITE)));
         }
         maybeSave(now);

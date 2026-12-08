@@ -212,7 +212,7 @@ public class RiftKingExtrasClient implements ClientModInitializer {
 
     private static int clickDebug(net.fabricmc.fabric.api.client.command.v2.FabricClientCommandSource source) {
         Minecraft.getInstance().keyboardHandler.setClipboard(ClickDebug.dump());
-        source.sendFeedback(Component.literal("[RKE] The last clicks in menus are in your clipboard - paste them to Claude."));
+        source.sendFeedback(Component.literal("[Melon] The last clicks in menus are in your clipboard - paste them to Claude."));
         return 1;
     }
 
@@ -307,7 +307,7 @@ public class RiftKingExtrasClient implements ClientModInitializer {
                 dispatcher.register(ClientCommands.literal("rke")
                         .executes(ctx -> openScreen(ClientSettingsScreen::new))
                         .then(ClientCommands.literal("version").executes(ctx -> {
-                            ctx.getSource().sendFeedback(Component.literal("RiftKingExtras " + version()));
+                            ctx.getSource().sendFeedback(Component.literal("MelonClient " + version()));
                             return 1;
                         }))
                         .then(ClientCommands.literal("hud")
@@ -390,7 +390,7 @@ public class RiftKingExtrasClient implements ClientModInitializer {
                         .then(ClientCommands.literal("chatdebug").executes(ctx -> {
                             String dump = de.example.riftkingextras.chat.ChatText.debugDump(15);
                             Minecraft.getInstance().keyboardHandler.setClipboard(dump);
-                            ctx.getSource().sendFeedback(Component.literal("[RKE] The last 15 chat messages (text and tabs) are in your clipboard."));
+                            ctx.getSource().sendFeedback(Component.literal("[Melon] The last 15 chat messages (text and tabs) are in your clipboard."));
                             return 1;
                         }))
                         .then(ClientCommands.literal("storagedebug").executes(ctx -> clickDebug(ctx.getSource())))

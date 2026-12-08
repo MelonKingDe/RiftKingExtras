@@ -89,7 +89,7 @@ public final class RiftPhone {
         state = State.IDLE;
         nextCall = System.currentTimeMillis() + (90 + RANDOM.nextInt(150)) * 60_000L; // the next one in 1.5-4 hours
         if (message != null) {
-            ChatOut.send(Component.literal("[RKE] ").withStyle(ChatFormatting.LIGHT_PURPLE)
+            ChatOut.send(Component.literal("[Melon] ").withStyle(ChatFormatting.LIGHT_PURPLE)
                     .append(Component.literal(message).withStyle(ChatFormatting.GRAY)));
         }
     }

@@ -47,7 +47,7 @@ public class RiftInventoryScreen extends AbstractContainerScreen<InventoryMenu> 
     private final Btn[] buttons;
 
     public RiftInventoryScreen(LocalPlayer player) {
-        super(player.inventoryMenu, player.getInventory(), Component.literal("RiftKingExtras"), W, H);
+        super(player.inventoryMenu, player.getInventory(), Component.literal("MelonClient"), W, H);
 
         // move the real slots to our layout (the original positions are restored when the screen closes)
         List<Slot> slots = this.menu.slots;

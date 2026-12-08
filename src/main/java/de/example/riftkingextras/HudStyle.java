@@ -34,7 +34,11 @@ final class HudStyle {
 
     static void draw(GuiGraphicsExtractor g, int x, int y, int w, int h, String feature) {
         int style = MiscConfig.hudStyle;
-        if (style <= 0 || w < 10 || h < 10 || !applies(feature)) return;
+        if (w < 10 || h < 10 || !applies(feature)) return;
+        if (style <= 0) {
+            if (Theme.melon()) melonStyle(g, x, y, w, h);
+            return;
+        }
         try {
             float t = (System.currentTimeMillis() % 3_600_000L) / 1000f;
             int seed = feature.hashCode();
@@ -57,6 +61,20 @@ final class HudStyle {
     private static int argb(float a, int rgb) {
         int al = Math.max(0, Math.min(255, Math.round(a * 255)));
         return al << 24 | (rgb & 0xFFFFFF);
+    }
+
+    // ------------------------------------------------------------------ Melon (the normal look of the Melon theme)
+
+    /** Glass: a bit darker inside, soft green light from the top, a thin green outline with a bright tab on top. */
+    private static void melonStyle(GuiGraphicsExtractor g, int x, int y, int w, int h) {
+        TrackerHud.rect(g, x + 1, y + 1, x + w - 1, y + h - 1, 0x2A000000);
+        int glow = Math.min(8, h / 3);
+        for (int i = 0; i < glow; i++) {
+            TrackerHud.rect(g, x + 2, y + 1 + i, x + w - 2, y + 2 + i, argb(0.11f * (1f - i / (float) glow), 0x2BD67B));
+        }
+        TrackerHud.border(g, x, y, x + w, y + h, 0xA02BD67B);
+        int tab = Math.max(8, Math.min(28, w / 4));
+        TrackerHud.rect(g, x + 4, y, x + 4 + tab, y + 1, 0xFF2BD67B);
     }
 
     // ------------------------------------------------------------------ Void

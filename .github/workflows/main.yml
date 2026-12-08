@@ -1,4 +1,4 @@
-name: Build RiftKingExtras
+name: Build MelonClient
 
 on:
   workflow_dispatch:
@@ -36,7 +36,7 @@ jobs:
       - name: Upload JAR
         uses: actions/upload-artifact@v5
         with:
-          name: RiftKingExtras-JAR
+          name: MelonClient-JAR
           path: build/libs/*.jar
           if-no-files-found: error
 
@@ -54,7 +54,7 @@ jobs:
           JAR=$(ls build/libs/*.jar | grep -v -- '-sources' | head -n1)
           NOTES=$(git log -1 --pretty=%B | grep -v -e '^Co-Authored-By:' -e '^Claude-Session:')
           gh release create "$TAG" "$JAR" \
-            --title "RiftKingExtras $VERSION" \
+            --title "MelonClient $VERSION" \
             --notes "$NOTES" \
             --target "$GITHUB_SHA" \
             --latest

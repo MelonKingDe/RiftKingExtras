@@ -69,7 +69,7 @@ public class GlowColorPage extends ClientPage {
         RkeConfig.glowEnabled = true; // the preview shows the glow even while it is switched off
         GlowBorder.decorate(g, px, py, pw, ph, "preview");
         RkeConfig.glowEnabled = was;
-        String text = "RIFTKING EXTRAS";
+        String text = "MELON CLIENT";
         label(g, text, px + (pw - this.font.width(text)) / 2, py + ph / 2 - 4, 0xFFFFFFFF);
         y += ph + 16;
         return y - start;

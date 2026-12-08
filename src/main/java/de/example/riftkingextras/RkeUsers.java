@@ -10,7 +10,7 @@ import java.util.Locale;
 import java.util.Set;
 
 /**
- * The players that use RiftKingExtras: the list users.txt in the GitHub repo (one name per line), loaded in the
+ * The players that use MelonClient: the list users.txt in the GitHub repo (one name per line), loaded in the
  * background at the start and every 10 minutes. You yourself always count as a user.
  */
 public final class RkeUsers {

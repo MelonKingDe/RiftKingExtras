@@ -21,13 +21,11 @@ import java.util.Random;
 import java.util.function.Supplier;
 
 /**
- * The main menu in the style of an own client: the panorama behind a dark veil with drifting purple particles, a
- * sidebar with the logo and big menu buttons (Join Hypixel first), a profile card and a status bar. The other screens
+ * The MelonClient main menu: almost black with slow green specks, the MELON CLIENT logo, outlined buttons in the
+ * middle (Join Hypixel first), a row with language, options and quit, a small profile card and a status line. The other screens
  * (worlds, servers, options, language ...) are opened by class name, so a moved class in a version cannot break the build.
  */
 public class RkeTitleScreen extends Screen {
-    private static final int ACCENT = 0xFFB060FF;
-    private static final int PANEL = 0xD00E0E14;
     private static final DateTimeFormatter CLOCK = DateTimeFormatter.ofPattern("HH:mm");
 
     /** Set when you chose "Vanilla menu": the next title screen is not replaced once. */
@@ -42,7 +40,7 @@ public class RkeTitleScreen extends Screen {
     private final java.util.Map<String, Float> hover = new java.util.HashMap<>();
 
     public RkeTitleScreen() {
-        super(Component.literal("RiftKingExtras"));
+        super(Component.literal("MelonClient"));
         Random r = new Random();
         for (float[] p : particles) {
             p[0] = r.nextFloat();
@@ -177,37 +175,65 @@ public class RkeTitleScreen extends Screen {
         return v;
     }
 
-    /** A big menu button with an icon, a label and a sliding accent bar. */
-    private void menuButton(GuiGraphicsExtractor g, String key, int x, int y, int w, int h, String icon, String label,
-                            boolean primary, int mouseX, int mouseY, float dt, Runnable run) {
+    private static final Identifier WORDMARK = Identifier.fromNamespaceAndPath(RiftKingExtrasClient.MOD_ID, "textures/gui/wordmark.png");
+    private static final int WM_W = 943, WM_H = 96;
+    private static final int LINE = 0xFF1F9E5A, TEXT = 0xFFD8DCDF;
+
+    /** An outlined button with a centered upper case label; it lights up green under the mouse. */
+    private void menuButton(GuiGraphicsExtractor g, String key, int x, int y, int w, int h, String label, boolean primary,
+                            int mouseX, int mouseY, float dt, Runnable run) {
         boolean over = mouseX >= x && mouseX < x + w && mouseY >= y && mouseY < y + h;
         float t = animate(key, over, dt);
-        int bg = primary ? RkeColors.argb(0xC05A2D8C, 0xE07A3DB8, t) : RkeColors.argb(0x80181820, 0xC02A2533, t);
-        TrackerHud.rrect(g, x, y, x + w, y + h, bg);
-        TrackerHud.border(g, x, y, x + w, y + h, primary ? RkeColors.argb(0xFF8F5AD0, 0xFFD9C8FF, t) : RkeColors.argb(0x33FFFFFF, ACCENT, t));
-        int bar = Math.round(3 + t * 3);
-        TrackerHud.rect(g, x, y + 3, x + bar, y + h - 3, primary ? 0xFFFFFFFF : RkeColors.argb(0x00B060FF, ACCENT, Math.max(0.3f, t)));
-        int slide = Math.round(t * 4);
-        if (icon != null) ButtonIcons.draw(g, icon, x + 12 + slide, y + (h - 10) / 2, primary || over ? 0xFFFFFFFF : 0xFFC9B4F0);
-        g.text(this.font, label, x + (icon != null ? 28 : 12) + slide, y + (h - 8) / 2, primary || over ? 0xFFFFFFFF : 0xFFE6E6EE, true);
+        int fill = primary ? RkeColors.argb(0x40228A50, 0x702BD67B, t) : RkeColors.argb(0x70101414, 0x402BD67B, t);
+        ClientSettingsScreen.fillRound(g, x, y, x + w, y + h, 4, fill);
+        ClientSettingsScreen.outlineRound(g, x, y, x + w, y + h, 4, RkeColors.argb(primary ? 0xFF2BD67B : LINE, 0xFF7CFFB4, t));
+        String text = label.toUpperCase(java.util.Locale.ROOT);
+        g.text(this.font, text, x + (w - this.font.width(text)) / 2, y + (h - 8) / 2 + 1, over || primary ? 0xFFFFFFFF : TEXT, false);
         hits.add(new Hit(x, y, w, h, run));
     }
 
-    /** A small square icon button with a text tooltip. */
-    private void smallButton(GuiGraphicsExtractor g, String key, int x, int y, String text, String tip,
-                             int mouseX, int mouseY, float dt, Runnable run) {
-        int w = Math.max(20, this.font.width(text) + 10);
-        boolean over = mouseX >= x && mouseX < x + w && mouseY >= y && mouseY < y + 18;
+    /** A square outlined button with a small drawn icon (globe, cross, person) and a tooltip. */
+    private void iconButton(GuiGraphicsExtractor g, String key, int x, int y, int size, String icon, String tip,
+                            int mouseX, int mouseY, float dt, Runnable run) {
+        boolean over = mouseX >= x && mouseX < x + size && mouseY >= y && mouseY < y + size;
         float t = animate(key, over, dt);
-        TrackerHud.rrect(g, x, y, x + w, y + 18, RkeColors.argb(0x80181820, 0xC02A2533, t));
-        TrackerHud.border(g, x, y, x + w, y + 18, RkeColors.argb(0x33FFFFFF, ACCENT, t));
-        g.text(this.font, text, x + (w - this.font.width(text)) / 2, y + 5, over ? 0xFFFFFFFF : 0xFFC9B4F0, false);
-        if (over && tip != null) {
-            int tw = this.font.width(tip) + 8;
-            TrackerHud.rrect(g, x, y - 14, x + tw, y - 2, 0xE00E0E14);
-            g.text(this.font, tip, x + 4, y - 12, 0xFFFFFFFF, false);
+        ClientSettingsScreen.fillRound(g, x, y, x + size, y + size, 4, RkeColors.argb(0x70101414, 0x402BD67B, t));
+        ClientSettingsScreen.outlineRound(g, x, y, x + size, y + size, 4, RkeColors.argb(LINE, 0xFF7CFFB4, t));
+        int c = over ? 0xFF7CFFB4 : 0xFF2BD67B, cx = x + size / 2, cy = y + size / 2;
+        switch (icon) {
+            case "globe" -> {
+                ClientSettingsScreen.outlineRound(g, cx - 6, cy - 6, cx + 7, cy + 7, 6, c);
+                ClientSettingsScreen.outlineRound(g, cx - 3, cy - 6, cx + 4, cy + 7, 3, c);
+                g.fill(cx - 6, cy, cx + 7, cy + 1, c);
+                g.fill(cx, cy - 6, cx + 1, cy + 7, c);
+                g.fill(cx - 5, cy - 3, cx + 6, cy - 2, c);
+                g.fill(cx - 5, cy + 3, cx + 6, cy + 4, c);
+            }
+            case "quit" -> {
+                ClientSettingsScreen.outlineRound(g, cx - 6, cy - 6, cx + 7, cy + 7, 6, c);
+                for (int i = -3; i <= 3; i++) {
+                    g.fill(cx + i, cy + i, cx + i + 1, cy + i + 1, c);
+                    g.fill(cx + i, cy - i, cx + i + 1, cy - i + 1, c);
+                }
+            }
+            default -> { // accessibility: a little person
+                ClientSettingsScreen.fillRound(g, cx - 1, cy - 6, cx + 2, cy - 3, 1, c);
+                g.fill(cx - 5, cy - 2, cx + 6, cy - 1, c);
+                g.fill(cx, cy - 2, cx + 1, cy + 3, c);
+                for (int i = 0; i < 4; i++) {
+                    g.fill(cx - i, cy + 3 + i, cx - i + 1, cy + 4 + i, c);
+                    g.fill(cx + 1 + i, cy + 3 + i, cx + 2 + i, cy + 4 + i, c);
+                }
+            }
         }
-        hits.add(new Hit(x, y, w, 18, run));
+        if (over && tip != null) {
+            int tw = this.font.width(tip) + 10;
+            int tx = x + size / 2 - tw / 2;
+            ClientSettingsScreen.fillRound(g, tx, y - 16, tx + tw, y - 3, 4, 0xE6050809);
+            ClientSettingsScreen.outlineRound(g, tx, y - 16, tx + tw, y - 3, 4, LINE);
+            g.text(this.font, tip, tx + 5, y - 13, 0xFFFFFFFF, false);
+        }
+        hits.add(new Hit(x, y, size, size, run));
     }
 
     @Override
@@ -220,114 +246,108 @@ public class RkeTitleScreen extends Screen {
                 super.extractBackground(g, mouseX, mouseY, delta);
             }
         } else {
-            super.extractBackground(g, mouseX, mouseY, delta); // the panorama
+            super.extractBackground(g, mouseX, mouseY, delta); // the panorama, only a hint of it shows through
         }
         long now = System.nanoTime();
         float dt = lastFrame == 0 ? 0 : Math.min(0.1f, (now - lastFrame) / 1_000_000_000f);
         lastFrame = now;
         hits.clear();
         int w = this.width, h = this.height;
-        float fade = Math.min(1f, (System.currentTimeMillis() - opened) / 600f);
+        float fade = Math.min(1f, (System.currentTimeMillis() - opened) / 700f);
 
-        // dark veil, stronger on the left where the menu is: a smooth gradient in thin strips (no visible steps)
-        for (int x = 0; x < w; x += 2) {
-            float t = (float) x / Math.max(1, w);
-            t = t * t * (3f - 2f * t); // ease, so the change is soft over the whole width
-            int alpha;
-            if (wallpaper) {
-                // the live wallpaper stays bright: only the menu side gets dark
-                float k = Math.min(1f, (float) x / Math.max(1, w * 0.42f));
-                alpha = (int) (0xF0 * (1f - k * k * (3f - 2f * k)) * fade);
-                if (alpha <= 0) continue;
-            } else {
-                alpha = Math.max(0x40, (int) ((0xEE - t * (0xEE - 0xA8)) * fade));
-            }
-            TrackerHud.rect(g, x, 0, Math.min(w, x + 2), h, alpha << 24 | 0x08080D);
+        // dark, almost black, a little lighter in the middle and darker at the bottom
+        for (int y = 0; y < h; y += 2) {
+            float v = (float) y / Math.max(1, h);
+            int alpha = (int) (0xE4 + 0x16 * v * v);
+            TrackerHud.rect(g, 0, y, w, Math.min(h, y + 2), Math.min(0xFA, alpha) << 24 | 0x070A0B);
+        }
+        for (int k = 0; k < 3; k++) { // soft light behind the logo
+            int rw = w / 4 + k * w / 10, rh = h / 7 + k * h / 16;
+            ClientSettingsScreen.fillRound(g, w / 2 - rw, h / 4 - rh, w / 2 + rw, h / 4 + rh, Math.min(rw, rh), 0x06FFFFFF);
         }
 
-        // drifting particles
+        // slow green specks floating up
         for (float[] p : particles) {
-            p[1] -= p[2] * dt;
+            p[1] -= p[2] * dt * 0.6f;
             if (p[1] < -0.02f) {
                 p[1] = 1.02f;
                 p[0] = (float) Math.random();
             }
-            int px = (int) (p[0] * w), py = (int) (p[1] * h), s = (int) p[3];
-            int a = (int) (0x90 * fade * (0.4f + 0.6f * p[1]));
-            TrackerHud.rect(g, px, py, px + s, py + s, (a << 24) | 0xB060FF);
+            int px = (int) (p[0] * w), py = (int) (p[1] * h), sz = (int) p[3];
+            int a = (int) (0x50 * fade * (0.3f + 0.7f * p[1]));
+            TrackerHud.rect(g, px, py, px + sz, py + sz, (a << 24) | 0x2BD67B);
         }
 
-        // ---- sidebar ----
-        int sideW = Math.min(230, Math.max(180, w / 3));
-        int sx = (int) (-sideW * (1 - fade) * (1 - fade));
-        TrackerHud.rect(g, sx, 0, sx + sideW, h, (int) (0xB0 * fade) << 24 | 0x0E0E14);
-        TrackerHud.rect(g, sx + sideW - 1, 0, sx + sideW, h, RkeColors.withAlpha(ACCENT, (int) (0x99 * fade)));
-        GlowBorder.decorate(g, sx - 4, -4, sideW + 4, h + 8, "settings");
-
-        int y = Math.max(14, h / 2 - 150);
-        y = Logo.draw(g, sx + sideW / 2, y, 72) + 8; // the logo already says RiftKing Extras
-        Matrix3x2fStack pose = g.pose();
-        String sub = "RiftKingExtras v" + RiftKingExtrasClient.version();
-        g.text(this.font, sub, sx + (sideW - this.font.width(sub)) / 2, y, TrackerHud.MUTED, false);
+        // ---- logo ----
+        float slide = (1 - fade) * (1 - fade);
+        int wmW = Math.min(300, w - 40), wmH = Math.round(wmW * (float) WM_H / WM_W);
+        int wmY = Math.max(12, h / 4 - wmH / 2) - Math.round(slide * 20);
+        g.blit(RenderPipelines.GUI_TEXTURED, WORDMARK, (w - wmW) / 2, wmY, 0f, 0f, wmW, wmH, WM_W, WM_H, WM_W, WM_H);
         String update = AutoUpdater.banner();
-        if (update != null) {
-            y += 11;
-            g.text(this.font, update, sx + (sideW - this.font.width(update)) / 2, y, 0xFFC890FF, false);
-        }
-        y += 18;
+        if (update != null) g.text(this.font, update, (w - this.font.width(update)) / 2, wmY + wmH + 8, 0xFF7CFFB4, false);
 
-        int bx = sx + 14, bwid = sideW - 28, bh = 24, step = 28;
-        menuButton(g, "hypixel", bx, y, bwid, bh, "WRP", "Join Hypixel", true, mouseX, mouseY, dt,
-                () -> ServerJoin.joinHypixel(this.minecraft, this));
-        y += step + 4;
-        menuButton(g, "single", bx, y, bwid, bh, "SKL", "Singleplayer", false, mouseX, mouseY, dt, this::singleplayer);
+        // ---- buttons ----
+        int bw = Math.min(200, w - 40), bh = 20, step = 25;
+        int bx = (w - bw) / 2;
+        int count = 4 + (modMenuPresent() ? 1 : 0);
+        int y = Math.max(wmY + wmH + 26, h / 2 - (count * step) / 2 + 6) + Math.round(slide * 30);
+        menuButton(g, "hypixel", bx, y, bw, bh, "Join Hypixel", true, mouseX, mouseY, dt, () -> ServerJoin.joinHypixel(this.minecraft, this));
         y += step;
-        menuButton(g, "multi", bx, y, bwid, bh, "STO", "Multiplayer", false, mouseX, mouseY, dt, this::multiplayer);
+        menuButton(g, "single", bx, y, bw, bh, "Singleplayer", false, mouseX, mouseY, dt, this::singleplayer);
         y += step;
-        menuButton(g, "options", bx, y, bwid, bh, "CFT", "Options", false, mouseX, mouseY, dt, this::options);
+        menuButton(g, "multi", bx, y, bw, bh, "Multiplayer", false, mouseX, mouseY, dt, this::multiplayer);
         y += step;
-        menuButton(g, "rke", bx, y, bwid, bh, "COL", "RiftKingExtras", false, mouseX, mouseY, dt,
-                () -> this.minecraft.gui.setScreen(new ClientSettingsScreen(this)));
+        menuButton(g, "melon", bx, y, bw, bh, "MelonClient", false, mouseX, mouseY, dt, () -> this.minecraft.gui.setScreen(new ClientSettingsScreen(this)));
         y += step;
         if (modMenuPresent()) {
-            menuButton(g, "mods", bx, y, bwid, bh, "PET", "Mods", false, mouseX, mouseY, dt, this::mods);
+            menuButton(g, "mods", bx, y, bw, bh, "Mods", false, mouseX, mouseY, dt, this::mods);
             y += step;
         }
-        menuButton(g, "quit", bx, y, bwid, bh, null, "Quit Game", false, mouseX, mouseY, dt, () -> this.minecraft.stop());
-        y += step + 6;
+        y += 10;
+        // [globe] [ OPTIONS... ] [x], like a client launcher
+        iconButton(g, "lang", bx, y, bh, "globe", "Language", mouseX, mouseY, dt, this::language);
+        menuButton(g, "options", bx + bh + 4, y, bw - 2 * (bh + 4), bh, "Options...", false, mouseX, mouseY, dt, this::options);
+        iconButton(g, "quit", bx + bw - bh, y, bh, "quit", "Quit game", mouseX, mouseY, dt, () -> this.minecraft.stop());
+        y += step + 2;
+        // small links below
+        String a11y = "Accessibility", vanilla = "Vanilla menu";
+        int lw = this.font.width(a11y) + 14 + this.font.width(vanilla);
+        int lx = (w - lw) / 2;
+        link(g, "a11y", lx, y, a11y, mouseX, mouseY, this::accessibility);
+        g.text(this.font, "\u00B7", lx + this.font.width(a11y) + 5, y, 0xFF4A5258, false);
+        link(g, "vanilla", lx + this.font.width(a11y) + 14, y, vanilla, mouseX, mouseY, this::vanilla);
 
-        int smallX = bx;
-        smallButton(g, "lang", smallX, y, "Aa", "Language", mouseX, mouseY, dt, this::language);
-        smallX += 26;
-        smallButton(g, "access", smallX, y, "A11y", "Accessibility", mouseX, mouseY, dt, this::accessibility);
-        smallX += this.font.width("A11y") + 16;
-        smallButton(g, "vanilla", smallX, y, "Vanilla menu", null, mouseX, mouseY, dt, this::vanilla);
-
-        // ---- profile card (top right) ----
+        // ---- profile (top right) ----
+        Matrix3x2fStack pose = g.pose();
         String name = this.minecraft.getUser().getName();
-        int cw = Math.max(150, this.font.width(name) + 70), cx = w - cw - 12, cy = 12;
-        TrackerHud.rrect(g, cx, cy, cx + cw, cy + 40, PANEL);
-        TrackerHud.border(g, cx, cy, cx + cw, cy + 40, 0x55FFFFFF);
-        TrackerHud.rrect(g, cx + 7, cy + 7, cx + 33, cy + 33, ACCENT);
-        if (!drawFace(g, cx + 8, cy + 8, 24)) {
+        int cw = this.font.width(name) + 42, cx = w - cw - 10, cy = 10;
+        ClientSettingsScreen.fillRound(g, cx, cy, cx + cw, cy + 24, 6, 0x70101414);
+        ClientSettingsScreen.outlineRound(g, cx, cy, cx + cw, cy + 24, 6, LINE);
+        if (!drawFace(g, cx + 5, cy + 4, 16)) {
             String initial = name.isEmpty() ? "?" : name.substring(0, 1).toUpperCase();
-            pose.pushMatrix();
-            pose.translate(cx + 20 - this.font.width(initial), cy + 12);
-            pose.scale(2f, 2f);
-            g.text(this.font, initial, 0, 0, 0xFFFFFFFF, true);
-            pose.popMatrix();
+            g.text(this.font, initial, cx + 10, cy + 8, 0xFF2BD67B, false);
         }
-        g.text(this.font, name, cx + 40, cy + 10, 0xFFFFFFFF, true);
-        g.text(this.font, "Ready to play", cx + 40, cy + 23, TrackerHud.GREEN, false);
+        g.text(this.font, name, cx + 26, cy + 5, 0xFFFFFFFF, false);
+        pose.pushMatrix();
+        pose.translate(cx + 26, cy + 15);
+        pose.scale(0.75f, 0.75f);
+        g.text(this.font, "Ready to play", 0, 0, 0xFF2BD67B, false);
+        pose.popMatrix();
 
-        // ---- status bar (bottom) ----
-        int barY = h - 16;
-        TrackerHud.rect(g, sx + sideW, barY, w, h, 0xA00E0E14);
-        String left = "Minecraft " + gameVersion() + "  |  " + FabricLoader.getInstance().getAllMods().size() + " mods loaded";
-        g.text(this.font, left, sx + sideW + 8, barY + 4, TrackerHud.MUTED, false);
+        // ---- bottom line ----
+        String left = "MelonClient v" + RiftKingExtrasClient.version() + "  |  Minecraft " + gameVersion() + "  |  " + FabricLoader.getInstance().getAllMods().size() + " mods";
+        g.text(this.font, left, 6, h - 12, 0xFF4F585E, false);
         String right = LocalTime.now().format(CLOCK) + "  |  Copyright Mojang AB. Do not distribute!";
-        if (sx + sideW + 8 + this.font.width(left) + 16 > w - 8 - this.font.width(right)) right = LocalTime.now().format(CLOCK);
-        g.text(this.font, right, w - 8 - this.font.width(right), barY + 4, TrackerHud.MUTED, false);
+        if (6 + this.font.width(left) + 16 > w - 6 - this.font.width(right)) right = LocalTime.now().format(CLOCK);
+        g.text(this.font, right, w - 6 - this.font.width(right), h - 12, 0xFF4F585E, false);
+    }
+
+    private void link(GuiGraphicsExtractor g, String key, int x, int y, String text, int mouseX, int mouseY, Runnable run) {
+        int tw = this.font.width(text);
+        boolean over = mouseX >= x && mouseX < x + tw && mouseY >= y - 2 && mouseY < y + 10;
+        g.text(this.font, text, x, y, over ? 0xFF7CFFB4 : 0xFF6F787F, false);
+        if (over) g.fill(x, y + 9, x + tw, y + 10, 0xFF7CFFB4);
+        hits.add(new Hit(x, y - 2, tw, 12, run));
     }
 
     private Supplier<PlayerSkin> skin = null;

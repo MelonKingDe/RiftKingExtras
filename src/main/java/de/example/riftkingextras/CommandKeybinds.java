@@ -120,6 +120,6 @@ final class CommandKeybinds {
     }
 
     static void feedback(String text) {
-        ChatOut.send(Component.literal("§5[RKE] §7" + text));
+        ChatOut.send(Component.literal("§a[Melon] §7" + text));
     }
 }

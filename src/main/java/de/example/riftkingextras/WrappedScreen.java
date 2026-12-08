@@ -46,7 +46,7 @@ public class WrappedScreen extends Screen {
 
     private void build() {
         int P = 0xFF2A0F4A, M = 0xFF6A1FB0, K = 0xFFB040C0, B = 0xFF1A3A8A, G = 0xFF0E5A4A, R = 0xFF7A1530, O = 0xFF8A4A10;
-        slides.add(new Slide("RIFTKING EXTRAS", "Wrapped " + y.year, "Your year in SkyBlock. Ready?", List.of(), P, M));
+        slides.add(new Slide("MELON CLIENT", "Wrapped " + y.year, "Your year in SkyBlock. Ready?", List.of(), P, M));
 
         long hoursPlayed = y.playMs / 3_600_000L;
         String compare = hoursPlayed >= 2 ? "That is about " + num(hoursPlayed / 2) + " movies back to back." : "Just getting started!";
@@ -111,7 +111,7 @@ public class WrappedScreen extends Screen {
                 List.of(y.deaths > y.rareDrops ? "More deaths than drops. Next year!" : "More drops than deaths. Lucky!"), R, O));
 
         if (!y.rkeUsersSeen.isEmpty()) {
-            slides.add(new Slide("RKE COMMUNITY", num(y.rkeUsersSeen.size()) + " players", "with RiftKingExtras crossed your way",
+            slides.add(new Slide("RKE COMMUNITY", num(y.rkeUsersSeen.size()) + " players", "with MelonClient crossed your way",
                     new ArrayList<>(y.rkeUsersSeen).subList(0, Math.min(5, y.rkeUsersSeen.size())), B, M));
         }
 

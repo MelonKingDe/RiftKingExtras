@@ -20,18 +20,18 @@ final class Logo {
         }
     }
 
-    /** The small logo in front of "RIFTKING EXTRAS" in the HUD headers; returns the x where the text starts. */
+    /** The small logo in front of "MELON CLIENT" in the HUD headers; returns the x where the text starts. */
     static int crystal(GuiGraphicsExtractor graphics, int x, int y, int height) {
         melon(graphics, x, y, height);
         return x + height + 3;
     }
 
-    /** The melon with "RIFTKING EXTRAS" below, centered on cx, height pixels tall; returns the y below it. */
+    /** The melon with "MELON CLIENT" below, centered on cx, height pixels tall; returns the y below it. */
     static int draw(GuiGraphicsExtractor graphics, int cx, int top, int height) {
         int size = Math.round(height * 0.66f);
         melon(graphics, cx - size / 2, top, size);
         var font = net.minecraft.client.Minecraft.getInstance().font;
-        String name = "RIFTKING EXTRAS";
+        String name = "MELON CLIENT";
         float scale = Math.max(0.6f, height / 60f);
         var pose = graphics.pose();
         pose.pushMatrix();

@@ -47,7 +47,7 @@ public final class FourthWall {
 
     private static void say(String text) {
         lastSaid = System.currentTimeMillis();
-        ChatOut.send(Component.literal("[RKE] ").withStyle(ChatFormatting.LIGHT_PURPLE)
+        ChatOut.send(Component.literal("[Melon] ").withStyle(ChatFormatting.LIGHT_PURPLE)
                 .append(Component.literal(fill(text)).withStyle(ChatFormatting.GRAY, ChatFormatting.ITALIC)));
     }
 

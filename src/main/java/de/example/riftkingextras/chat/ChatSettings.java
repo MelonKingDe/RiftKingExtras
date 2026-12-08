@@ -129,7 +129,7 @@ public final class ChatSettings {
 
     /** Messages of mods. */
     private static Tab modsTab() {
-        return new Tab("Mods", new Rule("STARTS_WITH", "[RKE]"), new Rule("STARTS_WITH", "[DyeAddons]"),
+        return new Tab("Mods", new Rule("STARTS_WITH", "[Melon]"), new Rule("STARTS_WITH", "[RKE]"), new Rule("STARTS_WITH", "[DyeAddons]"),
                 new Rule("STARTS_WITH", "[FishMod]"), new Rule("STARTS_WITH", "[SkyHanni]"));
     }
 
@@ -177,6 +177,13 @@ public final class ChatSettings {
                         loaded.tabs.add(fcTab());
                         loaded.tabs.add(modsTab());
                         loaded.modTabsAdded = true;
+                    }
+                    // MelonClient: its messages start with [Melon] now
+                    for (Tab t : loaded.tabs) {
+                        if (t.name.equalsIgnoreCase("Mods") && t.rules.stream().anyMatch(r -> "[RKE]".equals(r.value))
+                                && t.rules.stream().noneMatch(r -> "[Melon]".equals(r.value))) {
+                            t.rules.add(new Rule("STARTS_WITH", "[Melon]"));
+                        }
                     }
                     if (!loaded.discordRuleAdded) {
                         // Discord bridge messages ("DISCORD > Name: ...") belong to the guild tab

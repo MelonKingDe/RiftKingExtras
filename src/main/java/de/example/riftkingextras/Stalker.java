@@ -160,7 +160,7 @@ final class Stalker {
                         ? (info.state == State.ONLINE ? "§d" + info.name + " §7is now in §f" + where
                         : "§d" + info.name + " §ais online §7(" + where + ")")
                         : "§d" + info.name + " §cwent offline";
-                ChatOut.send(Component.literal("\u00a75[RKE] " + text));
+                ChatOut.send(Component.literal("\u00a7a[Melon] " + text));
             }
         }
         info.state = state;

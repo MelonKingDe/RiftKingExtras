@@ -105,7 +105,7 @@ public final class RkeLoading {
 
         // the name in pixel letters
         int px = Math.max(2, ch / 34);
-        String name = "RIFTKING EXTRAS";
+        String name = "MELON CLIENT";
         int ty = cy + ch / 2 + ch / 5;
         text(g, name, cx - textWidth(name, px) / 2 + px, ty + px, px, a(alpha * 0.5f, 0x2A0F4A)); // shadow
         int split = name.indexOf(' ');

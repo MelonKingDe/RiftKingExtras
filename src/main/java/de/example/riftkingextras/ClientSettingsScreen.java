@@ -182,7 +182,7 @@ public class ClientSettingsScreen extends Screen {
 
     /** Opens the screen with the settings page of one module already open (e.g. "glow"). */
     public ClientSettingsScreen(Screen parent, String moduleId) {
-        super(Component.literal("RiftKingExtras"));
+        super(Component.literal("MelonClient"));
         this.parent = parent;
         introStart = MiscConfig.settingsIntro ? System.currentTimeMillis() : 0;
         buildModules();
@@ -261,6 +261,9 @@ public class ClientSettingsScreen extends Screen {
                 intCycle("Page", new int[]{-1, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9}, () -> RaceConfig.graphPage, v -> { RaceConfig.graphPage = v; RaceConfig.save(); }, v -> v < 0 ? "Same as the graph screen" : "Page " + (v + 1)),
                 intCycle("Flip through all pages", new int[]{0, 5, 10, 20, 30, 60}, () -> RaceConfig.graphCycle, v -> { RaceConfig.graphCycle = v; RaceConfig.save(); }, v -> v == 0 ? "Off" : "Every " + v + " s"),
                 openScreen("The graph, big, with pages and rivals", "History...", RaceGraphScreen::new)));
+        modules.add(new Module("theme", 3, "Theme", "The look of all HUDs, menus and the brand: Melon (green glass) or Rift (the purple RiftKingExtras look).",
+                null, null).with(
+                intCycle("Theme", new int[]{0, 1}, () -> MiscConfig.theme, v -> { MiscConfig.theme = v; MiscConfig.save(); }, v -> Theme.NAMES[v])));
         modules.add(new Module("companion", 0, "Companion", "A little pixel buddy on your HUD. It celebrates rare drops, cheers on level ups, gets scared when you are hit, sleeps when you are AFK and loves pats (tap sneak twice).",
                 () -> MiscConfig.petEnabled, v -> { MiscConfig.petEnabled = v; MiscConfig.save(); }).with(
                 move(HudKind.PET),
@@ -371,7 +374,7 @@ public class ClientSettingsScreen extends Screen {
         modules.add(new Module("motes", 2, "Motes prices", "The Motes Grubber price in the item tooltip (per item and for the stack). Prices from the Hypixel item list, refreshed every 6 hours.",
                 () -> MiscConfig.motesTooltip, v -> MiscConfig.motesTooltip = v).with(
                 new SliderOpt("McGrubber Burgers eaten (+5 % each)", 0, 5, () -> MiscConfig.motesBurgers, v -> MiscConfig.motesBurgers = v, "")));
-        modules.add(new Module("updater", 2, "Auto updater", "Looks for a new RiftKingExtras release on GitHub when the game starts. With automatic install the new version is downloaded and active after the next restart.",
+        modules.add(new Module("updater", 2, "Auto updater", "Looks for a new MelonClient release on GitHub when the game starts. With automatic install the new version is downloaded and active after the next restart.",
                 () -> MiscConfig.updateCheck, v -> MiscConfig.updateCheck = v).with(
                 toggle("Install updates automatically", () -> MiscConfig.updateInstall, v -> MiscConfig.updateInstall = v),
                 new ActionOpt("Check now (and install)", "Check", () -> AutoUpdater.check(true))));
@@ -412,7 +415,7 @@ public class ClientSettingsScreen extends Screen {
                 () -> de.example.riftkingextras.chat.ChatSettings.d.textSelection, v -> { de.example.riftkingextras.chat.ChatSettings.d.textSelection = v; de.example.riftkingextras.chat.ChatSettings.save(); }));
         modules.add(new Module("chat_menu", 4, "Message Menu", "Hover a message and click the dots (or right-click it) for quick actions: copy, message, highlight or hide the player, delete.",
                 () -> de.example.riftkingextras.chat.ChatSettings.d.messageMenu, v -> { de.example.riftkingextras.chat.ChatSettings.d.messageMenu = v; de.example.riftkingextras.chat.ChatSettings.save(); }));
-        modules.add(new Module("chat_peek", 4, "Peek Chat", "Hold a key to see the full chat while playing. Key: Z (change it in Controls, RiftKingExtras Chat).",
+        modules.add(new Module("chat_peek", 4, "Peek Chat", "Hold a key to see the full chat while playing. Key: Z (change it in Controls, MelonClient Chat).",
                 () -> de.example.riftkingextras.chat.ChatSettings.d.peekChat, v -> { de.example.riftkingextras.chat.ChatSettings.d.peekChat = v; de.example.riftkingextras.chat.ChatSettings.save(); }));
         modules.add(new Module("rkelook", 3, "RKE Look", "Minecraft in the RKE style: a violet screen filter on the world (grading and vignette, optionally outlines around blocks and mobs), RKE hotbar, hearts, XP bar, crosshair and violet block cracks, plus pixel font, glowing particles, camera feel and UI sounds.",
                 () -> MiscConfig.lookFilter, v -> { MiscConfig.lookFilter = v; MiscConfig.save(); }).with(
@@ -579,7 +582,7 @@ public class ClientSettingsScreen extends Screen {
         modules.add(new Module("headbob", 3, "Head bob", "Your character nods to the music while a song plays (see it in third person, F5).",
                 () -> MiscConfig.funHeadBob, v -> MiscConfig.funHeadBob = v).with(
                 new SliderOpt("Beats per minute", 60, 180, () -> MiscConfig.funBpm, v -> MiscConfig.funBpm = v, " BPM")));
-        modules.add(new Module("nametagicon", 3, "Nametag icon", "The RKE crystal left of the nametag of players that use RiftKingExtras (you and everyone on the users list).",
+        modules.add(new Module("nametagicon", 3, "Nametag icon", "The RKE crystal left of the nametag of players that use MelonClient (you and everyone on the users list).",
                 () -> MiscConfig.nametagIcon, v -> MiscConfig.nametagIcon = v));
         modules.add(new Module("riftsky", 3, "Rift sky", "An animated skybox in the RiftKing style: a slowly turning purple nebula with glowing rifts and twinkling stars.",
                 () -> MiscConfig.riftSky, v -> MiscConfig.riftSky = v).with(
@@ -966,7 +969,7 @@ public class ClientSettingsScreen extends Screen {
         pose.scale(1.4f, 1.4f);
         g.text(this.font, title, 0, 0, 0xFFFFFFFF, true);
         pose.popMatrix();
-        String version = "RiftKingExtras v" + RiftKingExtrasClient.version();
+        String version = "MelonClient v" + RiftKingExtrasClient.version();
         g.text(this.font, version, cx0 + Math.round(this.font.width(title) * 1.4f) + 8, f.py() + 15, 0xFF6F787F, false);
 
         List<Module> list = visibleModules();

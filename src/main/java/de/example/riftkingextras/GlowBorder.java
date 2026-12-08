@@ -29,8 +29,9 @@ final class GlowBorder {
     /** The glow color as RGB (a wrong value gives the purple of the mod). */
     static int rgb() {
         String c = RkeConfig.glowColor == null ? "" : RkeConfig.glowColor.trim();
+        if (Theme.melon() && c.replace("#", "").equalsIgnoreCase("B060FF")) return 0x2BD67B; // the default follows the theme
         if (c.matches("#?[0-9A-Fa-f]{6}")) return Integer.parseInt(c.replace("#", ""), 16);
-        return 0xB060FF;
+        return Theme.accent() & 0xFFFFFF;
     }
 
     /** Draws the glow for a panel at (x, y) of the size w x h, if it is switched on for this feature. */

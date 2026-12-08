@@ -61,11 +61,11 @@ public final class AutoUpdater {
         if (told || mc.player == null || (downloaded == null && latest == null)) return;
         if (downloaded != null) {
             told = true;
-            ChatOut.send(Component.literal("[RKE] ").withStyle(ChatFormatting.LIGHT_PURPLE)
+            ChatOut.send(Component.literal("[Melon] ").withStyle(ChatFormatting.LIGHT_PURPLE)
                     .append(Component.literal("Update v" + downloaded + " downloaded - it is active after a restart.").withStyle(ChatFormatting.WHITE)));
         } else if (newer(latest, RiftKingExtrasClient.version()) && !MiscConfig.updateInstall) {
             told = true;
-            ChatOut.send(Component.literal("[RKE] ").withStyle(ChatFormatting.LIGHT_PURPLE)
+            ChatOut.send(Component.literal("[Melon] ").withStyle(ChatFormatting.LIGHT_PURPLE)
                     .append(Component.literal("Update v" + latest + " is available (settings: Tools -> Auto updater).").withStyle(ChatFormatting.WHITE)));
         }
     }

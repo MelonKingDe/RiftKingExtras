@@ -2,8 +2,8 @@
   "schemaVersion": 1,
   "id": "riftkingextras",
   "version": "${version}",
-  "name": "RiftKingExtras",
-  "description": "Client-side extras for Hypixel SkyBlock in the RiftKing style. Includes the dye tracking of DyeAddons by Anlg (Apache 2.0). Includes Doomscroll by xFlxme (MIT). Includes Blend Frames by Brunu (MIT).",
+  "name": "MelonClient",
+  "description": "MelonClient (formerly RiftKingExtras): client-side extras for Hypixel SkyBlock. Includes the dye tracking of DyeAddons by Anlg (Apache 2.0). Includes Doomscroll by xFlxme (MIT). Includes Blend Frames by Brunu (MIT).",
   "license": "MIT",
   "environment": "client",
   "mixins": [
