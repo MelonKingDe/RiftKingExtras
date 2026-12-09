@@ -83,6 +83,10 @@ public final class MiscConfig {
     public static volatile int partyFinderClass = 0;
     public static volatile int crosshairStyle = 0;
     public static volatile boolean crosshairAccent = true, lowHealthVignette = true, levelConfetti = true;
+    public static volatile boolean waypoints = true, waypointHint = true, infoBar = true, cookieWarning = true;
+    public static volatile int infoX = -1, infoY = 140;
+    public static volatile float infoScale = 1.0f;
+    public static volatile boolean itemPricesFlip = true;
     public static volatile boolean itemPrices = true, itemPricesNpc = true, chestValue = true, invSearch = true, quiverWarning = true;
     public static volatile boolean invLogo = true, invTitle = true, coopMode = false; // inventory screen
     public static volatile String coopPartner = "", coopLogo = "";
@@ -193,6 +197,10 @@ public final class MiscConfig {
         int partyFinderClass = 0;
         int crosshairStyle = 0;
         boolean crosshairAccent = true, lowHealthVignette = true, levelConfetti = true;
+        boolean waypoints = true, waypointHint = true, infoBar = true, cookieWarning = true;
+        int infoX = -1, infoY = 140;
+        float infoScale = 1.0f;
+        boolean itemPricesFlip = true;
         boolean itemPrices = true, itemPricesNpc = true, chestValue = true, invSearch = true, quiverWarning = true;
         boolean invLogo = true, invTitle = true, coopMode = false;
         String coopPartner = "", coopLogo = "";
@@ -262,7 +270,9 @@ public final class MiscConfig {
                     crimson = d.crimson; kuudraWaypoints = d.kuudraWaypoints; kuudraDanger = d.kuudraDanger; kuudraArrowPoison = d.kuudraArrowPoison; dojoHelpers = d.dojoHelpers;
                     partyFinder = d.partyFinder; partyFinderClass = d.partyFinderClass;
                     crosshairStyle = d.crosshairStyle; crosshairAccent = d.crosshairAccent; lowHealthVignette = d.lowHealthVignette; levelConfetti = d.levelConfetti;
-                    itemPrices = d.itemPrices; itemPricesNpc = d.itemPricesNpc; chestValue = d.chestValue; invSearch = d.invSearch; quiverWarning = d.quiverWarning;
+                    waypoints = d.waypoints; waypointHint = d.waypointHint; infoBar = d.infoBar; cookieWarning = d.cookieWarning;
+                    infoX = d.infoX; infoY = d.infoY; infoScale = d.infoScale > 0.2f && d.infoScale < 5f ? d.infoScale : 1.0f;
+                    itemPricesFlip = d.itemPricesFlip; itemPrices = d.itemPrices; itemPricesNpc = d.itemPricesNpc; chestValue = d.chestValue; invSearch = d.invSearch; quiverWarning = d.quiverWarning;
                     gardenVisitors = d.gardenVisitors; farmX = d.farmX; farmY = d.farmY; farmScale = d.farmScale > 0.2f && d.farmScale < 5f ? d.farmScale : 1.0f;
                     invLogo = d.invLogo; invTitle = d.invTitle; coopMode = d.coopMode; coopPartner = d.coopPartner == null ? "" : d.coopPartner; coopLogo = d.coopLogo == null ? "" : d.coopLogo; coopSize = d.coopSize >= 30 && d.coopSize <= 200 ? d.coopSize : 88;
                     petEnabled = d.petEnabled; petBubbles = d.petBubbles; petSkin = d.petSkin; petX = d.petX; petY = d.petY; petScale = d.petScale > 0.2f && d.petScale < 5f ? d.petScale : 1.0f;
@@ -331,7 +341,9 @@ public final class MiscConfig {
         d.crimson = crimson; d.kuudraWaypoints = kuudraWaypoints; d.kuudraDanger = kuudraDanger; d.kuudraArrowPoison = kuudraArrowPoison; d.dojoHelpers = dojoHelpers;
         d.partyFinder = partyFinder; d.partyFinderClass = partyFinderClass;
         d.crosshairStyle = crosshairStyle; d.crosshairAccent = crosshairAccent; d.lowHealthVignette = lowHealthVignette; d.levelConfetti = levelConfetti;
-        d.itemPrices = itemPrices; d.itemPricesNpc = itemPricesNpc; d.chestValue = chestValue; d.invSearch = invSearch; d.quiverWarning = quiverWarning;
+        d.waypoints = waypoints; d.waypointHint = waypointHint; d.infoBar = infoBar; d.cookieWarning = cookieWarning;
+        d.infoX = infoX; d.infoY = infoY; d.infoScale = infoScale;
+        d.itemPricesFlip = itemPricesFlip; d.itemPrices = itemPrices; d.itemPricesNpc = itemPricesNpc; d.chestValue = chestValue; d.invSearch = invSearch; d.quiverWarning = quiverWarning;
         d.gardenVisitors = gardenVisitors; d.farmX = farmX; d.farmY = farmY; d.farmScale = farmScale; d.invLogo = invLogo; d.invTitle = invTitle; d.coopMode = coopMode; d.coopPartner = coopPartner; d.coopLogo = coopLogo; d.coopSize = coopSize; d.petEnabled = petEnabled; d.petBubbles = petBubbles; d.petSkin = petSkin; d.petX = petX; d.petY = petY; d.petScale = petScale; d.browserHudX = browserHudX; d.browserHudY = browserHudY;
             d.browserHudWidth = browserHudWidth; d.browserHome = browserHome; d.browserLastUrl = browserLastUrl;
             d.riftWallpaper = riftWallpaper; d.wallpaperLightning = wallpaperLightning; d.wallpaperGlitch = wallpaperGlitch;

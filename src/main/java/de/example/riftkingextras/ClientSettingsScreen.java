@@ -310,6 +310,7 @@ public class ClientSettingsScreen extends Screen {
                 move(HudKind.SLAYER)));
         modules.add(new Module("itemprices", 1, "Item prices and search", "Prices in every tooltip (Bazaar buy and sell, lowest BIN from Coflnet, NPC price, also for the whole stack), the value of everything in a chest above it, a search box over every menu that dims what does not match, and a warning when your quiver runs low.", null, null).with(
                 toggle("Prices in tooltips", () -> MiscConfig.itemPrices, v -> { MiscConfig.itemPrices = v; MiscConfig.save(); }),
+                toggle("Bazaar flip margin", () -> MiscConfig.itemPricesFlip, v -> { MiscConfig.itemPricesFlip = v; MiscConfig.save(); }),
                 toggle("Also the NPC price", () -> MiscConfig.itemPricesNpc, v -> { MiscConfig.itemPricesNpc = v; MiscConfig.save(); }),
                 toggle("Chest value", () -> MiscConfig.chestValue, v -> { MiscConfig.chestValue = v; MiscConfig.save(); }),
                 toggle("Search box in menus", () -> MiscConfig.invSearch, v -> { MiscConfig.invSearch = v; MiscConfig.save(); }),
@@ -338,6 +339,13 @@ public class ClientSettingsScreen extends Screen {
                 () -> MiscConfig.lowHealthVignette, v -> { MiscConfig.lowHealthVignette = v; MiscConfig.save(); }));
         modules.add(new Module("confetti", 3, "Level-up confetti", "Confetti flies in from both sides when a skill, your SkyBlock level or a slayer levels up. Try it: /mc confetti",
                 () -> MiscConfig.levelConfetti, v -> { MiscConfig.levelConfetti = v; MiscConfig.save(); }));
+        modules.add(new Module("waypoints", 2, "Waypoints", "Your own waypoints per island: /mc wp add <name> where you stand, /mc wp list, /mc wp remove <name>, /mc wp clear. Shown as beams; the nearest one with distance and direction under the crosshair. Coordinates someone posts in chat get an [Add waypoint] button.",
+                () -> MiscConfig.waypoints, v -> { MiscConfig.waypoints = v; MiscConfig.save(); }).with(
+                toggle("Nearest waypoint under the crosshair", () -> MiscConfig.waypointHint, v -> { MiscConfig.waypointHint = v; MiscConfig.save(); })));
+        modules.add(new Module("infobar", 0, "Info HUD", "Your active pet, the Booster Cookie time left and your active effects, with a warning when the cookie runs out.",
+                () -> MiscConfig.infoBar, v -> { MiscConfig.infoBar = v; MiscConfig.save(); }).with(
+                toggle("Warn when the Booster Cookie runs out", () -> MiscConfig.cookieWarning, v -> { MiscConfig.cookieWarning = v; MiscConfig.save(); }),
+                move(HudKind.INFO)));
         modules.add(new Module("healthbars", 3, "Health bars", "A health bar over every SkyBlock mob whose name shows its health: green, then yellow, then red.",
                 () -> MiscConfig.healthBars, v -> { MiscConfig.healthBars = v; MiscConfig.save(); }));
         modules.add(new Module("pickups", 0, "Item pickups", "A small list next to the crosshair of what just came into or left your inventory (+64 Enchanted Hay Bale), fading out after a few seconds.",

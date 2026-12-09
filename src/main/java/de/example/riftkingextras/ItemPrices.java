@@ -72,6 +72,10 @@ public final class ItemPrices {
             double buy = DropPrices.bazaarBuyById(id), sell = DropPrices.bazaarSell(id);
             lines.add(line("Bazaar buy", buy, n, ChatFormatting.GOLD));
             lines.add(line("Bazaar sell", sell, n, ChatFormatting.GOLD));
+            if (MiscConfig.itemPricesFlip && buy > 0 && sell > 0) {
+                double margin = buy - sell;
+                lines.add(Component.literal(String.format(java.util.Locale.ROOT, "Flip margin: %s (%.1f%%)", TrackerHud.fmt(Math.round(margin)), margin * 100 / sell)).withStyle(ChatFormatting.DARK_AQUA));
+            }
         } else {
             double bin = DropPrices.bin(id);
             if (bin > 0) lines.add(line("Lowest BIN", bin, n, ChatFormatting.GOLD));

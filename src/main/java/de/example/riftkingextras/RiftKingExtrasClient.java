@@ -152,6 +152,12 @@ public class RiftKingExtrasClient implements ClientModInitializer {
         // Low health vignette and confetti (above the other HUD parts)
         HudElementRegistry.addLast(Identifier.fromNamespaceAndPath(MOD_ID, "extras"), (graphics, tracker) -> safe("hud", () -> Extras.renderAll(graphics)));
 
+        // Waypoint hint and the info HUD
+        HudElementRegistry.attachElementBefore(VanillaHudElements.CHAT, Identifier.fromNamespaceAndPath(MOD_ID, "waypoint_hint"),
+                (graphics, tracker) -> safe("hud", () -> Waypoints.render(graphics)));
+        HudElementRegistry.attachElementBefore(VanillaHudElements.CHAT, Identifier.fromNamespaceAndPath(MOD_ID, "info"),
+                (graphics, tracker) -> safe("hud", () -> InfoBar.render(graphics)));
+
         // Tab list as cards on SkyBlock
         HudElementRegistry.replaceElement(VanillaHudElements.PLAYER_LIST, original -> (graphics, tracker) -> {
             boolean ours = false;
@@ -256,6 +262,7 @@ public class RiftKingExtrasClient implements ClientModInitializer {
         HealthBars.init();
         CrimsonHelpers.init();
         PartyFinderHelper.init();
+        Waypoints.init();
         net.fabricmc.fabric.api.event.client.player.ClientPlayerBlockBreakEvents.AFTER.register((level, player, pos, state) -> safe("farm", FarmingHud::onBlockBreak));
         KeyMapping openSettings = KeyMappingHelper.registerKeyMapping(new KeyMapping(
                 "key.riftkingextras.open_settings", InputConstants.Type.KEYSYM, InputConstants.KEY_H, category));
@@ -302,6 +309,8 @@ public class RiftKingExtrasClient implements ClientModInitializer {
             safe("CrimsonHelpers", () -> CrimsonHelpers.tick(client));
             safe("ItemPickups", () -> ItemPickups.tick(client));
             safe("Extras", Extras::tick);
+            safe("Waypoints", () -> Waypoints.tick(client));
+            safe("InfoBar", () -> InfoBar.tick(client));
             safe("ChatFilters", ChatFilters::tick);
             safe("screens", () -> replaceScreens(client));
             safe("MusicKeybinds", MusicKeybinds::tick);
@@ -524,6 +533,15 @@ public class RiftKingExtrasClient implements ClientModInitializer {
                         .then(ClientCommands.literal("calc").then(ClientCommands.argument("expression", com.mojang.brigadier.arguments.StringArgumentType.greedyString())
                                 .executes(ctx -> { ChatOut.send(Component.literal(Extras.calcText(com.mojang.brigadier.arguments.StringArgumentType.getString(ctx, "expression")))); return 1; })))
                         .then(ClientCommands.literal("confetti").executes(ctx -> { Minecraft.getInstance().execute(Extras::confetti); return 1; }))
+                        .then(ClientCommands.literal("wp").executes(ctx -> { for (String l : Waypoints.describe()) ChatOut.send(Component.literal("\u00A7a[Melon] " + l)); return 1; })
+                                .then(ClientCommands.literal("add").then(ClientCommands.argument("name", com.mojang.brigadier.arguments.StringArgumentType.greedyString())
+                                        .executes(ctx -> { String n = com.mojang.brigadier.arguments.StringArgumentType.getString(ctx, "name"); Minecraft.getInstance().execute(() -> ChatOut.send(Component.literal("\u00A7a[Melon] \u00A77" + Waypoints.addHere(n)))); return 1; })))
+                                .then(ClientCommands.literal("at").then(ClientCommands.argument("x", com.mojang.brigadier.arguments.IntegerArgumentType.integer()).then(ClientCommands.argument("y", com.mojang.brigadier.arguments.IntegerArgumentType.integer()).then(ClientCommands.argument("z", com.mojang.brigadier.arguments.IntegerArgumentType.integer())
+                                        .executes(ctx -> { ChatOut.send(Component.literal("\u00A7a[Melon] \u00A77" + Waypoints.add("Shared", com.mojang.brigadier.arguments.IntegerArgumentType.getInteger(ctx, "x"), com.mojang.brigadier.arguments.IntegerArgumentType.getInteger(ctx, "y"), com.mojang.brigadier.arguments.IntegerArgumentType.getInteger(ctx, "z")))); return 1; })
+                                        .then(ClientCommands.argument("name", com.mojang.brigadier.arguments.StringArgumentType.greedyString()).executes(ctx -> { ChatOut.send(Component.literal("\u00A7a[Melon] \u00A77" + Waypoints.add(com.mojang.brigadier.arguments.StringArgumentType.getString(ctx, "name"), com.mojang.brigadier.arguments.IntegerArgumentType.getInteger(ctx, "x"), com.mojang.brigadier.arguments.IntegerArgumentType.getInteger(ctx, "y"), com.mojang.brigadier.arguments.IntegerArgumentType.getInteger(ctx, "z")))); return 1; }))))))
+                                .then(ClientCommands.literal("remove").then(ClientCommands.argument("name", com.mojang.brigadier.arguments.StringArgumentType.greedyString())
+                                        .executes(ctx -> { ChatOut.send(Component.literal("\u00A7a[Melon] \u00A77" + Waypoints.remove(com.mojang.brigadier.arguments.StringArgumentType.getString(ctx, "name")))); return 1; })))
+                                .then(ClientCommands.literal("clear").executes(ctx -> { ChatOut.send(Component.literal("\u00A7a[Melon] \u00A77" + Waypoints.clear())); return 1; })))
                         .then(ClientCommands.literal("coords").executes(ctx -> {
                             Minecraft mc = Minecraft.getInstance();
                             mc.execute(() -> { if (mc.player != null) mc.player.connection.sendChat("x: " + mc.player.getBlockX() + ", y: " + mc.player.getBlockY() + ", z: " + mc.player.getBlockZ()); });
@@ -634,6 +652,8 @@ public class RiftKingExtrasClient implements ClientModInitializer {
         FairySouls.onChat(text);
         CrimsonHelpers.onChat(text);
         Extras.onChat(text);
+        Waypoints.onChat(text);
+        InfoBar.onChat(text);
         if (MiscConfig.zealotAlert && text.contains("A special Zealot has spawned nearby!")) Titles.show("zealot", "SPECIAL ZEALOT!", 0xFFAA00AA, 3000, true);
     }
 
