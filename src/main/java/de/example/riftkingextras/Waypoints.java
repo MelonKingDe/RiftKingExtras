@@ -151,6 +151,24 @@ public final class Waypoints {
         g.text(font, text, g.guiWidth() / 2 - font.width(text) / 2, g.guiHeight() / 2 + 14, best.color, true);
     }
 
+    /** On death: a "Last death" waypoint where you died, so you find your way back. */
+    static void onDeath() {
+        if (!MiscConfig.waypoints || !MiscConfig.deathWaypoint) return;
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.player == null) return;
+        int x = mc.player.getBlockX(), y = mc.player.getBlockY(), z = mc.player.getBlockZ();
+        all().removeIf(w -> w.name.equals("Last death") && w.island.equals(island));
+        Wp w = new Wp();
+        w.name = "Last death";
+        w.island = island;
+        w.x = x;
+        w.y = y;
+        w.z = z;
+        w.color = 0xFFFF5555;
+        all().add(w);
+        save();
+    }
+
     private static final java.util.regex.Pattern COORDS = java.util.regex.Pattern.compile("x: ?(-?\\d+),? y: ?(-?\\d+),? z: ?(-?\\d+)");
 
     /** Coordinates someone posted: a clickable line to add them as a waypoint. */
