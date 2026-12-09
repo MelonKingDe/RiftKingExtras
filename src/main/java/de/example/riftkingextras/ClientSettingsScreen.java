@@ -396,7 +396,7 @@ public class ClientSettingsScreen extends Screen {
         modules.add(new Module("companion", 0, "Companion", "A little pixel buddy on your HUD. It celebrates rare drops, cheers on level ups, gets scared when you are hit, sleeps when you are AFK and loves pats (tap sneak twice).",
                 () -> MiscConfig.petEnabled, v -> { MiscConfig.petEnabled = v; MiscConfig.save(); }).with(
                 move(HudKind.PET),
-                intCycle("Look", new int[]{0, 1, 2}, () -> MiscConfig.petSkin, v -> { MiscConfig.petSkin = v; MiscConfig.save(); }, v -> Companion.SKINS[v]),
+                intCycle("Look", new int[]{0, 1, 2, 3, 4}, () -> MiscConfig.petSkin, v -> { MiscConfig.petSkin = v; MiscConfig.save(); }, v -> Companion.SKINS[v]),
                 toggle("Speech bubbles", () -> MiscConfig.petBubbles, v -> { MiscConfig.petBubbles = v; MiscConfig.save(); }),
                 new ActionOpt("Give it a pat", "Pat", Companion::pet)));
         modules.add(new Module("social", 0, "Social XP", "Coop Social XP, the gain since start and the time played.",

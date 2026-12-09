@@ -18,7 +18,7 @@ final class Companion {
 
     enum Mood { IDLE, HAPPY, CELEBRATE, EXCITED, SCARED, SAD, SLEEP }
 
-    static final String[] SKINS = {"Rifty (ghost)", "Shroomy (mushroom)", "Gloop (slime)"};
+    static final String[] SKINS = {"Rifty (ghost)", "Shroomy (mushroom)", "Gloop (slime)", "Slice (melon)", "Boo (white ghost)"};
     private static final int BOX_W = 40, BOX_H = 46, P = 2; // logical size, one sprite pixel = 2 x 2
     private static final Random R = new Random();
 
@@ -78,6 +78,42 @@ final class Companion {
                     "..############..",
                     "................",
                     "................"}, 0xFF7EDB6A, 0xFF7EDB6A, 0xFFD8FFD0, 4, 10, 7, 11, true),
+            // a melon slice: green rind, pink inside
+            new Skin(new String[]{
+                    "................",
+                    "................",
+                    "................",
+                    "................",
+                    "ssssssssssssssss",
+                    ".ssssssssssssss.",
+                    ".ssssssssssssss.",
+                    "..ssssssssssss..",
+                    "..ssssssssssss..",
+                    "...ssssssssss...",
+                    "...##########...",
+                    "....########....",
+                    ".....######.....",
+                    "................",
+                    "................",
+                    "................"}, 0xFF2BA85B, 0xFFFF6B7E, 0xFFFFB0BC, 5, 10, 6, 8, true),
+            // a little ghost
+            new Skin(new String[]{
+                    ".....######.....",
+                    "...##########...",
+                    "..############..",
+                    "..#dd#########..",
+                    ".##dd##########.",
+                    ".##############.",
+                    ".##############.",
+                    ".##############.",
+                    ".##############.",
+                    ".##############.",
+                    ".##############.",
+                    ".##############.",
+                    ".##############.",
+                    ".##.###..###.##.",
+                    ".#...##..##...#.",
+                    "................"}, 0xFFE8EEF4, 0xFFE8EEF4, 0xFFFFFFFF, 5, 9, 6, 10, false),
     };
 
     private static final int[][][] COLORS = new int[SKIN.length][][];
