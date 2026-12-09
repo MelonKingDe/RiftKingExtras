@@ -309,6 +309,7 @@ public class ClientSettingsScreen extends Screen {
                 toggle("Voidgloom: highlight beacons", () -> MiscConfig.slayerBeacons, v -> { MiscConfig.slayerBeacons = v; MiscConfig.save(); }),
                 move(HudKind.SLAYER)));
         modules.add(new Module("itemprices", 1, "Item prices and search", "Prices in every tooltip (Bazaar buy and sell, lowest BIN from Coflnet, NPC price, also for the whole stack), the value of everything in a chest above it, a search box over every menu that dims what does not match, and a warning when your quiver runs low.", null, null).with(
+                toggle("Item details: obtained date, HPB, recomb, stars, museum (ID with F3+H)", () -> MiscConfig.itemDetails, v -> { MiscConfig.itemDetails = v; MiscConfig.save(); }),
                 toggle("Prices in tooltips", () -> MiscConfig.itemPrices, v -> { MiscConfig.itemPrices = v; MiscConfig.save(); }),
                 toggle("Coins per Bit / Copper in shops, sack value", () -> MiscConfig.shopValue, v -> { MiscConfig.shopValue = v; MiscConfig.save(); }),
                 toggle("Bazaar orders and your auctions: filled, sold, outbid, expired", () -> MiscConfig.bazaarOrders, v -> { MiscConfig.bazaarOrders = v; MiscConfig.save(); }),

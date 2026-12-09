@@ -23,7 +23,7 @@ public final class ItemPrices {
     static void init() {
         ItemTooltipCallback.EVENT.register((stack, context, flag, lines) -> {
             try {
-                add(stack, lines);
+                add(stack, lines, flag.isAdvanced());
             } catch (RuntimeException ignored) {
             }
         });
@@ -63,7 +63,36 @@ public final class ItemPrices {
         return DropPrices.npc(id);
     }
 
+    private static final java.time.format.DateTimeFormatter DATE = java.time.format.DateTimeFormatter.ofPattern("dd.MM.yyyy").withZone(java.time.ZoneId.systemDefault());
+
+    /** Item details from its SkyBlock data: when you got it, Hot Potato Books, recombobulated, stars, museum. */
+    private static void details(ItemStack stack, List<Component> lines, boolean advanced) {
+        CustomData data = stack.get(DataComponents.CUSTOM_DATA);
+        if (data == null) return;
+        CompoundTag tag = data.copyTag();
+        if (!tag.contains("id")) return;
+        List<String> parts = new java.util.ArrayList<>();
+        try {
+            long ts = tag.getLongOr("timestamp", 0);
+            if (ts > 0) parts.add("Obtained " + DATE.format(java.time.Instant.ofEpochMilli(ts)));
+        } catch (RuntimeException ignored) {
+        }
+        int hpb = tag.getIntOr("hot_potato_count", 0);
+        if (hpb > 0) parts.add(Math.min(hpb, 10) + (hpb > 10 ? " HPB + " + (hpb - 10) + " Fuming" : " HPB"));
+        if (tag.getIntOr("rarity_upgrades", 0) > 0) parts.add("Recombobulated");
+        int stars = Math.max(tag.getIntOr("upgrade_level", 0), tag.getIntOr("dungeon_item_level", 0));
+        if (stars > 0) parts.add(stars + "\u272A");
+        if (tag.getBooleanOr("donated_museum", false)) parts.add("In museum");
+        if (!parts.isEmpty()) lines.add(Component.literal(String.join("  \u00B7  ", parts)).withStyle(ChatFormatting.DARK_GRAY));
+        if (advanced) lines.add(Component.literal("SkyBlock ID: " + tag.getStringOr("id", "")).withStyle(ChatFormatting.DARK_GRAY));
+    }
+
     private static void add(ItemStack stack, List<Component> lines) {
+        add(stack, lines, false);
+    }
+
+    private static void add(ItemStack stack, List<Component> lines, boolean advanced) {
+        if (MiscConfig.itemDetails && !stack.isEmpty() && SkyBlockState.onSkyBlock) details(stack, lines, advanced);
         if (!MiscConfig.itemPrices || stack.isEmpty() || !SkyBlockState.onSkyBlock) return;
         String id = priceId(stack);
         if (id == null) return;
