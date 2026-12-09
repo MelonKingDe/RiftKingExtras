@@ -59,7 +59,7 @@ public final class FunHud {
 
     static void render(GuiGraphicsExtractor g) {
         Minecraft mc = Minecraft.getInstance();
-        if (mc.player == null || mc.options.hideGui) return;
+        if (mc.player == null) return;
         int[] used = new int[4];
         if (FunConfig.c.clock) used[FunConfig.c.clockCorner] += clock(g, mc.font, used[FunConfig.c.clockCorner]) + 4;
         if (FunConfig.c.keystrokes) used[FunConfig.c.keysCorner] += keys(g, mc, used[FunConfig.c.keysCorner]) + 4;
