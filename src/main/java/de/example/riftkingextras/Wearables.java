@@ -10,9 +10,11 @@ import java.util.List;
 public final class Wearables {
     private Wearables() {}
 
-    static final String[] HATS = {"Off", "Halo", "Crown", "Melon hat", "Top hat", "Party hat", "Rift horns"};
-    static final String[] AURAS = {"Off", "Rainbow", "Melon", "Fire", "Ice", "Void"};
-    static final String[] ORBITS = {"Off", "Melons", "Stars", "Rift shards"};
+    static final String[] HATS = {"Off", "Halo", "Crown", "Melon hat", "Top hat", "Party hat", "Rift horns", "Witch hat", "Santa hat", "Cowboy hat", "Headphones", "Cat ears", "Propeller cap", "Antenna"};
+    static final String[] AURAS = {"Off", "Rainbow", "Melon", "Fire", "Ice", "Void", "Galaxy", "Sakura", "Gold", "Toxic"};
+    static final String[] WINGS = {"Off", "Angel", "Demon", "Butterfly", "Melon", "Rift"};
+    static final String[] BALLOONS = {"Off", "Red", "Blue", "Green", "Melon", "Rainbow"};
+    static final String[] ORBITS = {"Off", "Melons", "Stars", "Rift shards", "Hearts", "Fireflies", "Moons"};
 
     private static double px, py, pz, cx, cy, cz, height = 1.8;
     private static long tickAt = 0;
@@ -94,7 +96,11 @@ public final class Wearables {
                     case 2 -> i % 2 == 0 ? 0x2BD67B : 0xFF5F73;
                     case 3 -> i % 3 == 0 ? 0xFFD24A : 0xFF6A20;
                     case 4 -> i % 2 == 0 ? 0xA8E8FF : 0xFFFFFF;
-                    default -> i % 2 == 0 ? 0x8A4FD8 : 0x2A1050;
+                    case 5 -> i % 2 == 0 ? 0x8A4FD8 : 0x2A1050;
+                    case 6 -> (Math.sin(t * 5 + i * 1.7) > 0.6) ? 0xFFFFFF : i % 2 == 0 ? 0x5040C0 : 0x9050E0;
+                    case 7 -> i % 3 == 0 ? 0xFFFFFF : 0xFFA0C8;
+                    case 8 -> i % 2 == 0 ? 0xFFD84A : 0xE0A020;
+                    default -> i % 2 == 0 ? 0x80FF40 : 0xE0FF30;
                 };
                 f.box(ax - 0.035, ay, az - 0.035, ax + 0.035, ay + 0.07, az + 0.035, 0xC0000000 | c, false);
             }
@@ -115,8 +121,23 @@ public final class Wearables {
                 } else if (orbit == 2) {
                     f.box(ox - s, oy - s * 0.3, oz - s * 0.3, ox + s, oy + s * 0.3, oz + s * 0.3, 0xFFFFD84A, false);
                     f.box(ox - s * 0.3, oy - s, oz - s * 0.3, ox + s * 0.3, oy + s, oz + s * 0.3, 0xFFFFD84A, false);
-                } else
+                } else if (orbit == 3)
                     f.box(ox - s * 0.5, oy - s * 1.3, oz - s * 0.5, ox + s * 0.5, oy + s * 1.3, oz + s * 0.5, 0xE0A070FF, false);
+                else if (orbit == 4) {
+                    double hs = s * 0.5;
+                    f.box(ox - hs * 2, oy, oz - hs, ox, oy + hs * 2, oz + hs, 0xFFFF4060, false);
+                    f.box(ox, oy, oz - hs, ox + hs * 2, oy + hs * 2, oz + hs, 0xFFFF4060, false);
+                    f.box(ox - hs, oy - hs * 1.5, oz - hs, ox + hs, oy + hs, oz + hs, 0xFFFF4060, false);
+                } else if (orbit == 5) {
+                    double r2 = 0.45 + i * 0.25, ang2 = t * (0.7 + i * 0.4) + i * 2.1;
+                    double fx2 = x + Math.cos(ang2) * r2, fz2 = z + Math.sin(ang2) * r2, fy2 = head - 0.6 + Math.sin(t * 1.3 + i * 3) * 0.5;
+                    int a2 = (int) (140 + 115 * Math.max(0, Math.sin(t * 4 + i * 2)));
+                    f.box(fx2 - 0.03, fy2 - 0.03, fz2 - 0.03, fx2 + 0.03, fy2 + 0.03, fz2 + 0.03, (a2 << 24) | 0xE8FF60, false);
+                } else {
+                    double ang3 = t * 0.6 + i * Math.PI * 2 / 3;
+                    double mx2 = x + Math.cos(ang3) * 0.75, mz2 = z + Math.sin(ang3) * 0.75;
+                    f.box(mx2 - 0.09, head - 0.1, mz2 - 0.09, mx2 + 0.09, head + 0.08, mz2 + 0.09, i == 0 ? 0xFFE8E8E0 : 0xFFB0B0A8, false);
+                }
             }
         }
 
@@ -171,8 +192,121 @@ public final class Wearables {
                         f.box(hx - s, hy, hz - s, hx + s, hy + 0.09, hz + s, i == 3 ? 0xFF2BD67B : 0xFF6A2FB0, false);
                     }
             }
+            case 7 -> { // witch hat
+                f.box(x - 0.42, head, z - 0.42, x + 0.42, head + 0.04, z + 0.42, 0xFF2A1840, false);
+                f.box(x - 0.24, head + 0.04, z - 0.24, x + 0.24, head + 0.09, z + 0.24, 0xFF40C060, false);
+                for (int i = 0; i < 6; i++) {
+                    double s = 0.22 * (1 - i / 6.5), lean = i * i * 0.012;
+                    f.box(x - s + lean, head + 0.09 + i * 0.08, z - s, x + s + lean, head + 0.17 + i * 0.08, z + s, 0xFF2A1840, false);
+                }
+            }
+            case 8 -> { // santa hat
+                f.box(x - 0.3, head, z - 0.3, x + 0.3, head + 0.08, z + 0.3, 0xFFF0F0F0, false);
+                for (int i = 0; i < 5; i++) {
+                    double s = 0.25 * (1 - i / 6.0), lean = i * 0.04;
+                    f.box(x - s + lean, head + 0.08 + i * 0.07, z - s, x + s + lean, head + 0.15 + i * 0.07, z + s, 0xFFD02030, false);
+                }
+                f.box(x + 0.22, head + 0.36, z - 0.06, x + 0.34, head + 0.48, z + 0.06, 0xFFFFFFFF, false);
+            }
+            case 9 -> { // cowboy hat
+                f.box(x - 0.45, head, z - 0.45, x + 0.45, head + 0.035, z + 0.45, 0xFF8A5A30, false);
+                f.box(x - 0.45, head + 0.035, z - 0.45, x - 0.38, head + 0.09, z + 0.45, 0xFF8A5A30, false);
+                f.box(x + 0.38, head + 0.035, z - 0.45, x + 0.45, head + 0.09, z + 0.45, 0xFF8A5A30, false);
+                f.box(x - 0.24, head + 0.035, z - 0.24, x + 0.24, head + 0.3, z + 0.24, 0xFF9A6A3A, false);
+                f.box(x - 0.245, head + 0.05, z - 0.245, x + 0.245, head + 0.1, z + 0.245, 0xFF302018, false);
+            }
+            case 10, 11 -> { // headphones / cat ears: left and right of the head
+                double yaw = Math.toRadians(p.getYHeadRot());
+                double rx = -Math.cos(yaw), rz = -Math.sin(yaw);
+                if (FunConfig.c.hat == 10) {
+                    for (int side = -1; side <= 1; side += 2) {
+                        double hx = x + rx * side * 0.3, hz = z + rz * side * 0.3;
+                        f.box(hx - 0.09, head - 0.38, hz - 0.09, hx + 0.09, head - 0.18, hz + 0.09, 0xFF202028, false);
+                        f.box(hx - 0.06, head - 0.35, hz - 0.06, hx + 0.06, head - 0.21, hz + 0.06, Theme.accent(), false);
+                        f.box(hx - 0.03, head - 0.18, hz - 0.03, hx + 0.03, head + 0.02, hz + 0.03, 0xFF303038, false);
+                    }
+                    for (int i = -3; i <= 3; i++) {
+                        double hx = x + rx * i * 0.09, hz = z + rz * i * 0.09;
+                        f.box(hx - 0.04, head + 0.02 + (3 - Math.abs(i)) * 0.012, hz - 0.04, hx + 0.04, head + 0.06 + (3 - Math.abs(i)) * 0.012, hz + 0.04, 0xFF303038, false);
+                    }
+                } else {
+                    for (int side = -1; side <= 1; side += 2)
+                        for (int i = 0; i < 3; i++) {
+                            double s = 0.08 - i * 0.025;
+                            double hx = x + rx * side * 0.17, hz = z + rz * side * 0.17;
+                            f.box(hx - s, head + i * 0.06, hz - s, hx + s, head + 0.06 + i * 0.06, hz + s, i == 0 ? 0xFFF0A040 : 0xFFFFC0C0, false);
+                        }
+                }
+            }
+            case 12 -> { // propeller cap
+                f.box(x - 0.27, head, z - 0.27, x + 0.27, head + 0.1, z + 0.27, 0xFFE03050, false);
+                f.box(x - 0.27, head, z - 0.27, x, head + 0.1, z, 0xFF3060E0, false);
+                f.box(x, head, z, x + 0.27, head + 0.1, z + 0.27, 0xFFF0D030, false);
+                f.box(x - 0.02, head + 0.1, z - 0.02, x + 0.02, head + 0.18, z + 0.02, 0xFF909090, false);
+                double ang = t * 14;
+                for (int i = -5; i <= 5; i++) {
+                    if (i == 0) continue;
+                    double bx = x + Math.cos(ang) * i * 0.045, bz = z + Math.sin(ang) * i * 0.045;
+                    f.box(bx - 0.025, head + 0.18, bz - 0.025, bx + 0.025, head + 0.2, bz + 0.025, 0xFF3060E0, false);
+                }
+            }
+            case 13 -> { // antenna
+                double sway = Math.sin(t * 2.2) * 0.05;
+                for (int i = 0; i < 6; i++)
+                    f.box(x - 0.015 + sway * i / 6, head + i * 0.06, z - 0.015, x + 0.015 + sway * i / 6, head + (i + 1) * 0.06, z + 0.015, 0xFF808080, false);
+                int glow = (int) (180 + 75 * Math.sin(t * 4));
+                f.box(x - 0.06 + sway, head + 0.36, z - 0.06, x + 0.06 + sway, head + 0.48, z + 0.06, (glow << 24) | 0xFF4060, false);
+            }
             default -> {
             }
+        }
+
+        // wings on the back
+        int wings = FunConfig.c.wings;
+        if (wings > 0) {
+            double yaw = Math.toRadians(p.yBodyRot);
+            double bx = Math.sin(yaw), bz = -Math.cos(yaw);  // backwards
+            double rx = -Math.cos(yaw), rz = -Math.sin(yaw); // right
+            double flap = Math.toRadians(15 + Math.sin(t * (p.onGround() ? 2.5 : 7)) * 18);
+            double cyw = y + height * 0.72, back = 0.2;
+            int[][] cols = {{}, {0xFFFFFFFF, 0xFFE8E8F0}, {0xFF301018, 0xFF801020}, {0xFFFF9A30, 0xFF4060E0}, {0xFF2BA85B, 0xFFFF5F73}, {0xFF6A2FB0, 0xFF2BD67B}};
+            for (int side = -1; side <= 1; side += 2)
+                for (int i = 0; i < 9; i++) {
+                    double d = 0.08 + i * 0.075;
+                    double ox = rx * side * d * Math.cos(flap) + bx * (back + d * 0.25), oz = rz * side * d * Math.cos(flap) + bz * (back + d * 0.25);
+                    double oy = d * Math.sin(flap);
+                    double hTop = 0.06 + Math.sin(i / 8.0 * Math.PI) * 0.22, hBot = 0.04 + (8 - i) * 0.035;
+                    int c = cols[wings][i % 3 == 2 ? 1 : 0];
+                    if (wings == 3) c = cols[3][i < 5 ? 0 : 1];
+                    f.box(x + ox - 0.04, cyw + oy - hBot, z + oz - 0.04, x + ox + 0.04, cyw + oy + hTop, z + oz + 0.04, c, false);
+                }
+        }
+
+        // balloon
+        int balloon = FunConfig.c.balloon;
+        if (balloon > 0) {
+            double yaw = Math.toRadians(p.yBodyRot);
+            double rx = -Math.cos(yaw), rz = -Math.sin(yaw);
+            double hx = x + rx * 0.4, hz = z + rz * 0.4, hy = y + height * 0.45;
+            double ballX = hx + Math.sin(t * 0.9) * 0.15, ballZ = hz + Math.cos(t * 0.7) * 0.15, ballY = y + height + 1.0 + Math.sin(t * 1.3) * 0.08;
+            for (int i = 0; i < 14; i++) {
+                double k2 = i / 14.0;
+                double sx = hx + (ballX - hx) * k2, sy = hy + (ballY - hy) * k2, sz = hz + (ballZ - hz) * k2;
+                f.box(sx - 0.008, sy, sz - 0.008, sx + 0.008, sy + 0.08, sz + 0.008, 0xFFE0E0E0, false);
+            }
+            int c = switch (balloon) {
+                case 1 -> 0xFFE03040;
+                case 2 -> 0xFF3070E0;
+                case 3 -> 0xFF30C060;
+                case 4 -> 0xFF2BA85B;
+                default -> 0xFF000000 | rainbow(t * 0.2);
+            };
+            for (int i = 0; i < 5; i++) {
+                double s = 0.13 + Math.sin((i + 0.5) / 5 * Math.PI) * 0.13;
+                f.box(ballX - s, ballY + i * 0.1, ballZ - s, ballX + s, ballY + (i + 1) * 0.1, ballZ + s, c, false);
+            }
+            if (balloon == 4) f.box(ballX - 0.2, ballY + 0.2, ballZ - 0.2, ballX + 0.2, ballY + 0.36, ballZ + 0.2, 0xFFFF5F73, false);
+            f.box(ballX - 0.03, ballY - 0.04, ballZ - 0.03, ballX + 0.03, ballY, ballZ + 0.03, c, false);
         }
     }
 }

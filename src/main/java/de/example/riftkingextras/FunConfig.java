@@ -21,7 +21,8 @@ public final class FunConfig {
         public boolean footprints = false;
         // effects
         public boolean seasonal = true, typingSounds = false, dropFlash = true, killStreaks = true;
-        public int touchGrassHours = 0;
+        public int touchGrassHours = 0, partyTimerMinutes = 0;
+        public int wings = 0, balloon = 0;
         public String birthday = "";
         public int birthdayCelebrated = 0;
         // games

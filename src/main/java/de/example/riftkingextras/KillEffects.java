@@ -20,7 +20,7 @@ import java.util.Random;
 public final class KillEffects {
     private KillEffects() {}
 
-    static final String[] NAMES = {"Off", "Melon burst", "Hearts", "Fireworks", "Souls", "Sparks", "Notes"};
+    static final String[] NAMES = {"Off", "Melon burst", "Hearts", "Fireworks", "Souls", "Sparks", "Notes", "Totem", "Poof", "Witch magic"};
     private static final Map<Integer, double[]> HIT = new HashMap<>(); // id -> x, y, z, height, time
     private static final Random RNG = new Random();
     static int kills = 0;
@@ -69,6 +69,9 @@ public final class KillEffects {
             case 3 -> ParticleTypes.FIREWORK;
             case 4 -> ParticleTypes.SOUL;
             case 5 -> ParticleTypes.ELECTRIC_SPARK;
+            case 7 -> ParticleTypes.TOTEM_OF_UNDYING;
+            case 8 -> ParticleTypes.POOF;
+            case 9 -> ParticleTypes.WITCH;
             default -> ParticleTypes.NOTE;
         };
         int n = style == 2 || style == 6 ? 8 : 22;
@@ -92,6 +95,9 @@ public final class KillEffects {
             case 3 -> SoundEvents.FIREWORK_ROCKET_BLAST;
             case 4 -> SoundEvents.SOUL_ESCAPE.value();
             case 5 -> SoundEvents.TRIDENT_HIT;
+            case 7 -> SoundEvents.AMETHYST_CLUSTER_BREAK;
+            case 8 -> SoundEvents.PUFFER_FISH_BLOW_UP;
+            case 9 -> SoundEvents.WITCH_CELEBRATE;
             default -> SoundEvents.NOTE_BLOCK_BELL.value();
         };
         try {

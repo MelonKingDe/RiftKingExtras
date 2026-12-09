@@ -105,11 +105,17 @@ public final class FunCommands {
                 out("Stopwatch: §f" + fmt(swAcc));
             }
             case "lap" -> out("Lap: §f" + fmt(swAcc + (swRunning ? now - swStart : 0)));
-            case "reset" -> { swAcc = 0; swRunning = false; swShown = false; }
+            case "reset" -> { swAcc = 0; swRunning = false; swShown = false; swLastSent = 0; }
             default -> {
                 if (swRunning) stopwatch("stop"); else stopwatch("start");
             }
         }
+    }
+
+    static String partyEvery(int min) {
+        FunConfig.c.partyTimerMinutes = Math.max(0, Math.min(120, min));
+        FunConfig.save();
+        return min <= 0 ? "Party timer messages are off." : "Stopwatch and countdown now post to party chat every " + min + " min.";
     }
 
     private static String fmt(long ms) {
@@ -119,23 +125,53 @@ public final class FunCommands {
     // ------------------------------------------------------------------ countdown
 
     private static long cdEnd = 0;
-    private static int cdLastShown = -1;
+    private static int cdLastShown = -1, cdTotal = 0;
 
     static void countdown(int seconds) {
         seconds = Math.max(1, Math.min(600, seconds));
         cdEnd = System.currentTimeMillis() + seconds * 1000L;
         cdLastShown = -1;
+        cdLastSent = (int) Math.ceil(seconds / 60.0); // no message right at the start
+        cdTotal = seconds;
+    }
+
+    private static int swLastSent = 0, cdLastSent = -1;
+
+    private static void party(String msg) {
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.player == null) return;
+        try {
+            mc.player.connection.sendCommand("pc [MelonClient] " + msg);
+        } catch (Throwable ignored) {
+        }
     }
 
     static void tick() {
+        int every = FunConfig.c.partyTimerMinutes;
+        if (every > 0 && swRunning) {
+            long ms = swAcc + System.currentTimeMillis() - swStart;
+            int min = (int) (ms / 60000);
+            if (min > 0 && min % every == 0 && min != swLastSent) {
+                swLastSent = min;
+                party("Stopwatch: " + min + " min");
+            }
+        }
         if (cdEnd == 0) return;
         long left = cdEnd - System.currentTimeMillis();
+        if (every > 0 && left > 0) {
+            int minLeft = (int) Math.ceil(left / 60000.0);
+            if (minLeft != cdLastSent && minLeft % every == 0 && left % 60000 > 58000) {
+                cdLastSent = minLeft;
+                party("Countdown: " + minLeft + " min left");
+            }
+        }
         int s = (int) Math.ceil(left / 1000.0);
         if (s != cdLastShown) {
             cdLastShown = s;
             if (s <= 0) {
                 Titles.show("countdown", "GO!", 0xFF2BD67B, 1500, false);
                 FunEffects.sound(SoundEvents.PLAYER_LEVELUP, 1.2f, 0.8f);
+                if (FunConfig.c.partyTimerMinutes > 0 && cdTotal >= 60) party("Countdown finished!");
                 cdEnd = 0;
             } else if (s <= 10 || s % 10 == 0) {
                 Titles.show("countdown", String.valueOf(s), s <= 3 ? 0xFFFF5A6E : 0xFFFFFFFF, 1100, false);

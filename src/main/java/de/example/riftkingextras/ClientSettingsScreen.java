@@ -218,6 +218,12 @@ public class ClientSettingsScreen extends Screen {
         return 0;
     }
 
+    static int[] range(int n) {
+        int[] r = new int[n];
+        for (int i = 0; i < n; i++) r[i] = i;
+        return r;
+    }
+
     private static CycleOpt intCycle(String label, int[] values, IntSupplier current, IntConsumer set, IntFunction<String> name) {
         return new CycleOpt(label, () -> name.apply(current.getAsInt()),
                 () -> set.accept(values[(indexOf(values, current.getAsInt()) - 1 + values.length) % values.length]),
@@ -367,9 +373,9 @@ public class ClientSettingsScreen extends Screen {
         modules.add(new Module("weather", 3, "Weather", "Decide the weather you see: what the server sends, always clear, always rain (snow in cold places) or a thunderstorm. Only changes what you see.", null, null).with(
                 intCycle("Weather", new int[]{0, 1, 2, 3}, () -> MiscConfig.weather, v -> { MiscConfig.weather = v; MiscConfig.save(); }, v -> new String[]{"Server", "Clear", "Rain", "Thunder"}[v])));
         modules.add(new Module("trail", 3, "Particle trail", "A trail of particles behind you while you walk: melon, hearts, flames, souls, end rods, notes, snow, bubbles or cherry petals. Only you see it.", null, null).with(
-                intCycle("Trail", new int[]{0, 1, 2, 3, 4, 5, 6, 7, 8, 9}, () -> MiscConfig.trail, v -> { MiscConfig.trail = v; MiscConfig.save(); }, v -> Trails.NAMES[v])));
+                intCycle("Trail", range(Trails.NAMES.length), () -> MiscConfig.trail, v -> { MiscConfig.trail = v; MiscConfig.save(); }, v -> Trails.NAMES[v])));
         modules.add(new Module("screenfilter", 3, "Screen filter", "Tints the whole screen: warm, cool, sepia, night, retro green, candy or noir. Nice for screenshots.", null, null).with(
-                intCycle("Filter", new int[]{0, 1, 2, 3, 4, 5, 6, 7}, () -> FunConfig.c.screenFilter, v -> { FunConfig.c.screenFilter = v; FunConfig.save(); }, v -> FunHud.FILTERS[v])));
+                intCycle("Filter", range(FunHud.FILTERS.length), () -> FunConfig.c.screenFilter, v -> { FunConfig.c.screenFilter = v; FunConfig.save(); }, v -> FunHud.FILTERS[v])));
         modules.add(new Module("letterbox", 3, "Cinematic bars", "Black bars at the top and bottom like in a movie, always or only in third person (F5).", null, null).with(
                 intCycle("Bars", new int[]{0, 1, 2, 3}, () -> FunConfig.c.letterbox, v -> { FunConfig.c.letterbox = v; FunConfig.save(); }, v -> FunHud.BARS[v])));
         modules.add(new Module("clock", 3, "Analog clock", "A little analog clock with your real time in a corner of the screen.",
@@ -385,11 +391,11 @@ public class ClientSettingsScreen extends Screen {
         modules.add(new Module("compass", 3, "Compass bar", "A compass strip at the top of the screen (N, NE, E ...) with your heading in degrees.",
                 () -> FunConfig.c.compass, v -> { FunConfig.c.compass = v; FunConfig.save(); }));
         modules.add(new Module("hats", 3, "Hats", "A hat on your own head in third person (F5): halo, crown, melon hat, top hat, party hat or rift horns. Only you see it.", null, null).with(
-                intCycle("Hat", new int[]{0, 1, 2, 3, 4, 5, 6}, () -> FunConfig.c.hat, v -> { FunConfig.c.hat = v; FunConfig.save(); }, v -> Wearables.HATS[v])));
+                intCycle("Hat", range(Wearables.HATS.length), () -> FunConfig.c.hat, v -> { FunConfig.c.hat = v; FunConfig.save(); }, v -> Wearables.HATS[v])));
         modules.add(new Module("aura", 3, "Aura", "A glowing ring that circles around your feet: rainbow, melon, fire, ice or void. Only you see it.", null, null).with(
-                intCycle("Aura", new int[]{0, 1, 2, 3, 4, 5}, () -> FunConfig.c.aura, v -> { FunConfig.c.aura = v; FunConfig.save(); }, v -> Wearables.AURAS[v])));
+                intCycle("Aura", range(Wearables.AURAS.length), () -> FunConfig.c.aura, v -> { FunConfig.c.aura = v; FunConfig.save(); }, v -> Wearables.AURAS[v])));
         modules.add(new Module("orbit", 3, "Orbiting buddies", "Three little melons, stars or rift shards circle around your head (third person).", null, null).with(
-                intCycle("Orbit", new int[]{0, 1, 2, 3}, () -> FunConfig.c.orbit, v -> { FunConfig.c.orbit = v; FunConfig.save(); }, v -> Wearables.ORBITS[v])));
+                intCycle("Orbit", range(Wearables.ORBITS.length), () -> FunConfig.c.orbit, v -> { FunConfig.c.orbit = v; FunConfig.save(); }, v -> Wearables.ORBITS[v])));
         modules.add(new Module("footprints", 3, "Footprints", "You leave footprints on the ground that slowly fade away.",
                 () -> FunConfig.c.footprints, v -> { FunConfig.c.footprints = v; FunConfig.save(); }));
         modules.add(new Module("seasonal", 3, "Seasonal effects", "Autumn leaves in October and November, bats around Halloween, hearts on Valentine's Day and sparkles at New Year (the snow in December has its own switch).",
@@ -406,11 +412,17 @@ public class ClientSettingsScreen extends Screen {
                 () -> FunConfig.c.birthday != null && !FunConfig.c.birthday.isEmpty(), v -> { if (!v) { FunConfig.c.birthday = ""; FunConfig.save(); } else ChatOut.send(Component.literal("\u00A7a[Melon] \u00A77Type /mc birthday DD.MM")); }));
         modules.add(new Module("arcade", 3, "Arcade", "All MelonClient mini-games with your best scores: Melon Catcher, Melon Snake, 2048, Minesweeper, Tic-Tac-Toe, reaction test, Memory and Melon Clicker. Open it with /mc arcade (switch this on to open it now).",
                 () -> false, v -> { if (v) net.minecraft.client.Minecraft.getInstance().execute(() -> net.minecraft.client.Minecraft.getInstance().gui.setScreen(new Arcade.Menu(net.minecraft.client.Minecraft.getInstance().gui.screen()))); }));
+        modules.add(new Module("partytimer", 3, "Party timer", "While your stopwatch (/mc stopwatch) or countdown (/mc countdown) runs, MelonClient writes the time into party chat every few minutes. Also: /mc partytimer <minutes>.", null, null).with(
+                intCycle("Every", new int[]{0, 1, 2, 3, 5, 10, 15, 20, 30, 60}, () -> FunConfig.c.partyTimerMinutes, v -> { FunConfig.c.partyTimerMinutes = v; FunConfig.save(); }, v -> v == 0 ? "Off" : v + " min")));
+        modules.add(new Module("wings", 3, "Wings", "Flapping wings on your back in third person: angel, demon, butterfly, melon or rift. Only you see them.", null, null).with(
+                intCycle("Wings", range(Wearables.WINGS.length), () -> FunConfig.c.wings, v -> { FunConfig.c.wings = v; FunConfig.save(); }, v -> Wearables.WINGS[v])));
+        modules.add(new Module("balloon", 3, "Balloon", "A balloon on a string floats next to you.", null, null).with(
+                intCycle("Balloon", range(Wearables.BALLOONS.length), () -> FunConfig.c.balloon, v -> { FunConfig.c.balloon = v; FunConfig.save(); }, v -> Wearables.BALLOONS[v])));
         modules.add(new Module("killfx", 3, "Kill effects", "A small burst of particles and a sound when a mob you hit dies: melon burst, hearts, fireworks, souls, sparks or notes. Only you see it.", null, null).with(
-                intCycle("Effect", new int[]{0, 1, 2, 3, 4, 5, 6}, () -> MiscConfig.killEffect, v -> { MiscConfig.killEffect = v; MiscConfig.save(); }, v -> KillEffects.NAMES[v]),
+                intCycle("Effect", range(KillEffects.NAMES.length), () -> MiscConfig.killEffect, v -> { MiscConfig.killEffect = v; MiscConfig.save(); }, v -> KillEffects.NAMES[v]),
                 toggle("Sound", () -> MiscConfig.killEffectSound, v -> { MiscConfig.killEffectSound = v; MiscConfig.save(); })));
         modules.add(new Module("cape", 3, "Cape", "A MelonClient cape on your player: Melon, Rift, Midnight or MelonClient. Only you see it (client-side). The \"Cape\" skin part has to be on (Options, Skin Customization).", null, null).with(
-                intCycle("Cape", new int[]{0, 1, 2, 3, 4}, () -> MiscConfig.cape, v -> { MiscConfig.cape = v; MiscConfig.save(); }, v -> Capes.NAMES[v]),
+                intCycle("Cape", range(Capes.NAMES.length), () -> MiscConfig.cape, v -> { MiscConfig.cape = v; MiscConfig.save(); }, v -> Capes.NAMES[v]),
                 toggle("Also over a real cape", () -> MiscConfig.capeOverride, v -> { MiscConfig.capeOverride = v; MiscConfig.save(); })));
         modules.add(new Module("itemglow", 3, "Glowing drops", "Items lying on the ground glow in their rarity colour; epic and better ones also get a small beam, so you never miss a drop.",
                 () -> MiscConfig.itemGlow, v -> { MiscConfig.itemGlow = v; MiscConfig.save(); }));

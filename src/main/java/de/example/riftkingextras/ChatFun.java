@@ -47,6 +47,23 @@ public final class ChatFun {
         EMOTES.put(":magic:", "(ノ◕ヮ◕)ノ*:･ﾟ✧");
         EMOTES.put(":lenny:", "( ͡° ͜ʖ ͡°)");
         EMOTES.put(":melon:", "◕‿◕ ✿");
+        EMOTES.put(":skull:", "☠");
+        EMOTES.put(":crown:", "♛");
+        EMOTES.put(":peace:", "☮");
+        EMOTES.put(":yinyang:", "☯");
+        EMOTES.put(":moon:", "☾");
+        EMOTES.put(":umbrella:", "☂");
+        EMOTES.put(":phone:", "☎");
+        EMOTES.put(":mail:", "✉");
+        EMOTES.put(":pencil:", "✎");
+        EMOTES.put(":plane:", "✈");
+        EMOTES.put(":sad:", "☹");
+        EMOTES.put(":disapprove:", "ಠ_ಠ");
+        EMOTES.put(":bear:", "ʕ•ᴥ•ʔ");
+        EMOTES.put(":cute:", "(◕‿◕)");
+        EMOTES.put(":dance:", "┏(・o･)┛♪");
+        EMOTES.put(":wave:", "(^_^)/");
+        EMOTES.put(":rage:", "(ノಠ益ಠ)ノ彡┻━┻");
     }
 
     private record Seg(String text, Style style) {}

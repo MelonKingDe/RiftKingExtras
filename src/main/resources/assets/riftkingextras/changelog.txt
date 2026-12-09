@@ -1,3 +1,16 @@
+## 3.70.0
+- Party timer: stopwatch and countdown write the time into party chat every X minutes (settings or /mc partytimer <minutes>)
+- 7 new hats: witch hat, Santa hat, cowboy hat, headphones, cat ears, propeller cap, antenna
+- 4 new auras: galaxy, sakura, gold, toxic
+- 3 new orbiting buddies: hearts, fireflies, moons
+- 3 new screen filters: vaporwave, sunset, underwater
+- 3 new particle trails: enchant, totem, glow
+- 3 new kill effects: totem, poof, witch magic
+- 5 new capes: galaxy, sunset, ocean, fire, checker
+- Wings in third person: angel, demon, butterfly, melon, rift
+- Balloon on a string: red, blue, green, melon, rainbow
+- 17 new chat emotes (:skull: :crown: :bear: :disapprove: :rage: ...)
+
 ## 3.69.0
 - Two new companion looks: Mitzi (cat) and Pip (penguin, waddles)
 - Arcade entry in the settings
