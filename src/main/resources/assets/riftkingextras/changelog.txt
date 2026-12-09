@@ -1,3 +1,16 @@
+## 3.65.0
+- Screen filter: warm, cool, sepia, night, retro green, candy or noir
+- Cinematic bars: black bars top and bottom (always or only in F5)
+- Analog clock HUD with your real time
+- Keystrokes HUD: W A S D, jump and mouse buttons with clicks per second
+- Speedometer: blocks per second with a bar
+- Compass bar at the top of the screen
+- Hats in third person: halo, crown, melon hat, top hat, party hat, rift horns
+- Aura ring around your feet: rainbow, melon, fire, ice, void
+- Orbiting buddies: melons, stars or rift shards circle your head
+- Footprints that slowly fade
+- Removed the duplicate "Held item" option from 3.60 (the existing Viewmodel module already does this)
+
 ## 3.64.0
 - Melon Snake: /mc snake – arrow keys or WASD, golden melons are worth 5, gets faster as you grow
 - New achievement: Snake Charmer (30 points in Melon Snake)

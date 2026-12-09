@@ -50,6 +50,7 @@ public class RiftKingExtrasClient implements ClientModInitializer {
         KeybindConfig.load();
         ViewmodelConfig.load();
         MiscConfig.load();
+        FunConfig.load();
         F3Config.load();
         InvButtonsConfig.load();
         MiscFeatures.init();
@@ -210,6 +211,12 @@ public class RiftKingExtrasClient implements ClientModInitializer {
                 Identifier.fromNamespaceAndPath(MOD_ID, "achievements"),
                 (graphics, tracker) -> safe("hud", () -> Achievements.render(graphics)));
 
+        // Fun HUDs (3.65+): filter + cinematic bars under everything, clock / keystrokes / speed / compass
+        HudElementRegistry.attachElementBefore(VanillaHudElements.CROSSHAIR, Identifier.fromNamespaceAndPath(MOD_ID, "fun_back"),
+                (graphics, tracker) -> safe("hud", () -> FunHud.renderBack(graphics)));
+        HudElementRegistry.attachElementBefore(VanillaHudElements.CHAT, Identifier.fromNamespaceAndPath(MOD_ID, "fun_huds"),
+                (graphics, tracker) -> safe("hud", () -> FunHud.render(graphics)));
+
         // Companion
         HudElementRegistry.attachElementBefore(VanillaHudElements.CHAT,
                 Identifier.fromNamespaceAndPath(MOD_ID, "companion"),
@@ -287,6 +294,7 @@ public class RiftKingExtrasClient implements ClientModInitializer {
         HitMarker.init();
         WorldCosmetics.init();
         KillEffects.init();
+        Wearables.init();
         BazaarOrders.init();
         ShopValue.init();
         net.fabricmc.fabric.api.event.client.player.ClientPlayerBlockBreakEvents.AFTER.register((level, player, pos, state) -> safe("farm", FarmingHud::onBlockBreak));
@@ -342,6 +350,8 @@ public class RiftKingExtrasClient implements ClientModInitializer {
             safe("WorldCosmetics", () -> WorldCosmetics.tick(client));
             safe("KillEffects", () -> KillEffects.tick(client));
             safe("Trails", () -> Trails.tick(client));
+            safe("FunHud", () -> FunHud.tick(client));
+            safe("Wearables", () -> Wearables.tick(client));
             safe("SlotLock", () -> SlotLock.tick(client));
             safe("Freelook", () -> Freelook.tick(client));
             safe("Changelog", () -> ChangelogScreen.tick(client));

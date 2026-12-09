@@ -1,0 +1,55 @@
+package de.example.riftkingextras;
+
+import com.google.gson.Gson;
+import com.google.gson.GsonBuilder;
+import net.fabricmc.loader.api.FabricLoader;
+
+import java.nio.file.Files;
+import java.nio.file.Path;
+
+/** Settings of the cosmetic and fun features added in 3.65+ (config/riftkingextras-fun.json). */
+public final class FunConfig {
+    private FunConfig() {}
+
+    public static final class D {
+        // HUD overlays
+        public int screenFilter = 0, letterbox = 0;
+        public boolean clock = false, clockDigital = true, keystrokes = false, speedometer = false, compass = false;
+        public int clockCorner = 1, keysCorner = 2, speedCorner = 3;
+        // world cosmetics
+        public int hat = 0, aura = 0, orbit = 0;
+        public boolean footprints = false;
+        // effects
+        public boolean seasonal = true, typingSounds = false, dropFlash = true, killStreaks = true;
+        public int touchGrassHours = 0;
+        public String birthday = "";
+        public int birthdayCelebrated = 0;
+        // games
+        public int best2048 = 0, bestReactionMs = 0, bestMemoryMoves = 0, minesWins = 0, tttWins = 0;
+        public double clickerMelons = 0;
+        public int clickerLevel = 0, clickerFarmers = 0;
+        public long clickerLast = 0;
+    }
+
+    public static D c = new D();
+    private static final Path FILE = FabricLoader.getInstance().getConfigDir().resolve("riftkingextras-fun.json");
+    private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
+
+    static void load() {
+        try {
+            if (Files.exists(FILE)) {
+                D d = GSON.fromJson(Files.readString(FILE), D.class);
+                if (d != null) c = d;
+            }
+        } catch (Exception ignored) {
+        }
+        if (c.birthday == null) c.birthday = "";
+    }
+
+    public static void save() {
+        try {
+            Files.writeString(FILE, GSON.toJson(c));
+        } catch (Exception ignored) {
+        }
+    }
+}

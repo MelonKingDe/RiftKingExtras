@@ -59,7 +59,6 @@
     "FreelookCameraMixin",
     "ItemRenameMixin",
     "CapeMixin",
-    "ViewModelMixin",
     "WeatherMixin"
   ],
   "injectors": {

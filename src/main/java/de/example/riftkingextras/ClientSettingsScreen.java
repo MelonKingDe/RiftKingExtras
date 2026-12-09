@@ -368,11 +368,30 @@ public class ClientSettingsScreen extends Screen {
                 intCycle("Weather", new int[]{0, 1, 2, 3}, () -> MiscConfig.weather, v -> { MiscConfig.weather = v; MiscConfig.save(); }, v -> new String[]{"Server", "Clear", "Rain", "Thunder"}[v])));
         modules.add(new Module("trail", 3, "Particle trail", "A trail of particles behind you while you walk: melon, hearts, flames, souls, end rods, notes, snow, bubbles or cherry petals. Only you see it.", null, null).with(
                 intCycle("Trail", new int[]{0, 1, 2, 3, 4, 5, 6, 7, 8, 9}, () -> MiscConfig.trail, v -> { MiscConfig.trail = v; MiscConfig.save(); }, v -> Trails.NAMES[v])));
-        modules.add(new Module("viewmodel", 3, "Held item", "Move and resize the item in your hand (first person). Purely visual.", null, null).with(
-                intCycle("Size", new int[]{50, 60, 70, 80, 90, 100, 110, 120, 130, 150}, () -> MiscConfig.viewScale, v -> { MiscConfig.viewScale = v; MiscConfig.save(); }, v -> v + "%"),
-                intCycle("Sideways", new int[]{-5, -4, -3, -2, -1, 0, 1, 2, 3, 4, 5}, () -> MiscConfig.viewX, v -> { MiscConfig.viewX = v; MiscConfig.save(); }, v -> (v > 0 ? "+" : "") + v),
-                intCycle("Up / down", new int[]{-5, -4, -3, -2, -1, 0, 1, 2, 3, 4, 5}, () -> MiscConfig.viewY, v -> { MiscConfig.viewY = v; MiscConfig.save(); }, v -> (v > 0 ? "+" : "") + v),
-                intCycle("Forward", new int[]{-5, -4, -3, -2, -1, 0, 1, 2, 3, 4, 5}, () -> MiscConfig.viewZ, v -> { MiscConfig.viewZ = v; MiscConfig.save(); }, v -> (v > 0 ? "+" : "") + v)));
+        modules.add(new Module("screenfilter", 3, "Screen filter", "Tints the whole screen: warm, cool, sepia, night, retro green, candy or noir. Nice for screenshots.", null, null).with(
+                intCycle("Filter", new int[]{0, 1, 2, 3, 4, 5, 6, 7}, () -> FunConfig.c.screenFilter, v -> { FunConfig.c.screenFilter = v; FunConfig.save(); }, v -> FunHud.FILTERS[v])));
+        modules.add(new Module("letterbox", 3, "Cinematic bars", "Black bars at the top and bottom like in a movie, always or only in third person (F5).", null, null).with(
+                intCycle("Bars", new int[]{0, 1, 2, 3}, () -> FunConfig.c.letterbox, v -> { FunConfig.c.letterbox = v; FunConfig.save(); }, v -> FunHud.BARS[v])));
+        modules.add(new Module("clock", 3, "Analog clock", "A little analog clock with your real time in a corner of the screen.",
+                () -> FunConfig.c.clock, v -> { FunConfig.c.clock = v; FunConfig.save(); }).with(
+                toggle("Digital time below", () -> FunConfig.c.clockDigital, v -> { FunConfig.c.clockDigital = v; FunConfig.save(); }),
+                intCycle("Corner", new int[]{0, 1, 2, 3}, () -> FunConfig.c.clockCorner, v -> { FunConfig.c.clockCorner = v; FunConfig.save(); }, v -> FunHud.CORNERS[v])));
+        modules.add(new Module("keystrokes", 3, "Keystrokes", "Shows W A S D, jump and both mouse buttons lighting up when you press them, with clicks per second.",
+                () -> FunConfig.c.keystrokes, v -> { FunConfig.c.keystrokes = v; FunConfig.save(); }).with(
+                intCycle("Corner", new int[]{0, 1, 2, 3}, () -> FunConfig.c.keysCorner, v -> { FunConfig.c.keysCorner = v; FunConfig.save(); }, v -> FunHud.CORNERS[v])));
+        modules.add(new Module("speedometer", 3, "Speedometer", "Your speed in blocks per second with a small bar.",
+                () -> FunConfig.c.speedometer, v -> { FunConfig.c.speedometer = v; FunConfig.save(); }).with(
+                intCycle("Corner", new int[]{0, 1, 2, 3}, () -> FunConfig.c.speedCorner, v -> { FunConfig.c.speedCorner = v; FunConfig.save(); }, v -> FunHud.CORNERS[v])));
+        modules.add(new Module("compass", 3, "Compass bar", "A compass strip at the top of the screen (N, NE, E ...) with your heading in degrees.",
+                () -> FunConfig.c.compass, v -> { FunConfig.c.compass = v; FunConfig.save(); }));
+        modules.add(new Module("hats", 3, "Hats", "A hat on your own head in third person (F5): halo, crown, melon hat, top hat, party hat or rift horns. Only you see it.", null, null).with(
+                intCycle("Hat", new int[]{0, 1, 2, 3, 4, 5, 6}, () -> FunConfig.c.hat, v -> { FunConfig.c.hat = v; FunConfig.save(); }, v -> Wearables.HATS[v])));
+        modules.add(new Module("aura", 3, "Aura", "A glowing ring that circles around your feet: rainbow, melon, fire, ice or void. Only you see it.", null, null).with(
+                intCycle("Aura", new int[]{0, 1, 2, 3, 4, 5}, () -> FunConfig.c.aura, v -> { FunConfig.c.aura = v; FunConfig.save(); }, v -> Wearables.AURAS[v])));
+        modules.add(new Module("orbit", 3, "Orbiting buddies", "Three little melons, stars or rift shards circle around your head (third person).", null, null).with(
+                intCycle("Orbit", new int[]{0, 1, 2, 3}, () -> FunConfig.c.orbit, v -> { FunConfig.c.orbit = v; FunConfig.save(); }, v -> Wearables.ORBITS[v])));
+        modules.add(new Module("footprints", 3, "Footprints", "You leave footprints on the ground that slowly fade away.",
+                () -> FunConfig.c.footprints, v -> { FunConfig.c.footprints = v; FunConfig.save(); }));
         modules.add(new Module("killfx", 3, "Kill effects", "A small burst of particles and a sound when a mob you hit dies: melon burst, hearts, fireworks, souls, sparks or notes. Only you see it.", null, null).with(
                 intCycle("Effect", new int[]{0, 1, 2, 3, 4, 5, 6}, () -> MiscConfig.killEffect, v -> { MiscConfig.killEffect = v; MiscConfig.save(); }, v -> KillEffects.NAMES[v]),
                 toggle("Sound", () -> MiscConfig.killEffectSound, v -> { MiscConfig.killEffectSound = v; MiscConfig.save(); })));
