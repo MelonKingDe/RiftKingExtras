@@ -187,7 +187,7 @@ public final class Extras {
     static void onChat(String raw) {
         if (raw == null) return;
         String t = raw.replaceAll("§.", "").trim();
-        if (MiscConfig.levelConfetti && (t.startsWith("SKILL LEVEL UP") || t.startsWith("LVL UP! ➜") || t.contains("SKYBLOCK LEVEL UP") || t.startsWith("SLAYER LVL UP"))) confetti();
+        if (MiscConfig.levelConfetti && (t.startsWith("SKILL LEVEL UP") || t.startsWith("LVL UP! ➜") || t.contains("SKYBLOCK LEVEL UP") || t.startsWith("SLAYER LVL UP") || t.startsWith("GARDEN MILESTONE") || t.contains("GARDEN LEVEL UP") || t.startsWith("CROP MILESTONE"))) confetti();
     }
 
     // ------------------------------------------------------------------ calculator

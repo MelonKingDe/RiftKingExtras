@@ -314,6 +314,7 @@ public class RiftKingExtrasClient implements ClientModInitializer {
             safe("Waypoints", () -> Waypoints.tick(client));
             safe("InfoBar", () -> InfoBar.tick(client));
             safe("SessionStats", () -> SessionStats.tick(client));
+            safe("GardenAlerts", () -> GardenAlerts.tick(client));
             safe("ChatFilters", ChatFilters::tick);
             safe("screens", () -> replaceScreens(client));
             safe("MusicKeybinds", MusicKeybinds::tick);
@@ -658,6 +659,7 @@ public class RiftKingExtrasClient implements ClientModInitializer {
         Extras.onChat(text);
         Waypoints.onChat(text);
         InfoBar.onChat(text);
+        GardenAlerts.onChat(text);
         if (MiscConfig.zealotAlert && text.contains("A special Zealot has spawned nearby!")) Titles.show("zealot", "SPECIAL ZEALOT!", 0xFFAA00AA, 3000, true);
     }
 

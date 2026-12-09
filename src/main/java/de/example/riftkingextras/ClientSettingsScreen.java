@@ -322,6 +322,7 @@ public class ClientSettingsScreen extends Screen {
         modules.add(new Module("garden", 2, "Garden helpers", "Mouse lock while you hold a farming tool in the Garden (not in the barn), and a panel next to every visitor with what they want, what it costs on the Bazaar, the rewards and the coins per copper.", null, null).with(
                 toggle("Lock the mouse while farming", () -> MiscConfig.gardenMouseLock, v -> { MiscConfig.gardenMouseLock = v; MiscConfig.save(); }),
                 toggle("Only while standing on the ground", () -> MiscConfig.gardenMouseLockGround, v -> { MiscConfig.gardenMouseLockGround = v; MiscConfig.save(); }),
+                toggle("Alerts: new visitor, pest appeared (with plot)", () -> MiscConfig.gardenAlerts, v -> { MiscConfig.gardenAlerts = v; MiscConfig.save(); }),
                 toggle("Visitor helper", () -> MiscConfig.gardenVisitors, v -> { MiscConfig.gardenVisitors = v; MiscConfig.save(); })));
         modules.add(new Module("fairysouls", 2, "Fairy Souls", "Waypoints for every Fairy Soul you have not found yet on the island you are on (positions from the public NotEnoughUpdates repository). Found ones disappear by themselves. /mc fairy shows your count, /mc fairy reset starts over.",
                 () -> MiscConfig.fairySouls, v -> { MiscConfig.fairySouls = v; MiscConfig.save(); }));
@@ -346,6 +347,8 @@ public class ClientSettingsScreen extends Screen {
                 () -> MiscConfig.infoBar, v -> { MiscConfig.infoBar = v; MiscConfig.save(); }).with(
                 toggle("Warn when the Booster Cookie runs out", () -> MiscConfig.cookieWarning, v -> { MiscConfig.cookieWarning = v; MiscConfig.save(); }),
                 move(HudKind.INFO)));
+        modules.add(new Module("windowtitle", 3, "Window title", "The game window's title shows where you are: MelonClient - The Rift: Wizard Tower.",
+                () -> MiscConfig.windowTitle, v -> { MiscConfig.windowTitle = v; MiscConfig.save(); }));
         modules.add(new Module("hitmarker", 3, "Hit marker", "A small X flashes around the crosshair when you hit something, like in shooters. Optionally with a soft tick.",
                 () -> MiscConfig.hitMarker, v -> { MiscConfig.hitMarker = v; MiscConfig.save(); }).with(
                 toggle("Tick sound", () -> MiscConfig.hitMarkerSound, v -> { MiscConfig.hitMarkerSound = v; MiscConfig.save(); })));

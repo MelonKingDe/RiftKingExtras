@@ -495,6 +495,7 @@ public final class Drops {
         if (d.tier().level >= 3) {
             sound(SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, 1.0f, 0.9f);
             if (MiscConfig.levelConfetti && !MiscConfig.dropsCalm) Extras.confetti();
+            if (!d.test()) Companion.cheer(d.name() + "!!");
         }
         else if (d.tier().level == 2) sound(SoundEvents.PLAYER_LEVELUP, 1.2f, 0.8f);
         else sound(SoundEvents.EXPERIENCE_ORB_PICKUP, 0.8f, 0.9f);
