@@ -1,3 +1,6 @@
+## 3.61.0
+- Particle trail (Visuals): melon, hearts, flames, souls, end rods, notes, snow, bubbles or cherry petals behind you while you walk – only you see it
+
 ## 3.60.0
 - Held item (Visuals): move the item in your hand sideways, up/down, forward and change its size (first person, purely visual)
 

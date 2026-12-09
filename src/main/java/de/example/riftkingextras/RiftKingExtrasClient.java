@@ -340,6 +340,7 @@ public class RiftKingExtrasClient implements ClientModInitializer {
             safe("GardenAlerts", () -> GardenAlerts.tick(client));
             safe("WorldCosmetics", () -> WorldCosmetics.tick(client));
             safe("KillEffects", () -> KillEffects.tick(client));
+            safe("Trails", () -> Trails.tick(client));
             safe("SlotLock", () -> SlotLock.tick(client));
             safe("Freelook", () -> Freelook.tick(client));
             safe("Changelog", () -> ChangelogScreen.tick(client));
