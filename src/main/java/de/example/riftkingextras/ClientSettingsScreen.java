@@ -357,7 +357,10 @@ public class ClientSettingsScreen extends Screen {
         modules.add(new Module("hitmarker", 3, "Hit marker", "A small X flashes around the crosshair when you hit something, like in shooters. Optionally with a soft tick.",
                 () -> MiscConfig.hitMarker, v -> { MiscConfig.hitMarker = v; MiscConfig.save(); }).with(
                 toggle("Tick sound", () -> MiscConfig.hitMarkerSound, v -> { MiscConfig.hitMarkerSound = v; MiscConfig.save(); })));
-        modules.add(new Module("slotlock", 1, "Slot lock", "Press L (changeable under Controls) to lock or unlock the selected hotbar slot. A locked slot cannot be dropped with Q and shows a little padlock - no more accidentally dropped weapons.", null, null).with(
+        modules.add(new Module("zoom", 3, "Zoom", "Hold C (changeable under Controls) to zoom in like OptiFine; scroll while zooming to zoom further in or out. The mouse turns slower while zoomed.",
+                () -> MiscConfig.zoom, v -> { MiscConfig.zoom = v; MiscConfig.save(); }).with(
+                toggle("Smooth", () -> MiscConfig.zoomSmooth, v -> { MiscConfig.zoomSmooth = v; MiscConfig.save(); })));
+        modules.add(new Module("slotlock", 1, "Slot lock", "Press K (changeable under Controls) to lock or unlock the selected hotbar slot. A locked slot cannot be dropped with Q and shows a little padlock - no more accidentally dropped weapons.", null, null).with(
                 new ActionOpt("Locked slots", "Unlock all", () -> { MiscConfig.lockedSlots = 0; MiscConfig.save(); })));
         modules.add(new Module("gallery", 2, "Screenshot gallery", "Your newest screenshots as thumbnails; click one to view it big, arrow keys to flip through, Delete removes it, a button opens the folder. /mc screenshots", null, null).with(
                 openScreen("Screenshots", "Open gallery", ScreenshotGallery::new)));

@@ -11,5 +11,6 @@
   "key.category.riftkingextras.chat": "MelonClient Chat",
   "key.riftkingextras.chat_peek": "Peek chat (hold)",
   "key.riftkingextras.drop_skip": "Skip drop reveal (hold)",
-  "key.riftkingextras.slot_lock": "Lock / unlock hotbar slot"
+  "key.riftkingextras.slot_lock": "Lock / unlock hotbar slot",
+  "key.riftkingextras.zoom": "Zoom (hold)"
 }

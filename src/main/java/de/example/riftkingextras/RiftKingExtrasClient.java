@@ -252,6 +252,7 @@ public class RiftKingExtrasClient implements ClientModInitializer {
         de.example.riftkingextras.chat.ChatUi.init(KeyMapping.Category.register(Identifier.fromNamespaceAndPath(MOD_ID, "chat")));
         Drops.init(category);
         SlotLock.init(category);
+        Zoom.init(category);
         WorldDraw.init();
         RiftHelpers.init();
         VisitorHelper.init();

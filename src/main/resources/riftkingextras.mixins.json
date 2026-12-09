@@ -53,7 +53,9 @@
     "MenuItemIconMixin",
     "MouseLockMixin",
     "CompactDamageMixin",
-    "SlotLockMixin"
+    "SlotLockMixin",
+    "ZoomMixin",
+    "ZoomScrollMixin"
   ],
   "injectors": {
     "defaultRequire": 1

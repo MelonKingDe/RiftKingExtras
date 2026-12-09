@@ -17,7 +17,7 @@ public final class SlotLock {
     private static KeyMapping key;
 
     static void init(KeyMapping.Category category) {
-        key = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.riftkingextras.slot_lock", InputConstants.Type.KEYSYM, InputConstants.KEY_L, category));
+        key = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.riftkingextras.slot_lock", InputConstants.Type.KEYSYM, InputConstants.KEY_K, category));
     }
 
     public static boolean locked(int slot) {
