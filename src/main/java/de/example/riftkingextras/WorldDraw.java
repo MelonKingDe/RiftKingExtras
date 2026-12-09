@@ -30,11 +30,29 @@ public final class WorldDraw {
         final PoseStack pose;
         final SubmitNodeCollector out;
         final Vec3 cam;
+        final float yaw;
 
-        Frame(PoseStack pose, SubmitNodeCollector out, Vec3 cam) {
+        Frame(PoseStack pose, SubmitNodeCollector out, Vec3 cam, float yaw) {
             this.pose = pose;
             this.out = out;
             this.cam = cam;
+            this.yaw = yaw;
+        }
+
+        /**
+         * A flat rectangle that faces the camera, centred on (x, y, z); from/to are 0..1 along its width (for bars),
+         * w and h in blocks.
+         */
+        public void billboard(double x, double y, double z, double w, double h, double from, double to, int argb, boolean throughWalls) {
+            double rad = Math.toRadians(yaw);
+            float rx = (float) -Math.cos(rad), rz = (float) -Math.sin(rad);
+            float cx = (float) (x - cam.x), cy = (float) (y - cam.y), cz = (float) (z - cam.z);
+            float a = (float) ((from - 0.5) * w), b = (float) ((to - 0.5) * w);
+            float y0 = cy - (float) h / 2, y1 = cy + (float) h / 2;
+            RenderType type = throughWalls ? RenderTypes.textSeeThrough(WHITE) : RenderTypes.text(WHITE);
+            out.submitCustomGeometry(pose, type, (p, v) -> quad(v, p,
+                    cx + rx * a, y0, cz + rz * a, cx + rx * b, y0, cz + rz * b,
+                    cx + rx * b, y1, cz + rz * b, cx + rx * a, y1, cz + rz * a, argb));
         }
 
         public Vec3 camera() {
@@ -90,12 +108,14 @@ public final class WorldDraw {
             Minecraft mc = Minecraft.getInstance();
             if (mc.level == null) return;
             Vec3 cam;
+            float yaw;
             try {
                 cam = context.levelState().cameraRenderState.pos;
+                yaw = context.levelState().cameraRenderState.yRot;
             } catch (Throwable t) {
                 return;
             }
-            Frame f = new Frame(new PoseStack(), context.submitNodeCollector(), cam);
+            Frame f = new Frame(new PoseStack(), context.submitNodeCollector(), cam, yaw);
             for (Consumer<Frame> s : SOURCES) {
                 try {
                     s.accept(f);

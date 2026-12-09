@@ -139,6 +139,10 @@ public class RiftKingExtrasClient implements ClientModInitializer {
         HudElementRegistry.attachElementBefore(VanillaHudElements.CHAT, Identifier.fromNamespaceAndPath(MOD_ID, "mining"),
                 (graphics, tracker) -> safe("hud", () -> MiningHelpers.render(graphics)));
 
+        // Item pickups under the crosshair
+        HudElementRegistry.attachElementBefore(VanillaHudElements.CHAT, Identifier.fromNamespaceAndPath(MOD_ID, "pickups"),
+                (graphics, tracker) -> safe("hud", () -> ItemPickups.render(graphics)));
+
         // Dungeon score HUD
         HudElementRegistry.attachElementBefore(VanillaHudElements.CHAT, Identifier.fromNamespaceAndPath(MOD_ID, "dscore"),
                 (graphics, tracker) -> safe("hud", () -> DungeonScore.render(graphics)));
@@ -221,6 +225,7 @@ public class RiftKingExtrasClient implements ClientModInitializer {
         ExperimentSolvers.init();
         DungeonHelpers.init();
         FairySouls.init();
+        HealthBars.init();
         net.fabricmc.fabric.api.event.client.player.ClientPlayerBlockBreakEvents.AFTER.register((level, player, pos, state) -> safe("farm", FarmingHud::onBlockBreak));
         KeyMapping openSettings = KeyMappingHelper.registerKeyMapping(new KeyMapping(
                 "key.riftkingextras.open_settings", InputConstants.Type.KEYSYM, InputConstants.KEY_H, category));
@@ -263,6 +268,8 @@ public class RiftKingExtrasClient implements ClientModInitializer {
             safe("DungeonHelpers", () -> DungeonHelpers.tick(client));
             safe("DungeonScore", () -> DungeonScore.tick(client));
             safe("FairySouls", () -> FairySouls.tick(client));
+            safe("HealthBars", () -> HealthBars.tick(client));
+            safe("ItemPickups", () -> ItemPickups.tick(client));
             safe("ChatFilters", ChatFilters::tick);
             safe("screens", () -> replaceScreens(client));
             safe("MusicKeybinds", MusicKeybinds::tick);
