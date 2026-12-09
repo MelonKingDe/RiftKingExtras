@@ -1,3 +1,6 @@
+## 3.71.0
+- 14 new arcade games (all in /mc arcade, which now has 3 columns): Flappy Melon (/mc flappy), Pong (/mc pong), Breakout (/mc breakout), Simon (/mc simon), Hangman with SkyBlock words (/mc hangman), Melordle (/mc wordle), Guess the number (/mc guess), Typing test (/mc typing), Connect Four (/mc connect4), Lights Out (/mc lightsout), 15 Puzzle (/mc puzzle), Whack-a-Melon (/mc whack), Melon Runner (/mc runner), SkyBlock Quiz (/mc quiz)
+
 ## 3.70.0
 - Party timer: stopwatch and countdown write the time into party chat every X minutes (settings or /mc partytimer <minutes>)
 - 7 new hats: witch hat, Santa hat, cowboy hat, headphones, cat ears, propeller cap, antenna

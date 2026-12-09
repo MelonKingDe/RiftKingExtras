@@ -82,37 +82,59 @@ public final class Arcade {
                 new Game("Tic-Tac-Toe", "Beat the melon (if you can)", TicTacToe::new, () -> FunConfig.c.tttWins + " wins"),
                 new Game("Reaction", "Click when it turns green", Reaction::new, () -> FunConfig.c.bestReactionMs > 0 ? "Best " + FunConfig.c.bestReactionMs + " ms" : "-"),
                 new Game("Memory", "Find all the pairs", Memory::new, () -> FunConfig.c.bestMemoryMoves > 0 ? "Best " + FunConfig.c.bestMemoryMoves + " moves" : "-"),
-                new Game("Melon Clicker", "Grow a melon empire", Clicker::new, () -> Clicker.fmt(FunConfig.c.clickerMelons) + " melons"));
+                new Game("Melon Clicker", "Grow a melon empire", Clicker::new, () -> Clicker.fmt(FunConfig.c.clickerMelons) + " melons"),
+                new Game("Flappy Melon", "Flap through the pipes", Arcade2.Flappy::new, () -> "Best " + FunConfig.c.bestFlappy),
+                new Game("Pong", "First to 7", Arcade2.Pong::new, () -> FunConfig.c.pongWins + " wins"),
+                new Game("Breakout", "Smash the bricks", Arcade2.Breakout::new, () -> "Best " + FunConfig.c.bestBreakout),
+                new Game("Simon", "Repeat the colours", Arcade2.Simon::new, () -> "Best " + FunConfig.c.bestSimon),
+                new Game("Hangman", "SkyBlock words", Arcade2.Hangman::new, () -> FunConfig.c.hangmanWins + " wins"),
+                new Game("Melordle", "Guess the 5-letter word", Arcade2.Wordle::new, () -> FunConfig.c.wordleWins + " wins"),
+                new Game("Guess the number", "1 to 100", Arcade2.Guess::new, () -> FunConfig.c.guessBest > 0 ? "Best " + FunConfig.c.guessBest : "-"),
+                new Game("Typing test", "How fast can you type?", Arcade2.Typing::new, () -> FunConfig.c.bestWpm > 0 ? FunConfig.c.bestWpm + " WPM" : "-"),
+                new Game("Connect Four", "Four in a row", Arcade2.ConnectFour::new, () -> FunConfig.c.c4Wins + " wins"),
+                new Game("Lights Out", "Switch them all off", Arcade2.LightsOut::new, () -> FunConfig.c.lightsBest > 0 ? "Best " + FunConfig.c.lightsBest : "-"),
+                new Game("15 Puzzle", "Slide the tiles in order", Arcade2.SlidePuzzle::new, () -> FunConfig.c.puzzleBest > 0 ? "Best " + FunConfig.c.puzzleBest : "-"),
+                new Game("Whack-a-Melon", "30 seconds of whacking", Arcade2.Whack::new, () -> "Best " + FunConfig.c.bestWhack),
+                new Game("Melon Runner", "Jump over the cacti", Arcade2.Runner::new, () -> "Best " + FunConfig.c.bestRunner),
+                new Game("SkyBlock Quiz", "10 questions", Arcade2.Quiz::new, () -> "Best " + FunConfig.c.quizBest + "/10"));
 
         Menu(Screen parent) {
             super("MelonClient Arcade", parent);
         }
 
+        private static final int COLS = 3, CH = 26, GAP = 4, W = 390;
+
+        private int rows() { return (games.size() + COLS - 1) / COLS; }
+
         private int[] cell(int i, int[] f) {
-            int cw = (f[2] - 6) / 2, ch = 34;
-            return new int[]{f[0] + (i % 2) * (cw + 6), f[1] + (i / 2) * (ch + 6), cw, ch};
+            int cw = (f[2] - GAP * (COLS - 1)) / COLS;
+            return new int[]{f[0] + (i % COLS) * (cw + GAP), f[1] + (i / COLS) * (CH + GAP), cw, CH};
         }
 
         @Override
         public void extractBackground(GuiGraphicsExtractor g, int mx, int my, float delta) {
             super.extractBackground(g, mx, my, delta);
-            int[] f = frame(g, 300, 4 * 40 - 6, "/mc arcade");
+            int[] f = frame(g, W, rows() * (CH + GAP) - GAP, games.size() + " games");
             for (int i = 0; i < games.size(); i++) {
                 int[] c = cell(i, f);
                 boolean hover = in(mx, my, c[0], c[1], c[2], c[3]);
                 TrackerHud.rrect(g, c[0], c[1], c[0] + c[2], c[1] + c[3], hover ? 0xFF1C2A22 : 0xFF12181A);
                 if (hover) TrackerHud.border(g, c[0], c[1], c[0] + c[2], c[1] + c[3], Theme.accent());
                 Game gm = games.get(i);
-                g.text(this.font, gm.name(), c[0] + 6, c[1] + 5, 0xFFFFFFFF, false);
-                g.text(this.font, gm.desc(), c[0] + 6, c[1] + 15, 0xFF909090, false);
+                g.text(this.font, gm.name(), c[0] + 5, c[1] + 4, 0xFFFFFFFF, false);
                 String b = gm.best().get();
-                g.text(this.font, b, c[0] + c[2] - this.font.width(b) - 5, c[1] + 24, Theme.accent(), false);
+                g.text(this.font, b, c[0] + 5, c[1] + 15, Theme.accent(), false);
+                if (hover) {
+                    int tw = this.font.width(gm.desc()) + 8;
+                    TrackerHud.rrect(g, mx + 8, my - 12, mx + 8 + tw, my, 0xF0101010);
+                    g.text(this.font, gm.desc(), mx + 12, my - 10, 0xFFD0D0D0, false);
+                }
             }
         }
 
         @Override
         public boolean mouseClicked(MouseButtonEvent e, boolean dbl) {
-            int[] f = {(this.width - 300) / 2, (this.height - (4 * 40 - 6)) / 2 + 8, 300, 0};
+            int[] f = {(this.width - W) / 2, (this.height - (rows() * (CH + GAP) - GAP)) / 2 + 8, W, 0};
             for (int i = 0; i < games.size(); i++) {
                 int[] c = cell(i, f);
                 if (in(e.x(), e.y(), c[0], c[1], c[2], c[3])) {

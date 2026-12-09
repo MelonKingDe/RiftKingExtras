@@ -30,6 +30,8 @@ public final class FunConfig {
         public double clickerMelons = 0;
         public int clickerLevel = 0, clickerFarmers = 0;
         public long clickerLast = 0;
+        public int bestFlappy = 0, pongWins = 0, bestBreakout = 0, bestSimon = 0, hangmanWins = 0, wordleWins = 0, guessBest = 0,
+                bestWpm = 0, c4Wins = 0, lightsBest = 0, puzzleBest = 0, bestWhack = 0, bestRunner = 0, quizBest = 0;
     }
 
     public static D c = new D();
