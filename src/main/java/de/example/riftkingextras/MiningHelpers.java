@@ -65,6 +65,8 @@ public final class MiningHelpers {
     private static final List<double[]> CORPSE_POS = new ArrayList<>(); // x, y, z, color
     private static final java.util.Set<Integer> ANNOUNCED = new java.util.HashSet<>();
     private static int ticks = 0;
+    private static final java.util.Set<String> DONE_SEEN = new java.util.HashSet<>();
+    private static boolean commissionsInit = false;
 
     static void init() {
         WorldDraw.register(f -> {
@@ -164,6 +166,14 @@ public final class MiningHelpers {
             }
         } catch (RuntimeException ignored) {
         }
+        // a commission just got done: tell once
+        for (String c : COMMISSIONS) {
+            if (c.endsWith("DONE") && DONE_SEEN.add(c)) {
+                if (MiscConfig.miningHelpers && commissionsInit) Titles.show("comm", "Commission done!", 0xFF55FF55, 2500, true);
+            }
+        }
+        DONE_SEEN.removeIf(c -> !COMMISSIONS.contains(c));
+        commissionsInit = true;
         // corpses in Glacite Mineshafts
         CORPSE_POS.clear();
         if (MiscConfig.miningCorpses && area.contains("mineshaft") && mc.level != null) {
