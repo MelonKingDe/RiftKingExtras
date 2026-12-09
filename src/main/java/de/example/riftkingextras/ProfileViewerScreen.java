@@ -26,6 +26,22 @@ public class ProfileViewerScreen extends Screen {
     private volatile List<JsonObject> profiles = List.of();
     private volatile String uuid = null;
     private int selected = 0;
+    private final java.util.Map<Integer, java.util.Map<String, Double>> worth = new java.util.concurrent.ConcurrentHashMap<>();
+    private final java.util.Set<Integer> worthAsked = java.util.concurrent.ConcurrentHashMap.newKeySet();
+
+    private void requestWorth(int index, JsonObject profile, JsonObject me) {
+        if (!worthAsked.add(index)) return;
+        Thread t = new Thread(() -> {
+            try {
+                worth.put(index, Networth.compute(me, profile));
+                Thread.sleep(4000); // Auction House prices arrive in the background: count once more
+                worth.put(index, Networth.compute(me, profile));
+            } catch (Exception ignored) {
+            }
+        }, "MelonClient networth");
+        t.setDaemon(true);
+        t.start();
+    }
 
     private static final long[] SKILL_XP = {50, 125, 200, 300, 500, 750, 1000, 1500, 2000, 3500, 5000, 7500, 10000, 15000, 20000, 30000, 50000, 75000,
             100000, 200000, 300000, 400000, 500000, 600000, 700000, 800000, 900000, 1000000, 1100000, 1200000, 1300000, 1400000, 1500000, 1600000,
@@ -125,7 +141,7 @@ public class ProfileViewerScreen extends Screen {
     // ------------------------------------------------------------------ drawing
 
     private int[] frame() {
-        int pw = Math.min(this.width - 20, 520), ph = Math.min(this.height - 20, 330);
+        int pw = Math.min(this.width - 20, 520), ph = Math.min(this.height - 20, 420);
         return new int[]{(this.width - pw) / 2, (this.height - ph) / 2, pw, ph};
     }
 
@@ -244,6 +260,30 @@ public class ProfileViewerScreen extends Screen {
             g.text(font, r[0], x + 6, y, TrackerHud.LIGHT, false);
             TrackerHud.right(g, font, font.plainSubstrByWidth(r[1], col - 16 - font.width(r[0])), x + col - 6, y, 0xFFFFFFFF);
             y += 11;
+        }
+        // rough networth
+        int idx = Math.min(selected, ps.size() - 1);
+        requestWorth(idx, profile, me);
+        y += 6;
+        y = card(g, x, y, col, "NETWORTH", accent);
+        java.util.Map<String, Double> nw = worth.get(idx);
+        if (nw == null) {
+            g.text(font, "Counting...", x + 6, y, TrackerHud.MUTED, false);
+        } else {
+            double sum = 0;
+            for (double v : nw.values()) sum += v;
+            pose.pushMatrix();
+            pose.translate(x + 6, y);
+            pose.scale(1.3f, 1.3f);
+            g.text(font, "~" + TrackerHud.fmt(Math.round(sum)), 0, 0, TrackerHud.GOLD, true);
+            pose.popMatrix();
+            y += 14;
+            for (java.util.Map.Entry<String, Double> e : nw.entrySet()) {
+                if (e.getValue() <= 0) continue;
+                g.text(font, e.getKey(), x + 6, y, TrackerHud.MUTED, false);
+                TrackerHud.right(g, font, TrackerHud.fmt(Math.round(e.getValue())), x + col - 6, y, TrackerHud.LIGHT);
+                y += 10;
+            }
         }
     }
 
