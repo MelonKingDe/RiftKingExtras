@@ -264,6 +264,7 @@ public class ClientSettingsScreen extends Screen {
         modules.add(new Module("theme", 3, "Theme", "The look of all HUDs, menus and the brand: Melon (green glass) or Rift (the purple RiftKingExtras look).",
                 null, null).with(
                 intCycle("Theme", new int[]{0, 1}, () -> MiscConfig.theme, v -> { MiscConfig.theme = v; MiscConfig.save(); }, v -> Theme.NAMES[v]),
+                toggle("Chroma accent (the accent colour slowly cycles through the rainbow)", () -> MiscConfig.chromaAccent, v -> { MiscConfig.chromaAccent = v; MiscConfig.save(); }),
                 toggle("Server list, connecting and loading screens in the melon look", () -> MiscConfig.melonScreens, v -> { MiscConfig.melonScreens = v; MiscConfig.save(); }),
                 toggle("MelonClient logo instead of the SkyBlock Menu star (hotbar slot 9)", () -> MiscConfig.melonMenuItem, v -> { MiscConfig.melonMenuItem = v; MiscConfig.save(); }),
                 toggle("All buttons and sliders in the game in the melon look", () -> MiscConfig.melonButtons, v -> { MiscConfig.melonButtons = v; MiscConfig.save(); }),

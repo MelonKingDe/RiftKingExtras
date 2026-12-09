@@ -13,6 +13,10 @@ public final class Theme {
 
     /** The accent color of the current theme (ARGB). */
     public static int accent() {
+        if (MiscConfig.chromaAccent) {
+            float h = (System.currentTimeMillis() % 8000L) / 8000f;
+            return 0xFF000000 | (java.awt.Color.HSBtoRGB(h, 0.62f, 0.9f) & 0xFFFFFF);
+        }
         return melon() ? MELON_GREEN : RIFT_PURPLE;
     }
 
