@@ -392,6 +392,18 @@ public class ClientSettingsScreen extends Screen {
                 intCycle("Orbit", new int[]{0, 1, 2, 3}, () -> FunConfig.c.orbit, v -> { FunConfig.c.orbit = v; FunConfig.save(); }, v -> Wearables.ORBITS[v])));
         modules.add(new Module("footprints", 3, "Footprints", "You leave footprints on the ground that slowly fade away.",
                 () -> FunConfig.c.footprints, v -> { FunConfig.c.footprints = v; FunConfig.save(); }));
+        modules.add(new Module("seasonal", 3, "Seasonal effects", "Autumn leaves in October and November, bats around Halloween, hearts on Valentine's Day and sparkles at New Year (the snow in December has its own switch).",
+                () -> FunConfig.c.seasonal, v -> { FunConfig.c.seasonal = v; FunConfig.save(); }));
+        modules.add(new Module("typingsounds", 3, "Typing sounds", "Soft keyboard clicks while you type in chat.",
+                () -> FunConfig.c.typingSounds, v -> { FunConfig.c.typingSounds = v; FunConfig.save(); }));
+        modules.add(new Module("dropflash", 3, "Rare drop flash", "The screen flashes gold for a moment on a crazy rare drop.",
+                () -> FunConfig.c.dropFlash, v -> { FunConfig.c.dropFlash = v; FunConfig.save(); }));
+        modules.add(new Module("killstreak", 3, "Kill streaks", "DOUBLE KILL! TRIPLE KILL! RAMPAGE! when you kill mobs quickly one after another (needs Kill effects on).",
+                () -> FunConfig.c.killStreaks, v -> { FunConfig.c.killStreaks = v; FunConfig.save(); }));
+        modules.add(new Module("touchgrass", 3, "Touch grass reminder", "Reminds you to take a break after playing for a while, with a little message from your companion.", null, null).with(
+                intCycle("Every", new int[]{0, 1, 2, 3, 4}, () -> FunConfig.c.touchGrassHours, v -> { FunConfig.c.touchGrassHours = v; FunConfig.save(); }, v -> v == 0 ? "Off" : v + " h")));
+        modules.add(new Module("birthday", 3, "Birthday mode", "Set your birthday with /mc birthday DD.MM – on that day you get a party when you join: confetti, melon rain and a cheering companion. /mc streak shows your days-in-a-row.",
+                () -> FunConfig.c.birthday != null && !FunConfig.c.birthday.isEmpty(), v -> { if (!v) { FunConfig.c.birthday = ""; FunConfig.save(); } else ChatOut.send(Component.literal("\u00A7a[Melon] \u00A77Type /mc birthday DD.MM")); }));
         modules.add(new Module("killfx", 3, "Kill effects", "A small burst of particles and a sound when a mob you hit dies: melon burst, hearts, fireworks, souls, sparks or notes. Only you see it.", null, null).with(
                 intCycle("Effect", new int[]{0, 1, 2, 3, 4, 5, 6}, () -> MiscConfig.killEffect, v -> { MiscConfig.killEffect = v; MiscConfig.save(); }, v -> KillEffects.NAMES[v]),
                 toggle("Sound", () -> MiscConfig.killEffectSound, v -> { MiscConfig.killEffectSound = v; MiscConfig.save(); })));

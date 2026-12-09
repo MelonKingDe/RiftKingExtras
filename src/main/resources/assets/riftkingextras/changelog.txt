@@ -1,3 +1,12 @@
+## 3.66.0
+- Seasonal effects: autumn leaves, Halloween bats, Valentine hearts, New Year sparkles
+- Birthday mode: /mc birthday DD.MM – a party with confetti, melon rain and your companion on that day
+- Typing sounds: soft clicks while typing in chat
+- Touch grass reminder after 1–4 hours of play
+- Rare drop flash: the screen flashes gold on a crazy rare drop
+- Kill streaks: DOUBLE KILL! TRIPLE KILL! RAMPAGE! ...
+- /mc streak: how many days in a row you played
+
 ## 3.65.0
 - Screen filter: warm, cool, sepia, night, retro green, candy or noir
 - Cinematic bars: black bars top and bottom (always or only in F5)

@@ -62,6 +62,7 @@ public final class KillEffects {
     static void burst(Minecraft mc, double x, double y, double z) {
         int style = MiscConfig.killEffect;
         kills++;
+        FunEffects.onKill();
         ParticleOptions p = switch (style) {
             case 1 -> ParticleTypes.HAPPY_VILLAGER;
             case 2 -> ParticleTypes.HEART;

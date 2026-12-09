@@ -497,6 +497,7 @@ public final class Drops {
             if (MiscConfig.levelConfetti && !MiscConfig.dropsCalm) Extras.confetti();
             if (!d.test()) {
                 Companion.cheer(d.name() + "!!");
+                FunEffects.flash(0xFFD84A);
                 Achievements.count(a -> a.crazyDrops++);
             }
         }

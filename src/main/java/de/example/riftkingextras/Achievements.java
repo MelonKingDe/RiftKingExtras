@@ -195,6 +195,12 @@ public final class Achievements {
         lastLeft = left;
     }
 
+    /** Days in a row up to today (for /mc streak). */
+    static int currentStreak() {
+        Data d = data();
+        return d == null ? 0 : streak(d);
+    }
+
     /** Days in a row up to today. */
     private static int streak(Data d) {
         int n = 0;

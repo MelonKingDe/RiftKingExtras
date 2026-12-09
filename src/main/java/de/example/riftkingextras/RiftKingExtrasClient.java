@@ -216,6 +216,10 @@ public class RiftKingExtrasClient implements ClientModInitializer {
                 (graphics, tracker) -> safe("hud", () -> FunHud.renderBack(graphics)));
         HudElementRegistry.attachElementBefore(VanillaHudElements.CHAT, Identifier.fromNamespaceAndPath(MOD_ID, "fun_huds"),
                 (graphics, tracker) -> safe("hud", () -> FunHud.render(graphics)));
+        HudElementRegistry.addLast(Identifier.fromNamespaceAndPath(MOD_ID, "fun_fx"), (graphics, tracker) -> {
+            safe("hud", () -> FunEffects.renderSeason(graphics));
+            safe("hud", () -> FunEffects.renderFlash(graphics));
+        });
 
         // Companion
         HudElementRegistry.attachElementBefore(VanillaHudElements.CHAT,
@@ -295,6 +299,7 @@ public class RiftKingExtrasClient implements ClientModInitializer {
         WorldCosmetics.init();
         KillEffects.init();
         Wearables.init();
+        FunEffects.init();
         BazaarOrders.init();
         ShopValue.init();
         net.fabricmc.fabric.api.event.client.player.ClientPlayerBlockBreakEvents.AFTER.register((level, player, pos, state) -> safe("farm", FarmingHud::onBlockBreak));
@@ -352,6 +357,7 @@ public class RiftKingExtrasClient implements ClientModInitializer {
             safe("Trails", () -> Trails.tick(client));
             safe("FunHud", () -> FunHud.tick(client));
             safe("Wearables", () -> Wearables.tick(client));
+            safe("FunEffects", () -> FunEffects.tick(client));
             safe("SlotLock", () -> SlotLock.tick(client));
             safe("Freelook", () -> Freelook.tick(client));
             safe("Changelog", () -> ChangelogScreen.tick(client));
@@ -616,6 +622,9 @@ public class RiftKingExtrasClient implements ClientModInitializer {
                                 .then(ClientCommands.argument("emote", com.mojang.brigadier.arguments.StringArgumentType.word())
                                         .suggests((c, b) -> { for (String s : new String[]{"dance", "joke", "feed", "pat", "sleep", "wake", "party"}) b.suggest(s); return b.buildFuture(); })
                                         .executes(ctx -> { String e = com.mojang.brigadier.arguments.StringArgumentType.getString(ctx, "emote").toLowerCase(java.util.Locale.ROOT); Minecraft.getInstance().execute(() -> { String r = Companion.emote(e); if (r != null) ChatOut.send(Component.literal("\u00A7a[Melon] \u00A77" + r)); }); return 1; })))
+                        .then(ClientCommands.literal("birthday").executes(ctx -> { ChatOut.send(Component.literal("\u00A7a[Melon] \u00A77" + (FunConfig.c.birthday.isEmpty() ? "No birthday set. /mc birthday DD.MM" : "Your birthday: " + FunConfig.c.birthday))); return 1; })
+                                .then(ClientCommands.argument("date", com.mojang.brigadier.arguments.StringArgumentType.word()).executes(ctx -> { ChatOut.send(Component.literal("\u00A7a[Melon] \u00A77" + FunEffects.setBirthday(com.mojang.brigadier.arguments.StringArgumentType.getString(ctx, "date")))); return 1; })))
+                        .then(ClientCommands.literal("streak").executes(ctx -> { int n = Achievements.currentStreak(); ChatOut.send(Component.literal("\u00A7a[Melon] \u00A77You played \u00A7f" + n + " \u00A77day" + (n == 1 ? "" : "s") + " in a row" + (n >= 7 ? " \u00A7a- on fire!" : "."))); return 1; }))
                         .then(ClientCommands.literal("melonrain").executes(ctx -> { Minecraft.getInstance().execute(Extras::melonRain); return 1; }))
                         .then(ClientCommands.literal("held").executes(ctx -> { Minecraft.getInstance().execute(WorldCosmetics::held); return 1; }))
                         .then(ClientCommands.literal("game").executes(ctx -> openScreen(MelonGameScreen::new)))
