@@ -1,3 +1,7 @@
+## 3.63.0
+- Chat emotes: :heart: :star: :shrug: :tableflip: :magic: :lenny: and more turn into symbols in chat (only on your screen)
+- Name ping: a soft sound and a yellow arrow when someone writes your name
+
 ## 3.62.0
 - Weather (Visuals): see the server's weather, always clear, always rain or a thunderstorm – only changes what you see
 

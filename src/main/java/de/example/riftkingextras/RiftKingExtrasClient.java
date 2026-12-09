@@ -236,6 +236,7 @@ public class RiftKingExtrasClient implements ClientModInitializer {
         // drop reveals hold a rare drop message (and the chat during the reveal) back; the trackers still see it at once
         Drops.setHandlers(m -> safe("chat", () -> onChatMessage(m)));
         // chat timestamps
+        ChatFun.init();
         ClientReceiveMessageEvents.MODIFY_GAME.register((message, overlay) -> {
             if (overlay || MiscConfig.chatTimestamps == 0) return message;
             try {

@@ -1,0 +1,110 @@
+package de.example.riftkingextras;
+
+import net.fabricmc.fabric.api.client.message.v1.ClientReceiveMessageEvents;
+import net.minecraft.ChatFormatting;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.resources.sounds.SimpleSoundInstance;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.MutableComponent;
+import net.minecraft.network.chat.Style;
+import net.minecraft.sounds.SoundEvents;
+
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.Optional;
+
+/**
+ * Chat fun: :codes: in received chat become symbols (:heart: -> ❤, :shrug: -> ¯\_(ツ)_/¯ ...), and a ping sound plus a
+ * marker when someone writes your name.
+ */
+public final class ChatFun {
+    private ChatFun() {}
+
+    static final Map<String, String> EMOTES = new LinkedHashMap<>();
+
+    static {
+        EMOTES.put(":heart:", "❤");
+        EMOTES.put(":star:", "★");
+        EMOTES.put(":yes:", "✔");
+        EMOTES.put(":no:", "✖");
+        EMOTES.put(":sun:", "☀");
+        EMOTES.put(":cloud:", "☁");
+        EMOTES.put(":music:", "♫");
+        EMOTES.put(":coffee:", "☕");
+        EMOTES.put(":sword:", "⚔");
+        EMOTES.put(":flower:", "✿");
+        EMOTES.put(":snowman:", "☃");
+        EMOTES.put(":arrow:", "➜");
+        EMOTES.put(":smile:", "☺");
+        EMOTES.put(":sparkle:", "✧");
+        EMOTES.put(":shrug:", "¯\\_(ツ)_/¯");
+        EMOTES.put(":tableflip:", "(╯°□°)╯︵ ┻━┻");
+        EMOTES.put(":unflip:", "┬─┬ ノ( ゜-゜ノ)");
+        EMOTES.put(":yay:", "\\(^o^)/");
+        EMOTES.put(":magic:", "(ノ◕ヮ◕)ノ*:･ﾟ✧");
+        EMOTES.put(":lenny:", "( ͡° ͜ʖ ͡°)");
+        EMOTES.put(":melon:", "◕‿◕ ✿");
+    }
+
+    private record Seg(String text, Style style) {}
+
+    static void init() {
+        ClientReceiveMessageEvents.MODIFY_GAME.register((message, overlay) -> {
+            if (overlay) return message;
+            try {
+                Component out = message;
+                if (MiscConfig.chatEmotes) out = emotes(out);
+                if (MiscConfig.mentionPing) out = mention(out);
+                return out;
+            } catch (RuntimeException e) {
+                return message;
+            }
+        });
+    }
+
+    private static Component emotes(Component message) {
+        String plain = message.getString();
+        if (plain.indexOf(':') < 0) return message;
+        boolean any = false;
+        for (String k : EMOTES.keySet()) if (plain.contains(k)) { any = true; break; }
+        if (!any) return message;
+        List<Seg> segs = new ArrayList<>();
+        message.visit((style, text) -> {
+            if (!text.isEmpty()) segs.add(new Seg(text, style));
+            return Optional.empty();
+        }, Style.EMPTY);
+        MutableComponent out = Component.empty();
+        for (Seg s : segs) {
+            String t = s.text();
+            for (Map.Entry<String, String> e : EMOTES.entrySet()) if (t.contains(e.getKey())) t = t.replace(e.getKey(), e.getValue());
+            out.append(Component.literal(t).setStyle(s.style()));
+        }
+        return out;
+    }
+
+    private static long lastPing = 0;
+
+    private static Component mention(Component message) {
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.player == null) return message;
+        String me = mc.player.getName().getString();
+        String plain = message.getString().replaceAll("§.", "");
+        int colon = plain.indexOf(": ");
+        if (colon < 0 || me == null || me.isEmpty()) return message;
+        String sender = plain.substring(0, colon), body = plain.substring(colon + 2);
+        if (sender.contains(me) || sender.length() > 60) return message; // your own message or not a chat line
+        if (!body.toLowerCase(Locale.ROOT).matches("(?s).*\\b" + java.util.regex.Pattern.quote(me.toLowerCase(Locale.ROOT)) + "\\b.*")) return message;
+        long now = System.currentTimeMillis();
+        if (now - lastPing > 1500) {
+            lastPing = now;
+            try {
+                mc.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.NOTE_BLOCK_PLING.value(), 1.6f, 0.6f));
+            } catch (Throwable ignored) {
+            }
+        }
+        return Component.literal("➤ ").withStyle(ChatFormatting.YELLOW, ChatFormatting.BOLD).append(message);
+    }
+}

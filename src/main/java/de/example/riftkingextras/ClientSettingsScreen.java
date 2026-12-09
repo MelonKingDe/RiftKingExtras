@@ -344,6 +344,10 @@ public class ClientSettingsScreen extends Screen {
                 toggle("In the MelonClient colour", () -> MiscConfig.crosshairAccent, v -> { MiscConfig.crosshairAccent = v; MiscConfig.save(); })));
         modules.add(new Module("lowhealth", 3, "Low health vignette", "The screen edges glow red and pulse when your health drops below a third.",
                 () -> MiscConfig.lowHealthVignette, v -> { MiscConfig.lowHealthVignette = v; MiscConfig.save(); }));
+        modules.add(new Module("chatemotes", 3, "Chat emotes", "Codes in chat turn into symbols: :heart: :star: :yes: :no: :sun: :music: :coffee: :sword: :flower: :snowman: :shrug: :tableflip: :unflip: :yay: :magic: :lenny: and more. Only on your screen.",
+                () -> MiscConfig.chatEmotes, v -> { MiscConfig.chatEmotes = v; MiscConfig.save(); }));
+        modules.add(new Module("mention", 3, "Name ping", "A soft ping and a yellow arrow in front of the line when someone writes your name in chat.",
+                () -> MiscConfig.mentionPing, v -> { MiscConfig.mentionPing = v; MiscConfig.save(); }));
         modules.add(new Module("confetti", 3, "Level-up confetti", "Confetti flies in from both sides when a skill, your SkyBlock level or a slayer levels up. Try it: /mc confetti",
                 () -> MiscConfig.levelConfetti, v -> { MiscConfig.levelConfetti = v; MiscConfig.save(); }));
         modules.add(new Module("confettistyle", 3, "Celebration style", "What flies over your screen on a level-up (and /mc confetti): classic confetti, raining melon slices, or both. /mc melonrain for just the melons.", null, null).with(
