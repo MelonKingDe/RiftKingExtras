@@ -295,7 +295,9 @@ public class ClientSettingsScreen extends Screen {
                 intCycle("Your class (Party Finder)", new int[]{0, 1, 2, 3, 4, 5}, () -> MiscConfig.partyFinderClass, v -> { MiscConfig.partyFinderClass = v; MiscConfig.save(); }, v -> PartyFinderHelper.CLASSES[v]),
                 toggle("Score HUD (skill, explore, time, bonus)", () -> MiscConfig.dungeonScoreHud, v -> { MiscConfig.dungeonScoreHud = v; MiscConfig.save(); }),
                 toggle("Alerts at 270 and 300 score", () -> MiscConfig.dungeonScoreAlerts, v -> { MiscConfig.dungeonScoreAlerts = v; MiscConfig.save(); }),
-                move(HudKind.DSCORE)));
+                move(HudKind.DSCORE),
+                toggle("Dungeon map HUD", () -> MiscConfig.dungeonMap, v -> { MiscConfig.dungeonMap = v; MiscConfig.save(); }),
+                move(HudKind.DMAP)));
         modules.add(new Module("experiments", 2, "Experiment solvers", "At the Experimentation Table: Ultrasequencer shows the numbers and marks the next one, Chronomatron marks the next colour of the order, Superpairs keeps every revealed item visible on its slot and marks pairs.",
                 () -> MiscConfig.experiments, v -> { MiscConfig.experiments = v; MiscConfig.save(); }));
         modules.add(new Module("slayer", 0, "Slayer", "A HUD with your quest, progress, fight timer, kills this session, best and average time, bosses per hour and XP to the next level. Alerts when the boss or a mini-boss spawns, your kill time in chat, the Bloodfiend's stake, Twinclaws and Mania, and the Voidgloom's beacons highlighted.",

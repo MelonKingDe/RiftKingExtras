@@ -71,7 +71,9 @@ public final class MiscConfig {
     public static volatile int fishingX = 8, fishingY = 60;
     public static volatile float fishingScale = 1.0f;
     public static volatile boolean dungeons = true, dungeonTerminals = true, dungeonChestProfit = true, dungeonScoreHud = true, dungeonScoreAlerts = true;
-    public static volatile int dscoreX = -1, dscoreY = 40;
+    public static volatile int dscoreX = -1, dscoreY = 40, dmapX = 8, dmapY = 8;
+    public static volatile boolean dungeonMap = true;
+    public static volatile float dmapScale = 1.0f;
     public static volatile float dscoreScale = 1.0f;
     public static volatile int chatFilters = 307;
     public static volatile boolean remindDarkAuction = true, remindJacob = true;
@@ -177,7 +179,9 @@ public final class MiscConfig {
         int fishingX = 8, fishingY = 60;
         float fishingScale = 1.0f;
         boolean dungeons = true, dungeonTerminals = true, dungeonChestProfit = true, dungeonScoreHud = true, dungeonScoreAlerts = true;
-        int dscoreX = -1, dscoreY = 40;
+        int dscoreX = -1, dscoreY = 40, dmapX = 8, dmapY = 8;
+        boolean dungeonMap = true;
+        float dmapScale = 1.0f;
         float dscoreScale = 1.0f;
         int chatFilters = 307;
         boolean remindDarkAuction = true, remindJacob = true;
@@ -248,7 +252,7 @@ public final class MiscConfig {
                     fishing = d.fishing; fishingHud = d.fishingHud; fishingAlerts = d.fishingAlerts; fishingReel = d.fishingReel; experiments = d.experiments; zealotAlert = d.zealotAlert;
                     fishingX = d.fishingX; fishingY = d.fishingY; fishingScale = d.fishingScale > 0.2f && d.fishingScale < 5f ? d.fishingScale : 1.0f;
                     dungeons = d.dungeons; dungeonTerminals = d.dungeonTerminals; dungeonChestProfit = d.dungeonChestProfit; dungeonScoreHud = d.dungeonScoreHud; dungeonScoreAlerts = d.dungeonScoreAlerts;
-                    dscoreX = d.dscoreX; dscoreY = d.dscoreY; dscoreScale = d.dscoreScale > 0.2f && d.dscoreScale < 5f ? d.dscoreScale : 1.0f;
+                    dscoreX = d.dscoreX; dscoreY = d.dscoreY; dmapX = d.dmapX; dmapY = d.dmapY; dungeonMap = d.dungeonMap; dmapScale = d.dmapScale > 0.2f && d.dmapScale < 5f ? d.dmapScale : 1.0f; dscoreScale = d.dscoreScale > 0.2f && d.dscoreScale < 5f ? d.dscoreScale : 1.0f;
                     chatFilters = d.chatFilters; remindDarkAuction = d.remindDarkAuction; remindJacob = d.remindJacob;
                     fairySouls = d.fairySouls; compactDamage = d.compactDamage; healthBars = d.healthBars; itemPickups = d.itemPickups; tabHud = d.tabHud; tabHudHidePlayers = d.tabHudHidePlayers;
                     crimson = d.crimson; kuudraWaypoints = d.kuudraWaypoints; kuudraDanger = d.kuudraDanger; kuudraArrowPoison = d.kuudraArrowPoison; dojoHelpers = d.dojoHelpers;
@@ -316,7 +320,7 @@ public final class MiscConfig {
         d.fishing = fishing; d.fishingHud = fishingHud; d.fishingAlerts = fishingAlerts; d.fishingReel = fishingReel; d.experiments = experiments; d.zealotAlert = zealotAlert;
         d.fishingX = fishingX; d.fishingY = fishingY; d.fishingScale = fishingScale;
         d.dungeons = dungeons; d.dungeonTerminals = dungeonTerminals; d.dungeonChestProfit = dungeonChestProfit; d.dungeonScoreHud = dungeonScoreHud; d.dungeonScoreAlerts = dungeonScoreAlerts;
-        d.dscoreX = dscoreX; d.dscoreY = dscoreY; d.dscoreScale = dscoreScale;
+        d.dscoreX = dscoreX; d.dscoreY = dscoreY; d.dmapX = dmapX; d.dmapY = dmapY; d.dungeonMap = dungeonMap; d.dmapScale = dmapScale; d.dscoreScale = dscoreScale;
         d.chatFilters = chatFilters; d.remindDarkAuction = remindDarkAuction; d.remindJacob = remindJacob;
         d.fairySouls = fairySouls; d.compactDamage = compactDamage; d.healthBars = healthBars; d.itemPickups = itemPickups; d.tabHud = tabHud; d.tabHudHidePlayers = tabHudHidePlayers;
         d.crimson = crimson; d.kuudraWaypoints = kuudraWaypoints; d.kuudraDanger = kuudraDanger; d.kuudraArrowPoison = kuudraArrowPoison; d.dojoHelpers = dojoHelpers;

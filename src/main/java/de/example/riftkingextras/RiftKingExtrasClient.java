@@ -154,6 +154,10 @@ public class RiftKingExtrasClient implements ClientModInitializer {
         HudElementRegistry.attachElementBefore(VanillaHudElements.CHAT, Identifier.fromNamespaceAndPath(MOD_ID, "pickups"),
                 (graphics, tracker) -> safe("hud", () -> ItemPickups.render(graphics)));
 
+        // Dungeon map
+        HudElementRegistry.attachElementBefore(VanillaHudElements.CHAT, Identifier.fromNamespaceAndPath(MOD_ID, "dmap"),
+                (graphics, tracker) -> safe("hud", () -> DungeonMapHud.render(graphics)));
+
         // Dungeon score HUD
         HudElementRegistry.attachElementBefore(VanillaHudElements.CHAT, Identifier.fromNamespaceAndPath(MOD_ID, "dscore"),
                 (graphics, tracker) -> safe("hud", () -> DungeonScore.render(graphics)));
