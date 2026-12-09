@@ -40,7 +40,7 @@ public final class Achievements {
     public static final class Data {
         public long playMs = 0, longestSessionMs = 0, riftMs = 0, longestRiftMs = 0, maxMotes = 0;
         public int punchcards = 0, riftDeaths = 0, riftRareDrops = 0, bestStreak = 0;
-        public int crazyDrops = 0, rareSeaCreatures = 0, waypointsAdded = 0, profilesViewed = 0, slayerKills = 0, confettiSeen = 0;
+        public int crazyDrops = 0, rareSeaCreatures = 0, waypointsAdded = 0, profilesViewed = 0, slayerKills = 0, confettiSeen = 0, petFed = 0;
         public boolean nightOwl = false, earlyBird = false, wizardTower = false, riftEntered = false, lowRiftTime = false, joined = false;
         public Set<String> days = new HashSet<>();
         public Map<String, Long> unlocked = new HashMap<>();
@@ -84,6 +84,7 @@ public final class Achievements {
             new Ach("slayer_250", Cat.MELON, "Boss Hunter", "Kill 250 slayer bosses with MelonClient", 250, d -> d.slayerKills, "", false),
             new Ach("cartographer", Cat.MELON, "Cartographer", "Set 5 waypoints", 5, d -> d.waypointsAdded, "", false),
             new Ach("nosy", Cat.MELON, "Nosy", "Look at 10 profiles with /mc pv", 10, d -> d.profilesViewed, "", true),
+            new Ach("snack", Cat.MELON, "Snack Time", "Feed your companion 20 times (/mc pet feed)", 20, d -> d.petFed, "", false),
             new Ach("party", Cat.MELON, "Party Time", "See confetti 25 times", 25, d -> d.confettiSeen, "", true),
             new Ach("arcade", Cat.MELON, "Arcade Star", "Score 100 in Melon Catcher (/mc game)", 100, d -> MiscConfig.melonGameBest, "", false),
             new Ach("arcade_250", Cat.MELON, "Melon Master", "Score 250 in Melon Catcher", 250, d -> MiscConfig.melonGameBest, "", true)

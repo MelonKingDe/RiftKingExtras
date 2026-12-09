@@ -16,7 +16,7 @@ import java.util.Random;
 final class Companion {
     private Companion() {}
 
-    enum Mood { IDLE, HAPPY, CELEBRATE, EXCITED, SCARED, SAD, SLEEP }
+    enum Mood { IDLE, HAPPY, CELEBRATE, EXCITED, SCARED, SAD, SLEEP, DANCE }
 
     static final String[] SKINS = {"Rifty (ghost)", "Shroomy (mushroom)", "Gloop (slime)", "Slice (melon)", "Boo (white ghost)"};
     private static final int BOX_W = 40, BOX_H = 46, P = 2; // logical size, one sprite pixel = 2 x 2
@@ -206,6 +206,39 @@ final class Companion {
 
     static Mood mood() { return mood; }
 
+    private static final String[] JOKES = {"Why did the Enderman stay home? It couldn't find its way past the Watcher!",
+            "I asked a Zealot for directions. It just teleported away.", "My favourite crop? Melons. Obviously.",
+            "What do you call a lazy Pest? A garden visitor.", "I tried fishing once. The fish caught me.",
+            "Why are Hypixel coins so heavy? Because of all the inflation!", "Knock knock. Who's there? A Jerry. Again.",
+            "I'm not short, I'm pixel-efficient.", "Mort says hi. Mort always says hi.", "The Rift is just a fancy word for 'time out'."};
+    private static final String[] FEED_LINES = {"Yum! Melon!", "*munch munch*", "Delicious!", "More please!", "Best snack ever!"};
+    private static final String[] DANCE_LINES = {"Let's dance!", "*boogies*", "Watch these moves!", "Party time!"};
+
+    /** /mc pet <emote> */
+    static String emote(String what) {
+        if (!MiscConfig.petEnabled) return "Your companion is off. Turn it on in the settings first.";
+        lastActive = System.currentTimeMillis();
+        switch (what) {
+            case "dance" -> set(Mood.DANCE, 6000, pick(DANCE_LINES));
+            case "joke" -> set(Mood.HAPPY, 4000, pick(JOKES));
+            case "feed" -> {
+                set(Mood.HAPPY, 3000, pick(FEED_LINES));
+                Achievements.count(a -> a.petFed++);
+            }
+            case "pat", "pet" -> pet();
+            case "sleep" -> set(Mood.SLEEP, 0, "Good night... Zzz");
+            case "wake" -> set(Mood.EXCITED, 2000, pick(WAKE_LINES));
+            case "party" -> {
+                set(Mood.CELEBRATE, 5000, "PARTY!!");
+                Extras.confetti();
+            }
+            default -> {
+                return "Emotes: dance, joke, feed, pat, sleep, wake, party";
+            }
+        }
+        return null;
+    }
+
     // ------------------------------------------------------------------ reactions
 
     static void tick(Minecraft mc) {
@@ -316,6 +349,10 @@ final class Companion {
         int shake = 0;
         switch (mood) {
             case CELEBRATE -> jump = Math.abs(Math.sin(t * 9)) * 7;
+            case DANCE -> {
+                jump = Math.abs(Math.sin(t * 8)) * 3;
+                shake = (int) Math.round(Math.sin(t * 4) * 4);
+            }
             case EXCITED -> jump = Math.abs(Math.sin(t * 7)) * 4;
             case HAPPY -> jump = Math.abs(Math.sin(t * 6)) * 2;
             case SCARED -> shake = (int) Math.round(Math.sin(t * 60) * 1.5);
@@ -361,7 +398,7 @@ final class Companion {
         for (int side = 0; side < 2; side++) {
             int ex = (side == 0 ? s.eyeLeft() : s.eyeRight()) + shift;
             switch (mood) {
-                case HAPPY, CELEBRATE -> { // ^ ^
+                case HAPPY, CELEBRATE, DANCE -> { // ^ ^
                     int cx = side == 0 ? ex - 1 : ex;
                     px(g, sx, sy, cx, ey + 1, dark);
                     px(g, sx, sy, cx + 1, ey, dark);
@@ -399,7 +436,7 @@ final class Companion {
             px(g, sx, sy, s.eyeRight() + 2, ey + 2, pink);
         }
         switch (mood) {
-            case HAPPY, CELEBRATE, EXCITED -> {
+            case HAPPY, CELEBRATE, EXCITED, DANCE -> {
                 for (int x = 6; x <= 9; x++) px(g, sx, sy, x, my, dark);
                 px(g, sx, sy, 7, my + 1, 0xFFE05080);
                 px(g, sx, sy, 8, my + 1, 0xFFE05080);
@@ -442,6 +479,14 @@ final class Companion {
                     double ang = t * 3 + i * Math.PI / 3;
                     int x = (int) (cx + Math.cos(ang) * 20) - 3, y = (int) (cy + Math.sin(ang) * 14) - 4;
                     g.text(font, "✦", x, y, i % 2 == 0 ? 0xFFFFD84A : 0xFFFF8AE0, false);
+                }
+            }
+            case DANCE -> {
+                for (int i = 0; i < 3; i++) {
+                    double k = (since * 0.7 + i * 0.33) % 1.0;
+                    int a = (int) (255 * (1 - k));
+                    int x = (int) (cx + Math.sin(t * 3 + i * 2) * 18) - 3;
+                    g.text(font, i % 2 == 0 ? "♪" : "♫", x, (int) (sy + 6 - k * 22), (a << 24) | (i == 1 ? 0x7CF0B0 : 0xFFD84A), false);
                 }
             }
             case EXCITED -> g.text(font, "!", cx - 1 + (int) Math.round(Math.sin(t * 20)), sy - 9, 0xFFFFD84A, false);

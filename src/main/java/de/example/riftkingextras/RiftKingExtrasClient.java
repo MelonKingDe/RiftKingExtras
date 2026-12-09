@@ -600,6 +600,10 @@ public class RiftKingExtrasClient implements ClientModInitializer {
                                     return b.buildFuture();
                                 })
                                 .executes(ctx -> { WorldCosmetics.priceCheck(com.mojang.brigadier.arguments.StringArgumentType.getString(ctx, "item")); return 1; })))
+                        .then(ClientCommands.literal("pet").executes(ctx -> { ChatOut.send(Component.literal("\u00A7a[Melon] \u00A77Emotes: dance, joke, feed, pat, sleep, wake, party")); return 1; })
+                                .then(ClientCommands.argument("emote", com.mojang.brigadier.arguments.StringArgumentType.word())
+                                        .suggests((c, b) -> { for (String s : new String[]{"dance", "joke", "feed", "pat", "sleep", "wake", "party"}) b.suggest(s); return b.buildFuture(); })
+                                        .executes(ctx -> { String e = com.mojang.brigadier.arguments.StringArgumentType.getString(ctx, "emote").toLowerCase(java.util.Locale.ROOT); Minecraft.getInstance().execute(() -> { String r = Companion.emote(e); if (r != null) ChatOut.send(Component.literal("\u00A7a[Melon] \u00A77" + r)); }); return 1; })))
                         .then(ClientCommands.literal("melonrain").executes(ctx -> { Minecraft.getInstance().execute(Extras::melonRain); return 1; }))
                         .then(ClientCommands.literal("held").executes(ctx -> { Minecraft.getInstance().execute(WorldCosmetics::held); return 1; }))
                         .then(ClientCommands.literal("game").executes(ctx -> openScreen(MelonGameScreen::new)))
