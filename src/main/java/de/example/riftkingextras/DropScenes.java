@@ -57,7 +57,7 @@ public final class DropScenes {
     private static final String[] MINING = {"scatha", "worm membrane", "electron transmitter", "ftx 3070", "robotron reflector", "superlite motor", "control switch", "synthetic heart", "sorrow", "plasma", "volta", "bag of cash", "ghostly boots", "gemstone", "divan", "jade dye", "quick claw", "pickonimbus", "treasurite", "jaderald", "glacite", "umber", "tungsten", "frozen scythe"};
     private static final String[] FISH = {"megalodon", "shark tooth", "shark fin", "great white", "flying fish", "baby yeti", "deep sea orb", "lucky clover core", "radioactive vial", "magma lord", "flash", "thunder shard", "ragnarok", "jawbus", "carmine dye", "phoenix", "squid", "sea emperor"};
     private static final String[] DIANA = {"minos relic", "chimera", "daedalus stick", "crown of greed", "dwarf turtle shelmet", "antique remedies", "crochet tiger plushie", "mythological dye", "griffin feather", "washed-up souvenir", "manticore", "king minos", "sphinx"};
-    private static final String[] GARDEN = {"cropie", "squash", "fermento", "helianthus", "copper dye", "dedication", "harvest harbinger", "jungle key", "fine flour", "pesthunting", "mutant nether wart", "overgrown grass", "green bandana", "spaceman"};
+    private static final String[] GARDEN = {"ray of helios", "cropie", "squash", "fermento", "helianthus", "copper dye", "dedication", "harvest harbinger", "jungle key", "fine flour", "pesthunting", "mutant nether wart", "overgrown grass", "green bandana", "spaceman"};
 
     private static boolean any(String name, String[] keys) {
         for (String k : keys) if (name.contains(k)) return true;

@@ -97,6 +97,7 @@ public final class Drops {
     }
 
     private static final Pattern MF = Pattern.compile("\\s*\\(\\+[^)]*\\)\\s*$");
+    private static final Pattern FOUND = Pattern.compile("^(?:\\[[^\\]]*\\]\\s*)?(\\w+) just found an? (.+?)!?$");
     private static final Pattern COUNT = Pattern.compile("^(\\d+)x\\s+");
 
     /** One drop: what, how many, the colour of its name, its rarity tier and the extra note (magic find). */
@@ -118,6 +119,16 @@ public final class Drops {
 
     static Drop parse(Component message) {
         String text = message.getString().replaceAll("§.", "").trim();
+        // some drops come framed by lines of dashes: use the line with the drop
+        if (text.contains("\n")) {
+            for (String line : text.split("\n")) {
+                String l = line.trim();
+                if (l.contains("DROP!")) {
+                    text = l;
+                    break;
+                }
+            }
+        }
         Tier tier = null;
         // the longest prefix first ("VERY RARE DROP!" also contains "RARE DROP!")
         for (Tier t : new Tier[]{Tier.CRAZY_RARE, Tier.VERY_RARE, Tier.INSANE, Tier.PET, Tier.RARE}) {
@@ -139,6 +150,14 @@ public final class Drops {
         if (c.find()) {
             count = Integer.parseInt(c.group(1));
             rest = rest.substring(c.end());
+        }
+        // "CRAZY RARE DROP! <player> just found a Ray of Helios!" (Garden): only your own
+        Matcher found = FOUND.matcher(rest);
+        if (found.matches()) {
+            var player = net.minecraft.client.Minecraft.getInstance().player;
+            String me = player == null ? "" : player.getName().getString();
+            if (!found.group(1).equalsIgnoreCase(me)) return null;
+            rest = found.group(2).trim();
         }
         if (rest.isEmpty()) return null;
         return new Drop(tier, rest, count, nameColor(message, rest), note, false, DropScenes.pick(rest), note.isEmpty() ? 0xFF55FFFF : styleColor(message, note.length() > 4 ? note.substring(2, Math.min(note.length() - 1, 6)) : note, noteColorOf(note)));
@@ -298,13 +317,13 @@ public final class Drops {
             case CATCH -> new String[][]{{"Megalodon", "FFFFAA00"}, {"Deep Sea Orb", "FFAA00AA"}};
             case LAVA -> new String[][]{{"Radioactive Vial", "FFFF55FF"}, {"Magma Lord Gauntlet", "FFFFAA00"}};
             case TREASURE -> new String[][]{{"Minos Relic", "FFFFAA00"}, {"Chimera I", "FFAA00AA"}};
-            case HARVEST -> new String[][]{{"Cropie", "FF5555FF"}, {"Fermento", "FFAA00AA"}};
+            case HARVEST -> new String[][]{{"Ray of Helios", "FFFFAA00"}};
             default -> new String[][]{{"Enchanted Book", "FF5555FF"}, {"Warden Heart", "FFFFAA00"}};
         };
         String[] s = samples[RNG.nextInt(samples.length)];
         Tier tier = s[0].equals("Scatha") || s[0].equals("Megalodon") ? Tier.PET
                 : s[1].equals("FFFFAA00") ? Tier.CRAZY_RARE : s[1].equals("FFAA00AA") ? Tier.VERY_RARE : Tier.RARE;
-        String note = scene == DropScenes.Scene.HARVEST ? "(+340 \u273F Overbloom)" : "(+250% \u272F Magic Find)";
+        String note = scene == DropScenes.Scene.HARVEST ? "" : "(+250% \u272F Magic Find)";
         Drop d = new Drop(tier, s[0], 1, (int) Long.parseLong(s[1], 16), note, true, scene);
         start(d, d.price());
     }
