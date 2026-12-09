@@ -132,6 +132,69 @@ public class ItemListScreen extends Screen {
         t.start();
     }
 
+    // ------------------------------------------------------------------ 7-day price history (Coflnet)
+
+    private static final Map<String, double[]> HISTORY = new ConcurrentHashMap<>();
+    private static final Map<String, Boolean> HISTORY_ASKED = new ConcurrentHashMap<>();
+
+    private static void requestHistory(String id) {
+        if (!MiscConfig.dropsCoflnet || HISTORY_ASKED.putIfAbsent(id, true) != null) return;
+        Thread t = new Thread(() -> {
+            try {
+                HttpResponse<String> res = HTTP.send(HttpRequest.newBuilder(URI.create("https://sky.coflnet.com/api/item/price/" + id + "/history/week"))
+                        .timeout(Duration.ofSeconds(15)).GET().build(), HttpResponse.BodyHandlers.ofString());
+                if (res.statusCode() != 200) return;
+                var arr = JsonParser.parseString(res.body()).getAsJsonArray();
+                List<double[]> pts = new ArrayList<>();
+                for (var e : arr) {
+                    var o = e.getAsJsonObject();
+                    if (!o.has("avg") || !o.has("time")) continue;
+                    pts.add(new double[]{java.time.Instant.parse(o.get("time").getAsString().endsWith("Z") ? o.get("time").getAsString() : o.get("time").getAsString() + "Z").toEpochMilli(), o.get("avg").getAsDouble()});
+                }
+                pts.sort(java.util.Comparator.comparingDouble(p -> p[0]));
+                double[] v = new double[pts.size()];
+                for (int i = 0; i < v.length; i++) v[i] = pts.get(i)[1];
+                if (v.length > 1) HISTORY.put(id, v);
+            } catch (Exception ignored) {
+            }
+        }, "MelonClient price history");
+        t.setDaemon(true);
+        t.start();
+    }
+
+    /** A small line graph of the last week's average price. */
+    private void drawHistory(GuiGraphicsExtractor g, String id, int x, int y, int w, int h, int accent) {
+        requestHistory(id);
+        double[] v = HISTORY.get(id);
+        if (v == null) return;
+        double min = Double.MAX_VALUE, max = 0;
+        for (double d : v) {
+            min = Math.min(min, d);
+            max = Math.max(max, d);
+        }
+        if (max <= 0) return;
+        double range = Math.max(1, max - min);
+        g.fill(x, y, x + w, y + h, 0x18FFFFFF);
+        int px = -1, py = -1;
+        for (int i = 0; i < v.length; i++) {
+            int cx = x + (int) Math.round(i * (w - 1) / (double) (v.length - 1));
+            int cy = y + h - 2 - (int) Math.round((v[i] - min) / range * (h - 4));
+            if (px >= 0) {
+                int steps = Math.max(Math.abs(cx - px), Math.abs(cy - py));
+                for (int s = 0; s <= steps; s++) {
+                    int lx = px + (cx - px) * s / Math.max(1, steps), ly = py + (cy - py) * s / Math.max(1, steps);
+                    g.fill(lx, ly, lx + 1, ly + 1, accent);
+                }
+            }
+            px = cx;
+            py = cy;
+        }
+        double change = (v[v.length - 1] - v[0]) / v[0] * 100;
+        String label = String.format(Locale.ROOT, "7 days: %s%.1f%%", change >= 0 ? "+" : "", change);
+        g.text(this.font, label, x + w - this.font.width(label), y - 10, change >= 0 ? TrackerHud.GREEN : TrackerHud.RED, false);
+        g.text(this.font, "low " + TrackerHud.fmt(Math.round(min)) + "  high " + TrackerHud.fmt(Math.round(max)), x, y + h + 2, 0xFF8A949B, false);
+    }
+
     private static DropPrices.ItemInfo info(String id) {
         for (DropPrices.ItemInfo i : DropPrices.items()) if (i.id().equals(id)) return i;
         return null;
@@ -203,6 +266,10 @@ public class ItemListScreen extends Screen {
         if (npc > 0) { g.text(this.font, "NPC sell: " + TrackerHud.fmt(Math.round(npc)), dx + 8, ly, 0xFFFFFF55, false); ly += 10; }
         ly += 6;
         if (it != selected) return;
+        if (!DropPrices.onBazaar(it.id())) {
+            drawHistory(g, it.id(), dx + 8, ly + 10, dw - 16, 28, accent);
+            ly += 52;
+        }
         requestRecipe(it.id());
         JsonObject neu = RECIPES.get(it.id());
         if (neu == null) {
