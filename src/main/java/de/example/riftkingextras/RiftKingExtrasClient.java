@@ -266,6 +266,7 @@ public class RiftKingExtrasClient implements ClientModInitializer {
         SlotLock.init(category);
         Zoom.init(category);
         Freelook.init(category);
+        QuickWarpScreen.init(category);
         hideHudsKey = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.riftkingextras.hide_huds", InputConstants.Type.KEYSYM, InputConstants.KEY_F7, category));
         MobHighlight.init();
         WorldDraw.init();
@@ -342,6 +343,7 @@ public class RiftKingExtrasClient implements ClientModInitializer {
             safe("Changelog", () -> ChangelogScreen.tick(client));
             safe("MobHighlight", () -> MobHighlight.tick(client));
             safe("SkyCalendar", SkyCalendar::tick);
+            safe("QuickWarp", () -> QuickWarpScreen.tick(client));
             while (hideHudsKey != null && hideHudsKey.consumeClick()) {
                 hudsHidden = !hudsHidden;
                 if (!hudsHidden) Titles.show("huds", "MelonClient HUDs shown", 0xFF55FF55, 1200, false);

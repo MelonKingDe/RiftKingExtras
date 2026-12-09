@@ -345,6 +345,8 @@ public class ClientSettingsScreen extends Screen {
                 () -> MiscConfig.lowHealthVignette, v -> { MiscConfig.lowHealthVignette = v; MiscConfig.save(); }));
         modules.add(new Module("confetti", 3, "Level-up confetti", "Confetti flies in from both sides when a skill, your SkyBlock level or a slayer levels up. Try it: /mc confetti",
                 () -> MiscConfig.levelConfetti, v -> { MiscConfig.levelConfetti = v; MiscConfig.save(); }));
+        modules.add(new Module("quickwarp", 2, "Quick warp wheel", "Press G (changeable under Controls) on SkyBlock for a wheel with your island, Hub, Garden, Dungeon Hub, Crimson Isle, Dwarven Mines, Crystal Hollows, Park, End, Spider's Den, Barn and Museum - click one (or let go of the key over it) and you warp there.",
+                () -> MiscConfig.quickWarp, v -> { MiscConfig.quickWarp = v; MiscConfig.save(); }));
         modules.add(new Module("waypoints", 2, "Waypoints", "Your own waypoints per island: /mc wp add <name> where you stand, /mc wp list, /mc wp remove <name>, /mc wp clear. Shown as beams; the nearest one with distance and direction under the crosshair. Coordinates someone posts in chat get an [Add waypoint] button.",
                 () -> MiscConfig.waypoints, v -> { MiscConfig.waypoints = v; MiscConfig.save(); }).with(
                 toggle("\"Last death\" waypoint where you died", () -> MiscConfig.deathWaypoint, v -> { MiscConfig.deathWaypoint = v; MiscConfig.save(); }),
