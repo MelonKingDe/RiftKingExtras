@@ -183,7 +183,7 @@ public final class FunExtras {
     static void hug() {
         Companion.react("*hugs you tight* ❤");
         out("§d(っ◕‿◕)っ §7Your companion hugs you!");
-        FunEffects.sound(SoundEvents.CAT_PURR, 1.2f, 0.8f);
+        FunEffects.sound(SoundEvents.AMETHYST_BLOCK_CHIME, 1.2f, 0.8f);
     }
 
     static void ascii() {

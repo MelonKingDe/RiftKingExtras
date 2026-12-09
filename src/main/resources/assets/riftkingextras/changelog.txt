@@ -1,3 +1,10 @@
+## 3.73.0
+- Companion: give it a name (/mc pet name <name>, shown under it), accessories (crown, party hat, bow, sunglasses, top hat, flower), three new looks (fox, frog, robot), sleepier late at night, reacts to kill streaks and name pings, /mc hug
+- Accent color presets: Melon, Ocean, Sunset, Rose, Gold, Mint, Lavender, Ice, Blood
+- Hit marker sounds: tick, bell, pling, XP, bass, chime, squish
+- Matrix rain, fireflies (at night or always), /mc disco, /mc fireworks
+- /mc compliment, /mc quote, /mc ascii, /mc flip <text>, /mc small <text>, /mc reverse <text> (copied to clipboard)
+
 ## 3.72.0
 - Coordinates HUD (XYZ, facing, biome), memory usage HUD, activity counters HUD (walked, jumps, kills, blocks, deaths)
 - To-do list on screen (/mc todo add|done|clear) and notes (/mc note add|remove|clear)
