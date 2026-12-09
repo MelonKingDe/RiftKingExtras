@@ -139,6 +139,19 @@ public class RiftKingExtrasClient implements ClientModInitializer {
         HudElementRegistry.attachElementBefore(VanillaHudElements.CHAT, Identifier.fromNamespaceAndPath(MOD_ID, "mining"),
                 (graphics, tracker) -> safe("hud", () -> MiningHelpers.render(graphics)));
 
+        // Custom crosshair styles
+        HudElementRegistry.replaceElement(VanillaHudElements.CROSSHAIR, original -> (graphics, tracker) -> {
+            boolean ours = false;
+            try {
+                ours = Extras.customCrosshair();
+                if (ours) Extras.renderCrosshair(graphics);
+            } catch (RuntimeException ignored) {
+            }
+            if (!ours) ScoreboardHud.callOriginal(original, graphics, tracker);
+        });
+        // Low health vignette and confetti (above the other HUD parts)
+        HudElementRegistry.addLast(Identifier.fromNamespaceAndPath(MOD_ID, "extras"), (graphics, tracker) -> safe("hud", () -> Extras.renderAll(graphics)));
+
         // Tab list as cards on SkyBlock
         HudElementRegistry.replaceElement(VanillaHudElements.PLAYER_LIST, original -> (graphics, tracker) -> {
             boolean ours = false;
@@ -288,6 +301,7 @@ public class RiftKingExtrasClient implements ClientModInitializer {
             safe("HealthBars", () -> HealthBars.tick(client));
             safe("CrimsonHelpers", () -> CrimsonHelpers.tick(client));
             safe("ItemPickups", () -> ItemPickups.tick(client));
+            safe("Extras", Extras::tick);
             safe("ChatFilters", ChatFilters::tick);
             safe("screens", () -> replaceScreens(client));
             safe("MusicKeybinds", MusicKeybinds::tick);
@@ -503,6 +517,13 @@ public class RiftKingExtrasClient implements ClientModInitializer {
                         .then(ClientCommands.literal("pv").executes(ctx -> openScreen(p -> new ProfileViewerScreen(p, Minecraft.getInstance().getUser().getName())))
                                 .then(ClientCommands.argument("player", com.mojang.brigadier.arguments.StringArgumentType.word())
                                         .executes(ctx -> { String n = com.mojang.brigadier.arguments.StringArgumentType.getString(ctx, "player"); return openScreen(p -> new ProfileViewerScreen(p, n)); })))
+                        .then(ClientCommands.literal("remind").then(ClientCommands.argument("time", com.mojang.brigadier.arguments.StringArgumentType.word())
+                                .executes(ctx -> { ChatOut.send(Component.literal("\u00A7a[Melon] \u00A77" + Extras.remind(com.mojang.brigadier.arguments.StringArgumentType.getString(ctx, "time"), ""))); return 1; })
+                                .then(ClientCommands.argument("text", com.mojang.brigadier.arguments.StringArgumentType.greedyString())
+                                        .executes(ctx -> { ChatOut.send(Component.literal("\u00A7a[Melon] \u00A77" + Extras.remind(com.mojang.brigadier.arguments.StringArgumentType.getString(ctx, "time"), com.mojang.brigadier.arguments.StringArgumentType.getString(ctx, "text")))); return 1; }))))
+                        .then(ClientCommands.literal("calc").then(ClientCommands.argument("expression", com.mojang.brigadier.arguments.StringArgumentType.greedyString())
+                                .executes(ctx -> { ChatOut.send(Component.literal(Extras.calcText(com.mojang.brigadier.arguments.StringArgumentType.getString(ctx, "expression")))); return 1; })))
+                        .then(ClientCommands.literal("confetti").executes(ctx -> { Minecraft.getInstance().execute(Extras::confetti); return 1; }))
                         .then(ClientCommands.literal("coords").executes(ctx -> {
                             Minecraft mc = Minecraft.getInstance();
                             mc.execute(() -> { if (mc.player != null) mc.player.connection.sendChat("x: " + mc.player.getBlockX() + ", y: " + mc.player.getBlockY() + ", z: " + mc.player.getBlockZ()); });
@@ -612,6 +633,7 @@ public class RiftKingExtrasClient implements ClientModInitializer {
         DungeonScore.onChat(text);
         FairySouls.onChat(text);
         CrimsonHelpers.onChat(text);
+        Extras.onChat(text);
         if (MiscConfig.zealotAlert && text.contains("A special Zealot has spawned nearby!")) Titles.show("zealot", "SPECIAL ZEALOT!", 0xFFAA00AA, 3000, true);
     }
 

@@ -1,0 +1,273 @@
+package de.example.riftkingextras;
+
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.Font;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.resources.sounds.SimpleSoundInstance;
+import net.minecraft.network.chat.Component;
+import net.minecraft.sounds.SoundEvents;
+import org.joml.Matrix3x2fStack;
+
+import java.util.ArrayList;
+import java.util.Iterator;
+import java.util.List;
+import java.util.Locale;
+import java.util.Random;
+
+/**
+ * Small extras: custom crosshair styles, a red vignette when your health is low, confetti when a skill (or anything)
+ * levels up, reminders (/mc remind 10m text) and a calculator (/mc calc 3.5m*4).
+ */
+public final class Extras {
+    private Extras() {}
+
+    // ------------------------------------------------------------------ crosshair
+
+    static final String[] CROSSHAIRS = {"Vanilla", "Cross", "Dot", "Circle", "Plus with gap", "Melon"};
+
+    /** True when our crosshair replaces the vanilla one. */
+    static boolean customCrosshair() {
+        Minecraft mc = Minecraft.getInstance();
+        return MiscConfig.crosshairStyle > 0 && mc.player != null && mc.options.getCameraType().isFirstPerson();
+    }
+
+    static void renderCrosshair(GuiGraphicsExtractor g) {
+        int cx = g.guiWidth() / 2, cy = g.guiHeight() / 2;
+        int c = MiscConfig.crosshairAccent ? Theme.accent() : 0xFFFFFFFF;
+        int o = 0xA0000000;
+        switch (MiscConfig.crosshairStyle) {
+            case 1 -> {
+                g.fill(cx - 5, cy - 1, cx + 6, cy + 2, o);
+                g.fill(cx - 1, cy - 5, cx + 2, cy + 6, o);
+                g.fill(cx - 4, cy, cx + 5, cy + 1, c);
+                g.fill(cx, cy - 4, cx + 1, cy + 5, c);
+            }
+            case 2 -> {
+                g.fill(cx - 2, cy - 2, cx + 3, cy + 3, o);
+                g.fill(cx - 1, cy - 1, cx + 2, cy + 2, c);
+            }
+            case 3 -> {
+                for (int i = 0; i < 24; i++) {
+                    double a = i * Math.PI / 12;
+                    int x = cx + (int) Math.round(Math.cos(a) * 4), y = cy + (int) Math.round(Math.sin(a) * 4);
+                    g.fill(x, y, x + 1, y + 1, c);
+                }
+                g.fill(cx, cy, cx + 1, cy + 1, c);
+            }
+            case 4 -> {
+                g.fill(cx - 6, cy, cx - 2, cy + 1, c);
+                g.fill(cx + 3, cy, cx + 7, cy + 1, c);
+                g.fill(cx, cy - 6, cx + 1, cy - 2, c);
+                g.fill(cx, cy + 3, cx + 1, cy + 7, c);
+            }
+            case 5 -> {
+                // a tiny melon slice
+                g.fill(cx - 3, cy + 1, cx + 4, cy + 2, 0xFF2BD67B);
+                g.fill(cx - 2, cy + 2, cx + 3, cy + 3, 0xFF2BD67B);
+                g.fill(cx - 3, cy - 1, cx + 4, cy + 1, 0xFFFF5A6E);
+                g.fill(cx - 2, cy - 2, cx + 3, cy - 1, 0xFFFF5A6E);
+                g.fill(cx - 1, cy - 1, cx, cy, 0xFF202020);
+                g.fill(cx + 1, cy, cx + 2, cy + 1, 0xFF202020);
+            }
+            default -> {
+            }
+        }
+    }
+
+    // ------------------------------------------------------------------ low health vignette
+
+    static void renderLowHealth(GuiGraphicsExtractor g) {
+        if (!MiscConfig.lowHealthVignette) return;
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.player == null) return;
+        float frac;
+        if (StatsTracker.health > 0 && StatsTracker.maxHealth > 0) frac = StatsTracker.health / (float) StatsTracker.maxHealth;
+        else frac = mc.player.getHealth() / Math.max(1f, mc.player.getMaxHealth());
+        if (frac >= 0.35f) return;
+        float k = (0.35f - frac) / 0.35f;
+        float pulse = 0.75f + 0.25f * (float) Math.sin(System.currentTimeMillis() / 180.0);
+        int w = g.guiWidth(), h = g.guiHeight();
+        int depth = (int) (30 + 50 * k);
+        for (int i = 0; i < depth; i += 2) {
+            int a = (int) ((1 - i / (float) depth) * k * pulse * 140);
+            int col = (a << 24) | 0xD01010;
+            g.fill(0, i, w, i + 2, col);
+            g.fill(0, h - i - 2, w, h - i, col);
+            g.fill(i, 0, i + 2, h, col);
+            g.fill(w - i - 2, 0, w - i, h, col);
+        }
+    }
+
+    // ------------------------------------------------------------------ confetti
+
+    private static final List<float[]> CONFETTI = new ArrayList<>(); // x, y, vx, vy, color, spin
+    private static final Random RNG = new Random();
+    private static final int[] COLORS = {0xFF2BD67B, 0xFFFF5A6E, 0xFFFFD24A, 0xFF55C8FF, 0xFFFFFFFF, 0xFFB060FF};
+    private static long lastFrame = 0;
+
+    static void confetti() {
+        Minecraft mc = Minecraft.getInstance();
+        int w = mc.getWindow().getGuiScaledWidth();
+        for (int i = 0; i < 90; i++) {
+            boolean left = i % 2 == 0;
+            CONFETTI.add(new float[]{left ? 0 : w, mc.getWindow().getGuiScaledHeight() * 0.6f,
+                    (left ? 1 : -1) * (80 + RNG.nextFloat() * 220), -(160 + RNG.nextFloat() * 220), COLORS[RNG.nextInt(COLORS.length)], RNG.nextFloat() * 6});
+        }
+        try {
+            mc.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.FIREWORK_ROCKET_TWINKLE, 1.0f, 0.6f));
+        } catch (Throwable ignored) {
+        }
+    }
+
+    static void renderConfetti(GuiGraphicsExtractor g) {
+        long now = System.currentTimeMillis();
+        float dt = lastFrame == 0 ? 0.016f : Math.min(0.05f, (now - lastFrame) / 1000f);
+        lastFrame = now;
+        if (CONFETTI.isEmpty()) return;
+        int h = g.guiHeight();
+        Iterator<float[]> it = CONFETTI.iterator();
+        while (it.hasNext()) {
+            float[] c = it.next();
+            c[0] += c[2] * dt;
+            c[1] += c[3] * dt;
+            c[3] += 260 * dt;
+            c[2] *= 0.99f;
+            c[5] += dt * 8;
+            if (c[1] > h + 10) {
+                it.remove();
+                continue;
+            }
+            int wdt = Math.abs((int) Math.round(Math.sin(c[5]) * 3)) + 1;
+            g.fill(Math.round(c[0]), Math.round(c[1]), Math.round(c[0]) + wdt, Math.round(c[1]) + 3, (int) c[4]);
+        }
+    }
+
+    // ------------------------------------------------------------------ reminders
+
+    private record Reminder(long at, String text) {}
+
+    private static final List<Reminder> REMINDERS = new ArrayList<>();
+
+    /** "10m", "1h30m", "45s", "2h" -> milliseconds, or -1. */
+    static long duration(String s) {
+        java.util.regex.Matcher m = java.util.regex.Pattern.compile("(\\d+)([hms])").matcher(s.toLowerCase(Locale.ROOT));
+        long ms = 0;
+        int end = 0;
+        while (m.find()) {
+            long v = Long.parseLong(m.group(1));
+            ms += switch (m.group(2)) {
+                case "h" -> v * 3_600_000;
+                case "m" -> v * 60_000;
+                default -> v * 1000;
+            };
+            end = m.end();
+        }
+        return end == s.length() && ms > 0 ? ms : -1;
+    }
+
+    static String remind(String time, String text) {
+        long ms = duration(time);
+        if (ms < 0) return "Use a time like 10m, 1h30m or 45s.";
+        REMINDERS.add(new Reminder(System.currentTimeMillis() + ms, text.isBlank() ? "Reminder!" : text));
+        return "I will remind you in " + time + ".";
+    }
+
+    static void tick() {
+        long now = System.currentTimeMillis();
+        for (Iterator<Reminder> it = REMINDERS.iterator(); it.hasNext(); ) {
+            Reminder r = it.next();
+            if (r.at() <= now) {
+                it.remove();
+                Titles.show("remind" + r.at(), r.text(), 0xFFFFD24A, 5000, true);
+                ChatOut.send(Component.literal("§a[Melon] §e⏰ " + r.text()));
+            }
+        }
+    }
+
+    static void onChat(String raw) {
+        if (raw == null) return;
+        String t = raw.replaceAll("§.", "").trim();
+        if (MiscConfig.levelConfetti && (t.startsWith("SKILL LEVEL UP") || t.startsWith("LVL UP! ➜") || t.contains("SKYBLOCK LEVEL UP") || t.startsWith("SLAYER LVL UP"))) confetti();
+    }
+
+    // ------------------------------------------------------------------ calculator
+
+    /** Evaluates + - * / ^ and brackets; k, m, b suffixes (3.5m = 3,500,000). */
+    static double calc(String expr) {
+        return new Object() {
+            int pos = -1, ch;
+            final String s = expr.replace(" ", "").replace(",", "").toLowerCase(Locale.ROOT);
+
+            void next() {
+                ch = ++pos < s.length() ? s.charAt(pos) : -1;
+            }
+
+            boolean eat(int c) {
+                if (ch == c) {
+                    next();
+                    return true;
+                }
+                return false;
+            }
+
+            double parse() {
+                next();
+                double x = expression();
+                if (pos < s.length()) throw new IllegalArgumentException("Unexpected: " + (char) ch);
+                return x;
+            }
+
+            double expression() {
+                double x = term();
+                while (true) {
+                    if (eat('+')) x += term();
+                    else if (eat('-')) x -= term();
+                    else return x;
+                }
+            }
+
+            double term() {
+                double x = factor();
+                while (true) {
+                    if (eat('*') || eat('x')) x *= factor();
+                    else if (eat('/')) x /= factor();
+                    else return x;
+                }
+            }
+
+            double factor() {
+                if (eat('+')) return factor();
+                if (eat('-')) return -factor();
+                double x;
+                int start = pos;
+                if (eat('(')) {
+                    x = expression();
+                    eat(')');
+                } else if ((ch >= '0' && ch <= '9') || ch == '.') {
+                    while ((ch >= '0' && ch <= '9') || ch == '.') next();
+                    x = Double.parseDouble(s.substring(start, pos));
+                    if (eat('k')) x *= 1e3;
+                    else if (eat('m')) x *= 1e6;
+                    else if (eat('b')) x *= 1e9;
+                } else throw new IllegalArgumentException("Unexpected: " + (char) ch);
+                if (eat('^')) x = Math.pow(x, factor());
+                return x;
+            }
+        }.parse();
+    }
+
+    static String calcText(String expr) {
+        try {
+            double v = calc(expr);
+            String plain = v == Math.floor(v) && Math.abs(v) < 1e15 ? String.format(Locale.ROOT, "%,d", (long) v) : String.format(Locale.ROOT, "%,.4f", v).replaceAll("0+$", "").replaceAll("\\.$", "");
+            return "§a[Melon] §7" + expr + " = §f" + plain;
+        } catch (RuntimeException e) {
+            return "§a[Melon] §cCould not calculate that.";
+        }
+    }
+
+    static void renderAll(GuiGraphicsExtractor g) {
+        renderLowHealth(g);
+        renderConfetti(g);
+    }
+}

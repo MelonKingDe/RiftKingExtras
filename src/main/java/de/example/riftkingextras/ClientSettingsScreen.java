@@ -331,6 +331,13 @@ public class ClientSettingsScreen extends Screen {
         modules.add(new Module("tabhud", 0, "Tab HUD", "On SkyBlock the tab list (hold Tab) shows Hypixel's widgets - Info, Skills, Stats, Commissions, Pets ... - as separate cards in the MelonClient look, arranged in columns.",
                 () -> MiscConfig.tabHud, v -> { MiscConfig.tabHud = v; MiscConfig.save(); }).with(
                 toggle("Leave out the player list", () -> MiscConfig.tabHudHidePlayers, v -> { MiscConfig.tabHudHidePlayers = v; MiscConfig.save(); })));
+        modules.add(new Module("crosshairstyle", 3, "Crosshair style", "Your own crosshair: cross, dot, circle, plus with a gap or a tiny melon, in white or the MelonClient colour.", null, null).with(
+                intCycle("Style", new int[]{0, 1, 2, 3, 4, 5}, () -> MiscConfig.crosshairStyle, v -> { MiscConfig.crosshairStyle = v; MiscConfig.save(); }, v -> Extras.CROSSHAIRS[v]),
+                toggle("In the MelonClient colour", () -> MiscConfig.crosshairAccent, v -> { MiscConfig.crosshairAccent = v; MiscConfig.save(); })));
+        modules.add(new Module("lowhealth", 3, "Low health vignette", "The screen edges glow red and pulse when your health drops below a third.",
+                () -> MiscConfig.lowHealthVignette, v -> { MiscConfig.lowHealthVignette = v; MiscConfig.save(); }));
+        modules.add(new Module("confetti", 3, "Level-up confetti", "Confetti flies in from both sides when a skill, your SkyBlock level or a slayer levels up. Try it: /mc confetti",
+                () -> MiscConfig.levelConfetti, v -> { MiscConfig.levelConfetti = v; MiscConfig.save(); }));
         modules.add(new Module("healthbars", 3, "Health bars", "A health bar over every SkyBlock mob whose name shows its health: green, then yellow, then red.",
                 () -> MiscConfig.healthBars, v -> { MiscConfig.healthBars = v; MiscConfig.save(); }));
         modules.add(new Module("pickups", 0, "Item pickups", "A small list next to the crosshair of what just came into or left your inventory (+64 Enchanted Hay Bale), fading out after a few seconds.",
