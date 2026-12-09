@@ -100,7 +100,11 @@ public final class Drops {
     private static final Pattern COUNT = Pattern.compile("^(\\d+)x\\s+");
 
     /** One drop: what, how many, the colour of its name, its rarity tier and the extra note (magic find). */
-    record Drop(Tier tier, String name, int count, int color, String note, boolean test, DropScenes.Scene scene) {
+    record Drop(Tier tier, String name, int count, int color, String note, boolean test, DropScenes.Scene scene, int noteColor) {
+        Drop(Tier tier, String name, int count, int color, String note, boolean test, DropScenes.Scene scene) {
+            this(tier, name, count, color, note, test, scene, noteColorOf(note));
+        }
+
         /** The SkyBlock id used for prices (pets with their rarity). */
         String priceId() {
             return tier == Tier.PET ? DropPrices.petId(name, color) : DropPrices.id(name);
@@ -137,7 +141,27 @@ public final class Drops {
             rest = rest.substring(c.end());
         }
         if (rest.isEmpty()) return null;
-        return new Drop(tier, rest, count, nameColor(message, rest), note, false, DropScenes.pick(rest));
+        return new Drop(tier, rest, count, nameColor(message, rest), note, false, DropScenes.pick(rest), note.isEmpty() ? 0xFF55FFFF : styleColor(message, note.length() > 4 ? note.substring(2, Math.min(note.length() - 1, 6)) : note, noteColorOf(note)));
+    }
+
+    /** The colour of the bonus note: Magic Find aqua, Overbloom (Garden) pink, others light gray, unless Hypixel coloured it. */
+    static int noteColorOf(String note) {
+        if (note.contains("Overbloom")) return 0xFFFF55FF;
+        if (note.contains("Magic Find")) return 0xFF55FFFF;
+        return 0xFFC8CDD2;
+    }
+
+    /** The colour of the part of the message that contains probe, or fallback. */
+    private static int styleColor(Component message, String probe, int fallback) {
+        int[] found = {fallback};
+        message.visit((style, part) -> {
+            if (part.contains(probe) && style.getColor() != null) {
+                found[0] = 0xFF000000 | style.getColor().getValue();
+                return Optional.of(Boolean.TRUE);
+            }
+            return Optional.empty();
+        }, net.minecraft.network.chat.Style.EMPTY);
+        return found[0];
     }
 
     /** The colour Hypixel gave the item name (its rarity colour). */
@@ -279,7 +303,8 @@ public final class Drops {
         };
         String[] s = samples[RNG.nextInt(samples.length)];
         Tier tier = s[1].equals("FFFFAA00") ? Tier.CRAZY_RARE : s[1].equals("FFAA00AA") ? Tier.VERY_RARE : Tier.RARE;
-        start(new Drop(tier, s[0], 1, (int) Long.parseLong(s[1], 16), "(+250% \u272F Magic Find)", true, scene), -1);
+        String note = scene == DropScenes.Scene.HARVEST ? "(+340 \u273F Overbloom)" : "(+250% \u272F Magic Find)";
+        start(new Drop(tier, s[0], 1, (int) Long.parseLong(s[1], 16), note, true, scene), -1);
     }
 
     /** /mc drops test: plays a made-up drop, not counted. */
@@ -504,7 +529,7 @@ public final class Drops {
         pose.popMatrix();
         int lineY = cy + 18;
         if (!d.note().isEmpty()) {
-            g.text(font, d.note(), cx - font.width(d.note()) / 2, lineY, a8 | 0x55FFFF, true);
+            g.text(font, d.note(), cx - font.width(d.note()) / 2, lineY, a8 | (d.noteColor() & 0xFFFFFF), true);
             lineY += 12;
         }
         // price, counting up over 1.2 s (an Auction House price can still arrive while it shows)
