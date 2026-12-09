@@ -86,16 +86,65 @@ public final class DropPrices {
         return name.replaceAll("§.", "").trim().toLowerCase(Locale.ROOT);
     }
 
-    /** The price of one item with this display name, or -1 when unknown. Bazaar first, then the NPC price. */
-    public static double price(String name) {
+    /** The SkyBlock id for a display name (from the Hypixel item list, else guessed from the name). */
+    public static String id(String name) {
         String id = nameToId.get(key(name));
-        if (id == null) {
-            // enchanted books and the like: "Ultimate Wise V" -> try the id from the name
-            id = key(name).toUpperCase(Locale.ROOT).replace(' ', '_');
-        }
+        return id != null ? id : key(name).toUpperCase(Locale.ROOT).replace(' ', '_').replace("'", "");
+    }
+
+    /** The id Coflnet knows a pet by: PET_SCATHA?Rarity=LEGENDARY. */
+    public static String petId(String name, int color) {
+        String rarity = switch (color & 0xFFFFFF) {
+            case 0xFFAA00 -> "LEGENDARY";
+            case 0xAA00AA -> "EPIC";
+            case 0x5555FF -> "RARE";
+            case 0x55FF55 -> "UNCOMMON";
+            case 0xFF55FF -> "MYTHIC";
+            default -> "COMMON";
+        };
+        return "PET_" + key(name).replaceAll("^\\[lvl \\d+\\]\\s*", "").toUpperCase(Locale.ROOT).replace(' ', '_') + "?Rarity=" + rarity;
+    }
+
+    /** The price of one item with this display name, or -1 when unknown. Bazaar, then the lowest BIN, then NPC. */
+    public static double price(String name) {
+        return priceById(id(name));
+    }
+
+    public static double priceById(String id) {
         Double b = bazaar.get(id);
         if (b != null && b > 0) return b;
+        Long bin = BIN.get(id);
+        if (bin != null && bin > 0) return bin;
+        if (MiscConfig.dropsPrices && MiscConfig.dropsCoflnet) requestBin(id);
         Double n = npc.get(id);
         return n != null && n > 0 ? n : -1;
+    }
+
+    // ---- lowest BIN on the Auction House, from Coflnet (only the item id is sent)
+
+    private static final Map<String, Long> BIN = new java.util.concurrent.ConcurrentHashMap<>();
+    private static final Map<String, Long> ASKED = new java.util.concurrent.ConcurrentHashMap<>();
+
+    private static void requestBin(String id) {
+        long now = System.currentTimeMillis();
+        Long asked = ASKED.get(id);
+        if (asked != null && now - asked < 10 * 60_000L) return;
+        ASKED.put(id, now);
+        if (bazaar.containsKey(id)) return;
+        int q = id.indexOf('?');
+        String path = q < 0 ? id + "/bin" : id.substring(0, q) + "/bin" + id.substring(q);
+        Thread t = new Thread(() -> {
+            try {
+                JsonObject o = get("https://sky.coflnet.com/api/item/price/" + path);
+                if (o.has("lowest") && !o.get("lowest").isJsonNull()) {
+                    long lowest = o.get("lowest").getAsLong();
+                    if (lowest > 0) BIN.put(id, lowest);
+                }
+            } catch (Exception e) {
+                // no price then
+            }
+        }, "MelonClient BIN");
+        t.setDaemon(true);
+        t.start();
     }
 }

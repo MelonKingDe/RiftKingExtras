@@ -417,7 +417,10 @@ public class RiftKingExtrasClient implements ClientModInitializer {
                                 .then(ClientCommands.literal("test").executes(ctx -> { Minecraft.getInstance().execute(() -> Drops.test(3)); return 1; })
                                         .then(ClientCommands.argument("tier", com.mojang.brigadier.arguments.IntegerArgumentType.integer(0, 4))
                                                 .executes(ctx -> { int t = com.mojang.brigadier.arguments.IntegerArgumentType.getInteger(ctx, "tier"); Minecraft.getInstance().execute(() -> Drops.test(t)); return 1; })))
-                                .then(ClientCommands.literal("stop").executes(ctx -> { Minecraft.getInstance().execute(Drops::stop); return 1; })))
+                                .then(ClientCommands.literal("stop").executes(ctx -> { Minecraft.getInstance().execute(Drops::stop); return 1; }))
+                                .then(ClientCommands.literal("scene").then(ClientCommands.argument("name", com.mojang.brigadier.arguments.StringArgumentType.word())
+                                        .suggests((ctx, b) -> { for (DropScenes.Scene sc : DropScenes.Scene.values()) b.suggest(sc.name().toLowerCase(java.util.Locale.ROOT)); return b.buildFuture(); })
+                                        .executes(ctx -> { String n = com.mojang.brigadier.arguments.StringArgumentType.getString(ctx, "name"); Minecraft.getInstance().execute(() -> Drops.test(DropScenes.byName(n))); return 1; }))))
                         .then(ClientCommands.literal("clickdebug").executes(ctx -> clickDebug(ctx.getSource())))
                         .then(ClientCommands.literal("coop")
                                 .then(ClientCommands.literal("size").then(ClientCommands.argument("percent", com.mojang.brigadier.arguments.IntegerArgumentType.integer(30, 200)).executes(ctx -> {

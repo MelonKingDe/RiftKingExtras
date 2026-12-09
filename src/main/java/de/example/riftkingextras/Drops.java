@@ -100,7 +100,17 @@ public final class Drops {
     private static final Pattern COUNT = Pattern.compile("^(\\d+)x\\s+");
 
     /** One drop: what, how many, the colour of its name, its rarity tier and the extra note (magic find). */
-    record Drop(Tier tier, String name, int count, int color, String note, boolean test) {}
+    record Drop(Tier tier, String name, int count, int color, String note, boolean test, DropScenes.Scene scene) {
+        /** The SkyBlock id used for prices (pets with their rarity). */
+        String priceId() {
+            return tier == Tier.PET ? DropPrices.petId(name, color) : DropPrices.id(name);
+        }
+
+        double price() {
+            double p = DropPrices.priceById(priceId());
+            return p > 0 ? p * count : -1;
+        }
+    }
 
     static Drop parse(Component message) {
         String text = message.getString().replaceAll("§.", "").trim();
@@ -127,7 +137,7 @@ public final class Drops {
             rest = rest.substring(c.end());
         }
         if (rest.isEmpty()) return null;
-        return new Drop(tier, rest, count, nameColor(message, rest), note, false);
+        return new Drop(tier, rest, count, nameColor(message, rest), note, false, DropScenes.pick(rest));
     }
 
     /** The colour Hypixel gave the item name (its rarity colour). */
@@ -162,7 +172,7 @@ public final class Drops {
         if (overlay || !MiscConfig.drops) return true;
         Drop d = parse(message);
         if (d != null && SkyBlockState.onSkyBlock) {
-            double p = DropPrices.price(d.name()) * d.count();
+            double p = d.price();
             if (MiscConfig.dropsMinPrice > 0 && p >= 0 && p < MiscConfig.dropsMinPrice) {
                 count(d, p); // too cheap for a show: counted, shown normally
                 return true;
@@ -249,6 +259,29 @@ public final class Drops {
         count(d, price);
     }
 
+    /** /mc drops scene <name>: a made-up drop with that scene, not counted. */
+    static void test(DropScenes.Scene scene) {
+        String[][] samples = switch (scene) {
+            case GRAVE -> new String[][]{{"Scythe Blade", "FFFFAA00"}, {"Smite VII", "FF5555FF"}};
+            case COCOON -> new String[][]{{"Digested Mosquito", "FFFFAA00"}, {"Tarantula Talisman", "FF5555FF"}};
+            case HELLION -> new String[][]{{"High Class Archfiend Dice", "FFFFAA00"}, {"Kelvin Inverter", "FFFF55FF"}};
+            case HOWL -> new String[][]{{"Overflux Capacitor", "FFFFAA00"}, {"Red Claw Egg", "FFAA00AA"}};
+            case VOID -> new String[][]{{"Judgement Core", "FFFFAA00"}, {"Pocket Espresso Machine", "FF5555FF"}};
+            case END -> new String[][]{{"Summoning Eye", "FFAA00AA"}};
+            case RIFT -> new String[][]{{"Mirrorverse Lagoon Fish", "FF5555FF"}, {"Living Metal Anchor", "FFAA00AA"}};
+            case VAMPIRE -> new String[][]{{"Unfanged Vampire Part", "FFAA00AA"}, {"McGrubber's Burger", "FFFFAA00"}};
+            case GEODE -> new String[][]{{"Scatha", "FFFFAA00"}, {"Flawless Jade Gemstone", "FFAA00AA"}};
+            case CATCH -> new String[][]{{"Megalodon", "FFFFAA00"}, {"Deep Sea Orb", "FFAA00AA"}};
+            case LAVA -> new String[][]{{"Radioactive Vial", "FFFF55FF"}, {"Magma Lord Gauntlet", "FFFFAA00"}};
+            case TREASURE -> new String[][]{{"Minos Relic", "FFFFAA00"}, {"Chimera I", "FFAA00AA"}};
+            case HARVEST -> new String[][]{{"Cropie", "FF5555FF"}, {"Fermento", "FFAA00AA"}};
+            default -> new String[][]{{"Enchanted Book", "FF5555FF"}, {"Warden Heart", "FFFFAA00"}};
+        };
+        String[] s = samples[RNG.nextInt(samples.length)];
+        Tier tier = s[1].equals("FFFFAA00") ? Tier.CRAZY_RARE : s[1].equals("FFAA00AA") ? Tier.VERY_RARE : Tier.RARE;
+        start(new Drop(tier, s[0], 1, (int) Long.parseLong(s[1], 16), "(+250% \u272F Magic Find)", true, scene), -1);
+    }
+
     /** /mc drops test: plays a made-up drop, not counted. */
     static void test(int tierLevel) {
         String[][] samples = {
@@ -261,7 +294,7 @@ public final class Drops {
             case 2, 3 -> Tier.CRAZY_RARE;
             default -> Tier.INSANE;
         };
-        start(new Drop(tier, samples[i][0], 1, (int) Long.parseLong(samples[i][1], 16), "(+250% ✯ Magic Find)", true), -1);
+        start(new Drop(tier, samples[i][0], 1, (int) Long.parseLong(samples[i][1], 16), "(+250% ✯ Magic Find)", true, DropScenes.Scene.CRATE), -1);
     }
 
     static void stop() {
@@ -297,7 +330,7 @@ public final class Drops {
         if (age > buildMs() + showMs()) finish();
     }
 
-    private static void sound(SoundEvent ev, float pitch, float vol) {
+    static void sound(SoundEvent ev, float pitch, float vol) {
         try {
             Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(ev, pitch, vol * MiscConfig.dropsVolume / 100f));
         } catch (Throwable ignored) {
@@ -346,80 +379,57 @@ public final class Drops {
         }
     }
 
-    /** The crate falls, settles, shakes harder and harder while light leaks out of its cracks. */
+    /** The build-up of the drop's scene: it comes in, shakes harder and harder and starts to glow through. */
     private static void buildUp(GuiGraphicsExtractor g, Font font, Drop d, long age, long build, int cx, int cy, boolean calm, int accent) {
         float t = age / (float) build; // 0..1
-        // fall in with a bounce during the first 18 %
-        float fall = Math.min(1f, t / 0.18f);
-        float bounce = fall < 1f ? (1 - (1 - fall) * (1 - fall)) : 1f;
-        float y = cy - 120 * (1 - bounce);
-        if (fall >= 1f && t < 0.26f) y -= (float) Math.sin((t - 0.18f) / 0.08f * Math.PI) * 5;
-        // shake grows with time
-        float shakeAmp = calm ? 0 : Math.max(0, (t - 0.25f)) * 6f;
+        DropScenes.Scene scene = d.scene();
+        // the crate falls in with a bounce, the other scenes zoom in
+        float in = Math.min(1f, t / 0.18f);
+        float ease = 1 - (1 - in) * (1 - in);
+        float y = cy, zoom = 1f;
+        if (scene == DropScenes.Scene.CRATE) {
+            y = cy - 120 * (1 - ease);
+            if (in >= 1f && t < 0.26f) y -= (float) Math.sin((t - 0.18f) / 0.08f * Math.PI) * 5;
+        } else zoom = 0.6f + 0.4f * ease;
+        float shakeAmp = calm ? 0 : Math.max(0, (t - 0.25f)) * (scene == DropScenes.Scene.CRATE ? 6f : 3.5f);
         Random r = new Random(seed + age / 40);
         float sx = (r.nextFloat() - 0.5f) * 2 * shakeAmp, sy = (r.nextFloat() - 0.5f) * 2 * shakeAmp;
 
-        // ticks that speed up: the same rhythm for every drop
+        // beats that speed up: the same rhythm for every drop
         int beat = (int) (Math.pow(t, 0.6) * 14);
         if (beat > beatsPlayed && t > 0.2f) {
             beatsPlayed = beat;
-            sound(SoundEvents.NOTE_BLOCK_HAT.value(), 0.8f + beat * 0.08f, 0.7f);
-            if (beat % 3 == 0) sound(SoundEvents.NOTE_BLOCK_BASS.value(), 0.6f + beat * 0.05f, 0.6f);
+            DropScenes.beat(scene, beat);
         }
-
         // flicker colour: random over the palette, the true colour only in the last 12 %
-        int glow;
-        if (t > 0.88f) glow = d.color();
-        else glow = FLICKER[new Random(seed + age / 160).nextInt(FLICKER.length)];
+        int glow = t > 0.88f ? d.color() : FLICKER[new Random(seed + age / 160).nextInt(FLICKER.length)];
+        float crack = Math.min(1f, Math.max(0, (t - 0.35f) / 0.6f));
 
         Matrix3x2fStack pose = g.pose();
         pose.pushMatrix();
         pose.translate(cx + sx, y + sy);
-        // light rays behind the crate once it shakes
-        if (t > 0.3f) {
+        float big = MiscConfig.dropsSize / 100f;
+        pose.scale(zoom * big, zoom * big);
+        if (t > 0.3f && scene == DropScenes.Scene.CRATE) {
             float rays = Math.min(1f, (t - 0.3f) / 0.5f);
             pose.pushMatrix();
             pose.rotate((float) (age / 1400.0 * Math.PI));
             for (int i = 0; i < 8; i++) {
                 pose.rotate((float) (Math.PI / 4));
-                int a = (int) (rays * 0x50);
-                g.fill(-2, -70, 2, -16, (a << 24) | (glow & 0xFFFFFF));
+                g.fill(-2, -70, 2, -16, ((int) (rays * 0x50) << 24) | (glow & 0xFFFFFF));
             }
             pose.popMatrix();
         }
-        drawCrate(g, glow, Math.min(1f, Math.max(0, (t - 0.35f) / 0.6f)), accent);
+        DropScenes.draw(g, scene, t, age, glow, crack, seed, accent);
         pose.popMatrix();
-        String hint = MiscConfig.dropsShowHint ? "hold " + keyName() + " to skip" : "";
-        if (!hint.isEmpty()) g.text(font, hint, cx - font.width(hint) / 2, cy + 52, 0x80FFFFFF, false);
-    }
-
-    /** A 32 x 28 wooden crate; cracks open with progress 0..1 and glow comes through them. */
-    private static void drawCrate(GuiGraphicsExtractor g, int glow, float crack, int accent) {
-        int w = 32, h = 28, x = -w / 2, y = -h / 2;
-        int wood = 0xFF8A5A2B, dark = 0xFF5E3B1A, light = 0xFFB07A3E;
-        g.fill(x - 1, y - 1, x + w + 1, y + h + 1, 0xFF1E1208);
-        g.fill(x, y, x + w, y + h, wood);
-        for (int i = 0; i < 4; i++) g.fill(x, y + 3 + i * 7, x + w, y + 4 + i * 7, dark); // planks
-        g.fill(x, y, x + 3, y + h, light);
-        g.fill(x + w - 3, y, x + w, y + h, light);
-        g.fill(x, y, x + w, y + 3, light);
-        g.fill(x, y + h - 3, x + w, y + h, light);
-        // diagonal brace
-        for (int i = 0; i < 24; i++) g.fill(x + 4 + i, y + 3 + i, x + 6 + i, y + 4 + i, dark);
-        // lock in the MelonClient colour
-        g.fill(-3, y + h / 2 - 3, 3, y + h / 2 + 3, accent);
-        // cracks with light
-        if (crack > 0) {
-            int c = (int) (crack * 255) << 24 | (glow & 0xFFFFFF);
-            int n = (int) (crack * 5) + 1;
-            int[][] cracks = {{-10, -8, 6}, {6, -12, 8}, {-14, 4, 5}, {9, 2, 7}, {-2, 8, 6}};
-            for (int i = 0; i < n && i < cracks.length; i++) {
-                int[] k = cracks[i];
-                for (int j = 0; j < k[2]; j++) g.fill(k[0] + j, k[1] + (j % 2 == 0 ? j / 2 : -j / 3), k[0] + j + 1, k[1] + (j % 2 == 0 ? j / 2 : -j / 3) + 1, c);
-            }
-            int halo = (int) (crack * 0x40);
-            g.fill(x - 4, y - 4, x + w + 4, y + h + 4, (halo << 24) | (glow & 0xFFFFFF));
+        // where it comes from
+        if (scene != DropScenes.Scene.CRATE) {
+            String title = scene.title.toUpperCase(Locale.ROOT);
+            int a = (int) (Math.min(1f, t / 0.2f) * 200);
+            g.text(font, title, cx - font.width(title) / 2, cy - Math.round(78 * big), (a << 24) | (scene.second & 0xFFFFFF), true);
         }
+        String hint = MiscConfig.dropsShowHint ? "hold " + keyName() + " to skip" : "";
+        if (!hint.isEmpty()) g.text(font, hint, cx - font.width(hint) / 2, cy + Math.round(62 * big), 0x80FFFFFF, false);
     }
 
     private static final List<float[]> SHARDS = new ArrayList<>();
@@ -434,7 +444,7 @@ public final class Drops {
             // x, y, vx, vy, size, kind(0 wood, 1 glow)
             SHARDS.add(new float[]{0, 0, (float) Math.cos(a) * speed, (float) Math.sin(a) * speed - 60, 2 + r.nextInt(3), r.nextFloat() < 0.45f ? 1 : 0});
         }
-        sound(SoundEvents.ZOMBIE_BREAK_WOODEN_DOOR, 1.3f, 0.5f);
+        DropScenes.burst(d.scene());
         if (d.tier().level >= 3) sound(SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, 1.0f, 0.9f);
         else if (d.tier().level == 2) sound(SoundEvents.PLAYER_LEVELUP, 1.2f, 0.8f);
         else sound(SoundEvents.EXPERIENCE_ORB_PICKUP, 0.8f, 0.9f);
@@ -470,7 +480,7 @@ public final class Drops {
             float x = s[2] * st, y = s[3] * st + 160 * st * st;
             int a = (int) (Math.max(0, 1 - st / 1.4f) * 255 * alpha);
             if (a <= 0) continue;
-            int c = s[5] == 1 ? (color & 0xFFFFFF) : 0x8A5A2B;
+            int c = s[5] == 1 ? (color & 0xFFFFFF) : DropScenes.debris(d.scene());
             g.fill(Math.round(cx + x), Math.round(cy + y), Math.round(cx + x + s[4]), Math.round(cy + y + s[4]), (a << 24) | c);
         }
         int a8 = (int) (alpha * 255) << 24;
@@ -497,7 +507,8 @@ public final class Drops {
             g.text(font, d.note(), cx - font.width(d.note()) / 2, lineY, a8 | 0x55FFFF, true);
             lineY += 12;
         }
-        // price, counting up over 1.2 s
+        // price, counting up over 1.2 s (an Auction House price can still arrive while it shows)
+        if (currentPrice <= 0 && !d.test()) currentPrice = d.price();
         if (currentPrice > 0) {
             float up = Math.min(1f, Math.max(0f, (age - 400) / 1200f));
             up = 1 - (1 - up) * (1 - up) * (1 - up);

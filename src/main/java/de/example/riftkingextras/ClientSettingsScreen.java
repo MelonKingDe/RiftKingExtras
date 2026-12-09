@@ -270,14 +270,17 @@ public class ClientSettingsScreen extends Screen {
                 toggle("MelonClient logo as the window and taskbar icon (off: after a restart)", () -> MiscConfig.windowIcon, v -> { MiscConfig.windowIcon = v; MiscConfig.save(); if (v) WindowIcon.apply(net.minecraft.client.Minecraft.getInstance()); })));
         modules.add(new Module("drops", 2, "Drop reveals", "A rare drop gets a little show before you see it: the message is held back, a crate falls in, shakes and bursts, then the item appears big in its rarity colour with its price and how many you have had. You keep playing meanwhile. Hold Backspace to skip (changeable under Controls). Your drop book: /mc drops, a preview: /mc drops test.",
                 () -> MiscConfig.drops, v -> { MiscConfig.drops = v; MiscConfig.save(); }).with(
+                toggle("Own cutscene per source (slayers, mining, fishing, Diana, Garden, Rift ...)", () -> MiscConfig.dropsPerSource, v -> { MiscConfig.dropsPerSource = v; MiscConfig.save(); }),
+                intCycle("Size", new int[]{70, 85, 100, 125, 150}, () -> MiscConfig.dropsSize, v -> { MiscConfig.dropsSize = v; MiscConfig.save(); }, v -> v + "%"),
                 toggle("Short build-up", () -> MiscConfig.dropsShort, v -> { MiscConfig.dropsShort = v; MiscConfig.save(); }),
                 toggle("Hold other chat while it plays (put back afterwards)", () -> MiscConfig.dropsHoldChat, v -> { MiscConfig.dropsHoldChat = v; MiscConfig.save(); }),
                 toggle("Live prices (Hypixel Bazaar and NPC prices)", () -> MiscConfig.dropsPrices, v -> { MiscConfig.dropsPrices = v; MiscConfig.save(); }),
+                toggle("Auction House prices (lowest BIN from Coflnet)", () -> MiscConfig.dropsCoflnet, v -> { MiscConfig.dropsCoflnet = v; MiscConfig.save(); }),
                 intCycle("Only for drops worth at least", new int[]{0, 10_000, 50_000, 100_000, 500_000, 1_000_000, 5_000_000}, () -> MiscConfig.dropsMinPrice, v -> { MiscConfig.dropsMinPrice = v; MiscConfig.save(); }, v -> v == 0 ? "Every drop" : TrackerHud.fmt(v) + " coins"),
                 toggle("Calm (no shaking or flashing)", () -> MiscConfig.dropsCalm, v -> { MiscConfig.dropsCalm = v; MiscConfig.save(); }),
                 toggle("Show the skip hint", () -> MiscConfig.dropsShowHint, v -> { MiscConfig.dropsShowHint = v; MiscConfig.save(); }),
                 intCycle("Volume", new int[]{0, 25, 50, 75, 100, 125, 150}, () -> MiscConfig.dropsVolume, v -> { MiscConfig.dropsVolume = v; MiscConfig.save(); }, v -> v + "%"),
-                new ActionOpt("Preview", "Play a test drop", () -> { this.minecraft.gui.setScreen(null); Drops.test(3); }),
+                new ActionOpt("Preview", "Play a test drop", () -> { this.minecraft.gui.setScreen(null); Drops.test(DropScenes.Scene.values()[new java.util.Random().nextInt(DropScenes.Scene.values().length)]); }),
                 openScreen("Your drops", "Drop book...", DropsScreen::new)));
         modules.add(new Module("achievements", 2, "Achievements", "MelonClient achievements about play time and the Rift: hours played, sessions, days in a row, time in the Rift, motes, punchcards and a few secret ones. A popup with a sound when you unlock one. All of them: /mc achievements.",
                 () -> MiscConfig.achievements, v -> { MiscConfig.achievements = v; MiscConfig.save(); }).with(
