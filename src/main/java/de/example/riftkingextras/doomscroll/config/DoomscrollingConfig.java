@@ -243,10 +243,12 @@ public final class DoomscrollingConfig {
 		}
 
 		public String displayName() {
+			if (this == RIFTKING && de.example.riftkingextras.Theme.melon()) return "Melon Green";
 			return displayName;
 		}
 
 		public int argb() {
+			if (this == RIFTKING) return de.example.riftkingextras.Theme.accent();
 			return argb;
 		}
 

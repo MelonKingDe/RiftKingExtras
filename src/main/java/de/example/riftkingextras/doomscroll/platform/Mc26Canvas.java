@@ -32,7 +32,7 @@ public final class Mc26Canvas implements UiCanvas {
 
 	@Override
 	public void fill(int x1, int y1, int x2, int y2, int argb) {
-		g.fill(x1, y1, x2, y2, argb);
+		g.fill(x1, y1, x2, y2, de.example.riftkingextras.Theme.tint(argb));
 	}
 
 	@Override
@@ -42,7 +42,7 @@ public final class Mc26Canvas implements UiCanvas {
 
 	@Override
 	public void drawText(Font font, String text, int x, int y, int argb, boolean shadow) {
-		g.text(font, text, x, y, argb, shadow);
+		g.text(font, text, x, y, de.example.riftkingextras.Theme.tint(argb), shadow);
 	}
 
 	@Override
@@ -83,6 +83,7 @@ public final class Mc26Canvas implements UiCanvas {
 
 	@Override
 	public void blitCenteredScaled(Object textureId, float cx, float cy, float size, int argbTint) {
+		argbTint = de.example.riftkingextras.Theme.tint(argbTint);
 		if (!(textureId instanceof Identifier id) || size <= 1.0f) return;
 		int base = 32;
 		float scale = size / (float) base;
