@@ -48,7 +48,8 @@
     "CoopLogoHideMixin",
     "MelonScreenBackgroundMixin",
     "MelonListMixin",
-    "MelonButtonMixin"
+    "MelonButtonMixin",
+    "MelonSliderMixin"
   ],
   "injectors": {
     "defaultRequire": 1

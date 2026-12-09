@@ -84,7 +84,7 @@ public final class PauseQuotes {
         float scale = tw > max ? max / (float) tw : 1f;
         float t = System.currentTimeMillis() / 1000f;
         float glow = 0.75f + 0.25f * (float) Math.sin(t * 2.0f);
-        int color = (int) (255 * glow) << 24 | 0xD9B8FF;
+        int color = Theme.tint((int) (255 * glow) << 24 | 0xD9B8FF);
         var pose = g.pose();
         pose.pushMatrix();
         pose.translate(w / 2f, h - 22);

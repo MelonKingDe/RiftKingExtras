@@ -265,6 +265,7 @@ public class ClientSettingsScreen extends Screen {
                 null, null).with(
                 intCycle("Theme", new int[]{0, 1}, () -> MiscConfig.theme, v -> { MiscConfig.theme = v; MiscConfig.save(); }, v -> Theme.NAMES[v]),
                 toggle("Server list, connecting and loading screens in the melon look", () -> MiscConfig.melonScreens, v -> { MiscConfig.melonScreens = v; MiscConfig.save(); }),
+                toggle("All buttons and sliders in the game in the melon look", () -> MiscConfig.melonButtons, v -> { MiscConfig.melonButtons = v; MiscConfig.save(); }),
                 toggle("MelonClient logo as the window and taskbar icon (off: after a restart)", () -> MiscConfig.windowIcon, v -> { MiscConfig.windowIcon = v; MiscConfig.save(); if (v) WindowIcon.apply(net.minecraft.client.Minecraft.getInstance()); })));
         modules.add(new Module("achievements", 2, "Achievements", "MelonClient achievements about play time and the Rift: hours played, sessions, days in a row, time in the Rift, motes, punchcards and a few secret ones. A popup with a sound when you unlock one. All of them: /mc achievements.",
                 () -> MiscConfig.achievements, v -> { MiscConfig.achievements = v; MiscConfig.save(); }).with(

@@ -9,12 +9,12 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
-/** Buttons on the server list and connecting screens: green outlined like the main menu. */
+/** Every button with the default look: dark with a green outline like the main menu. */
 @Mixin(AbstractButton.class)
 public abstract class MelonButtonMixin {
     @Inject(method = "extractDefaultSprite", at = @At("HEAD"), cancellable = true, require = 0)
     private void riftkingextras$melonButton(GuiGraphicsExtractor g, CallbackInfo ci) {
-        if (MelonScreens.current()) {
+        if (MelonScreens.buttons()) {
             MelonScreens.button((AbstractWidget) (Object) this, g);
             ci.cancel();
         }
