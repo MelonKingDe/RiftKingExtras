@@ -147,6 +147,7 @@ public final class FunEffects {
         if (streak >= 2) {
             String t = STREAKS[Math.min(streak, STREAKS.length - 1)];
             if (streak >= STREAKS.length) t = "LEGENDARY x" + streak + "!";
+            if (streak == 3 || streak == 5) Companion.react(streak == 3 ? "Triple! Wow!" : "RAMPAGE!! Go go go!");
             Titles.show("killstreak", t, streak >= 5 ? 0xFFFF5A6E : streak >= 3 ? 0xFFFFAA00 : 0xFFFFD84A, 1300, false);
             sound(SoundEvents.NOTE_BLOCK_PLING.value(), 0.8f + Math.min(streak, 8) * 0.12f, 0.5f);
         }

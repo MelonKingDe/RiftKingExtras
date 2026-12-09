@@ -18,10 +18,7 @@ public final class HitMarker {
             if (level.isClientSide() && MiscConfig.hitMarker && player == Minecraft.getInstance().player) {
                 hitAt = System.currentTimeMillis();
                 if (MiscConfig.hitMarkerSound) {
-                    try {
-                        Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.NOTE_BLOCK_HAT.value(), 1.8f, 0.35f));
-                    } catch (Throwable ignored) {
-                    }
+                    FunExtras.hitSound();
                 }
             }
             return InteractionResult.PASS;

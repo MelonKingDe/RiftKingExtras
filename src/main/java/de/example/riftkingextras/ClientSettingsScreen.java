@@ -440,6 +440,12 @@ public class ClientSettingsScreen extends Screen {
                 () -> FunConfig.c.shutter, v -> { FunConfig.c.shutter = v; FunConfig.save(); }));
         modules.add(new Module("heartbeat", 3, "Heartbeat", "A heartbeat sound when your health is below 25 %.",
                 () -> FunConfig.c.heartbeat, v -> { FunConfig.c.heartbeat = v; FunConfig.save(); }));
+        modules.add(new Module("accentpreset", 3, "Accent color", "Pick an accent color for all MelonClient menus and HUDs: Melon, Ocean, Sunset, Rose, Gold, Mint, Lavender, Ice or Blood (\"Theme\" uses the theme's own color; Chroma accent wins over this).", null, null).with(
+                intCycle("Color", range(FunExtras.PRESETS.length), () -> FunConfig.c.accentPreset, v -> { FunConfig.c.accentPreset = v; FunConfig.save(); }, v -> FunExtras.PRESETS[v])));
+        modules.add(new Module("matrix", 3, "Matrix rain", "Green falling characters over your screen, like in the movie.",
+                () -> FunConfig.c.matrix, v -> { FunConfig.c.matrix = v; FunConfig.save(); }));
+        modules.add(new Module("fireflies", 3, "Fireflies", "Glowing fireflies drift over your screen – in the evening and at night (real time) or always. /mc disco and /mc fireworks for more party.", null, null).with(
+                intCycle("Fireflies", new int[]{0, 1, 2}, () -> FunConfig.c.fireflies, v -> { FunConfig.c.fireflies = v; FunConfig.save(); }, v -> new String[]{"Off", "At night", "Always"}[v])));
         modules.add(new Module("killfx", 3, "Kill effects", "A small burst of particles and a sound when a mob you hit dies: melon burst, hearts, fireworks, souls, sparks or notes. Only you see it.", null, null).with(
                 intCycle("Effect", range(KillEffects.NAMES.length), () -> MiscConfig.killEffect, v -> { MiscConfig.killEffect = v; MiscConfig.save(); }, v -> KillEffects.NAMES[v]),
                 toggle("Sound", () -> MiscConfig.killEffectSound, v -> { MiscConfig.killEffectSound = v; MiscConfig.save(); })));
@@ -456,7 +462,8 @@ public class ClientSettingsScreen extends Screen {
                 () -> MiscConfig.abilityReady, v -> { MiscConfig.abilityReady = v; MiscConfig.save(); }));
         modules.add(new Module("hitmarker", 3, "Hit marker", "A small X flashes around the crosshair when you hit something, like in shooters. Optionally with a soft tick.",
                 () -> MiscConfig.hitMarker, v -> { MiscConfig.hitMarker = v; MiscConfig.save(); }).with(
-                toggle("Tick sound", () -> MiscConfig.hitMarkerSound, v -> { MiscConfig.hitMarkerSound = v; MiscConfig.save(); })));
+                toggle("Sound", () -> MiscConfig.hitMarkerSound, v -> { MiscConfig.hitMarkerSound = v; MiscConfig.save(); }),
+                intCycle("Which sound", range(FunExtras.HIT_SOUNDS.length), () -> FunConfig.c.hitSound, v -> { FunConfig.c.hitSound = v; FunConfig.save(); FunExtras.hitSound(); }, v -> FunExtras.HIT_SOUNDS[v])));
         modules.add(new Module("freelook", 3, "Freelook", "Hold Left Alt (changeable under Controls) to look around your character in third person while you keep walking straight; let go and the camera snaps back. Not on Hypixel: freelook is not allowed there, so it stays off on that server.",
                 () -> MiscConfig.freelook, v -> { MiscConfig.freelook = v; MiscConfig.save(); }));
         modules.add(new Module("zoom", 3, "Zoom", "Hold C (changeable under Controls) to zoom in like OptiFine; scroll while zooming to zoom further in or out. The mouse turns slower while zoomed.",
@@ -514,7 +521,9 @@ public class ClientSettingsScreen extends Screen {
         modules.add(new Module("companion", 0, "Companion", "A little pixel buddy on your HUD. It celebrates rare drops, cheers on level ups, gets scared when you are hit, sleeps when you are AFK and loves pats (tap sneak twice).",
                 () -> MiscConfig.petEnabled, v -> { MiscConfig.petEnabled = v; MiscConfig.save(); }).with(
                 move(HudKind.PET),
-                intCycle("Look", new int[]{0, 1, 2, 3, 4, 5, 6}, () -> MiscConfig.petSkin, v -> { MiscConfig.petSkin = v; MiscConfig.save(); }, v -> Companion.SKINS[v]),
+                intCycle("Look", range(Companion.SKINS.length), () -> MiscConfig.petSkin, v -> { MiscConfig.petSkin = v; MiscConfig.save(); }, v -> Companion.SKINS[v]),
+                intCycle("Accessory", range(Companion.ACCESSORIES.length), () -> FunConfig.c.petAccessory, v -> { FunConfig.c.petAccessory = v; FunConfig.save(); }, v -> Companion.ACCESSORIES[v]),
+                toggle("Show name (/mc pet name <name>)", () -> FunConfig.c.petNameTag, v -> { FunConfig.c.petNameTag = v; FunConfig.save(); }),
                 toggle("Speech bubbles", () -> MiscConfig.petBubbles, v -> { MiscConfig.petBubbles = v; MiscConfig.save(); }),
                 new ActionOpt("Give it a pat", "Pat", Companion::pet)));
         modules.add(new Module("social", 0, "Social XP", "Coop Social XP, the gain since start and the time played.",

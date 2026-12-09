@@ -18,7 +18,8 @@ final class Companion {
 
     enum Mood { IDLE, HAPPY, CELEBRATE, EXCITED, SCARED, SAD, SLEEP, DANCE }
 
-    static final String[] SKINS = {"Rifty (ghost)", "Shroomy (mushroom)", "Gloop (slime)", "Slice (melon)", "Boo (white ghost)", "Mitzi (cat)", "Pip (penguin)"};
+    static final String[] SKINS = {"Rifty (ghost)", "Shroomy (mushroom)", "Gloop (slime)", "Slice (melon)", "Boo (white ghost)", "Mitzi (cat)", "Pip (penguin)", "Rusty (fox)", "Hoppy (frog)", "Bolt (robot)"};
+    static final String[] ACCESSORIES = {"None", "Crown", "Party hat", "Bow", "Sunglasses", "Top hat", "Flower"};
     private static final int BOX_W = 40, BOX_H = 46, P = 2; // logical size, one sprite pixel = 2 x 2
     private static final Random R = new Random();
 
@@ -150,6 +151,60 @@ final class Companion {
                     "..###ssssss###..",
                     "...dddd..dddd...",
                     "................"}, 0xFF283040, 0xFFF0F0F0, 0xFFFFA020, 5, 10, 5, 9, true),
+            // a fox
+            new Skin(new String[]{
+                    "..#..........#..",
+                    ".##..........##.",
+                    ".###........###.",
+                    ".##############.",
+                    "################",
+                    "################",
+                    "##ss########ss##",
+                    "#ssss######ssss#",
+                    ".ssssssssssssss.",
+                    "..ssssssssssss..",
+                    "...##########...",
+                    "..############..",
+                    "..############..",
+                    "..############..",
+                    "..###......###..",
+                    "..##........##.."}, 0xFFE07028, 0xFFFFF4E8, 0xFFFFB080, 5, 10, 5, 9, false),
+            // a frog
+            new Skin(new String[]{
+                    "................",
+                    "..###......###..",
+                    ".##d##....##d##.",
+                    ".#####....#####.",
+                    ".##############.",
+                    "################",
+                    "################",
+                    "################",
+                    "#ssssssssssssss#",
+                    "#ssssssssssssss#",
+                    ".ssssssssssssss.",
+                    ".##############.",
+                    "..############..",
+                    "..############..",
+                    ".###..####..###.",
+                    "##....##....##.."}, 0xFF4CB84C, 0xFFC8F0A0, 0xFFFFFFFF, 3, 12, 2, 7, true),
+            // a robot
+            new Skin(new String[]{
+                    ".......##.......",
+                    "......####......",
+                    ".......##.......",
+                    "..############..",
+                    "..#ssssssssss#..",
+                    "..#ssssssssss#..",
+                    "..#ssssssssss#..",
+                    "..#ssssssssss#..",
+                    "..############..",
+                    "....########....",
+                    "..############..",
+                    ".##############.",
+                    ".##d########d##.",
+                    ".##############.",
+                    "..###......###..",
+                    "..###......###.."}, 0xFF8A94A0, 0xFF70E0F0, 0xFFFF5050, 5, 10, 5, 7, false),
     };
 
     private static final int[][][] COLORS = new int[SKIN.length][][];
@@ -242,6 +297,20 @@ final class Companion {
 
     static Mood mood() { return mood; }
 
+    /** A short excited reaction (kill streaks, name pings, hugs). */
+    static void react(String text) {
+        if (!MiscConfig.petEnabled) return;
+        set(Mood.EXCITED, 2500, text);
+        lastActive = System.currentTimeMillis();
+    }
+
+    static String setName(String name) {
+        FunConfig.c.petName = name == null ? "" : name.trim().length() > 16 ? name.trim().substring(0, 16) : name.trim();
+        FunConfig.save();
+        if (!FunConfig.c.petName.isEmpty()) say("I'm " + FunConfig.c.petName + " now! I love it!");
+        return FunConfig.c.petName.isEmpty() ? "Name removed." : "Your companion is now called " + FunConfig.c.petName + ".";
+    }
+
     private static final String[] JOKES = {"Why did the Enderman stay home? It couldn't find its way past the Watcher!",
             "I asked a Zealot for directions. It just teleported away.", "My favourite crop? Melons. Obviously.",
             "What do you call a lazy Pest? A garden visitor.", "I tried fishing once. The fish caught me.",
@@ -292,7 +361,9 @@ final class Companion {
             if (mood == Mood.SLEEP) set(Mood.HAPPY, 2000, pick(WAKE_LINES));
             lastActive = now;
         }
-        if (mood == Mood.IDLE && now - lastActive > 45_000) set(Mood.SLEEP, 0, "Zzz...");
+        int hour = java.time.LocalTime.now().getHour();
+        boolean late = hour >= 23 || hour < 6;
+        if (mood == Mood.IDLE && now - lastActive > (late ? 15_000 : 45_000)) set(Mood.SLEEP, 0, late ? "*yawn* It's so late... Zzz" : "Zzz...");
 
         // hit: hurtTime jumps up
         int hurt = p.hurtTime;
@@ -418,6 +489,11 @@ final class Companion {
         }
         drawFace(g, skin, sx, sy, now);
         drawEffects(g, font, sx, sy, t, since);
+        drawAccessory(g, sx, sy, skin);
+        if (FunConfig.c.petNameTag && !FunConfig.c.petName.isEmpty()) {
+            int nw = font.width(FunConfig.c.petName);
+            g.text(font, FunConfig.c.petName, 20 - nw / 2, BOX_H - 1, 0xFFFFFFFF, true);
+        }
         drawBubble(g, font, now, rightSide, bubbleBelow);
     }
 
@@ -496,6 +572,49 @@ final class Companion {
                 px(g, sx, sy, 7, my + 1, dark);
                 px(g, sx, sy, 8, my + 1, dark);
                 px(g, sx, sy, 9, my, dark);
+            }
+        }
+    }
+
+    private static int topRow(Skin s) {
+        for (int y = 0; y < 16; y++) if (s.rows()[y].indexOf('#') >= 0 || s.rows()[y].indexOf('s') >= 0) return y;
+        return 0;
+    }
+
+    private static void drawAccessory(GuiGraphicsExtractor g, int sx, int sy, Skin s) {
+        int a = FunConfig.c.petAccessory;
+        if (a == 0) return;
+        int top = sy + topRow(s) * P, cx = sx + 16;
+        switch (a) {
+            case 1 -> {
+                g.fill(cx - 7, top - 4, cx + 7, top, 0xFFE8B030);
+                for (int i = -6; i <= 6; i += 4) g.fill(cx + i, top - 8, cx + i + 2, top - 4, 0xFFE8B030);
+                g.fill(cx - 1, top - 3, cx + 1, top - 1, 0xFFE03050);
+            }
+            case 2 -> {
+                for (int i = 0; i < 6; i++) g.fill(cx - 6 + i, top - 2 - i * 2, cx + 6 - i, top - i * 2, i % 2 == 0 ? 0xFFFF5FA0 : 0xFF55C8FF);
+                g.fill(cx - 1, top - 15, cx + 1, top - 12, 0xFFFFD84A);
+            }
+            case 3 -> {
+                g.fill(cx + 3, top - 3, cx + 7, top + 2, 0xFFFF5FA0);
+                g.fill(cx + 9, top - 3, cx + 13, top + 2, 0xFFFF5FA0);
+                g.fill(cx + 7, top - 1, cx + 9, top + 1, 0xFFE0407A);
+            }
+            case 4 -> {
+                int ey = sy + s.eyeY() * P - 1;
+                g.fill(sx + s.eyeLeft() * P - 3, ey, sx + s.eyeLeft() * P + 5, ey + 5, 0xFF101010);
+                g.fill(sx + s.eyeRight() * P - 3, ey, sx + s.eyeRight() * P + 5, ey + 5, 0xFF101010);
+                g.fill(sx + s.eyeLeft() * P + 5, ey + 1, sx + s.eyeRight() * P - 3, ey + 2, 0xFF101010);
+            }
+            case 5 -> {
+                g.fill(cx - 9, top - 2, cx + 9, top, 0xFF181818);
+                g.fill(cx - 6, top - 12, cx + 6, top - 2, 0xFF202020);
+                g.fill(cx - 6, top - 5, cx + 6, top - 3, 0xFFB02030);
+            }
+            default -> {
+                g.fill(cx - 10, top - 2, cx - 6, top + 2, 0xFFFF8AE0);
+                g.fill(cx - 9, top - 3, cx - 7, top + 3, 0xFFFF8AE0);
+                g.fill(cx - 9, top - 1, cx - 7, top + 1, 0xFFFFD84A);
             }
         }
     }

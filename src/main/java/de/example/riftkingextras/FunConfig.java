@@ -25,6 +25,9 @@ public final class FunConfig {
         public int wings = 0, balloon = 0;
         public boolean coordsHud = false, ramHud = false, activityHud = false, todoHud = true, hotbarNumbers = false, heldCount = false,
                 invFull = false, shutter = true, heartbeat = false;
+        public int accentPreset = 0, hitSound = 0, fireflies = 0, petAccessory = 0;
+        public boolean matrix = false, petNameTag = true;
+        public String petName = "";
         public int coordsCorner = 0, ramCorner = 1, activityCorner = 0, todoCorner = 1;
         public java.util.List<String> todos = new java.util.ArrayList<>(), notes = new java.util.ArrayList<>();
         public String birthday = "";
@@ -51,6 +54,7 @@ public final class FunConfig {
         } catch (Exception ignored) {
         }
         if (c.birthday == null) c.birthday = "";
+        if (c.petName == null) c.petName = "";
         if (c.todos == null) c.todos = new java.util.ArrayList<>();
         if (c.notes == null) c.notes = new java.util.ArrayList<>();
     }

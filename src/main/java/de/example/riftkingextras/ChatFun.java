@@ -122,6 +122,7 @@ public final class ChatFun {
             } catch (Throwable ignored) {
             }
         }
+        Companion.react("Someone said your name!");
         return Component.literal("➤ ").withStyle(ChatFormatting.YELLOW, ChatFormatting.BOLD).append(message);
     }
 }
