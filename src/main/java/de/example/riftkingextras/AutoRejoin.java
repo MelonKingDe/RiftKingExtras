@@ -232,7 +232,7 @@ final class AutoRejoin {
         return false;
     }
 
-    private static boolean onHypixel(Minecraft mc) {
+    static boolean onHypixel(Minecraft mc) {
         ServerData server = mc.getCurrentServer();
         return server != null && server.ip != null && server.ip.toLowerCase(Locale.ROOT).contains("hypixel");
     }

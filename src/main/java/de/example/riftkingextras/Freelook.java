@@ -8,7 +8,7 @@ import net.minecraft.client.Minecraft;
 
 /**
  * Freelook: hold the key (default Left Alt) to look around your character in third person while you keep walking in
- * the same direction; let go and the camera snaps back.
+ * the same direction; let go and the camera snaps back. Switched off on Hypixel, where freelook is not allowed.
  */
 public final class Freelook {
     private Freelook() {}
@@ -27,7 +27,9 @@ public final class Freelook {
     }
 
     static void tick(Minecraft mc) {
-        boolean want = MiscConfig.freelook && key != null && key.isDown() && mc.player != null && mc.gui.screen() == null;
+        // not allowed on Hypixel: there it never turns on
+        boolean want = MiscConfig.freelook && key != null && key.isDown() && mc.player != null && mc.gui.screen() == null
+                && !AutoRejoin.onHypixel(mc) && !SkyBlockState.onSkyBlock;
         if (want && !active) {
             active = true;
             yaw = pitch = 0;

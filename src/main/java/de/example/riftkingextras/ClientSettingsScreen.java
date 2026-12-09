@@ -364,7 +364,7 @@ public class ClientSettingsScreen extends Screen {
         modules.add(new Module("hitmarker", 3, "Hit marker", "A small X flashes around the crosshair when you hit something, like in shooters. Optionally with a soft tick.",
                 () -> MiscConfig.hitMarker, v -> { MiscConfig.hitMarker = v; MiscConfig.save(); }).with(
                 toggle("Tick sound", () -> MiscConfig.hitMarkerSound, v -> { MiscConfig.hitMarkerSound = v; MiscConfig.save(); })));
-        modules.add(new Module("freelook", 3, "Freelook", "Hold Left Alt (changeable under Controls) to look around your character in third person while you keep walking straight; let go and the camera snaps back.",
+        modules.add(new Module("freelook", 3, "Freelook", "Hold Left Alt (changeable under Controls) to look around your character in third person while you keep walking straight; let go and the camera snaps back. Not on Hypixel: freelook is not allowed there, so it stays off on that server.",
                 () -> MiscConfig.freelook, v -> { MiscConfig.freelook = v; MiscConfig.save(); }));
         modules.add(new Module("zoom", 3, "Zoom", "Hold C (changeable under Controls) to zoom in like OptiFine; scroll while zooming to zoom further in or out. The mouse turns slower while zoomed.",
                 () -> MiscConfig.zoom, v -> { MiscConfig.zoom = v; MiscConfig.save(); }).with(
