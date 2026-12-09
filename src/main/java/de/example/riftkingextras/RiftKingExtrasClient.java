@@ -303,6 +303,7 @@ public class RiftKingExtrasClient implements ClientModInitializer {
         Wearables.init();
         FunEffects.init();
         Utilities.init();
+        MoreFun.init();
         BazaarOrders.init();
         ShopValue.init();
         net.fabricmc.fabric.api.event.client.player.ClientPlayerBlockBreakEvents.AFTER.register((level, player, pos, state) -> safe("farm", FarmingHud::onBlockBreak));
@@ -363,6 +364,7 @@ public class RiftKingExtrasClient implements ClientModInitializer {
             safe("FunEffects", () -> FunEffects.tick(client));
             safe("FunCommands", FunCommands::tick);
             safe("Utilities", () -> Utilities.tick(client));
+            safe("MoreFun", () -> MoreFun.tick(client));
             safe("SlotLock", () -> SlotLock.tick(client));
             safe("Freelook", () -> Freelook.tick(client));
             safe("Changelog", () -> ChangelogScreen.tick(client));

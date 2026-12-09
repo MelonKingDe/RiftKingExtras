@@ -258,6 +258,7 @@ public final class Achievements {
     private static void unlock(Ach a) {
         data().unlocked.put(a.id(), System.currentTimeMillis());
         SessionStats.achievements++;
+        MoreFun.onAchievement();
         save();
         if (!MiscConfig.achievementPopups) return;
         TOASTS.add(new Toast(a, System.currentTimeMillis()));

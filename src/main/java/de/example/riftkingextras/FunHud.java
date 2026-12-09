@@ -69,6 +69,7 @@ public final class FunHud {
         if (FunConfig.c.speedometer) used[FunConfig.c.speedCorner] += speed(g, mc, used[FunConfig.c.speedCorner]) + 4;
         if (FunConfig.c.compass) compass(g, mc);
         Utilities.render(g, mc, used);
+        MoreFun.render(g, mc, used);
     }
 
     private static int panel(GuiGraphicsExtractor g, int x, int y, int w, int h) {

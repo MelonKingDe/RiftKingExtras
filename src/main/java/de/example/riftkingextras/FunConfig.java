@@ -25,6 +25,11 @@ public final class FunConfig {
         public int wings = 0, balloon = 0;
         public boolean coordsHud = false, ramHud = false, activityHud = false, todoHud = true, hotbarNumbers = false, heldCount = false,
                 invFull = false, shutter = true, heartbeat = false;
+        public boolean deathQuotes = true, greeting = true, achievementFireworks = true, landing = false, speedLines = false, hitFlash = false,
+                rarityBars = false, rainbowSelector = false, fpsHud = false, armorHud = false, effectsHud = false, mobsHud = false, playersHud = false,
+                clickSparkles = false, cursorTrail = false;
+        public int fpsCorner = 1, armorCorner = 2, effectsCorner = 1, radarCorner = 0;
+        public String lastGreeting = "";
         public int accentPreset = 0, hitSound = 0, fireflies = 0, petAccessory = 0;
         public boolean matrix = false, petNameTag = true;
         public String petName = "";
@@ -54,6 +59,7 @@ public final class FunConfig {
         } catch (Exception ignored) {
         }
         if (c.birthday == null) c.birthday = "";
+        if (c.lastGreeting == null) c.lastGreeting = "";
         if (c.petName == null) c.petName = "";
         if (c.todos == null) c.todos = new java.util.ArrayList<>();
         if (c.notes == null) c.notes = new java.util.ArrayList<>();

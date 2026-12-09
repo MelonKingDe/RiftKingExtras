@@ -1,3 +1,10 @@
+## 3.74.0
+- Death quotes, achievement fireworks, daily greeting
+- Landing puff, speed lines while sprinting, red hit flash
+- Hotbar rarity bars, rainbow hotbar selector
+- FPS counter, armor HUD, effects HUD, mob counter, nearby players
+- Click sparkles and a rainbow cursor trail in menus
+
 ## 3.73.0
 - Companion: give it a name (/mc pet name <name>, shown under it), accessories (crown, party hat, bow, sunglasses, top hat, flower), three new looks (fox, frog, robot), sleepier late at night, reacts to kill streaks and name pings, /mc hug
 - Accent color presets: Melon, Ocean, Sunset, Rose, Gold, Mint, Lavender, Ice, Blood

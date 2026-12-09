@@ -446,6 +446,41 @@ public class ClientSettingsScreen extends Screen {
                 () -> FunConfig.c.matrix, v -> { FunConfig.c.matrix = v; FunConfig.save(); }));
         modules.add(new Module("fireflies", 3, "Fireflies", "Glowing fireflies drift over your screen – in the evening and at night (real time) or always. /mc disco and /mc fireworks for more party.", null, null).with(
                 intCycle("Fireflies", new int[]{0, 1, 2}, () -> FunConfig.c.fireflies, v -> { FunConfig.c.fireflies = v; FunConfig.save(); }, v -> new String[]{"Off", "At night", "Always"}[v])));
+        modules.add(new Module("deathquotes", 3, "Death quotes", "A funny line on your screen when you die (\"Skill issue?\", \"It was lag. Definitely lag.\" ...).",
+                () -> FunConfig.c.deathQuotes, v -> { FunConfig.c.deathQuotes = v; FunConfig.save(); }));
+        modules.add(new Module("achfireworks", 3, "Achievement fireworks", "A fireworks show on your screen when you unlock a MelonClient achievement.",
+                () -> FunConfig.c.achievementFireworks, v -> { FunConfig.c.achievementFireworks = v; FunConfig.save(); }));
+        modules.add(new Module("greeting", 3, "Daily greeting", "Good morning / afternoon / evening the first time you join each day, with a word from your companion.",
+                () -> FunConfig.c.greeting, v -> { FunConfig.c.greeting = v; FunConfig.save(); }));
+        modules.add(new Module("landing", 3, "Landing puff", "A puff of dust when you land after a big fall.",
+                () -> FunConfig.c.landing, v -> { FunConfig.c.landing = v; FunConfig.save(); }));
+        modules.add(new Module("speedlines", 3, "Speed lines", "Anime speed lines at the screen edges while you sprint.",
+                () -> FunConfig.c.speedLines, v -> { FunConfig.c.speedLines = v; FunConfig.save(); }));
+        modules.add(new Module("hitflash", 3, "Hit flash", "The screen edges flash red when you get hit.",
+                () -> FunConfig.c.hitFlash, v -> { FunConfig.c.hitFlash = v; FunConfig.save(); }));
+        modules.add(new Module("raritybars", 3, "Hotbar rarity bars", "A thin bar in the item's rarity color under every hotbar slot.",
+                () -> FunConfig.c.rarityBars, v -> { FunConfig.c.rarityBars = v; FunConfig.save(); }));
+        modules.add(new Module("rainbowselector", 3, "Rainbow hotbar selector", "A rainbow frame around your selected hotbar slot.",
+                () -> FunConfig.c.rainbowSelector, v -> { FunConfig.c.rainbowSelector = v; FunConfig.save(); }));
+        modules.add(new Module("fpshud", 3, "FPS counter", "Frames per second, green / yellow / red.",
+                () -> FunConfig.c.fpsHud, v -> { FunConfig.c.fpsHud = v; FunConfig.save(); }).with(
+                intCycle("Corner", new int[]{0, 1, 2, 3}, () -> FunConfig.c.fpsCorner, v -> { FunConfig.c.fpsCorner = v; FunConfig.save(); }, v -> FunHud.CORNERS[v])));
+        modules.add(new Module("armorhud", 3, "Armor HUD", "Your helmet, chestplate, leggings, boots and held item as icons.",
+                () -> FunConfig.c.armorHud, v -> { FunConfig.c.armorHud = v; FunConfig.save(); }).with(
+                intCycle("Corner", new int[]{0, 1, 2, 3}, () -> FunConfig.c.armorCorner, v -> { FunConfig.c.armorCorner = v; FunConfig.save(); }, v -> FunHud.CORNERS[v])));
+        modules.add(new Module("effectshud", 3, "Effects HUD", "Active potion effects with level and time left.",
+                () -> FunConfig.c.effectsHud, v -> { FunConfig.c.effectsHud = v; FunConfig.save(); }).with(
+                intCycle("Corner", new int[]{0, 1, 2, 3}, () -> FunConfig.c.effectsCorner, v -> { FunConfig.c.effectsCorner = v; FunConfig.save(); }, v -> FunHud.CORNERS[v])));
+        modules.add(new Module("mobshud", 3, "Mob counter", "How many mobs are within 16 blocks of you.",
+                () -> FunConfig.c.mobsHud, v -> { FunConfig.c.mobsHud = v; FunConfig.save(); }).with(
+                intCycle("Corner", new int[]{0, 1, 2, 3}, () -> FunConfig.c.radarCorner, v -> { FunConfig.c.radarCorner = v; FunConfig.save(); }, v -> FunHud.CORNERS[v])));
+        modules.add(new Module("playershud", 3, "Nearby players", "Real players near you (NPCs are left out) with their distance.",
+                () -> FunConfig.c.playersHud, v -> { FunConfig.c.playersHud = v; FunConfig.save(); }).with(
+                intCycle("Corner", new int[]{0, 1, 2, 3}, () -> FunConfig.c.radarCorner, v -> { FunConfig.c.radarCorner = v; FunConfig.save(); }, v -> FunHud.CORNERS[v])));
+        modules.add(new Module("clicksparkles", 3, "Click sparkles", "Little sparkles where you click in menus.",
+                () -> FunConfig.c.clickSparkles, v -> { FunConfig.c.clickSparkles = v; FunConfig.save(); }));
+        modules.add(new Module("cursortrail", 3, "Cursor trail", "A rainbow trail behind your mouse in menus.",
+                () -> FunConfig.c.cursorTrail, v -> { FunConfig.c.cursorTrail = v; FunConfig.save(); }));
         modules.add(new Module("killfx", 3, "Kill effects", "A small burst of particles and a sound when a mob you hit dies: melon burst, hearts, fireworks, souls, sparks or notes. Only you see it.", null, null).with(
                 intCycle("Effect", range(KillEffects.NAMES.length), () -> MiscConfig.killEffect, v -> { MiscConfig.killEffect = v; MiscConfig.save(); }, v -> KillEffects.NAMES[v]),
                 toggle("Sound", () -> MiscConfig.killEffectSound, v -> { MiscConfig.killEffectSound = v; MiscConfig.save(); })));
