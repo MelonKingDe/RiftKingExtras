@@ -219,6 +219,7 @@ public class RiftKingExtrasClient implements ClientModInitializer {
         HudElementRegistry.addLast(Identifier.fromNamespaceAndPath(MOD_ID, "fun_fx"), (graphics, tracker) -> {
             safe("hud", () -> FunEffects.renderSeason(graphics));
             safe("hud", () -> FunEffects.renderFlash(graphics));
+            safe("hud", () -> FunCommands.render(graphics));
         });
 
         // Companion
@@ -358,6 +359,7 @@ public class RiftKingExtrasClient implements ClientModInitializer {
             safe("FunHud", () -> FunHud.tick(client));
             safe("Wearables", () -> Wearables.tick(client));
             safe("FunEffects", () -> FunEffects.tick(client));
+            safe("FunCommands", FunCommands::tick);
             safe("SlotLock", () -> SlotLock.tick(client));
             safe("Freelook", () -> Freelook.tick(client));
             safe("Changelog", () -> ChangelogScreen.tick(client));
@@ -625,6 +627,20 @@ public class RiftKingExtrasClient implements ClientModInitializer {
                         .then(ClientCommands.literal("birthday").executes(ctx -> { ChatOut.send(Component.literal("\u00A7a[Melon] \u00A77" + (FunConfig.c.birthday.isEmpty() ? "No birthday set. /mc birthday DD.MM" : "Your birthday: " + FunConfig.c.birthday))); return 1; })
                                 .then(ClientCommands.argument("date", com.mojang.brigadier.arguments.StringArgumentType.word()).executes(ctx -> { ChatOut.send(Component.literal("\u00A7a[Melon] \u00A77" + FunEffects.setBirthday(com.mojang.brigadier.arguments.StringArgumentType.getString(ctx, "date")))); return 1; })))
                         .then(ClientCommands.literal("streak").executes(ctx -> { int n = Achievements.currentStreak(); ChatOut.send(Component.literal("\u00A7a[Melon] \u00A77You played \u00A7f" + n + " \u00A77day" + (n == 1 ? "" : "s") + " in a row" + (n >= 7 ? " \u00A7a- on fire!" : "."))); return 1; }))
+                        .then(ClientCommands.literal("coin").executes(ctx -> { Minecraft.getInstance().execute(FunCommands::coin); return 1; }))
+                        .then(ClientCommands.literal("dice").executes(ctx -> { Minecraft.getInstance().execute(() -> FunCommands.dice(1)); return 1; })
+                                .then(ClientCommands.argument("count", com.mojang.brigadier.arguments.IntegerArgumentType.integer(1, 10)).executes(ctx -> { int n = com.mojang.brigadier.arguments.IntegerArgumentType.getInteger(ctx, "count"); Minecraft.getInstance().execute(() -> FunCommands.dice(n)); return 1; })))
+                        .then(ClientCommands.literal("roll").executes(ctx -> { Minecraft.getInstance().execute(() -> FunCommands.roll(100)); return 1; })
+                                .then(ClientCommands.argument("max", com.mojang.brigadier.arguments.IntegerArgumentType.integer(2, 1000000)).executes(ctx -> { int n = com.mojang.brigadier.arguments.IntegerArgumentType.getInteger(ctx, "max"); Minecraft.getInstance().execute(() -> FunCommands.roll(n)); return 1; })))
+                        .then(ClientCommands.literal("rps").executes(ctx -> { Minecraft.getInstance().execute(() -> FunCommands.rps("")); return 1; })
+                                .then(ClientCommands.argument("pick", com.mojang.brigadier.arguments.StringArgumentType.word()).suggests((c, b) -> { b.suggest("rock"); b.suggest("paper"); b.suggest("scissors"); return b.buildFuture(); })
+                                        .executes(ctx -> { String p = com.mojang.brigadier.arguments.StringArgumentType.getString(ctx, "pick"); Minecraft.getInstance().execute(() -> FunCommands.rps(p)); return 1; })))
+                        .then(ClientCommands.literal("fact").executes(ctx -> { Minecraft.getInstance().execute(FunCommands::fact); return 1; }))
+                        .then(ClientCommands.literal("shout").then(ClientCommands.argument("text", com.mojang.brigadier.arguments.StringArgumentType.greedyString()).executes(ctx -> { String t = com.mojang.brigadier.arguments.StringArgumentType.getString(ctx, "text"); Minecraft.getInstance().execute(() -> FunCommands.shout(t)); return 1; })))
+                        .then(ClientCommands.literal("stopwatch").executes(ctx -> { Minecraft.getInstance().execute(() -> FunCommands.stopwatch("")); return 1; })
+                                .then(ClientCommands.argument("action", com.mojang.brigadier.arguments.StringArgumentType.word()).suggests((c, b) -> { for (String s : new String[]{"start", "stop", "lap", "reset"}) b.suggest(s); return b.buildFuture(); })
+                                        .executes(ctx -> { String a = com.mojang.brigadier.arguments.StringArgumentType.getString(ctx, "action"); Minecraft.getInstance().execute(() -> FunCommands.stopwatch(a)); return 1; })))
+                        .then(ClientCommands.literal("countdown").then(ClientCommands.argument("seconds", com.mojang.brigadier.arguments.IntegerArgumentType.integer(1, 600)).executes(ctx -> { int n = com.mojang.brigadier.arguments.IntegerArgumentType.getInteger(ctx, "seconds"); Minecraft.getInstance().execute(() -> FunCommands.countdown(n)); return 1; })))
                         .then(ClientCommands.literal("melonrain").executes(ctx -> { Minecraft.getInstance().execute(Extras::melonRain); return 1; }))
                         .then(ClientCommands.literal("held").executes(ctx -> { Minecraft.getInstance().execute(WorldCosmetics::held); return 1; }))
                         .then(ClientCommands.literal("game").executes(ctx -> openScreen(MelonGameScreen::new)))

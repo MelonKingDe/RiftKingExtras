@@ -1,3 +1,14 @@
+## 3.67.0
+- /mc coin – flip a coin
+- /mc dice [1-10] – roll dice
+- /mc roll [max] – random number
+- /mc rps rock|paper|scissors – play against MelonClient
+- /mc fact – a random SkyBlock fun fact
+- /mc shout <text> – your text big on your own screen
+- /mc stopwatch [start|stop|lap|reset] – a stopwatch above the hotbar
+- /mc countdown <seconds> – a big countdown with GO! at the end
+(all of these only show things to you, nothing is sent to the server)
+
 ## 3.66.0
 - Seasonal effects: autumn leaves, Halloween bats, Valentine hearts, New Year sparkles
 - Birthday mode: /mc birthday DD.MM – a party with confetti, melon rain and your companion on that day
