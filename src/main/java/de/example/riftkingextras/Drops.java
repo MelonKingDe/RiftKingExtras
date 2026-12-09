@@ -292,7 +292,7 @@ public final class Drops {
             case HOWL -> new String[][]{{"Overflux Capacitor", "FFFFAA00"}, {"Red Claw Egg", "FFAA00AA"}};
             case VOID -> new String[][]{{"Judgement Core", "FFFFAA00"}, {"Pocket Espresso Machine", "FF5555FF"}};
             case END -> new String[][]{{"Summoning Eye", "FFAA00AA"}};
-            case RIFT -> new String[][]{{"Mirrorverse Lagoon Fish", "FF5555FF"}, {"Living Metal Anchor", "FFAA00AA"}};
+            case RIFT -> new String[][]{{"Agaricus Cap", "FF5555FF"}, {"Wilted Berberis", "FFAA00AA"}};
             case VAMPIRE -> new String[][]{{"Unfanged Vampire Part", "FFAA00AA"}, {"McGrubber's Burger", "FFFFAA00"}};
             case GEODE -> new String[][]{{"Scatha", "FFFFAA00"}, {"Flawless Jade Gemstone", "FFAA00AA"}};
             case CATCH -> new String[][]{{"Megalodon", "FFFFAA00"}, {"Deep Sea Orb", "FFAA00AA"}};
@@ -302,9 +302,11 @@ public final class Drops {
             default -> new String[][]{{"Enchanted Book", "FF5555FF"}, {"Warden Heart", "FFFFAA00"}};
         };
         String[] s = samples[RNG.nextInt(samples.length)];
-        Tier tier = s[1].equals("FFFFAA00") ? Tier.CRAZY_RARE : s[1].equals("FFAA00AA") ? Tier.VERY_RARE : Tier.RARE;
+        Tier tier = s[0].equals("Scatha") || s[0].equals("Megalodon") ? Tier.PET
+                : s[1].equals("FFFFAA00") ? Tier.CRAZY_RARE : s[1].equals("FFAA00AA") ? Tier.VERY_RARE : Tier.RARE;
         String note = scene == DropScenes.Scene.HARVEST ? "(+340 \u273F Overbloom)" : "(+250% \u272F Magic Find)";
-        start(new Drop(tier, s[0], 1, (int) Long.parseLong(s[1], 16), note, true, scene), -1);
+        Drop d = new Drop(tier, s[0], 1, (int) Long.parseLong(s[1], 16), note, true, scene);
+        start(d, d.price());
     }
 
     /** /mc drops test: plays a made-up drop, not counted. */
@@ -533,7 +535,7 @@ public final class Drops {
             lineY += 12;
         }
         // price, counting up over 1.2 s (an Auction House price can still arrive while it shows)
-        if (currentPrice <= 0 && !d.test()) currentPrice = d.price();
+        if (currentPrice <= 0) currentPrice = d.price();
         if (currentPrice > 0) {
             float up = Math.min(1f, Math.max(0f, (age - 400) / 1200f));
             up = 1 - (1 - up) * (1 - up) * (1 - up);
