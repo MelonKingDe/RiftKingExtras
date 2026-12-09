@@ -16,7 +16,8 @@ enum HudKind {
     PET("Move companion"),
     FARMING("Move farming HUD"),
     SLAYER("Move slayer HUD"),
-    MINING("Move mining HUD");
+    MINING("Move mining HUD"),
+    FISHING("Move fishing HUD");
 
     final String title;
 
@@ -39,6 +40,7 @@ enum HudKind {
             case FARMING -> MiscConfig.farmX;
             case SLAYER -> MiscConfig.slayerX;
             case MINING -> MiscConfig.miningX;
+            case FISHING -> MiscConfig.fishingX;
         };
     }
 
@@ -57,6 +59,7 @@ enum HudKind {
             case FARMING -> MiscConfig.farmY;
             case SLAYER -> MiscConfig.slayerY;
             case MINING -> MiscConfig.miningY;
+            case FISHING -> MiscConfig.fishingY;
         };
     }
 
@@ -75,6 +78,7 @@ enum HudKind {
             case FARMING -> MiscConfig.farmScale;
             case SLAYER -> MiscConfig.slayerScale;
             case MINING -> MiscConfig.miningScale;
+            case FISHING -> MiscConfig.fishingScale;
         };
     }
 
@@ -93,6 +97,7 @@ enum HudKind {
             case FARMING -> MiscConfig.farmX = v;
             case SLAYER -> MiscConfig.slayerX = v;
             case MINING -> MiscConfig.miningX = v;
+            case FISHING -> MiscConfig.fishingX = v;
         }
     }
 
@@ -111,6 +116,7 @@ enum HudKind {
             case FARMING -> MiscConfig.farmY = v;
             case SLAYER -> MiscConfig.slayerY = v;
             case MINING -> MiscConfig.miningY = v;
+            case FISHING -> MiscConfig.fishingY = v;
         }
     }
 
@@ -129,6 +135,7 @@ enum HudKind {
             case FARMING -> MiscConfig.farmScale = v;
             case SLAYER -> MiscConfig.slayerScale = v;
             case MINING -> MiscConfig.miningScale = v;
+            case FISHING -> MiscConfig.fishingScale = v;
         }
     }
 
@@ -147,6 +154,7 @@ enum HudKind {
             case FARMING -> FarmingHud.scaledWidth();
             case SLAYER -> SlayerHelper.scaledWidth();
             case MINING -> MiningHelpers.scaledWidth();
+            case FISHING -> FishingHelper.scaledWidth();
         };
     }
 
@@ -165,6 +173,7 @@ enum HudKind {
             case FARMING -> FarmingHud.scaledHeight();
             case SLAYER -> SlayerHelper.scaledHeight();
             case MINING -> MiningHelpers.scaledHeight();
+            case FISHING -> FishingHelper.scaledHeight();
         };
     }
 
@@ -200,6 +209,7 @@ enum HudKind {
             case FARMING -> FarmingHud.draw(g, x, y);
             case SLAYER -> SlayerHelper.draw(g, x, y);
             case MINING -> MiningHelpers.draw(g, x, y);
+            case FISHING -> FishingHelper.draw(g, x, y);
         }
     }
 
@@ -269,6 +279,11 @@ enum HudKind {
                 MiscConfig.miningX = -1;
                 MiscConfig.miningY = 200;
                 MiscConfig.miningScale = 1.0f;
+            }
+            case FISHING -> {
+                MiscConfig.fishingX = 8;
+                MiscConfig.fishingY = 60;
+                MiscConfig.fishingScale = 1.0f;
             }
         }
     }

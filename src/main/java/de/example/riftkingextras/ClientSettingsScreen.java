@@ -274,6 +274,15 @@ public class ClientSettingsScreen extends Screen {
                 toggle("Corpse finder (Glacite Mineshafts)", () -> MiscConfig.miningCorpses, v -> { MiscConfig.miningCorpses = v; MiscConfig.save(); }),
                 toggle("Frost overlay", () -> MiscConfig.miningFrost, v -> { MiscConfig.miningFrost = v; MiscConfig.save(); }),
                 move(HudKind.MINING)));
+        modules.add(new Module("fishing", 0, "Fishing", "REEL IN! with a sound when the bobber shows !!!, a timer since the cast, and a sea creature tracker: catches this session and per hour, alerts for legendary and mythic creatures and how many catches since the last one of each. Also a Special Zealot alert in the End.",
+                () -> MiscConfig.fishing, v -> { MiscConfig.fishing = v; MiscConfig.save(); }).with(
+                toggle("HUD (while holding a rod)", () -> MiscConfig.fishingHud, v -> { MiscConfig.fishingHud = v; MiscConfig.save(); }),
+                toggle("REEL IN! alert", () -> MiscConfig.fishingReel, v -> { MiscConfig.fishingReel = v; MiscConfig.save(); }),
+                toggle("Rare sea creature alerts", () -> MiscConfig.fishingAlerts, v -> { MiscConfig.fishingAlerts = v; MiscConfig.save(); }),
+                toggle("Special Zealot alert", () -> MiscConfig.zealotAlert, v -> { MiscConfig.zealotAlert = v; MiscConfig.save(); }),
+                move(HudKind.FISHING)));
+        modules.add(new Module("experiments", 2, "Experiment solvers", "At the Experimentation Table: Ultrasequencer shows the numbers and marks the next one, Chronomatron marks the next colour of the order, Superpairs keeps every revealed item visible on its slot and marks pairs.",
+                () -> MiscConfig.experiments, v -> { MiscConfig.experiments = v; MiscConfig.save(); }));
         modules.add(new Module("slayer", 0, "Slayer", "A HUD with your quest, progress, fight timer, kills this session, best and average time, bosses per hour and XP to the next level. Alerts when the boss or a mini-boss spawns, your kill time in chat, the Bloodfiend's stake, Twinclaws and Mania, and the Voidgloom's beacons highlighted.",
                 () -> MiscConfig.slayer, v -> { MiscConfig.slayer = v; MiscConfig.save(); }).with(
                 toggle("HUD", () -> MiscConfig.slayerHud, v -> { MiscConfig.slayerHud = v; MiscConfig.save(); }),
