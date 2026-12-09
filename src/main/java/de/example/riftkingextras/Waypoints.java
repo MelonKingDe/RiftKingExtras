@@ -175,6 +175,8 @@ public final class Waypoints {
     static void onChat(String raw) {
         if (!MiscConfig.waypoints || raw == null) return;
         String t = raw.replaceAll("§.", "");
+        String trimmed = t.trim();
+        if (trimmed.startsWith("\u2620 You ") || trimmed.startsWith("You died")) onDeath();
         if (t.startsWith("[Melon]")) return;
         java.util.regex.Matcher m = COORDS.matcher(t);
         if (!m.find()) return;

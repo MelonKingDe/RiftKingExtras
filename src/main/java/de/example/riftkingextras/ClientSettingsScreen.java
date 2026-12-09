@@ -344,6 +344,7 @@ public class ClientSettingsScreen extends Screen {
                 () -> MiscConfig.levelConfetti, v -> { MiscConfig.levelConfetti = v; MiscConfig.save(); }));
         modules.add(new Module("waypoints", 2, "Waypoints", "Your own waypoints per island: /mc wp add <name> where you stand, /mc wp list, /mc wp remove <name>, /mc wp clear. Shown as beams; the nearest one with distance and direction under the crosshair. Coordinates someone posts in chat get an [Add waypoint] button.",
                 () -> MiscConfig.waypoints, v -> { MiscConfig.waypoints = v; MiscConfig.save(); }).with(
+                toggle("\"Last death\" waypoint where you died", () -> MiscConfig.deathWaypoint, v -> { MiscConfig.deathWaypoint = v; MiscConfig.save(); }),
                 toggle("Nearest waypoint under the crosshair", () -> MiscConfig.waypointHint, v -> { MiscConfig.waypointHint = v; MiscConfig.save(); })));
         modules.add(new Module("infobar", 0, "Info HUD", "Your active pet, the Booster Cookie time left and your active effects, with a warning when the cookie runs out.",
                 () -> MiscConfig.infoBar, v -> { MiscConfig.infoBar = v; MiscConfig.save(); }).with(
