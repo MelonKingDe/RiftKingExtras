@@ -73,24 +73,25 @@ public class ItemListScreen extends Screen {
 
     // ------------------------------------------------------------------ icons for the legacy material names
 
-    private static final Map<String, Item> LEGACY = Map.ofEntries(
-            Map.entry("SKULL_ITEM", Items.PLAYER_HEAD), Map.entry("INK_SACK", Items.INK_SAC), Map.entry("LEASH", Items.LEAD),
-            Map.entry("RAW_FISH", Items.COD), Map.entry("SULPHUR", Items.GUNPOWDER), Map.entry("NETHER_STALK", Items.NETHER_WART),
-            Map.entry("SEEDS", Items.WHEAT_SEEDS), Map.entry("LOG", Items.OAK_LOG), Map.entry("WOOD", Items.OAK_PLANKS),
-            Map.entry("EXP_BOTTLE", Items.EXPERIENCE_BOTTLE), Map.entry("FIREWORK", Items.FIREWORK_ROCKET), Map.entry("SNOW_BALL", Items.SNOWBALL),
-            Map.entry("CARROT_ITEM", Items.CARROT), Map.entry("POTATO_ITEM", Items.POTATO), Map.entry("WATCH", Items.CLOCK),
-            Map.entry("BOOK_AND_QUILL", Items.WRITABLE_BOOK), Map.entry("EYE_OF_ENDER", Items.ENDER_EYE), Map.entry("RED_ROSE", Items.POPPY),
-            Map.entry("YELLOW_FLOWER", Items.DANDELION), Map.entry("SUGAR_CANE", Items.SUGAR_CANE), Map.entry("MELON", Items.MELON_SLICE),
-            Map.entry("STAINED_GLASS_PANE", Items.WHITE_STAINED_GLASS_PANE), Map.entry("STAINED_GLASS", Items.WHITE_STAINED_GLASS),
-            Map.entry("WOOL", Items.WHITE_WOOL), Map.entry("CARPET", Items.WHITE_CARPET), Map.entry("STAINED_CLAY", Items.WHITE_TERRACOTTA),
-            Map.entry("HARD_CLAY", Items.TERRACOTTA), Map.entry("NETHER_BRICK_ITEM", Items.NETHER_BRICK), Map.entry("QUARTZ", Items.QUARTZ),
-            Map.entry("ENDER_STONE", Items.END_STONE), Map.entry("MYCEL", Items.MYCELIUM), Map.entry("RAW_CHICKEN", Items.CHICKEN),
-            Map.entry("PORK", Items.PORKCHOP), Map.entry("MUTTON", Items.MUTTON), Map.entry("CLAY_BALL", Items.CLAY_BALL),
-            Map.entry("FISHING_ROD", Items.FISHING_ROD), Map.entry("SKULL", Items.PLAYER_HEAD), Map.entry("MONSTER_EGG", Items.EGG));
+    private static final Map<String, String> LEGACY = Map.ofEntries(
+            Map.entry("SKULL_ITEM", "player_head"), Map.entry("INK_SACK", "ink_sac"), Map.entry("LEASH", "lead"),
+            Map.entry("RAW_FISH", "cod"), Map.entry("SULPHUR", "gunpowder"), Map.entry("NETHER_STALK", "nether_wart"),
+            Map.entry("SEEDS", "wheat_seeds"), Map.entry("LOG", "oak_log"), Map.entry("WOOD", "oak_planks"),
+            Map.entry("EXP_BOTTLE", "experience_bottle"), Map.entry("FIREWORK", "firework_rocket"), Map.entry("SNOW_BALL", "snowball"),
+            Map.entry("CARROT_ITEM", "carrot"), Map.entry("POTATO_ITEM", "potato"), Map.entry("WATCH", "clock"),
+            Map.entry("BOOK_AND_QUILL", "writable_book"), Map.entry("EYE_OF_ENDER", "ender_eye"), Map.entry("RED_ROSE", "poppy"),
+            Map.entry("YELLOW_FLOWER", "dandelion"), Map.entry("SUGAR_CANE", "sugar_cane"), Map.entry("MELON", "melon_slice"),
+            Map.entry("STAINED_GLASS_PANE", "white_stained_glass_pane"), Map.entry("STAINED_GLASS", "white_stained_glass"),
+            Map.entry("WOOL", "white_wool"), Map.entry("CARPET", "white_carpet"), Map.entry("STAINED_CLAY", "white_terracotta"),
+            Map.entry("HARD_CLAY", "terracotta"), Map.entry("NETHER_BRICK_ITEM", "nether_brick"), Map.entry("QUARTZ", "quartz"),
+            Map.entry("ENDER_STONE", "end_stone"), Map.entry("MYCEL", "mycelium"), Map.entry("RAW_CHICKEN", "chicken"),
+            Map.entry("PORK", "porkchop"), Map.entry("MUTTON", "mutton"), Map.entry("CLAY_BALL", "clay_ball"),
+            Map.entry("FISHING_ROD", "fishing_rod"), Map.entry("SKULL", "player_head"), Map.entry("MONSTER_EGG", "egg"));
 
     static ItemStack icon(String material) {
         if (material == null) return new ItemStack(Items.PAPER);
-        Item it = LEGACY.get(material);
+        String legacy = LEGACY.get(material);
+        Item it = legacy == null ? null : BuiltInRegistries.ITEM.getOptional(Identifier.withDefaultNamespace(legacy)).orElse(Items.PAPER);
         if (it == null) {
             String m = material.toLowerCase(Locale.ROOT).replace("wood_", "wooden_").replace("gold_", "golden_");
             if (m.equals("golden_ingot")) m = "gold_ingot";
