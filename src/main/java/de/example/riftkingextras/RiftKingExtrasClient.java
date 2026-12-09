@@ -133,6 +133,10 @@ public class RiftKingExtrasClient implements ClientModInitializer {
         HudElementRegistry.addLast(Identifier.fromNamespaceAndPath(MOD_ID, "drops"),
                 (graphics, tracker) -> safe("hud", () -> Drops.render(graphics)));
 
+        // Garden farming HUD
+        HudElementRegistry.attachElementBefore(VanillaHudElements.CHAT, Identifier.fromNamespaceAndPath(MOD_ID, "farming"),
+                (graphics, tracker) -> safe("hud", () -> FarmingHud.render(graphics)));
+
         // Rift: heal warning
         HudElementRegistry.attachElementBefore(VanillaHudElements.CHAT, Identifier.fromNamespaceAndPath(MOD_ID, "rift_heal"),
                 (graphics, tracker) -> safe("hud", () -> RiftHelpers.render(graphics)));
@@ -159,7 +163,10 @@ public class RiftKingExtrasClient implements ClientModInitializer {
 
         // Game messages: action bar (overlay) feeds the stats bars, normal chat feeds the Time Warp countdown
         ClientReceiveMessageEvents.GAME.register((message, overlay) -> {
-            if (overlay) StatsTracker.onActionBar(ScoreboardModel.plain(message));
+            if (overlay) {
+                StatsTracker.onActionBar(ScoreboardModel.plain(message));
+                FarmingHud.onActionBar(ScoreboardModel.plain(message));
+            }
             else onChatMessage(message);
         });
         // drop reveals hold a rare drop message (and the chat during the reveal) back; the trackers still see it at once
@@ -180,6 +187,8 @@ public class RiftKingExtrasClient implements ClientModInitializer {
         Drops.init(category);
         WorldDraw.init();
         RiftHelpers.init();
+        VisitorHelper.init();
+        net.fabricmc.fabric.api.event.client.player.ClientPlayerBlockBreakEvents.AFTER.register((level, player, pos, state) -> safe("farm", FarmingHud::onBlockBreak));
         KeyMapping openSettings = KeyMappingHelper.registerKeyMapping(new KeyMapping(
                 "key.riftkingextras.open_settings", InputConstants.Type.KEYSYM, InputConstants.KEY_H, category));
 
@@ -214,6 +223,7 @@ public class RiftKingExtrasClient implements ClientModInitializer {
             safe("Achievements", () -> Achievements.tick(client));
             safe("Drops", () -> Drops.tick(client));
             safe("RiftHelpers", () -> RiftHelpers.tick(client));
+            safe("FarmingHud", () -> FarmingHud.tick(client));
             safe("screens", () -> replaceScreens(client));
             safe("MusicKeybinds", MusicKeybinds::tick);
             safe("InventoryHud", () -> InventoryHud.tick(client));

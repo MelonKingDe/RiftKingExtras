@@ -268,6 +268,14 @@ public class ClientSettingsScreen extends Screen {
                 toggle("MelonClient logo instead of the SkyBlock Menu star (hotbar slot 9)", () -> MiscConfig.melonMenuItem, v -> { MiscConfig.melonMenuItem = v; MiscConfig.save(); }),
                 toggle("All buttons and sliders in the game in the melon look", () -> MiscConfig.melonButtons, v -> { MiscConfig.melonButtons = v; MiscConfig.save(); }),
                 toggle("MelonClient logo as the window and taskbar icon (off: after a restart)", () -> MiscConfig.windowIcon, v -> { MiscConfig.windowIcon = v; MiscConfig.save(); if (v) WindowIcon.apply(net.minecraft.client.Minecraft.getInstance()); })));
+        modules.add(new Module("farming", 0, "Farming HUD", "In the Garden: blocks per second, crops per hour from your tool's counter, Farming XP per hour, the Jacob's Contest and pests from the sidebar.",
+                () -> MiscConfig.farmHud, v -> { MiscConfig.farmHud = v; MiscConfig.save(); }).with(
+                toggle("Only while farming", () -> MiscConfig.farmHudOnlyFarming, v -> { MiscConfig.farmHudOnlyFarming = v; MiscConfig.save(); }),
+                move(HudKind.FARMING)));
+        modules.add(new Module("garden", 2, "Garden helpers", "Mouse lock while you hold a farming tool in the Garden (not in the barn), and a panel next to every visitor with what they want, what it costs on the Bazaar, the rewards and the coins per copper.", null, null).with(
+                toggle("Lock the mouse while farming", () -> MiscConfig.gardenMouseLock, v -> { MiscConfig.gardenMouseLock = v; MiscConfig.save(); }),
+                toggle("Only while standing on the ground", () -> MiscConfig.gardenMouseLockGround, v -> { MiscConfig.gardenMouseLockGround = v; MiscConfig.save(); }),
+                toggle("Visitor helper", () -> MiscConfig.gardenVisitors, v -> { MiscConfig.gardenVisitors = v; MiscConfig.save(); })));
         modules.add(new Module("rifthelpers", 2, "Rift helpers", "Enigma Soul waypoints (found ones disappear, /mc enigma), beams on the Effigies you still have to break in Stillgore Ch\u00E2teau, the parkour paths in the Mirrorverse and a big HEAL NOW warning when your health is low in the Ch\u00E2teau.", null, null).with(
                 toggle("Enigma Soul waypoints", () -> MiscConfig.riftEnigma, v -> { MiscConfig.riftEnigma = v; MiscConfig.save(); }),
                 toggle("Also show found souls (red)", () -> MiscConfig.riftEnigmaShowFound, v -> { MiscConfig.riftEnigmaShowFound = v; MiscConfig.save(); }),
