@@ -84,7 +84,9 @@ public final class Achievements {
             new Ach("slayer_250", Cat.MELON, "Boss Hunter", "Kill 250 slayer bosses with MelonClient", 250, d -> d.slayerKills, "", false),
             new Ach("cartographer", Cat.MELON, "Cartographer", "Set 5 waypoints", 5, d -> d.waypointsAdded, "", false),
             new Ach("nosy", Cat.MELON, "Nosy", "Look at 10 profiles with /mc pv", 10, d -> d.profilesViewed, "", true),
-            new Ach("party", Cat.MELON, "Party Time", "See confetti 25 times", 25, d -> d.confettiSeen, "", true)
+            new Ach("party", Cat.MELON, "Party Time", "See confetti 25 times", 25, d -> d.confettiSeen, "", true),
+            new Ach("arcade", Cat.MELON, "Arcade Star", "Score 100 in Melon Catcher (/mc game)", 100, d -> MiscConfig.melonGameBest, "", false),
+            new Ach("arcade_250", Cat.MELON, "Melon Master", "Score 250 in Melon Catcher", 250, d -> MiscConfig.melonGameBest, "", true)
     );
 
     /** Counts something for the MelonClient achievements (crazyDrops, rareSeaCreatures ...). */

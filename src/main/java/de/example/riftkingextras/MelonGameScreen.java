@@ -117,6 +117,7 @@ public class MelonGameScreen extends Screen {
                     MiscConfig.save();
                     newBest = true;
                     Extras.confetti();
+                    Achievements.count(a -> { });
                 }
             }
         }
