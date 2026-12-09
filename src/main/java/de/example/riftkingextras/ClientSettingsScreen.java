@@ -320,6 +320,8 @@ public class ClientSettingsScreen extends Screen {
                 toggle("Visitor helper", () -> MiscConfig.gardenVisitors, v -> { MiscConfig.gardenVisitors = v; MiscConfig.save(); })));
         modules.add(new Module("fairysouls", 2, "Fairy Souls", "Waypoints for every Fairy Soul you have not found yet on the island you are on (positions from the public NotEnoughUpdates repository). Found ones disappear by themselves. /mc fairy shows your count, /mc fairy reset starts over.",
                 () -> MiscConfig.fairySouls, v -> { MiscConfig.fairySouls = v; MiscConfig.save(); }));
+        modules.add(new Module("itemlist", 2, "Item list and recipes", "Every SkyBlock item, searchable, with Bazaar, lowest BIN and NPC prices. Click one for its crafting recipe (from the public NotEnoughUpdates repository), what the ingredients cost and the craft profit. /mc items [search]", null, null).with(
+                openScreen("All items", "Open item list", ItemListScreen::new)));
         modules.add(new Module("tabhud", 0, "Tab HUD", "On SkyBlock the tab list (hold Tab) shows Hypixel's widgets - Info, Skills, Stats, Commissions, Pets ... - as separate cards in the MelonClient look, arranged in columns.",
                 () -> MiscConfig.tabHud, v -> { MiscConfig.tabHud = v; MiscConfig.save(); }).with(
                 toggle("Leave out the player list", () -> MiscConfig.tabHudHidePlayers, v -> { MiscConfig.tabHudHidePlayers = v; MiscConfig.save(); })));

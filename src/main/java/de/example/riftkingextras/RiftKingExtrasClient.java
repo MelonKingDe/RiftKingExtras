@@ -492,6 +492,9 @@ public class RiftKingExtrasClient implements ClientModInitializer {
                         .then(ClientCommands.literal("achievements").executes(ctx -> openScreen(AchievementsScreen::new)))
                         .then(ClientCommands.literal("fairy").executes(ctx -> { ChatOut.send(Component.literal("\u00A7a[Melon] \u00A7dFairy Souls \u00A77marked as found: \u00A7f" + FairySouls.found() + (FairySouls.max() > 0 ? " / " + FairySouls.max() : ""))); return 1; })
                                 .then(ClientCommands.literal("reset").executes(ctx -> { FairySouls.reset(); ChatOut.send(Component.literal("\u00A7a[Melon] \u00A77All Fairy Souls marked as missing.")); return 1; })))
+                        .then(ClientCommands.literal("items").executes(ctx -> openScreen(ItemListScreen::new))
+                                .then(ClientCommands.argument("search", com.mojang.brigadier.arguments.StringArgumentType.greedyString())
+                                        .executes(ctx -> { String q = com.mojang.brigadier.arguments.StringArgumentType.getString(ctx, "search"); return openScreen(p -> new ItemListScreen(p, q)); })))
                         .then(ClientCommands.literal("coords").executes(ctx -> {
                             Minecraft mc = Minecraft.getInstance();
                             mc.execute(() -> { if (mc.player != null) mc.player.connection.sendChat("x: " + mc.player.getBlockX() + ", y: " + mc.player.getBlockY() + ", z: " + mc.player.getBlockZ()); });

@@ -56,19 +56,34 @@ public final class DropPrices {
         return JsonParser.parseString(res.body()).getAsJsonObject();
     }
 
+    /** One SkyBlock item from the Hypixel item list. */
+    public record ItemInfo(String id, String name, String material, String tier, String skin) {}
+
+    private static volatile java.util.List<ItemInfo> allItems = java.util.List.of();
+
+    public static java.util.List<ItemInfo> items() {
+        refresh();
+        return allItems;
+    }
+
     private static void loadItems() throws Exception {
         JsonObject root = get("https://api.hypixel.net/v2/resources/skyblock/items");
         Map<String, String> ids = new HashMap<>();
         Map<String, Double> sell = new HashMap<>();
+        java.util.List<ItemInfo> list = new java.util.ArrayList<>();
         for (JsonElement e : root.getAsJsonArray("items")) {
             JsonObject o = e.getAsJsonObject();
             if (!o.has("id") || !o.has("name")) continue;
             String id = o.get("id").getAsString();
+            list.add(new ItemInfo(id, o.get("name").getAsString().replaceAll("\u00A7.", ""), o.has("material") ? o.get("material").getAsString() : "PAPER",
+                    o.has("tier") ? o.get("tier").getAsString() : "COMMON", o.has("skin") && o.get("skin").isJsonObject() && o.getAsJsonObject("skin").has("value") ? o.getAsJsonObject("skin").get("value").getAsString() : null));
             ids.put(key(o.get("name").getAsString()), id);
             if (o.has("npc_sell_price")) sell.put(id, o.get("npc_sell_price").getAsDouble());
         }
         nameToId = ids;
         npc = sell;
+        list.sort(java.util.Comparator.comparing(ItemInfo::name));
+        allItems = list;
         itemsLoaded = System.currentTimeMillis();
     }
 
