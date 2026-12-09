@@ -684,7 +684,8 @@ public class RiftKingExtrasClient implements ClientModInitializer {
 
     /** Opens a screen delayed, otherwise closing the chat overwrites it. */
     private static void onChatMessage(net.minecraft.network.chat.Component message) {
-        String text = message.getString();
+        // without our own timestamp, so the features still see the message as Hypixel sent it
+        String text = message.getString().replaceFirst("^\\[\\d{1,2}:\\d{2}(?::\\d{2})?(?: [AP]M)?\\] ", "");
         TimewarpTracker.onChat(text);
         AutoRejoin.onChat(text);
         MiscFeatures.onChat(text);
