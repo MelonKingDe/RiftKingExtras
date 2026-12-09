@@ -52,8 +52,7 @@ public final class ItemRename {
 
     /** The custom name for this item, or null. */
     public static Component name(ItemStack stack) {
-        if (!MiscConfig.itemRename || names == null && !Files.exists(FILE)) return null;
-        if (names().isEmpty()) return null;
+        if (!MiscConfig.itemRename || names().isEmpty()) return null; // loaded once, then only a map lookup
         String u = uuid(stack);
         if (u == null) return null;
         String n = names().get(u);
