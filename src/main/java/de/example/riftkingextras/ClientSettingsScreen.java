@@ -281,6 +281,12 @@ public class ClientSettingsScreen extends Screen {
                 toggle("Rare sea creature alerts", () -> MiscConfig.fishingAlerts, v -> { MiscConfig.fishingAlerts = v; MiscConfig.save(); }),
                 toggle("Special Zealot alert", () -> MiscConfig.zealotAlert, v -> { MiscConfig.zealotAlert = v; MiscConfig.save(); }),
                 move(HudKind.FISHING)));
+        modules.add(new Module("crimson", 2, "Kuudra and Dojo", "Kuudra: waypoints for supplies and fuel cells, the ballista build spots, a DANGER warning when the floor under you is about to break and a warning if you start DPS without Toxic Arrow Poison. Dojo: in Discipline the sword the zombie you look at wants, in Force the zombies that take points away are marked red.",
+                () -> MiscConfig.crimson, v -> { MiscConfig.crimson = v; MiscConfig.save(); }).with(
+                toggle("Kuudra waypoints", () -> MiscConfig.kuudraWaypoints, v -> { MiscConfig.kuudraWaypoints = v; MiscConfig.save(); }),
+                toggle("Kuudra danger warning", () -> MiscConfig.kuudraDanger, v -> { MiscConfig.kuudraDanger = v; MiscConfig.save(); }),
+                toggle("Toxic Arrow Poison warning", () -> MiscConfig.kuudraArrowPoison, v -> { MiscConfig.kuudraArrowPoison = v; MiscConfig.save(); }),
+                toggle("Dojo helpers", () -> MiscConfig.dojoHelpers, v -> { MiscConfig.dojoHelpers = v; MiscConfig.save(); })));
         modules.add(new Module("dungeons", 2, "Dungeon helpers", "F7 terminals solved (click in order, starts with, select all colour, correct all panes, change all to same colour), the Three Weirdos riddle (the right one is marked), a Fire Freeze timer for the Professor and the profit of every reward chest (in the chest and in Croesus), a live score estimate with alerts at 270 and 300 and the Trivia answers (wrong ones greyed out).",
                 () -> MiscConfig.dungeons, v -> { MiscConfig.dungeons = v; MiscConfig.save(); }).with(
                 toggle("Terminal solvers", () -> MiscConfig.dungeonTerminals, v -> { MiscConfig.dungeonTerminals = v; MiscConfig.save(); }),
