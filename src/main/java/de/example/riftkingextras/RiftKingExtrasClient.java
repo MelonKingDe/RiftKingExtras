@@ -344,6 +344,7 @@ public class RiftKingExtrasClient implements ClientModInitializer {
             safe("MobHighlight", () -> MobHighlight.tick(client));
             safe("SkyCalendar", SkyCalendar::tick);
             safe("QuickWarp", () -> QuickWarpScreen.tick(client));
+            safe("PriceAlerts", PriceAlerts::tick);
             while (hideHudsKey != null && hideHudsKey.consumeClick()) {
                 hudsHidden = !hudsHidden;
                 if (!hudsHidden) Titles.show("huds", "MelonClient HUDs shown", 0xFF55FF55, 1200, false);
@@ -608,6 +609,11 @@ public class RiftKingExtrasClient implements ClientModInitializer {
                         .then(ClientCommands.literal("calendar").executes(ctx -> openScreen(SkyCalendar.CalendarScreen::new)))
                         .then(ClientCommands.literal("networth").executes(ctx -> { Minecraft.getInstance().execute(Extras::inventoryValue); return 1; }))
                         .then(ClientCommands.literal("backup").executes(ctx -> { ChatOut.send(Component.literal("\u00A7a[Melon] \u00A77" + Extras.backup())); return 1; }))
+                        .then(ClientCommands.literal("alert").executes(ctx -> { for (String l : PriceAlerts.list()) ChatOut.send(Component.literal("\u00A7a[Melon] " + l)); return 1; })
+                                .then(ClientCommands.literal("remove").then(ClientCommands.argument("number", com.mojang.brigadier.arguments.IntegerArgumentType.integer(1))
+                                        .executes(ctx -> { ChatOut.send(Component.literal("\u00A7a[Melon] \u00A77" + PriceAlerts.remove(com.mojang.brigadier.arguments.IntegerArgumentType.getInteger(ctx, "number")))); return 1; })))
+                                .then(ClientCommands.argument("price", com.mojang.brigadier.arguments.StringArgumentType.word()).then(ClientCommands.argument("item", com.mojang.brigadier.arguments.StringArgumentType.greedyString())
+                                        .executes(ctx -> { ChatOut.send(Component.literal("\u00A7a[Melon] \u00A77" + PriceAlerts.add(com.mojang.brigadier.arguments.StringArgumentType.getString(ctx, "price"), com.mojang.brigadier.arguments.StringArgumentType.getString(ctx, "item")))); return 1; }))))
                         .then(ClientCommands.literal("coords").executes(ctx -> {
                             Minecraft mc = Minecraft.getInstance();
                             mc.execute(() -> { if (mc.player != null) mc.player.connection.sendChat("x: " + mc.player.getBlockX() + ", y: " + mc.player.getBlockY() + ", z: " + mc.player.getBlockZ()); });
