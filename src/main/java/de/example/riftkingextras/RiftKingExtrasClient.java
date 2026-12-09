@@ -552,6 +552,9 @@ public class RiftKingExtrasClient implements ClientModInitializer {
                         .then(ClientCommands.literal("price").then(ClientCommands.argument("item", com.mojang.brigadier.arguments.StringArgumentType.greedyString())
                                 .executes(ctx -> { WorldCosmetics.priceCheck(com.mojang.brigadier.arguments.StringArgumentType.getString(ctx, "item")); return 1; })))
                         .then(ClientCommands.literal("held").executes(ctx -> { Minecraft.getInstance().execute(WorldCosmetics::held); return 1; }))
+                        .then(ClientCommands.literal("game").executes(ctx -> openScreen(MelonGameScreen::new)))
+                        .then(ClientCommands.literal("8ball").then(ClientCommands.argument("question", com.mojang.brigadier.arguments.StringArgumentType.greedyString())
+                                .executes(ctx -> { ChatOut.send(Component.literal(Extras.eightBall(com.mojang.brigadier.arguments.StringArgumentType.getString(ctx, "question")))); return 1; })))
                         .then(ClientCommands.literal("coords").executes(ctx -> {
                             Minecraft mc = Minecraft.getInstance();
                             mc.execute(() -> { if (mc.player != null) mc.player.connection.sendChat("x: " + mc.player.getBlockX() + ", y: " + mc.player.getBlockY() + ", z: " + mc.player.getBlockZ()); });

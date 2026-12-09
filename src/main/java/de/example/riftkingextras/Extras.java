@@ -191,6 +191,16 @@ public final class Extras {
         if (MiscConfig.levelConfetti && (t.startsWith("SKILL LEVEL UP") || t.startsWith("LVL UP! ➜") || t.contains("SKYBLOCK LEVEL UP") || t.startsWith("SLAYER LVL UP") || t.startsWith("GARDEN MILESTONE") || t.contains("GARDEN LEVEL UP") || t.startsWith("CROP MILESTONE"))) confetti();
     }
 
+    // ------------------------------------------------------------------ the magic melon
+
+    private static final String[] ANSWERS = {"Yes, definitely.", "The melon says yes.", "Without a doubt.", "Ask again after your next drop.",
+            "Better not tell you now.", "My sources say no.", "Very doubtful.", "Outlook good.", "The Rift says maybe.", "Signs point to yes.",
+            "Not before your Booster Cookie runs out.", "Only if RNGesus wills it.", "No. But the next one will.", "Absolutely, go for it!"};
+
+    static String eightBall(String question) {
+        return "\u00A7a[Melon] \u00A77" + question + " \u00A78\u2192 \u00A7a" + ANSWERS[new Random().nextInt(ANSWERS.length)];
+    }
+
     // ------------------------------------------------------------------ calculator
 
     /** Evaluates + - * / ^ and brackets; k, m, b suffixes (3.5m = 3,500,000). */

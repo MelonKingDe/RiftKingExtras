@@ -356,6 +356,8 @@ public class ClientSettingsScreen extends Screen {
         modules.add(new Module("hitmarker", 3, "Hit marker", "A small X flashes around the crosshair when you hit something, like in shooters. Optionally with a soft tick.",
                 () -> MiscConfig.hitMarker, v -> { MiscConfig.hitMarker = v; MiscConfig.save(); }).with(
                 toggle("Tick sound", () -> MiscConfig.hitMarkerSound, v -> { MiscConfig.hitMarkerSound = v; MiscConfig.save(); })));
+        modules.add(new Module("melongame", 2, "Melon Catcher", "A small arcade game: catch falling melons with the basket, golden ones are worth 5, rotten ones cost a life, it gets faster and faster. Highscore saved. /mc game. Bonus: ask the magic melon with /mc 8ball <question>.", null, null).with(
+                openScreen("Play", "Play", MelonGameScreen::new)));
         modules.add(new Module("session", 2, "Session overview", "/mc session: this session at a glance - time on SkyBlock, coins and motes gained, coins per hour, rare drops, sea creatures, slayer bosses and achievements.", null, null).with(
                 openScreen("This session", "Open", SessionStats.SessionScreen::new)));
         modules.add(new Module("healthbars", 3, "Health bars", "A health bar over every SkyBlock mob whose name shows its health: green, then yellow, then red.",
