@@ -97,6 +97,7 @@ public final class Waypoints {
         w.color = COLORS[all().size() % COLORS.length];
         all().add(w);
         save();
+        Achievements.count(a -> a.waypointsAdded++);
         return "Waypoint §f" + name + "§7 added on " + island + " at " + x + ", " + y + ", " + z + ".";
     }
 

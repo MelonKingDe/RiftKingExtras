@@ -32,7 +32,7 @@ import java.util.function.ToLongFunction;
 public final class Achievements {
     private Achievements() {}
 
-    public enum Cat { PLAYTIME, RIFT }
+    public enum Cat { PLAYTIME, RIFT, MELON }
 
     /** goal: the number to reach; progress: how far you are; unit: how the numbers are shown. */
     public record Ach(String id, Cat cat, String name, String desc, long goal, ToLongFunction<Data> progress, String unit, boolean secret) {}
@@ -40,6 +40,7 @@ public final class Achievements {
     public static final class Data {
         public long playMs = 0, longestSessionMs = 0, riftMs = 0, longestRiftMs = 0, maxMotes = 0;
         public int punchcards = 0, riftDeaths = 0, riftRareDrops = 0, bestStreak = 0;
+        public int crazyDrops = 0, rareSeaCreatures = 0, waypointsAdded = 0, profilesViewed = 0, slayerKills = 0, confettiSeen = 0;
         public boolean nightOwl = false, earlyBird = false, wizardTower = false, riftEntered = false, lowRiftTime = false, joined = false;
         public Set<String> days = new HashSet<>();
         public Map<String, Long> unlocked = new HashMap<>();
@@ -74,8 +75,25 @@ public final class Achievements {
             new Ach("wizard", Cat.RIFT, "You're a Wizard", "Visit the Wizard Tower", 1, d -> d.wizardTower ? 1 : 0, "", false),
             new Ach("close_call", Cat.RIFT, "Close Call", "Have less than 30 seconds of Rift time left", 1, d -> d.lowRiftTime ? 1 : 0, "", true),
             new Ach("rift_luck", Cat.RIFT, "Rift Luck", "Get a rare drop in the Rift", 1, d -> d.riftRareDrops, "", false),
-            new Ach("rift_death", Cat.RIFT, "Lost in Time", "Die in the Rift", 1, d -> d.riftDeaths, "", true)
+            new Ach("rift_death", Cat.RIFT, "Lost in Time", "Die in the Rift", 1, d -> d.riftDeaths, "", true),
+            // ---- MelonClient
+            new Ach("jackpot", Cat.MELON, "Jackpot", "Get a CRAZY RARE or INSANE drop", 1, d -> d.crazyDrops, "", false),
+            new Ach("jackpot_10", Cat.MELON, "Slot Machine", "Get 10 CRAZY RARE or INSANE drops", 10, d -> d.crazyDrops, "", false),
+            new Ach("sea_legend", Cat.MELON, "Sea Legend", "Catch a legendary or mythic sea creature", 1, d -> d.rareSeaCreatures, "", false),
+            new Ach("slayer_25", Cat.MELON, "Exterminator", "Kill 25 slayer bosses with MelonClient", 25, d -> d.slayerKills, "", false),
+            new Ach("slayer_250", Cat.MELON, "Boss Hunter", "Kill 250 slayer bosses with MelonClient", 250, d -> d.slayerKills, "", false),
+            new Ach("cartographer", Cat.MELON, "Cartographer", "Set 5 waypoints", 5, d -> d.waypointsAdded, "", false),
+            new Ach("nosy", Cat.MELON, "Nosy", "Look at 10 profiles with /mc pv", 10, d -> d.profilesViewed, "", true),
+            new Ach("party", Cat.MELON, "Party Time", "See confetti 25 times", 25, d -> d.confettiSeen, "", true)
     );
+
+    /** Counts something for the MelonClient achievements (crazyDrops, rareSeaCreatures ...). */
+    static void count(java.util.function.Consumer<Data> change) {
+        if (!MiscConfig.achievements) return;
+        change.accept(data());
+        dirty = true;
+        check();
+    }
 
     private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
     private static final Path FILE = FabricLoader.getInstance().getConfigDir().resolve("riftkingextras-achievements.json");
@@ -146,6 +164,7 @@ public final class Achievements {
                 d.longestRiftMs = Math.max(d.longestRiftMs, riftStreakMs);
                 int left = StatsTracker.riftSeconds;
                 if (left > 0 && left < 30) d.lowRiftTime = true;
+                riftWarning(left);
                 readSidebar(mc, d);
             } else {
                 riftStreakMs = 0;
@@ -157,6 +176,19 @@ public final class Achievements {
             lastSave = now;
             save();
         }
+    }
+
+    private static int lastLeft = -1;
+
+    /** Warnings when the Rift time runs low (2 minutes, 30 seconds). */
+    private static void riftWarning(int left) {
+        if (!MiscConfig.riftTimeWarning || left <= 0) {
+            lastLeft = left;
+            return;
+        }
+        if (lastLeft > 120 && left <= 120) Titles.show("rifttime", "2 minutes of Rift time left", 0xFFFFAA00, 3000, true);
+        if (lastLeft > 30 && left <= 30) Titles.show("rifttime", "30 SECONDS LEFT!", 0xFFFF5555, 3000, true);
+        lastLeft = left;
     }
 
     /** Days in a row up to today. */

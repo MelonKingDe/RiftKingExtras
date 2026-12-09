@@ -110,6 +110,7 @@ public final class FishingHelper {
                 int was = since.sinceRare.getOrDefault(c.name(), 0) - n;
                 since.sinceRare.put(c.name(), 0);
                 since.lastRare.put(c.name(), System.currentTimeMillis());
+                Achievements.count(a -> a.rareSeaCreatures++);
                 if (MiscConfig.fishingAlerts) {
                     Titles.show("sc", c.name().toUpperCase(Locale.ROOT) + "!", c.rarity().equals("MYTHIC") ? 0xFFFF55FF : 0xFFFFAA00, 3500, true);
                     ChatOut.send(Component.literal("§a[Melon] §7" + c.name() + " after §f" + Math.max(0, was) + "§7 catches."));

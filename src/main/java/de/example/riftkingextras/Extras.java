@@ -107,6 +107,7 @@ public final class Extras {
 
     static void confetti() {
         Minecraft mc = Minecraft.getInstance();
+        Achievements.count(a -> a.confettiSeen++);
         int w = mc.getWindow().getGuiScaledWidth();
         for (int i = 0; i < 90; i++) {
             boolean left = i % 2 == 0;

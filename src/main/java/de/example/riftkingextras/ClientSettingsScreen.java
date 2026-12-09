@@ -365,6 +365,7 @@ public class ClientSettingsScreen extends Screen {
         modules.add(new Module("compactdamage", 3, "Compact damage", "Damage numbers over mobs in short form (1,234,567 becomes 1.23M); crits keep their stars with a gold-to-red fade.",
                 () -> MiscConfig.compactDamage, v -> { MiscConfig.compactDamage = v; MiscConfig.save(); }));
         modules.add(new Module("rifthelpers", 2, "Rift helpers", "Enigma Soul waypoints (found ones disappear, /mc enigma), beams on the Effigies you still have to break in Stillgore Ch\u00E2teau, the parkour paths in the Mirrorverse and a big HEAL NOW warning when your health is low in the Ch\u00E2teau.", null, null).with(
+                toggle("Warn at 2 minutes and 30 seconds of Rift time", () -> MiscConfig.riftTimeWarning, v -> { MiscConfig.riftTimeWarning = v; MiscConfig.save(); }),
                 toggle("Enigma Soul waypoints", () -> MiscConfig.riftEnigma, v -> { MiscConfig.riftEnigma = v; MiscConfig.save(); }),
                 toggle("Also show found souls (red)", () -> MiscConfig.riftEnigmaShowFound, v -> { MiscConfig.riftEnigmaShowFound = v; MiscConfig.save(); }),
                 toggle("Effigy waypoints", () -> MiscConfig.riftEffigies, v -> { MiscConfig.riftEffigies = v; MiscConfig.save(); }),

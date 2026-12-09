@@ -140,6 +140,7 @@ public final class SlayerHelper {
                 spawnAt = 0;
                 if (sessionStart == 0) sessionStart = System.currentTimeMillis() - ms;
                 sessionKills++;
+                Achievements.count(a -> a.slayerKills++);
                 sessionMsSum += ms;
                 Best b = best();
                 b.kills.merge(bossKey(), 1, Integer::sum);

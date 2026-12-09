@@ -74,6 +74,7 @@ public class ProfileViewerScreen extends Screen {
                 }
                 profiles = list;
                 status = "";
+                Achievements.count(a -> a.profilesViewed++);
             } catch (Exception e) {
                 status = "Could not load: " + e.getMessage();
             }

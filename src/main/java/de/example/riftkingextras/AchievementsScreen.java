@@ -55,7 +55,11 @@ public class AchievementsScreen extends Screen {
         int y = top + 2 - Math.round(scroll);
         int colW = (pw - 36) / 2, cardH = 38;
         for (Achievements.Cat cat : Achievements.Cat.values()) {
-            String head = cat == Achievements.Cat.PLAYTIME ? "PLAY TIME" : "THE RIFT";
+            String head = switch (cat) {
+                case PLAYTIME -> "PLAY TIME";
+                case RIFT -> "THE RIFT";
+                case MELON -> "MELONCLIENT";
+            };
             g.text(this.font, head, px + 14, y + 2, accent, false);
             g.fill(px + 14 + this.font.width(head) + 6, y + 6, px + pw - 14, y + 7, 0x30FFFFFF);
             y += 16;
