@@ -53,7 +53,7 @@ public final class FunHud {
 
     // ------------------------------------------------------------------ small HUDs
 
-    private static int[] corner(GuiGraphicsExtractor g, int corner, int bw, int bh, int slot) {
+    static int[] corner(GuiGraphicsExtractor g, int corner, int bw, int bh, int slot) {
         int w = g.guiWidth(), h = g.guiHeight(), m = 4;
         int x = corner % 2 == 0 ? m : w - bw - m;
         int y = corner < 2 ? m + slot : h - bh - m - slot;
@@ -68,6 +68,7 @@ public final class FunHud {
         if (FunConfig.c.keystrokes) used[FunConfig.c.keysCorner] += keys(g, mc, used[FunConfig.c.keysCorner]) + 4;
         if (FunConfig.c.speedometer) used[FunConfig.c.speedCorner] += speed(g, mc, used[FunConfig.c.speedCorner]) + 4;
         if (FunConfig.c.compass) compass(g, mc);
+        Utilities.render(g, mc, used);
     }
 
     private static int panel(GuiGraphicsExtractor g, int x, int y, int w, int h) {

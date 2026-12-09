@@ -418,6 +418,28 @@ public class ClientSettingsScreen extends Screen {
                 intCycle("Wings", range(Wearables.WINGS.length), () -> FunConfig.c.wings, v -> { FunConfig.c.wings = v; FunConfig.save(); }, v -> Wearables.WINGS[v])));
         modules.add(new Module("balloon", 3, "Balloon", "A balloon on a string floats next to you.", null, null).with(
                 intCycle("Balloon", range(Wearables.BALLOONS.length), () -> FunConfig.c.balloon, v -> { FunConfig.c.balloon = v; FunConfig.save(); }, v -> Wearables.BALLOONS[v])));
+        modules.add(new Module("coordshud", 3, "Coordinates", "Your X / Y / Z, which way you face and the biome.",
+                () -> FunConfig.c.coordsHud, v -> { FunConfig.c.coordsHud = v; FunConfig.save(); }).with(
+                intCycle("Corner", new int[]{0, 1, 2, 3}, () -> FunConfig.c.coordsCorner, v -> { FunConfig.c.coordsCorner = v; FunConfig.save(); }, v -> FunHud.CORNERS[v])));
+        modules.add(new Module("ramhud", 3, "Memory usage", "How much RAM Minecraft uses right now, with a bar.",
+                () -> FunConfig.c.ramHud, v -> { FunConfig.c.ramHud = v; FunConfig.save(); }).with(
+                intCycle("Corner", new int[]{0, 1, 2, 3}, () -> FunConfig.c.ramCorner, v -> { FunConfig.c.ramCorner = v; FunConfig.save(); }, v -> FunHud.CORNERS[v])));
+        modules.add(new Module("activityhud", 3, "Activity counters", "Distance walked, jumps, kills, blocks broken and deaths this session.",
+                () -> FunConfig.c.activityHud, v -> { FunConfig.c.activityHud = v; FunConfig.save(); }).with(
+                intCycle("Corner", new int[]{0, 1, 2, 3}, () -> FunConfig.c.activityCorner, v -> { FunConfig.c.activityCorner = v; FunConfig.save(); }, v -> FunHud.CORNERS[v])));
+        modules.add(new Module("todohud", 3, "To-do list", "Shows your to-do list on screen (/mc todo add <text>, /mc todo done <number>). Notes: /mc note.",
+                () -> FunConfig.c.todoHud, v -> { FunConfig.c.todoHud = v; FunConfig.save(); }).with(
+                intCycle("Corner", new int[]{0, 1, 2, 3}, () -> FunConfig.c.todoCorner, v -> { FunConfig.c.todoCorner = v; FunConfig.save(); }, v -> FunHud.CORNERS[v])));
+        modules.add(new Module("hotbarnumbers", 3, "Hotbar numbers", "Small numbers 1-9 on your hotbar slots.",
+                () -> FunConfig.c.hotbarNumbers, v -> { FunConfig.c.hotbarNumbers = v; FunConfig.save(); }));
+        modules.add(new Module("heldcount", 3, "Held item total", "Next to the hotbar: how many of the held item you have in your whole inventory.",
+                () -> FunConfig.c.heldCount, v -> { FunConfig.c.heldCount = v; FunConfig.save(); }));
+        modules.add(new Module("invfull", 3, "Inventory full warning", "A blinking warning above the hotbar when your inventory has no free slot.",
+                () -> FunConfig.c.invFull, v -> { FunConfig.c.invFull = v; FunConfig.save(); }));
+        modules.add(new Module("shutter", 3, "Screenshot shutter", "A camera flash and shutter sound when you take a screenshot (F2).",
+                () -> FunConfig.c.shutter, v -> { FunConfig.c.shutter = v; FunConfig.save(); }));
+        modules.add(new Module("heartbeat", 3, "Heartbeat", "A heartbeat sound when your health is below 25 %.",
+                () -> FunConfig.c.heartbeat, v -> { FunConfig.c.heartbeat = v; FunConfig.save(); }));
         modules.add(new Module("killfx", 3, "Kill effects", "A small burst of particles and a sound when a mob you hit dies: melon burst, hearts, fireworks, souls, sparks or notes. Only you see it.", null, null).with(
                 intCycle("Effect", range(KillEffects.NAMES.length), () -> MiscConfig.killEffect, v -> { MiscConfig.killEffect = v; MiscConfig.save(); }, v -> KillEffects.NAMES[v]),
                 toggle("Sound", () -> MiscConfig.killEffectSound, v -> { MiscConfig.killEffectSound = v; MiscConfig.save(); })));

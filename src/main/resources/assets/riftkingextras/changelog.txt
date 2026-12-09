@@ -1,3 +1,13 @@
+## 3.72.0
+- Coordinates HUD (XYZ, facing, biome), memory usage HUD, activity counters HUD (walked, jumps, kills, blocks, deaths)
+- To-do list on screen (/mc todo add|done|clear) and notes (/mc note add|remove|clear)
+- Coordinate pointer: /mc goto <x> <z> – arrow and distance, "You have arrived!"
+- Hotbar numbers, held item total, inventory full warning
+- Screenshot shutter flash, heartbeat sound at low health
+- /mc alarm HH:MM [text], /mc pomodoro [stop]
+- /mc copycoords, /mc uuid <name>, /mc wiki <search>, /mc skycrypt <name>, /mc plancke <name>
+- /mc choose a, b, c – /mc teams <n> <names> – /mc color <hex>
+
 ## 3.71.0
 - 14 new arcade games (all in /mc arcade, which now has 3 columns): Flappy Melon (/mc flappy), Pong (/mc pong), Breakout (/mc breakout), Simon (/mc simon), Hangman with SkyBlock words (/mc hangman), Melordle (/mc wordle), Guess the number (/mc guess), Typing test (/mc typing), Connect Four (/mc connect4), Lights Out (/mc lightsout), 15 Puzzle (/mc puzzle), Whack-a-Melon (/mc whack), Melon Runner (/mc runner), SkyBlock Quiz (/mc quiz)
 

@@ -23,6 +23,10 @@ public final class FunConfig {
         public boolean seasonal = true, typingSounds = false, dropFlash = true, killStreaks = true;
         public int touchGrassHours = 0, partyTimerMinutes = 0;
         public int wings = 0, balloon = 0;
+        public boolean coordsHud = false, ramHud = false, activityHud = false, todoHud = true, hotbarNumbers = false, heldCount = false,
+                invFull = false, shutter = true, heartbeat = false;
+        public int coordsCorner = 0, ramCorner = 1, activityCorner = 0, todoCorner = 1;
+        public java.util.List<String> todos = new java.util.ArrayList<>(), notes = new java.util.ArrayList<>();
         public String birthday = "";
         public int birthdayCelebrated = 0;
         // games
@@ -47,6 +51,8 @@ public final class FunConfig {
         } catch (Exception ignored) {
         }
         if (c.birthday == null) c.birthday = "";
+        if (c.todos == null) c.todos = new java.util.ArrayList<>();
+        if (c.notes == null) c.notes = new java.util.ArrayList<>();
     }
 
     public static void save() {
