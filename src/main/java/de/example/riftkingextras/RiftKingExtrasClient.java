@@ -213,6 +213,7 @@ public class RiftKingExtrasClient implements ClientModInitializer {
         SlayerHelper.init();
         MiningHelpers.init();
         ExperimentSolvers.init();
+        DungeonHelpers.init();
         net.fabricmc.fabric.api.event.client.player.ClientPlayerBlockBreakEvents.AFTER.register((level, player, pos, state) -> safe("farm", FarmingHud::onBlockBreak));
         KeyMapping openSettings = KeyMappingHelper.registerKeyMapping(new KeyMapping(
                 "key.riftkingextras.open_settings", InputConstants.Type.KEYSYM, InputConstants.KEY_H, category));
@@ -252,6 +253,7 @@ public class RiftKingExtrasClient implements ClientModInitializer {
             safe("SlayerHelper", () -> SlayerHelper.tick(client));
             safe("MiningHelpers", () -> MiningHelpers.tick(client));
             safe("FishingHelper", () -> FishingHelper.tick(client));
+            safe("DungeonHelpers", () -> DungeonHelpers.tick(client));
             safe("screens", () -> replaceScreens(client));
             safe("MusicKeybinds", MusicKeybinds::tick);
             safe("InventoryHud", () -> InventoryHud.tick(client));
@@ -558,6 +560,7 @@ public class RiftKingExtrasClient implements ClientModInitializer {
         SlayerHelper.onChat(text);
         MiningHelpers.onChat(text);
         FishingHelper.onChat(text);
+        DungeonHelpers.onChat(text);
         if (MiscConfig.zealotAlert && text.contains("A special Zealot has spawned nearby!")) Titles.show("zealot", "SPECIAL ZEALOT!", 0xFFAA00AA, 3000, true);
     }
 
