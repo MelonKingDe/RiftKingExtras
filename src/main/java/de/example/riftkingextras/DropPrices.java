@@ -113,6 +113,34 @@ public final class DropPrices {
         return priceById(id(name));
     }
 
+    public static double bazaarSell(String id) {
+        Double b = bazaar.get(id);
+        return b == null ? -1 : b;
+    }
+
+    public static double bazaarBuyById(String id) {
+        Double b = bazaarBuy.get(id);
+        return b == null ? -1 : b;
+    }
+
+    public static boolean onBazaar(String id) {
+        return bazaar.containsKey(id);
+    }
+
+    /** The lowest BIN (asks Coflnet in the background when it is not known yet), or -1. */
+    public static double bin(String id) {
+        refresh();
+        Long b = BIN.get(id);
+        if (b != null && b > 0) return b;
+        if (MiscConfig.dropsCoflnet && !bazaar.containsKey(id)) requestBin(id);
+        return -1;
+    }
+
+    public static double npc(String id) {
+        Double n = npc.get(id);
+        return n == null ? -1 : n;
+    }
+
     /** What one costs to buy instantly on the Bazaar (else the lowest BIN), or -1. */
     public static double buyPrice(String name) {
         refresh();

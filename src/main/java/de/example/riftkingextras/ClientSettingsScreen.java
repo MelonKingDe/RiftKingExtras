@@ -268,6 +268,12 @@ public class ClientSettingsScreen extends Screen {
                 toggle("MelonClient logo instead of the SkyBlock Menu star (hotbar slot 9)", () -> MiscConfig.melonMenuItem, v -> { MiscConfig.melonMenuItem = v; MiscConfig.save(); }),
                 toggle("All buttons and sliders in the game in the melon look", () -> MiscConfig.melonButtons, v -> { MiscConfig.melonButtons = v; MiscConfig.save(); }),
                 toggle("MelonClient logo as the window and taskbar icon (off: after a restart)", () -> MiscConfig.windowIcon, v -> { MiscConfig.windowIcon = v; MiscConfig.save(); if (v) WindowIcon.apply(net.minecraft.client.Minecraft.getInstance()); })));
+        modules.add(new Module("itemprices", 1, "Item prices and search", "Prices in every tooltip (Bazaar buy and sell, lowest BIN from Coflnet, NPC price, also for the whole stack), the value of everything in a chest above it, a search box over every menu that dims what does not match, and a warning when your quiver runs low.", null, null).with(
+                toggle("Prices in tooltips", () -> MiscConfig.itemPrices, v -> { MiscConfig.itemPrices = v; MiscConfig.save(); }),
+                toggle("Also the NPC price", () -> MiscConfig.itemPricesNpc, v -> { MiscConfig.itemPricesNpc = v; MiscConfig.save(); }),
+                toggle("Chest value", () -> MiscConfig.chestValue, v -> { MiscConfig.chestValue = v; MiscConfig.save(); }),
+                toggle("Search box in menus", () -> MiscConfig.invSearch, v -> { MiscConfig.invSearch = v; MiscConfig.save(); }),
+                toggle("Quiver warning", () -> MiscConfig.quiverWarning, v -> { MiscConfig.quiverWarning = v; MiscConfig.save(); })));
         modules.add(new Module("farming", 0, "Farming HUD", "In the Garden: blocks per second, crops per hour from your tool's counter, Farming XP per hour, the Jacob's Contest and pests from the sidebar.",
                 () -> MiscConfig.farmHud, v -> { MiscConfig.farmHud = v; MiscConfig.save(); }).with(
                 toggle("Only while farming", () -> MiscConfig.farmHudOnlyFarming, v -> { MiscConfig.farmHudOnlyFarming = v; MiscConfig.save(); }),
