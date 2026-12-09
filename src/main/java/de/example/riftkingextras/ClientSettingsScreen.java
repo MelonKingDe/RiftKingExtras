@@ -310,6 +310,7 @@ public class ClientSettingsScreen extends Screen {
                 move(HudKind.SLAYER)));
         modules.add(new Module("itemprices", 1, "Item prices and search", "Prices in every tooltip (Bazaar buy and sell, lowest BIN from Coflnet, NPC price, also for the whole stack), the value of everything in a chest above it, a search box over every menu that dims what does not match, and a warning when your quiver runs low.", null, null).with(
                 toggle("Prices in tooltips", () -> MiscConfig.itemPrices, v -> { MiscConfig.itemPrices = v; MiscConfig.save(); }),
+                toggle("Bazaar orders: filled, outbid, undercut", () -> MiscConfig.bazaarOrders, v -> { MiscConfig.bazaarOrders = v; MiscConfig.save(); }),
                 toggle("Bazaar flip margin", () -> MiscConfig.itemPricesFlip, v -> { MiscConfig.itemPricesFlip = v; MiscConfig.save(); }),
                 toggle("Also the NPC price", () -> MiscConfig.itemPricesNpc, v -> { MiscConfig.itemPricesNpc = v; MiscConfig.save(); }),
                 toggle("Chest value", () -> MiscConfig.chestValue, v -> { MiscConfig.chestValue = v; MiscConfig.save(); }),
