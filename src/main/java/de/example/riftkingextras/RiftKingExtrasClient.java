@@ -133,6 +133,10 @@ public class RiftKingExtrasClient implements ClientModInitializer {
         HudElementRegistry.addLast(Identifier.fromNamespaceAndPath(MOD_ID, "drops"),
                 (graphics, tracker) -> safe("hud", () -> Drops.render(graphics)));
 
+        // Rift: heal warning
+        HudElementRegistry.attachElementBefore(VanillaHudElements.CHAT, Identifier.fromNamespaceAndPath(MOD_ID, "rift_heal"),
+                (graphics, tracker) -> safe("hud", () -> RiftHelpers.render(graphics)));
+
         // Achievement popups
         HudElementRegistry.attachElementBefore(VanillaHudElements.CHAT,
                 Identifier.fromNamespaceAndPath(MOD_ID, "achievements"),
@@ -174,6 +178,8 @@ public class RiftKingExtrasClient implements ClientModInitializer {
         RkeLook.init();
         de.example.riftkingextras.chat.ChatUi.init(KeyMapping.Category.register(Identifier.fromNamespaceAndPath(MOD_ID, "chat")));
         Drops.init(category);
+        WorldDraw.init();
+        RiftHelpers.init();
         KeyMapping openSettings = KeyMappingHelper.registerKeyMapping(new KeyMapping(
                 "key.riftkingextras.open_settings", InputConstants.Type.KEYSYM, InputConstants.KEY_H, category));
 
@@ -207,6 +213,7 @@ public class RiftKingExtrasClient implements ClientModInitializer {
             safe("WindowIcon", () -> WindowIcon.tick(client));
             safe("Achievements", () -> Achievements.tick(client));
             safe("Drops", () -> Drops.tick(client));
+            safe("RiftHelpers", () -> RiftHelpers.tick(client));
             safe("screens", () -> replaceScreens(client));
             safe("MusicKeybinds", MusicKeybinds::tick);
             safe("InventoryHud", () -> InventoryHud.tick(client));
@@ -413,6 +420,10 @@ public class RiftKingExtrasClient implements ClientModInitializer {
                         }))
                         .then(ClientCommands.literal("storagedebug").executes(ctx -> clickDebug(ctx.getSource())))
                         .then(ClientCommands.literal("achievements").executes(ctx -> openScreen(AchievementsScreen::new)))
+                        .then(ClientCommands.literal("enigma").executes(ctx -> { ChatOut.send(Component.literal("\u00A7a[Melon] \u00A77Enigma Souls found: \u00A7f" + RiftHelpers.foundCount() + " / " + RiftHelpers.soulCount())); return 1; })
+                                .then(ClientCommands.literal("found").executes(ctx -> { boolean ok = RiftHelpers.markNearest(true); ChatOut.send(Component.literal(ok ? "\u00A7a[Melon] \u00A77Nearest soul marked as found." : "\u00A7a[Melon] \u00A77No soul within 64 blocks.")); return 1; }))
+                                .then(ClientCommands.literal("missing").executes(ctx -> { boolean ok = RiftHelpers.markNearest(false); ChatOut.send(Component.literal(ok ? "\u00A7a[Melon] \u00A77Nearest found soul marked as missing again." : "\u00A7a[Melon] \u00A77No found soul within 64 blocks.")); return 1; }))
+                                .then(ClientCommands.literal("reset").executes(ctx -> { RiftHelpers.resetFound(); ChatOut.send(Component.literal("\u00A7a[Melon] \u00A77All Enigma Souls marked as missing.")); return 1; })))
                         .then(ClientCommands.literal("drops").executes(ctx -> openScreen(DropsScreen::new))
                                 .then(ClientCommands.literal("test").executes(ctx -> { Minecraft.getInstance().execute(() -> Drops.test(3)); return 1; })
                                         .then(ClientCommands.argument("tier", com.mojang.brigadier.arguments.IntegerArgumentType.integer(0, 4))
@@ -504,6 +515,7 @@ public class RiftKingExtrasClient implements ClientModInitializer {
         Wrapped.onChat(text);
         Companion.onChat(text);
         Achievements.onChat(text);
+        RiftHelpers.onChat(text);
     }
 
     private static int openScreen(Function<Screen, Screen> factory) {

@@ -268,6 +268,13 @@ public class ClientSettingsScreen extends Screen {
                 toggle("MelonClient logo instead of the SkyBlock Menu star (hotbar slot 9)", () -> MiscConfig.melonMenuItem, v -> { MiscConfig.melonMenuItem = v; MiscConfig.save(); }),
                 toggle("All buttons and sliders in the game in the melon look", () -> MiscConfig.melonButtons, v -> { MiscConfig.melonButtons = v; MiscConfig.save(); }),
                 toggle("MelonClient logo as the window and taskbar icon (off: after a restart)", () -> MiscConfig.windowIcon, v -> { MiscConfig.windowIcon = v; MiscConfig.save(); if (v) WindowIcon.apply(net.minecraft.client.Minecraft.getInstance()); })));
+        modules.add(new Module("rifthelpers", 2, "Rift helpers", "Enigma Soul waypoints (found ones disappear, /mc enigma), beams on the Effigies you still have to break in Stillgore Ch\u00E2teau, the parkour paths in the Mirrorverse and a big HEAL NOW warning when your health is low in the Ch\u00E2teau.", null, null).with(
+                toggle("Enigma Soul waypoints", () -> MiscConfig.riftEnigma, v -> { MiscConfig.riftEnigma = v; MiscConfig.save(); }),
+                toggle("Also show found souls (red)", () -> MiscConfig.riftEnigmaShowFound, v -> { MiscConfig.riftEnigmaShowFound = v; MiscConfig.save(); }),
+                toggle("Effigy waypoints", () -> MiscConfig.riftEffigies, v -> { MiscConfig.riftEffigies = v; MiscConfig.save(); }),
+                toggle("Mirrorverse paths", () -> MiscConfig.riftMirrorverse, v -> { MiscConfig.riftMirrorverse = v; MiscConfig.save(); }),
+                toggle("Heal warning in the Ch\u00E2teau", () -> MiscConfig.riftHealWarning, v -> { MiscConfig.riftHealWarning = v; MiscConfig.save(); }),
+                intCycle("Warn at", new int[]{2, 3, 4, 5, 6, 8, 10}, () -> MiscConfig.riftHealHearts, v -> { MiscConfig.riftHealHearts = v; MiscConfig.save(); }, v -> v + " hearts")));
         modules.add(new Module("drops", 2, "Drop reveals", "A rare drop gets a little show before you see it: the message is held back, a crate falls in, shakes and bursts, then the item appears big in its rarity colour with its price and how many you have had. You keep playing meanwhile. Hold Backspace to skip (changeable under Controls). Your drop book: /mc drops, a preview: /mc drops test.",
                 () -> MiscConfig.drops, v -> { MiscConfig.drops = v; MiscConfig.save(); }).with(
                 toggle("Own cutscene per source (slayers, mining, fishing, Diana, Garden, Rift ...)", () -> MiscConfig.dropsPerSource, v -> { MiscConfig.dropsPerSource = v; MiscConfig.save(); }),

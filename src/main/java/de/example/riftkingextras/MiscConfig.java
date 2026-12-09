@@ -56,6 +56,8 @@ public final class MiscConfig {
     public static volatile boolean drops = true, dropsPrices = true, dropsHoldChat = true, dropsCalm = false, dropsShort = false, dropsShowHint = true;
     public static volatile int dropsMinPrice = 0, dropsVolume = 100, dropsSize = 100;
     public static volatile boolean dropsPerSource = true, dropsCoflnet = true;
+    public static volatile boolean riftEnigma = true, riftEnigmaShowFound = false, riftEffigies = true, riftMirrorverse = true, riftHealWarning = true;
+    public static volatile int riftHealHearts = 5;
     public static volatile boolean invLogo = true, invTitle = true, coopMode = false; // inventory screen
     public static volatile String coopPartner = "", coopLogo = "";
     public static volatile int coopSize = 88; // partner logo size in percent of "same letter height"
@@ -138,6 +140,8 @@ public final class MiscConfig {
         boolean drops = true, dropsPrices = true, dropsHoldChat = true, dropsCalm = false, dropsShort = false, dropsShowHint = true;
         int dropsMinPrice = 0, dropsVolume = 100, dropsSize = 100;
         boolean dropsPerSource = true, dropsCoflnet = true;
+        boolean riftEnigma = true, riftEnigmaShowFound = false, riftEffigies = true, riftMirrorverse = true, riftHealWarning = true;
+        int riftHealHearts = 5;
         boolean invLogo = true, invTitle = true, coopMode = false;
         String coopPartner = "", coopLogo = "";
         int coopSize = 88;
@@ -190,6 +194,8 @@ public final class MiscConfig {
                     drops = d.drops; dropsPrices = d.dropsPrices; dropsHoldChat = d.dropsHoldChat; dropsCalm = d.dropsCalm;
                     dropsShort = d.dropsShort; dropsShowHint = d.dropsShowHint; dropsMinPrice = d.dropsMinPrice; dropsVolume = d.dropsVolume;
                     dropsSize = d.dropsSize; dropsPerSource = d.dropsPerSource; dropsCoflnet = d.dropsCoflnet;
+                    riftEnigma = d.riftEnigma; riftEnigmaShowFound = d.riftEnigmaShowFound; riftEffigies = d.riftEffigies;
+                    riftMirrorverse = d.riftMirrorverse; riftHealWarning = d.riftHealWarning; riftHealHearts = d.riftHealHearts;
                     invLogo = d.invLogo; invTitle = d.invTitle; coopMode = d.coopMode; coopPartner = d.coopPartner == null ? "" : d.coopPartner; coopLogo = d.coopLogo == null ? "" : d.coopLogo; coopSize = d.coopSize >= 30 && d.coopSize <= 200 ? d.coopSize : 88;
                     petEnabled = d.petEnabled; petBubbles = d.petBubbles; petSkin = d.petSkin; petX = d.petX; petY = d.petY; petScale = d.petScale > 0.2f && d.petScale < 5f ? d.petScale : 1.0f;
                     lookChests = d.lookChests; lookParticles = d.lookParticles; lookHitColor = d.lookHitColor; camLean = d.camLean; camShake = d.camShake; uiSounds = d.uiSounds;
@@ -240,7 +246,9 @@ public final class MiscConfig {
             d.browserMode = browserMode; d.browserHud = browserHud; d.doomscrollEnabled = doomscrollEnabled; d.lookFilter = lookFilter; d.lookStrong = lookStrong; d.lookOutline = lookOutline; d.lookTextures = lookTextures; d.lookChests = lookChests; d.lookParticles = lookParticles; d.lookHitColor = lookHitColor; d.camLean = camLean; d.camShake = camShake; d.uiSounds = uiSounds; d.theme = theme; d.windowIcon = windowIcon; d.melonScreens = melonScreens; d.melonButtons = melonButtons; d.melonMenuItem = melonMenuItem; d.achievements = achievements; d.achievementPopups = achievementPopups;
         d.drops = drops; d.dropsPrices = dropsPrices; d.dropsHoldChat = dropsHoldChat; d.dropsCalm = dropsCalm;
         d.dropsShort = dropsShort; d.dropsShowHint = dropsShowHint; d.dropsMinPrice = dropsMinPrice; d.dropsVolume = dropsVolume;
-        d.dropsSize = dropsSize; d.dropsPerSource = dropsPerSource; d.dropsCoflnet = dropsCoflnet; d.invLogo = invLogo; d.invTitle = invTitle; d.coopMode = coopMode; d.coopPartner = coopPartner; d.coopLogo = coopLogo; d.coopSize = coopSize; d.petEnabled = petEnabled; d.petBubbles = petBubbles; d.petSkin = petSkin; d.petX = petX; d.petY = petY; d.petScale = petScale; d.browserHudX = browserHudX; d.browserHudY = browserHudY;
+        d.dropsSize = dropsSize; d.dropsPerSource = dropsPerSource; d.dropsCoflnet = dropsCoflnet;
+        d.riftEnigma = riftEnigma; d.riftEnigmaShowFound = riftEnigmaShowFound; d.riftEffigies = riftEffigies;
+        d.riftMirrorverse = riftMirrorverse; d.riftHealWarning = riftHealWarning; d.riftHealHearts = riftHealHearts; d.invLogo = invLogo; d.invTitle = invTitle; d.coopMode = coopMode; d.coopPartner = coopPartner; d.coopLogo = coopLogo; d.coopSize = coopSize; d.petEnabled = petEnabled; d.petBubbles = petBubbles; d.petSkin = petSkin; d.petX = petX; d.petY = petY; d.petScale = petScale; d.browserHudX = browserHudX; d.browserHudY = browserHudY;
             d.browserHudWidth = browserHudWidth; d.browserHome = browserHome; d.browserLastUrl = browserLastUrl;
             d.riftWallpaper = riftWallpaper; d.wallpaperLightning = wallpaperLightning; d.wallpaperGlitch = wallpaperGlitch;
             d.riftLight = riftLight; d.shootingStars = shootingStars; d.waterSparkle = waterSparkle; d.waterSparkleEverywhere = waterSparkleEverywhere;
