@@ -1,3 +1,13 @@
+## 3.68.0
+- MelonClient Arcade: /mc arcade – all mini-games in one menu with your best scores
+- 2048 (/mc 2048)
+- Minesweeper (/mc mines)
+- Tic-Tac-Toe against the melon (/mc ttt)
+- Reaction test (/mc reaction)
+- Memory (/mc memory)
+- Melon Clicker (/mc clicker) – sharper knives, farmers, offline earnings
+- 6 new arcade achievements
+
 ## 3.67.0
 - /mc coin – flip a coin
 - /mc dice [1-10] – roll dice

@@ -88,6 +88,12 @@ public final class Achievements {
             new Ach("party", Cat.MELON, "Party Time", "See confetti 25 times", 25, d -> d.confettiSeen, "", true),
             new Ach("arcade", Cat.MELON, "Arcade Star", "Score 100 in Melon Catcher (/mc game)", 100, d -> MiscConfig.melonGameBest, "", false),
             new Ach("arcade_250", Cat.MELON, "Melon Master", "Score 250 in Melon Catcher", 250, d -> MiscConfig.melonGameBest, "", true),
+            new Ach("tile_2048", Cat.MELON, "Tile Slider", "Score 2,000 in 2048 (/mc 2048)", 2000, d -> FunConfig.c.best2048, "", false),
+            new Ach("sweeper", Cat.MELON, "Bomb Squad", "Win 5 games of Minesweeper", 5, d -> FunConfig.c.minesWins, "", false),
+            new Ach("ttt", Cat.MELON, "Melon Beater", "Beat the melon at Tic-Tac-Toe 3 times", 3, d -> FunConfig.c.tttWins, "", false),
+            new Ach("reflex", Cat.MELON, "Reflexes", "Get under 250 ms in the reaction test", 1, d -> FunConfig.c.bestReactionMs > 0 && FunConfig.c.bestReactionMs < 250 ? 1 : 0, "", false),
+            new Ach("memory", Cat.MELON, "Elephant Brain", "Finish Memory in 12 moves or less", 1, d -> FunConfig.c.bestMemoryMoves > 0 && FunConfig.c.bestMemoryMoves <= 12 ? 1 : 0, "", true),
+            new Ach("clicker", Cat.MELON, "Melon Tycoon", "Own 1,000,000 melons in Melon Clicker", 1000000, d -> (long) Math.min(Long.MAX_VALUE, FunConfig.c.clickerMelons), "", true),
             new Ach("snake", Cat.MELON, "Snake Charmer", "Score 30 in Melon Snake (/mc snake)", 30, d -> MiscConfig.snakeBest, "", false)
     );
 
