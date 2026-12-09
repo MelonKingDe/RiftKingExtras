@@ -81,6 +81,10 @@ public final class SlayerHelper {
         });
     }
 
+    static int sessionCount() {
+        return sessionKills;
+    }
+
     static boolean questActive() {
         return !boss.isEmpty();
     }

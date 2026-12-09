@@ -84,6 +84,10 @@ public final class FishingHelper {
         }
     }
 
+    static int sessionCount() {
+        return sessionTotal;
+    }
+
     private static boolean rare(String rarity) {
         return rarity.equals("LEGENDARY") || rarity.equals("MYTHIC");
     }

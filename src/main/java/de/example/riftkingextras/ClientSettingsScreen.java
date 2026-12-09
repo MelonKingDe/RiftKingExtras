@@ -346,6 +346,11 @@ public class ClientSettingsScreen extends Screen {
                 () -> MiscConfig.infoBar, v -> { MiscConfig.infoBar = v; MiscConfig.save(); }).with(
                 toggle("Warn when the Booster Cookie runs out", () -> MiscConfig.cookieWarning, v -> { MiscConfig.cookieWarning = v; MiscConfig.save(); }),
                 move(HudKind.INFO)));
+        modules.add(new Module("hitmarker", 3, "Hit marker", "A small X flashes around the crosshair when you hit something, like in shooters. Optionally with a soft tick.",
+                () -> MiscConfig.hitMarker, v -> { MiscConfig.hitMarker = v; MiscConfig.save(); }).with(
+                toggle("Tick sound", () -> MiscConfig.hitMarkerSound, v -> { MiscConfig.hitMarkerSound = v; MiscConfig.save(); })));
+        modules.add(new Module("session", 2, "Session overview", "/mc session: this session at a glance - time on SkyBlock, coins and motes gained, coins per hour, rare drops, sea creatures, slayer bosses and achievements.", null, null).with(
+                openScreen("This session", "Open", SessionStats.SessionScreen::new)));
         modules.add(new Module("healthbars", 3, "Health bars", "A health bar over every SkyBlock mob whose name shows its health: green, then yellow, then red.",
                 () -> MiscConfig.healthBars, v -> { MiscConfig.healthBars = v; MiscConfig.save(); }));
         modules.add(new Module("pickups", 0, "Item pickups", "A small list next to the crosshair of what just came into or left your inventory (+64 Enchanted Hay Bale), fading out after a few seconds.",

@@ -252,6 +252,7 @@ public final class Drops {
         it.last = now;
         if (price > it.bestPrice) it.bestPrice = price;
         s.total += d.count();
+        SessionStats.drops += d.count();
         if (price > 0) s.totalValue += price;
         s.lastDrop = now;
         save();
@@ -491,7 +492,10 @@ public final class Drops {
             SHARDS.add(new float[]{0, 0, (float) Math.cos(a) * speed, (float) Math.sin(a) * speed - 60, 2 + r.nextInt(3), r.nextFloat() < 0.45f ? 1 : 0});
         }
         DropScenes.burst(d.scene());
-        if (d.tier().level >= 3) sound(SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, 1.0f, 0.9f);
+        if (d.tier().level >= 3) {
+            sound(SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, 1.0f, 0.9f);
+            if (MiscConfig.levelConfetti && !MiscConfig.dropsCalm) Extras.confetti();
+        }
         else if (d.tier().level == 2) sound(SoundEvents.PLAYER_LEVELUP, 1.2f, 0.8f);
         else sound(SoundEvents.EXPERIENCE_ORB_PICKUP, 0.8f, 0.9f);
     }
