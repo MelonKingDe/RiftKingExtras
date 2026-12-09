@@ -52,6 +52,7 @@ public final class DropScenes {
     private static final String[] SVEN = {"overflux capacitor", "grizzly bait", "red claw egg", "couture rune", "hamster wheel", "critical vi", "furball", "wolf tooth"};
     private static final String[] VOID = {"judgement core", "ender slayer", "exceedingly rare ender artifact", "pocket espresso", "handy blood chalice", "etherwarp", "sinful dice", "twilight arrow poison", "endersnake rune", "summoning eye", "soul of the alpha", "void conqueror", "null atom"};
     private static final String[] BLAZE = {"archfiend dice", "high class archfiend", "kelvin inverter", "subzero inverter", "duplex", "fire aspect", "wilson's engineering", "lavatears", "fiery burst rune", "scorched books", "flawed opal", "archfiend dye"};
+    private static final String[] RIFT_ITEMS = {"celadon dye"};
     private static final String[] VAMP = {"unfanged vampire", "mcgrubber", "bubba blister", "fang-tastic", "guardian lucky", "the one", "luck of the sea"};
     private static final String[] MINING = {"scatha", "worm membrane", "electron transmitter", "ftx 3070", "robotron reflector", "superlite motor", "control switch", "synthetic heart", "sorrow", "plasma", "volta", "bag of cash", "ghostly boots", "gemstone", "divan", "jade dye", "quick claw", "pickonimbus", "treasurite", "jaderald", "glacite", "umber", "tungsten", "frozen scythe"};
     private static final String[] FISH = {"megalodon", "shark tooth", "shark fin", "great white", "flying fish", "baby yeti", "deep sea orb", "lucky clover core", "radioactive vial", "magma lord", "flash", "thunder shard", "ragnarok", "jawbus", "carmine dye", "phoenix", "squid", "sea emperor"};
@@ -89,6 +90,7 @@ public final class DropScenes {
         if (any(n, TARA)) return Scene.COCOON;
         if (any(n, SVEN)) return Scene.HOWL;
         if (any(n, BLAZE)) return Scene.HELLION;
+        if (any(n, RIFT_ITEMS)) return Scene.RIFT;
         if (any(n, VAMP) && SkyBlockState.inRift) return Scene.VAMPIRE;
         if (any(n, DIANA)) return Scene.TREASURE;
         if (n.contains("summoning eye")) return Scene.END;

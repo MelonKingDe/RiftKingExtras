@@ -292,7 +292,7 @@ public final class Drops {
             case HOWL -> new String[][]{{"Overflux Capacitor", "FFFFAA00"}, {"Red Claw Egg", "FFAA00AA"}};
             case VOID -> new String[][]{{"Judgement Core", "FFFFAA00"}, {"Pocket Espresso Machine", "FF5555FF"}};
             case END -> new String[][]{{"Summoning Eye", "FFAA00AA"}};
-            case RIFT -> new String[][]{{"Agaricus Cap", "FF5555FF"}, {"Wilted Berberis", "FFAA00AA"}};
+            case RIFT -> new String[][]{{"Celadon Dye", "FFFFAA00"}};
             case VAMPIRE -> new String[][]{{"Unfanged Vampire Part", "FFAA00AA"}, {"McGrubber's Burger", "FFFFAA00"}};
             case GEODE -> new String[][]{{"Scatha", "FFFFAA00"}, {"Flawless Jade Gemstone", "FFAA00AA"}};
             case CATCH -> new String[][]{{"Megalodon", "FFFFAA00"}, {"Deep Sea Orb", "FFAA00AA"}};
