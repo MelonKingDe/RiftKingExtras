@@ -23,6 +23,12 @@ public abstract class MouseLockMixin {
 
     @Inject(method = "turn", at = @At("HEAD"), cancellable = true, require = 0)
     private void riftkingextras$lock(double yRot, double xRot, CallbackInfo ci) {
-        if ((Object) this == Minecraft.getInstance().player && FarmingHud.mouseLocked()) ci.cancel();
+        if ((Object) this != Minecraft.getInstance().player) return;
+        if (de.example.riftkingextras.Freelook.active()) {
+            de.example.riftkingextras.Freelook.turn(yRot, xRot);
+            ci.cancel();
+            return;
+        }
+        if (FarmingHud.mouseLocked()) ci.cancel();
     }
 }

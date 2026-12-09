@@ -55,7 +55,8 @@
     "CompactDamageMixin",
     "SlotLockMixin",
     "ZoomMixin",
-    "ZoomScrollMixin"
+    "ZoomScrollMixin",
+    "FreelookCameraMixin"
   ],
   "injectors": {
     "defaultRequire": 1
