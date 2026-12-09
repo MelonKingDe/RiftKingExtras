@@ -340,6 +340,7 @@ public class RiftKingExtrasClient implements ClientModInitializer {
             safe("Freelook", () -> Freelook.tick(client));
             safe("Changelog", () -> ChangelogScreen.tick(client));
             safe("MobHighlight", () -> MobHighlight.tick(client));
+            safe("SkyCalendar", SkyCalendar::tick);
             safe("ChatFilters", ChatFilters::tick);
             safe("screens", () -> replaceScreens(client));
             safe("MusicKeybinds", MusicKeybinds::tick);
@@ -593,6 +594,7 @@ public class RiftKingExtrasClient implements ClientModInitializer {
                         .then(ClientCommands.literal("changelog").executes(ctx -> openScreen(ChangelogScreen::new)))
                         .then(ClientCommands.literal("rename").then(ClientCommands.argument("name", com.mojang.brigadier.arguments.StringArgumentType.greedyString())
                                 .executes(ctx -> { String n = com.mojang.brigadier.arguments.StringArgumentType.getString(ctx, "name"); Minecraft.getInstance().execute(() -> ChatOut.send(Component.literal("\u00A7a[Melon] \u00A77" + ItemRename.rename(n)))); return 1; })))
+                        .then(ClientCommands.literal("calendar").executes(ctx -> openScreen(SkyCalendar.CalendarScreen::new)))
                         .then(ClientCommands.literal("coords").executes(ctx -> {
                             Minecraft mc = Minecraft.getInstance();
                             mc.execute(() -> { if (mc.player != null) mc.player.connection.sendChat("x: " + mc.player.getBlockX() + ", y: " + mc.player.getBlockY() + ", z: " + mc.player.getBlockZ()); });

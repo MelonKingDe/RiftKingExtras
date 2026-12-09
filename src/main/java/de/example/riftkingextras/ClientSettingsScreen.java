@@ -373,6 +373,9 @@ public class ClientSettingsScreen extends Screen {
                 new ActionOpt("Locked slots", "Unlock all", () -> { MiscConfig.lockedSlots = 0; MiscConfig.save(); })));
         modules.add(new Module("gallery", 2, "Screenshot gallery", "Your newest screenshots as thumbnails; click one to view it big, arrow keys to flip through, Delete removes it, a button opens the folder. /mc screenshots", null, null).with(
                 openScreen("Screenshots", "Open gallery", ScreenshotGallery::new)));
+        modules.add(new Module("calendar", 2, "SkyBlock calendar", "Today's SkyBlock date and time and countdowns to the next events: Spooky Festival, Traveling Zoo, Season of Jerry, New Year, Cult of the Fallen Star, Dark Auction, Jacob's Contest, mayor election. /mc calendar. Optional reminder 5 minutes before the big festivals.", null, null).with(
+                toggle("Remind me 5 minutes before festivals", () -> MiscConfig.festivalReminders, v -> { MiscConfig.festivalReminders = v; MiscConfig.save(); }),
+                openScreen("Calendar", "Open", SkyCalendar.CalendarScreen::new)));
         modules.add(new Module("changelog", 2, "What's new", "Everything that changed in the latest MelonClient versions. /mc changelog - after an update a chat line points here once.", null, null).with(
                 openScreen("Changelog", "Open", ChangelogScreen::new)));
         modules.add(new Module("fortune", 2, "Daily fortune", "Once a day when you join SkyBlock the melon tells you your fortune for the day (and your companion says hi).",
