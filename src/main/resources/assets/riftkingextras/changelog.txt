@@ -1,3 +1,7 @@
+## 3.64.0
+- Melon Snake: /mc snake – arrow keys or WASD, golden melons are worth 5, gets faster as you grow
+- New achievement: Snake Charmer (30 points in Melon Snake)
+
 ## 3.63.0
 - Chat emotes: :heart: :star: :shrug: :tableflip: :magic: :lenny: and more turn into symbols in chat (only on your screen)
 - Name ping: a soft sound and a yellow arrow when someone writes your name

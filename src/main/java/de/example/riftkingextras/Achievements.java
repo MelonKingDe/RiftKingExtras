@@ -87,7 +87,8 @@ public final class Achievements {
             new Ach("snack", Cat.MELON, "Snack Time", "Feed your companion 20 times (/mc pet feed)", 20, d -> d.petFed, "", false),
             new Ach("party", Cat.MELON, "Party Time", "See confetti 25 times", 25, d -> d.confettiSeen, "", true),
             new Ach("arcade", Cat.MELON, "Arcade Star", "Score 100 in Melon Catcher (/mc game)", 100, d -> MiscConfig.melonGameBest, "", false),
-            new Ach("arcade_250", Cat.MELON, "Melon Master", "Score 250 in Melon Catcher", 250, d -> MiscConfig.melonGameBest, "", true)
+            new Ach("arcade_250", Cat.MELON, "Melon Master", "Score 250 in Melon Catcher", 250, d -> MiscConfig.melonGameBest, "", true),
+            new Ach("snake", Cat.MELON, "Snake Charmer", "Score 30 in Melon Snake (/mc snake)", 30, d -> MiscConfig.snakeBest, "", false)
     );
 
     /** Counts something for the MelonClient achievements (crazyDrops, rareSeaCreatures ...). */
