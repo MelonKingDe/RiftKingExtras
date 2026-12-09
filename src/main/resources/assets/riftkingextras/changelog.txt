@@ -1,3 +1,6 @@
+## 3.56.0
+- Chroma accent (Theme settings): the MelonClient accent color slowly cycles through the rainbow
+
 ## 3.55.0
 - Price alerts: /mc alert <price> <item> (e.g. /mc alert 1.5m Hyperion) – popup + chat when it can be bought for that or less; /mc alert lists them, /mc alert remove <n>
 
