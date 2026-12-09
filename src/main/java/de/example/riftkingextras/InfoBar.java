@@ -66,7 +66,13 @@ public final class InfoBar {
 
     private static List<String[]> rows() {
         List<String[]> r = new ArrayList<>();
+        String date = SkyCalendar.date(System.currentTimeMillis());
+        r.add(new String[]{"Date", date.substring(0, date.indexOf(", Year"))});
         r.add(new String[]{"Pet", pet.isEmpty() ? "-" : pet});
+        Drops.Data dd = Drops.data();
+        Drops.ItemStat last = null;
+        for (Drops.ItemStat s : dd.items.values()) if (last == null || s.last > last.last) last = s;
+        if (last != null && last.last > 0) r.add(new String[]{"Last drop", last.name + " (" + Drops.ago(System.currentTimeMillis() - last.last) + ")"});
         if (!cookie.isEmpty()) r.add(new String[]{"Cookie", cookie});
         if (!effects.isEmpty()) r.add(new String[]{"Effects", effects});
         return r;
