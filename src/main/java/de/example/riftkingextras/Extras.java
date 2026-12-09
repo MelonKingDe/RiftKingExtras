@@ -105,9 +105,49 @@ public final class Extras {
     private static final int[] COLORS = {0xFF2BD67B, 0xFFFF5A6E, 0xFFFFD24A, 0xFF55C8FF, 0xFFFFFFFF, 0xFFB060FF};
     private static long lastFrame = 0;
 
+    static final String[] CONFETTI_STYLES = {"Confetti", "Melon rain", "Both"};
+    private static final List<float[]> MELONS = new ArrayList<>(); // x, y, vy, phase, size
+
+    static void melonRain() {
+        Minecraft mc = Minecraft.getInstance();
+        int w = mc.getWindow().getGuiScaledWidth();
+        for (int i = 0; i < 45; i++)
+            MELONS.add(new float[]{RNG.nextFloat() * w, -10 - RNG.nextFloat() * 160, 50 + RNG.nextFloat() * 70, RNG.nextFloat() * 6, 1 + RNG.nextInt(2)});
+        try {
+            mc.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.SLIME_SQUISH_SMALL, 1.2f, 0.6f));
+        } catch (Throwable ignored) {
+        }
+    }
+
+    private static void renderMelons(GuiGraphicsExtractor g, float dt) {
+        if (MELONS.isEmpty()) return;
+        int h = g.guiHeight();
+        Iterator<float[]> it = MELONS.iterator();
+        while (it.hasNext()) {
+            float[] m = it.next();
+            m[1] += m[2] * dt;
+            m[3] += dt * 2.5f;
+            if (m[1] > h + 12) {
+                it.remove();
+                continue;
+            }
+            int s = (int) m[4];
+            int x = Math.round(m[0] + (float) Math.sin(m[3]) * 8), y = Math.round(m[1]);
+            // a tiny melon slice: pink flesh, white line, green rind, black seeds
+            g.fill(x + s, y, x + 5 * s, y + s, 0xFFFF5F73);
+            g.fill(x, y + s, x + 6 * s, y + 3 * s, 0xFFFF5F73);
+            g.fill(x, y + 3 * s, x + 6 * s, y + 4 * s, 0xFFE8FFE8);
+            g.fill(x, y + 4 * s, x + 6 * s, y + 5 * s, 0xFF2BA85B);
+            g.fill(x + 2 * s, y + s, x + 3 * s, y + 2 * s, 0xFF1E1414);
+            g.fill(x + 4 * s, y + 2 * s, x + 5 * s, y + 3 * s, 0xFF1E1414);
+        }
+    }
+
     static void confetti() {
         Minecraft mc = Minecraft.getInstance();
         Achievements.count(a -> a.confettiSeen++);
+        if (MiscConfig.confettiStyle >= 1) melonRain();
+        if (MiscConfig.confettiStyle == 1) return;
         int w = mc.getWindow().getGuiScaledWidth();
         for (int i = 0; i < 90; i++) {
             boolean left = i % 2 == 0;
@@ -124,6 +164,7 @@ public final class Extras {
         long now = System.currentTimeMillis();
         float dt = lastFrame == 0 ? 0.016f : Math.min(0.05f, (now - lastFrame) / 1000f);
         lastFrame = now;
+        renderMelons(g, dt);
         if (CONFETTI.isEmpty()) return;
         int h = g.guiHeight();
         Iterator<float[]> it = CONFETTI.iterator();

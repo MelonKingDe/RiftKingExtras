@@ -285,6 +285,7 @@ public class RiftKingExtrasClient implements ClientModInitializer {
         Waypoints.init();
         HitMarker.init();
         WorldCosmetics.init();
+        KillEffects.init();
         BazaarOrders.init();
         ShopValue.init();
         net.fabricmc.fabric.api.event.client.player.ClientPlayerBlockBreakEvents.AFTER.register((level, player, pos, state) -> safe("farm", FarmingHud::onBlockBreak));
@@ -338,6 +339,7 @@ public class RiftKingExtrasClient implements ClientModInitializer {
             safe("SessionStats", () -> SessionStats.tick(client));
             safe("GardenAlerts", () -> GardenAlerts.tick(client));
             safe("WorldCosmetics", () -> WorldCosmetics.tick(client));
+            safe("KillEffects", () -> KillEffects.tick(client));
             safe("SlotLock", () -> SlotLock.tick(client));
             safe("Freelook", () -> Freelook.tick(client));
             safe("Changelog", () -> ChangelogScreen.tick(client));
@@ -598,6 +600,7 @@ public class RiftKingExtrasClient implements ClientModInitializer {
                                     return b.buildFuture();
                                 })
                                 .executes(ctx -> { WorldCosmetics.priceCheck(com.mojang.brigadier.arguments.StringArgumentType.getString(ctx, "item")); return 1; })))
+                        .then(ClientCommands.literal("melonrain").executes(ctx -> { Minecraft.getInstance().execute(Extras::melonRain); return 1; }))
                         .then(ClientCommands.literal("held").executes(ctx -> { Minecraft.getInstance().execute(WorldCosmetics::held); return 1; }))
                         .then(ClientCommands.literal("game").executes(ctx -> openScreen(MelonGameScreen::new)))
                         .then(ClientCommands.literal("8ball").then(ClientCommands.argument("question", com.mojang.brigadier.arguments.StringArgumentType.greedyString())

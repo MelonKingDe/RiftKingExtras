@@ -346,6 +346,8 @@ public class ClientSettingsScreen extends Screen {
                 () -> MiscConfig.lowHealthVignette, v -> { MiscConfig.lowHealthVignette = v; MiscConfig.save(); }));
         modules.add(new Module("confetti", 3, "Level-up confetti", "Confetti flies in from both sides when a skill, your SkyBlock level or a slayer levels up. Try it: /mc confetti",
                 () -> MiscConfig.levelConfetti, v -> { MiscConfig.levelConfetti = v; MiscConfig.save(); }));
+        modules.add(new Module("confettistyle", 3, "Celebration style", "What flies over your screen on a level-up (and /mc confetti): classic confetti, raining melon slices, or both. /mc melonrain for just the melons.", null, null).with(
+                intCycle("Style", new int[]{0, 1, 2}, () -> MiscConfig.confettiStyle, v -> { MiscConfig.confettiStyle = v; MiscConfig.save(); }, v -> Extras.CONFETTI_STYLES[v])));
         modules.add(new Module("quickwarp", 2, "Quick warp wheel", "Press G (changeable under Controls) on SkyBlock for a wheel with your island, Hub, Garden, Dungeon Hub, Crimson Isle, Dwarven Mines, Crystal Hollows, Park, End, Spider's Den, Barn and Museum - click one (or let go of the key over it) and you warp there.",
                 () -> MiscConfig.quickWarp, v -> { MiscConfig.quickWarp = v; MiscConfig.save(); }));
         modules.add(new Module("waypoints", 2, "Waypoints", "Your own waypoints per island: /mc wp add <name> where you stand, /mc wp list, /mc wp remove <name>, /mc wp clear. Shown as beams; the nearest one with distance and direction under the crosshair. Coordinates someone posts in chat get an [Add waypoint] button.",
@@ -358,6 +360,9 @@ public class ClientSettingsScreen extends Screen {
                 move(HudKind.INFO)));
         modules.add(new Module("rename", 1, "Rename items", "Give your SkyBlock items your own names, only you see them: hold the item and type /mc rename <name> (colour codes with &, e.g. &6&lExcalibur), /mc rename reset for the real name.",
                 () -> MiscConfig.itemRename, v -> { MiscConfig.itemRename = v; MiscConfig.save(); }));
+        modules.add(new Module("killfx", 3, "Kill effects", "A small burst of particles and a sound when a mob you hit dies: melon burst, hearts, fireworks, souls, sparks or notes. Only you see it.", null, null).with(
+                intCycle("Effect", new int[]{0, 1, 2, 3, 4, 5, 6}, () -> MiscConfig.killEffect, v -> { MiscConfig.killEffect = v; MiscConfig.save(); }, v -> KillEffects.NAMES[v]),
+                toggle("Sound", () -> MiscConfig.killEffectSound, v -> { MiscConfig.killEffectSound = v; MiscConfig.save(); })));
         modules.add(new Module("cape", 3, "Cape", "A MelonClient cape on your player: Melon, Rift, Midnight or MelonClient. Only you see it (client-side). The \"Cape\" skin part has to be on (Options, Skin Customization).", null, null).with(
                 intCycle("Cape", new int[]{0, 1, 2, 3, 4}, () -> MiscConfig.cape, v -> { MiscConfig.cape = v; MiscConfig.save(); }, v -> Capes.NAMES[v]),
                 toggle("Also over a real cape", () -> MiscConfig.capeOverride, v -> { MiscConfig.capeOverride = v; MiscConfig.save(); })));
