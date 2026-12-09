@@ -56,7 +56,8 @@
     "SlotLockMixin",
     "ZoomMixin",
     "ZoomScrollMixin",
-    "FreelookCameraMixin"
+    "FreelookCameraMixin",
+    "ItemRenameMixin"
   ],
   "injectors": {
     "defaultRequire": 1

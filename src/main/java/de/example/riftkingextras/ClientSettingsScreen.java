@@ -353,6 +353,8 @@ public class ClientSettingsScreen extends Screen {
                 () -> MiscConfig.infoBar, v -> { MiscConfig.infoBar = v; MiscConfig.save(); }).with(
                 toggle("Warn when the Booster Cookie runs out", () -> MiscConfig.cookieWarning, v -> { MiscConfig.cookieWarning = v; MiscConfig.save(); }),
                 move(HudKind.INFO)));
+        modules.add(new Module("rename", 1, "Rename items", "Give your SkyBlock items your own names, only you see them: hold the item and type /mc rename <name> (colour codes with &, e.g. &6&lExcalibur), /mc rename reset for the real name.",
+                () -> MiscConfig.itemRename, v -> { MiscConfig.itemRename = v; MiscConfig.save(); }));
         modules.add(new Module("itemglow", 3, "Glowing drops", "Items lying on the ground glow in their rarity colour; epic and better ones also get a small beam, so you never miss a drop.",
                 () -> MiscConfig.itemGlow, v -> { MiscConfig.itemGlow = v; MiscConfig.save(); }));
         modules.add(new Module("snow", 3, "Snowfall", "Gentle snow falls over the screen - automatically in December, always, or never.", null, null).with(
