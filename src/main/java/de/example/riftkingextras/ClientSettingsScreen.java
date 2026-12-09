@@ -360,6 +360,11 @@ public class ClientSettingsScreen extends Screen {
                 move(HudKind.INFO)));
         modules.add(new Module("rename", 1, "Rename items", "Give your SkyBlock items your own names, only you see them: hold the item and type /mc rename <name> (colour codes with &, e.g. &6&lExcalibur), /mc rename reset for the real name.",
                 () -> MiscConfig.itemRename, v -> { MiscConfig.itemRename = v; MiscConfig.save(); }));
+        modules.add(new Module("viewmodel", 3, "Held item", "Move and resize the item in your hand (first person). Purely visual.", null, null).with(
+                intCycle("Size", new int[]{50, 60, 70, 80, 90, 100, 110, 120, 130, 150}, () -> MiscConfig.viewScale, v -> { MiscConfig.viewScale = v; MiscConfig.save(); }, v -> v + "%"),
+                intCycle("Sideways", new int[]{-5, -4, -3, -2, -1, 0, 1, 2, 3, 4, 5}, () -> MiscConfig.viewX, v -> { MiscConfig.viewX = v; MiscConfig.save(); }, v -> (v > 0 ? "+" : "") + v),
+                intCycle("Up / down", new int[]{-5, -4, -3, -2, -1, 0, 1, 2, 3, 4, 5}, () -> MiscConfig.viewY, v -> { MiscConfig.viewY = v; MiscConfig.save(); }, v -> (v > 0 ? "+" : "") + v),
+                intCycle("Forward", new int[]{-5, -4, -3, -2, -1, 0, 1, 2, 3, 4, 5}, () -> MiscConfig.viewZ, v -> { MiscConfig.viewZ = v; MiscConfig.save(); }, v -> (v > 0 ? "+" : "") + v)));
         modules.add(new Module("killfx", 3, "Kill effects", "A small burst of particles and a sound when a mob you hit dies: melon burst, hearts, fireworks, souls, sparks or notes. Only you see it.", null, null).with(
                 intCycle("Effect", new int[]{0, 1, 2, 3, 4, 5, 6}, () -> MiscConfig.killEffect, v -> { MiscConfig.killEffect = v; MiscConfig.save(); }, v -> KillEffects.NAMES[v]),
                 toggle("Sound", () -> MiscConfig.killEffectSound, v -> { MiscConfig.killEffectSound = v; MiscConfig.save(); })));

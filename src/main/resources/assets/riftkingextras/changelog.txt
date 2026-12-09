@@ -1,3 +1,6 @@
+## 3.60.0
+- Held item (Visuals): move the item in your hand sideways, up/down, forward and change its size (first person, purely visual)
+
 ## 3.59.0
 - Companion emotes: /mc pet dance, joke, feed, pat, sleep, wake, party – dancing with music notes, SkyBlock jokes and more
 - New achievement: Snack Time (feed your companion 20 times)
