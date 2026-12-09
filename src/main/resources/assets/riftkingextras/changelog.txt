@@ -1,3 +1,6 @@
+## 3.62.0
+- Weather (Visuals): see the server's weather, always clear, always rain or a thunderstorm – only changes what you see
+
 ## 3.61.0
 - Particle trail (Visuals): melon, hearts, flames, souls, end rods, notes, snow, bubbles or cherry petals behind you while you walk – only you see it
 

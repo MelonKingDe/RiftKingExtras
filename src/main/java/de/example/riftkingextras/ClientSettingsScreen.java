@@ -360,6 +360,8 @@ public class ClientSettingsScreen extends Screen {
                 move(HudKind.INFO)));
         modules.add(new Module("rename", 1, "Rename items", "Give your SkyBlock items your own names, only you see them: hold the item and type /mc rename <name> (colour codes with &, e.g. &6&lExcalibur), /mc rename reset for the real name.",
                 () -> MiscConfig.itemRename, v -> { MiscConfig.itemRename = v; MiscConfig.save(); }));
+        modules.add(new Module("weather", 3, "Weather", "Decide the weather you see: what the server sends, always clear, always rain (snow in cold places) or a thunderstorm. Only changes what you see.", null, null).with(
+                intCycle("Weather", new int[]{0, 1, 2, 3}, () -> MiscConfig.weather, v -> { MiscConfig.weather = v; MiscConfig.save(); }, v -> new String[]{"Server", "Clear", "Rain", "Thunder"}[v])));
         modules.add(new Module("trail", 3, "Particle trail", "A trail of particles behind you while you walk: melon, hearts, flames, souls, end rods, notes, snow, bubbles or cherry petals. Only you see it.", null, null).with(
                 intCycle("Trail", new int[]{0, 1, 2, 3, 4, 5, 6, 7, 8, 9}, () -> MiscConfig.trail, v -> { MiscConfig.trail = v; MiscConfig.save(); }, v -> Trails.NAMES[v])));
         modules.add(new Module("viewmodel", 3, "Held item", "Move and resize the item in your hand (first person). Purely visual.", null, null).with(
