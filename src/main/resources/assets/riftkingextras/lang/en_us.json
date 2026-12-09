@@ -13,5 +13,6 @@
   "key.riftkingextras.drop_skip": "Skip drop reveal (hold)",
   "key.riftkingextras.slot_lock": "Lock / unlock hotbar slot",
   "key.riftkingextras.zoom": "Zoom (hold)",
-  "key.riftkingextras.freelook": "Freelook (hold)"
+  "key.riftkingextras.freelook": "Freelook (hold)",
+  "key.riftkingextras.hide_huds": "Hide / show all MelonClient HUDs"
 }

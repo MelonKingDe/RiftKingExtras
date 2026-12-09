@@ -266,6 +266,7 @@ public class RiftKingExtrasClient implements ClientModInitializer {
         SlotLock.init(category);
         Zoom.init(category);
         Freelook.init(category);
+        hideHudsKey = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.riftkingextras.hide_huds", InputConstants.Type.KEYSYM, InputConstants.KEY_F7, category));
         MobHighlight.init();
         WorldDraw.init();
         RiftHelpers.init();
@@ -341,6 +342,10 @@ public class RiftKingExtrasClient implements ClientModInitializer {
             safe("Changelog", () -> ChangelogScreen.tick(client));
             safe("MobHighlight", () -> MobHighlight.tick(client));
             safe("SkyCalendar", SkyCalendar::tick);
+            while (hideHudsKey != null && hideHudsKey.consumeClick()) {
+                hudsHidden = !hudsHidden;
+                if (!hudsHidden) Titles.show("huds", "MelonClient HUDs shown", 0xFF55FF55, 1200, false);
+            }
             safe("ChatFilters", ChatFilters::tick);
             safe("screens", () -> replaceScreens(client));
             safe("MusicKeybinds", MusicKeybinds::tick);
@@ -391,7 +396,11 @@ public class RiftKingExtrasClient implements ClientModInitializer {
     // a feature that throws must not crash the game or stop the others; each error is logged once
     private static final java.util.Set<String> FAILED = java.util.concurrent.ConcurrentHashMap.newKeySet();
 
+    static volatile boolean hudsHidden = false;
+    private static KeyMapping hideHudsKey;
+
     private static void safe(String name, Runnable task) {
+        if (hudsHidden && name.equals("hud")) return; // all MelonClient HUDs hidden with the key
         try {
             task.run();
         } catch (RuntimeException e) {
