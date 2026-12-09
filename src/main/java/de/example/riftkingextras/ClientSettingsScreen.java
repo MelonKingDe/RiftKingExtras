@@ -333,7 +333,7 @@ public class ClientSettingsScreen extends Screen {
                 () -> MiscConfig.fairySouls, v -> { MiscConfig.fairySouls = v; MiscConfig.save(); }));
         modules.add(new Module("profileviewer", 2, "Profile viewer", "/mc pv [player] shows a SkyBlock profile from the Hypixel API (your API key from Stalking): SkyBlock level, skills and skill average, slayers, Catacombs and class levels, purse, bank, motes, Fairy and Enigma Souls and the active pet. Click a profile name at the top to switch.", null, null).with(
                 openScreen("Your own profile", "Open", p -> new ProfileViewerScreen(p, net.minecraft.client.Minecraft.getInstance().getUser().getName()))));
-        modules.add(new Module("itemlist", 2, "Item list and recipes", "Every SkyBlock item, searchable, with Bazaar, lowest BIN and NPC prices. Click one for its crafting recipe (from the public NotEnoughUpdates repository), what the ingredients cost and the craft profit. /mc items [search], quick checks: /mc price <item> and /mc held (copies the id).", null, null).with(
+        modules.add(new Module("itemlist", 2, "Item list and recipes", "Every SkyBlock item, searchable, with Bazaar, lowest BIN and NPC prices. Click one for its crafting recipe (from the public NotEnoughUpdates repository), what the ingredients cost and the craft profit. /mc items [search], quick checks: /mc price <item>, /mc held (copies the id) and /mc networth (what your inventory is worth).", null, null).with(
                 openScreen("All items", "Open item list", ItemListScreen::new)));
         modules.add(new Module("tabhud", 0, "Tab HUD", "On SkyBlock the tab list (hold Tab) shows Hypixel's widgets - Info, Skills, Stats, Commissions, Pets ... - as separate cards in the MelonClient look, arranged in columns.",
                 () -> MiscConfig.tabHud, v -> { MiscConfig.tabHud = v; MiscConfig.save(); }).with(
@@ -361,6 +361,8 @@ public class ClientSettingsScreen extends Screen {
                 intCycle("Snow", new int[]{0, 1, 2}, () -> MiscConfig.snow, v -> { MiscConfig.snow = v; MiscConfig.save(); }, v -> v == 0 ? "Off" : v == 1 ? "In December" : "Always")));
         modules.add(new Module("windowtitle", 3, "Window title", "The game window's title shows where you are: MelonClient - The Rift: Wizard Tower.",
                 () -> MiscConfig.windowTitle, v -> { MiscConfig.windowTitle = v; MiscConfig.save(); }));
+        modules.add(new Module("abilityready", 3, "Ability ready", "A short popup when an ability is available again (\"Mining Speed Boost is now available!\").",
+                () -> MiscConfig.abilityReady, v -> { MiscConfig.abilityReady = v; MiscConfig.save(); }));
         modules.add(new Module("hitmarker", 3, "Hit marker", "A small X flashes around the crosshair when you hit something, like in shooters. Optionally with a soft tick.",
                 () -> MiscConfig.hitMarker, v -> { MiscConfig.hitMarker = v; MiscConfig.save(); }).with(
                 toggle("Tick sound", () -> MiscConfig.hitMarkerSound, v -> { MiscConfig.hitMarkerSound = v; MiscConfig.save(); })));

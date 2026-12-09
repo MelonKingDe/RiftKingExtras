@@ -191,7 +191,31 @@ public final class Extras {
     static void onChat(String raw) {
         if (raw == null) return;
         String t = raw.replaceAll("§.", "").trim();
+        if (MiscConfig.abilityReady && t.endsWith(" is now available!") && t.length() < 60) Titles.show("ability", t.substring(0, t.length() - 18) + " ready!", 0xFF55FFFF, 1800, true);
         if (MiscConfig.levelConfetti && (t.startsWith("SKILL LEVEL UP") || t.startsWith("LVL UP! ➜") || t.contains("SKYBLOCK LEVEL UP") || t.startsWith("SLAYER LVL UP") || t.startsWith("GARDEN MILESTONE") || t.contains("GARDEN LEVEL UP") || t.startsWith("CROP MILESTONE") || t.matches("^Your .+ leveled up to level \\d+!$"))) confetti();
+    }
+
+    // ------------------------------------------------------------------ what your inventory is worth
+
+    static void inventoryValue() {
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.player == null) return;
+        var inv = mc.player.getInventory();
+        double total = 0, best = 0;
+        String bestName = "";
+        for (int i = 0; i < inv.getContainerSize(); i++) {
+            var st = inv.getItem(i);
+            if (st.isEmpty()) continue;
+            double v = ItemPrices.value(st);
+            if (v <= 0) continue;
+            total += v * st.getCount();
+            if (v * st.getCount() > best) {
+                best = v * st.getCount();
+                bestName = st.getHoverName().getString();
+            }
+        }
+        ChatOut.send(Component.literal("\u00A7a[Melon] \u00A77Your inventory and armor are worth about \u00A76" + TrackerHud.fmt(Math.round(total))
+                + "\u00A77 coins" + (best > 0 ? " (most valuable: \u00A7f" + bestName + "\u00A77, " + TrackerHud.fmt(Math.round(best)) + ")" : "") + "."));
     }
 
     // ------------------------------------------------------------------ the magic melon

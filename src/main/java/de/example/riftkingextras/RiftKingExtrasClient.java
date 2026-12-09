@@ -595,6 +595,7 @@ public class RiftKingExtrasClient implements ClientModInitializer {
                         .then(ClientCommands.literal("rename").then(ClientCommands.argument("name", com.mojang.brigadier.arguments.StringArgumentType.greedyString())
                                 .executes(ctx -> { String n = com.mojang.brigadier.arguments.StringArgumentType.getString(ctx, "name"); Minecraft.getInstance().execute(() -> ChatOut.send(Component.literal("\u00A7a[Melon] \u00A77" + ItemRename.rename(n)))); return 1; })))
                         .then(ClientCommands.literal("calendar").executes(ctx -> openScreen(SkyCalendar.CalendarScreen::new)))
+                        .then(ClientCommands.literal("networth").executes(ctx -> { Minecraft.getInstance().execute(Extras::inventoryValue); return 1; }))
                         .then(ClientCommands.literal("coords").executes(ctx -> {
                             Minecraft mc = Minecraft.getInstance();
                             mc.execute(() -> { if (mc.player != null) mc.player.connection.sendChat("x: " + mc.player.getBlockX() + ", y: " + mc.player.getBlockY() + ", z: " + mc.player.getBlockZ()); });
