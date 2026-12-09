@@ -325,6 +325,7 @@ public class RiftKingExtrasClient implements ClientModInitializer {
             safe("WorldCosmetics", () -> WorldCosmetics.tick(client));
             safe("SlotLock", () -> SlotLock.tick(client));
             safe("Freelook", () -> Freelook.tick(client));
+            safe("Changelog", () -> ChangelogScreen.tick(client));
             safe("ChatFilters", ChatFilters::tick);
             safe("screens", () -> replaceScreens(client));
             safe("MusicKeybinds", MusicKeybinds::tick);
@@ -558,12 +559,24 @@ public class RiftKingExtrasClient implements ClientModInitializer {
                                 .then(ClientCommands.literal("clear").executes(ctx -> { ChatOut.send(Component.literal("\u00A7a[Melon] \u00A77" + Waypoints.clear())); return 1; })))
                         .then(ClientCommands.literal("session").executes(ctx -> openScreen(SessionStats.SessionScreen::new)))
                         .then(ClientCommands.literal("price").then(ClientCommands.argument("item", com.mojang.brigadier.arguments.StringArgumentType.greedyString())
+                                .suggests((ctx, b) -> {
+                                    String rem = b.getRemaining().toLowerCase(java.util.Locale.ROOT);
+                                    int n = 0;
+                                    for (DropPrices.ItemInfo it : DropPrices.items()) {
+                                        if (it.name().toLowerCase(java.util.Locale.ROOT).startsWith(rem)) {
+                                            b.suggest(it.name());
+                                            if (++n >= 40) break;
+                                        }
+                                    }
+                                    return b.buildFuture();
+                                })
                                 .executes(ctx -> { WorldCosmetics.priceCheck(com.mojang.brigadier.arguments.StringArgumentType.getString(ctx, "item")); return 1; })))
                         .then(ClientCommands.literal("held").executes(ctx -> { Minecraft.getInstance().execute(WorldCosmetics::held); return 1; }))
                         .then(ClientCommands.literal("game").executes(ctx -> openScreen(MelonGameScreen::new)))
                         .then(ClientCommands.literal("8ball").then(ClientCommands.argument("question", com.mojang.brigadier.arguments.StringArgumentType.greedyString())
                                 .executes(ctx -> { ChatOut.send(Component.literal(Extras.eightBall(com.mojang.brigadier.arguments.StringArgumentType.getString(ctx, "question")))); return 1; })))
                         .then(ClientCommands.literal("screenshots").executes(ctx -> openScreen(ScreenshotGallery::new)))
+                        .then(ClientCommands.literal("changelog").executes(ctx -> openScreen(ChangelogScreen::new)))
                         .then(ClientCommands.literal("coords").executes(ctx -> {
                             Minecraft mc = Minecraft.getInstance();
                             mc.execute(() -> { if (mc.player != null) mc.player.connection.sendChat("x: " + mc.player.getBlockX() + ", y: " + mc.player.getBlockY() + ", z: " + mc.player.getBlockZ()); });

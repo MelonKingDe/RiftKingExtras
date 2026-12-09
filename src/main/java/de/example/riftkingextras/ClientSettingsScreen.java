@@ -368,6 +368,8 @@ public class ClientSettingsScreen extends Screen {
                 new ActionOpt("Locked slots", "Unlock all", () -> { MiscConfig.lockedSlots = 0; MiscConfig.save(); })));
         modules.add(new Module("gallery", 2, "Screenshot gallery", "Your newest screenshots as thumbnails; click one to view it big, arrow keys to flip through, Delete removes it, a button opens the folder. /mc screenshots", null, null).with(
                 openScreen("Screenshots", "Open gallery", ScreenshotGallery::new)));
+        modules.add(new Module("changelog", 2, "What's new", "Everything that changed in the latest MelonClient versions. /mc changelog - after an update a chat line points here once.", null, null).with(
+                openScreen("Changelog", "Open", ChangelogScreen::new)));
         modules.add(new Module("fortune", 2, "Daily fortune", "Once a day when you join SkyBlock the melon tells you your fortune for the day (and your companion says hi).",
                 () -> MiscConfig.dailyFortune, v -> { MiscConfig.dailyFortune = v; MiscConfig.save(); }));
         modules.add(new Module("melongame", 2, "Melon Catcher", "A small arcade game: catch falling melons with the basket, golden ones are worth 5, rotten ones cost a life, it gets faster and faster. Highscore saved. /mc game. Bonus: ask the magic melon with /mc 8ball <question>.", null, null).with(

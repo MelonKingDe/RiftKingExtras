@@ -1,0 +1,50 @@
+## 3.24.0
+- Crosshair styles (cross, dot, circle, plus with gap, melon), white or MelonClient color
+- Red pulsing vignette at low health
+- Confetti on skill / SkyBlock level / slayer level up (/mc confetti to test)
+- /mc remind <10m|1h30m|45s> [text] – reminder with popup + chat
+- /mc calc <expression> – calculator with k/m/b (e.g. 3.5m*4)
+## 3.25.0
+- Own waypoints per island: /mc wp add <name>, /mc wp, /mc wp remove <name>, /mc wp clear – beams in the world, nearest one with arrow + distance under the crosshair
+- Coordinates posted in chat get an [Add waypoint] button
+- Info HUD: active pet, Booster Cookie time, active effects; warning when the cookie runs out
+- Bazaar tooltips: flip margin (buy – sell, in %)
+## 3.26.0
+- /mc session: session overview (time on SkyBlock, coins + coins/h, motes, rare drops, sea creatures, slayer bosses, achievements)
+- Hit marker: small X at the crosshair on every hit, optional tick sound (off by default)
+- Confetti also on CRAZY RARE / INSANE drops
+## 3.27.0
+- Garden: popup when a new visitor arrives and when a pest appears (with plot)
+- Confetti also on Garden / crop milestones
+- Window title shows where you are ("MelonClient - The Rift: Wizard Tower")
+- Companion cheers on CRAZY RARE / INSANE drops
+## 3.28.0
+- Glowing drops: items on the ground glow in their rarity color, epic+ with a small beam
+- Snowfall over the screen (automatic in December, or always/never)
+- /mc price <item> – quick price check (Bazaar / BIN / NPC)
+- /mc held – SkyBlock id of the held item (copied to clipboard) + value
+## 3.29.0
+- Rift time warnings at 2 minutes and 30 seconds left (Rift helpers)
+- 8 new achievements in a new "MelonClient" category: Jackpot, Slot Machine, Sea Legend, Exterminator, Boss Hunter, Cartographer + 2 secret ones
+## 3.30.0
+- Melon Catcher: small arcade minigame (/mc game) – golden melons worth 5, rotten ones cost a life, gets faster, highscore saved
+- /mc 8ball <question> – the magic melon answers
+## 3.31.0
+- Bazaar orders menu: filled orders green ("claim"), outbid buy orders / undercut sell offers red, still-on-top ones cyan
+## 3.32.0
+- Companion: two new looks – "Slice" (a hopping melon slice) and "Boo" (a white ghost)
+## 3.33.0
+- Screenshot gallery (/mc screenshots): thumbnails of your newest screenshots, click for a big view, arrow keys to flip through, Delete to remove, button to open the folder
+## 3.34.0 / 3.35.0
+- Slot lock: press K to lock/unlock the selected hotbar slot – locked slots can't be dropped with Q, padlock icon on the hotbar
+- Zoom like OptiFine: hold C, scroll to zoom further in/out, smooth, slower mouse while zoomed
+## 3.36.0
+- Shops that cost Bits or Copper: every item shows coins per Bit/Copper, the best deal gets a green frame
+- Sacks: total value of everything stored above the menu
+## 3.37.0
+- Your auctions / bids: sold or won ones green ("claim"), expired / outbid ones red
+- Daily melon fortune once a day when you join SkyBlock (companion says hi)
+## 3.38.0
+- Freelook: hold Left Alt to look around your character in third person while walking straight; camera snaps back when released
+## 3.39.0
+- "Last death" waypoint (red) automatically where you died, so you find your way back
