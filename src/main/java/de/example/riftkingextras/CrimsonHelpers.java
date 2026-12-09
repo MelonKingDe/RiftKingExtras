@@ -8,7 +8,7 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.decoration.ArmorStand;
 import net.minecraft.world.entity.monster.Giant;
-import net.minecraft.world.entity.monster.Zombie;
+import net.minecraft.world.entity.Mob;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.EntityHitResult;
 
@@ -134,7 +134,7 @@ public final class CrimsonHelpers {
 
     private static void dojo(Minecraft mc) {
         if (dojo.equals("Discipline") && MiscConfig.dojoHelpers) {
-            if (mc.hitResult instanceof EntityHitResult ehr && ehr.getEntity() instanceof Zombie z) {
+            if (mc.hitResult instanceof EntityHitResult ehr && ehr.getEntity() instanceof Mob z && BuiltInRegistries.ENTITY_TYPE.getKey(z.getType()).getPath().contains("zombie")) {
                 String helmet = material(z.getItemBySlot(EquipmentSlot.HEAD));
                 String sword = switch (helmet) {
                     case "leather" -> "Wooden Sword";
@@ -150,7 +150,7 @@ public final class CrimsonHelpers {
             for (ArmorStand a : mc.level.getEntitiesOfClass(ArmorStand.class, mc.player.getBoundingBox().inflate(30), ArmorStand::hasCustomName)) {
                 String n = a.getName().getString().trim();
                 if (n.startsWith("-")) {
-                    for (Entity e : mc.level.getEntitiesOfClass(Zombie.class, a.getBoundingBox().inflate(1, 3, 1), x -> true)) {
+                    for (Entity e : mc.level.getEntitiesOfClass(Mob.class, a.getBoundingBox().inflate(1, 3, 1), x -> BuiltInRegistries.ENTITY_TYPE.getKey(x.getType()).getPath().contains("zombie"))) {
                         FORCE_BAD.add(new double[]{e.getX(), e.getY(), e.getZ()});
                     }
                 }
