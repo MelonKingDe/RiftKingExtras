@@ -323,7 +323,7 @@ public final class Drops {
         String[] s = samples[RNG.nextInt(samples.length)];
         Tier tier = s[0].equals("Scatha") || s[0].equals("Megalodon") ? Tier.PET
                 : s[1].equals("FFFFAA00") ? Tier.CRAZY_RARE : s[1].equals("FFAA00AA") ? Tier.VERY_RARE : Tier.RARE;
-        String note = scene == DropScenes.Scene.HARVEST ? "" : "(+250% \u272F Magic Find)";
+        String note = scene == DropScenes.Scene.HARVEST ? "(+340 \u273F Overbloom)" : "(+250% \u272F Magic Find)";
         Drop d = new Drop(tier, s[0], 1, (int) Long.parseLong(s[1], 16), note, true, scene);
         start(d, d.price());
     }
