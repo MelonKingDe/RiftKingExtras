@@ -193,6 +193,7 @@ public class RiftKingExtrasClient implements ClientModInitializer {
         Drops.setHandlers(m -> safe("chat", () -> onChatMessage(m)));
         ClientReceiveMessageEvents.ALLOW_GAME.register((message, overlay) -> {
             try {
+                if (!ChatFilters.allow(message, overlay)) return false;
                 return Drops.allowChat(message, overlay);
             } catch (Throwable t) {
                 return true;
@@ -254,6 +255,7 @@ public class RiftKingExtrasClient implements ClientModInitializer {
             safe("MiningHelpers", () -> MiningHelpers.tick(client));
             safe("FishingHelper", () -> FishingHelper.tick(client));
             safe("DungeonHelpers", () -> DungeonHelpers.tick(client));
+            safe("ChatFilters", ChatFilters::tick);
             safe("screens", () -> replaceScreens(client));
             safe("MusicKeybinds", MusicKeybinds::tick);
             safe("InventoryHud", () -> InventoryHud.tick(client));
@@ -460,6 +462,11 @@ public class RiftKingExtrasClient implements ClientModInitializer {
                         }))
                         .then(ClientCommands.literal("storagedebug").executes(ctx -> clickDebug(ctx.getSource())))
                         .then(ClientCommands.literal("achievements").executes(ctx -> openScreen(AchievementsScreen::new)))
+                        .then(ClientCommands.literal("coords").executes(ctx -> {
+                            Minecraft mc = Minecraft.getInstance();
+                            mc.execute(() -> { if (mc.player != null) mc.player.connection.sendChat("x: " + mc.player.getBlockX() + ", y: " + mc.player.getBlockY() + ", z: " + mc.player.getBlockZ()); });
+                            return 1;
+                        }))
                         .then(ClientCommands.literal("enigma").executes(ctx -> { ChatOut.send(Component.literal("\u00A7a[Melon] \u00A77Enigma Souls found: \u00A7f" + RiftHelpers.foundCount() + " / " + RiftHelpers.soulCount())); return 1; })
                                 .then(ClientCommands.literal("found").executes(ctx -> { boolean ok = RiftHelpers.markNearest(true); ChatOut.send(Component.literal(ok ? "\u00A7a[Melon] \u00A77Nearest soul marked as found." : "\u00A7a[Melon] \u00A77No soul within 64 blocks.")); return 1; }))
                                 .then(ClientCommands.literal("missing").executes(ctx -> { boolean ok = RiftHelpers.markNearest(false); ChatOut.send(Component.literal(ok ? "\u00A7a[Melon] \u00A77Nearest found soul marked as missing again." : "\u00A7a[Melon] \u00A77No found soul within 64 blocks.")); return 1; }))

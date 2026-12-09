@@ -452,6 +452,18 @@ public class ClientSettingsScreen extends Screen {
                 () -> MiscConfig.updateCheck, v -> MiscConfig.updateCheck = v).with(
                 toggle("Install updates automatically", () -> MiscConfig.updateInstall, v -> MiscConfig.updateInstall = v),
                 new ActionOpt("Check now (and install)", "Check", () -> AutoUpdater.check(true))));
+        modules.add(new Module("chatfilters", 4, "Spam filters and reminders", "Hides SkyBlock chat spam you pick (ability cooldowns, hits of Implosion and friends, Autopet, heals, teleport pads ...), reminds you a minute before the Dark Auction and every Jacob's Contest, and /mc coords sends your position to the chat.", null, null).with(
+                toggle("Hide: Ability cooldowns", ChatFilters.Filter.COOLDOWN::on, ChatFilters.Filter.COOLDOWN::set),
+                toggle("Hide: Implosion, Molten Wave, Spirit Sceptre hits", ChatFilters.Filter.HITS::on, ChatFilters.Filter.HITS::set),
+                toggle("Hide: Autopet", ChatFilters.Filter.AUTOPET::on, ChatFilters.Filter.AUTOPET::set),
+                toggle("Hide: Heal messages", ChatFilters.Filter.HEAL::on, ChatFilters.Filter.HEAL::set),
+                toggle("Hide: Teleport pads", ChatFilters.Filter.TELEPORT::on, ChatFilters.Filter.TELEPORT::set),
+                toggle("Hide: Blocks in the way", ChatFilters.Filter.BLOCKS::on, ChatFilters.Filter.BLOCKS::set),
+                toggle("Hide: Combo messages", ChatFilters.Filter.COMBO::on, ChatFilters.Filter.COMBO::set),
+                toggle("Hide: Show-off messages", ChatFilters.Filter.SHOWOFF::on, ChatFilters.Filter.SHOWOFF::set),
+                toggle("Hide: Not enough mana", ChatFilters.Filter.MANA::on, ChatFilters.Filter.MANA::set),
+                toggle("Dark Auction reminder", () -> MiscConfig.remindDarkAuction, v -> { MiscConfig.remindDarkAuction = v; MiscConfig.save(); }),
+                toggle("Jacob's Contest reminder", () -> MiscConfig.remindJacob, v -> { MiscConfig.remindJacob = v; MiscConfig.save(); })));
         modules.add(new Module("chat_split", 4, "Split Chat", "Extra chat windows and tabs for different messages. Tabs sit above the chat (All, Party, Guild ...), each with its own rules. A tab can also get its own window. Click + in the tab bar or the button below to edit them.",
                 () -> de.example.riftkingextras.chat.ChatSettings.d.splitChat, v -> { de.example.riftkingextras.chat.ChatSettings.d.splitChat = v; de.example.riftkingextras.chat.ChatSettings.save(); de.example.riftkingextras.chat.ChatCore.refresh(); }).with(
                 openScreen("Tabs, their rules and windows", "Edit tabs...", p -> new de.example.riftkingextras.chat.ChatTabsScreen(p, false))));

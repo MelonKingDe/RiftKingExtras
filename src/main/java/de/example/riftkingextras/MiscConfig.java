@@ -71,6 +71,8 @@ public final class MiscConfig {
     public static volatile int fishingX = 8, fishingY = 60;
     public static volatile float fishingScale = 1.0f;
     public static volatile boolean dungeons = true, dungeonTerminals = true, dungeonChestProfit = true;
+    public static volatile int chatFilters = 307;
+    public static volatile boolean remindDarkAuction = true, remindJacob = true;
     public static volatile boolean itemPrices = true, itemPricesNpc = true, chestValue = true, invSearch = true, quiverWarning = true;
     public static volatile boolean invLogo = true, invTitle = true, coopMode = false; // inventory screen
     public static volatile String coopPartner = "", coopLogo = "";
@@ -169,6 +171,8 @@ public final class MiscConfig {
         int fishingX = 8, fishingY = 60;
         float fishingScale = 1.0f;
         boolean dungeons = true, dungeonTerminals = true, dungeonChestProfit = true;
+        int chatFilters = 307;
+        boolean remindDarkAuction = true, remindJacob = true;
         boolean itemPrices = true, itemPricesNpc = true, chestValue = true, invSearch = true, quiverWarning = true;
         boolean invLogo = true, invTitle = true, coopMode = false;
         String coopPartner = "", coopLogo = "";
@@ -232,6 +236,7 @@ public final class MiscConfig {
                     fishing = d.fishing; fishingHud = d.fishingHud; fishingAlerts = d.fishingAlerts; fishingReel = d.fishingReel; experiments = d.experiments; zealotAlert = d.zealotAlert;
                     fishingX = d.fishingX; fishingY = d.fishingY; fishingScale = d.fishingScale > 0.2f && d.fishingScale < 5f ? d.fishingScale : 1.0f;
                     dungeons = d.dungeons; dungeonTerminals = d.dungeonTerminals; dungeonChestProfit = d.dungeonChestProfit;
+                    chatFilters = d.chatFilters; remindDarkAuction = d.remindDarkAuction; remindJacob = d.remindJacob;
                     itemPrices = d.itemPrices; itemPricesNpc = d.itemPricesNpc; chestValue = d.chestValue; invSearch = d.invSearch; quiverWarning = d.quiverWarning;
                     gardenVisitors = d.gardenVisitors; farmX = d.farmX; farmY = d.farmY; farmScale = d.farmScale > 0.2f && d.farmScale < 5f ? d.farmScale : 1.0f;
                     invLogo = d.invLogo; invTitle = d.invTitle; coopMode = d.coopMode; coopPartner = d.coopPartner == null ? "" : d.coopPartner; coopLogo = d.coopLogo == null ? "" : d.coopLogo; coopSize = d.coopSize >= 30 && d.coopSize <= 200 ? d.coopSize : 88;
@@ -295,6 +300,7 @@ public final class MiscConfig {
         d.fishing = fishing; d.fishingHud = fishingHud; d.fishingAlerts = fishingAlerts; d.fishingReel = fishingReel; d.experiments = experiments; d.zealotAlert = zealotAlert;
         d.fishingX = fishingX; d.fishingY = fishingY; d.fishingScale = fishingScale;
         d.dungeons = dungeons; d.dungeonTerminals = dungeonTerminals; d.dungeonChestProfit = dungeonChestProfit;
+        d.chatFilters = chatFilters; d.remindDarkAuction = remindDarkAuction; d.remindJacob = remindJacob;
         d.itemPrices = itemPrices; d.itemPricesNpc = itemPricesNpc; d.chestValue = chestValue; d.invSearch = invSearch; d.quiverWarning = quiverWarning;
         d.gardenVisitors = gardenVisitors; d.farmX = farmX; d.farmY = farmY; d.farmScale = farmScale; d.invLogo = invLogo; d.invTitle = invTitle; d.coopMode = coopMode; d.coopPartner = coopPartner; d.coopLogo = coopLogo; d.coopSize = coopSize; d.petEnabled = petEnabled; d.petBubbles = petBubbles; d.petSkin = petSkin; d.petX = petX; d.petY = petY; d.petScale = petScale; d.browserHudX = browserHudX; d.browserHudY = browserHudY;
             d.browserHudWidth = browserHudWidth; d.browserHome = browserHome; d.browserLastUrl = browserLastUrl;
