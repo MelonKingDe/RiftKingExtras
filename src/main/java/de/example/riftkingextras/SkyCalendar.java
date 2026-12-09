@@ -99,6 +99,35 @@ public final class SkyCalendar {
         return m + "m " + (s % 60) + "s";
     }
 
+    // ---- the current mayor and minister from the public Hypixel API
+
+    private static volatile String mayor = "", minister = "";
+    private static volatile List<String> perks = List.of();
+    private static volatile long mayorLoaded = 0;
+
+    static void loadMayor() {
+        if (System.currentTimeMillis() - mayorLoaded < 10 * 60_000L) return;
+        mayorLoaded = System.currentTimeMillis();
+        Thread t = new Thread(() -> {
+            try {
+                var o = Stalker.get("https://api.hypixel.net/v2/resources/skyblock/election", false);
+                var m = o.getAsJsonObject("mayor");
+                mayor = m.get("name").getAsString();
+                List<String> p = new ArrayList<>();
+                for (var e : m.getAsJsonArray("perks")) p.add(e.getAsJsonObject().get("name").getAsString());
+                perks = p;
+                if (m.has("minister") && m.get("minister").isJsonObject()) {
+                    var mi = m.getAsJsonObject("minister");
+                    minister = mi.get("name").getAsString() + (mi.has("perk") ? " (" + mi.getAsJsonObject("perk").get("name").getAsString() + ")" : "");
+                }
+            } catch (Exception e) {
+                mayorLoaded = 0;
+            }
+        }, "MelonClient mayor");
+        t.setDaemon(true);
+        t.start();
+    }
+
     private static final java.util.Set<String> REMINDED = new java.util.HashSet<>();
     private static int ticks = 0;
 
@@ -136,7 +165,9 @@ public final class SkyCalendar {
             Font font = this.font;
             long now = System.currentTimeMillis();
             List<Event> ev = upcoming(now);
-            int pw = Math.min(this.width - 20, 340), ph = 46 + ev.size() * 22;
+            loadMayor();
+            int extra = mayor.isEmpty() ? 0 : 30 + (minister.isEmpty() ? 0 : 10);
+            int pw = Math.min(this.width - 20, 340), ph = 46 + ev.size() * 22 + extra;
             int px = (this.width - pw) / 2, py = (this.height - ph) / 2;
             int accent = Theme.accent();
             ClientSettingsScreen.fillRound(g, px, py, px + pw, py + ph, 8, 0xE005080A);
@@ -157,6 +188,15 @@ public final class SkyCalendar {
                 String right = running ? "now - ends in " + until(e.end() - now) : "in " + until(e.start() - now);
                 g.text(font, right, px + pw - 16 - font.width(right), y + 5, running ? TrackerHud.GREEN : TrackerHud.LIGHT, false);
                 y += 22;
+            }
+            if (!mayor.isEmpty()) {
+                y += 4;
+                g.text(font, "Mayor: ", px + 12, y, accent, false);
+                g.text(font, mayor, px + 12 + font.width("Mayor: "), y, 0xFFFFFFFF, false);
+                y += 10;
+                g.text(font, font.plainSubstrByWidth(String.join(", ", perks), pw - 24), px + 12, y, TrackerHud.LIGHT, false);
+                y += 10;
+                if (!minister.isEmpty()) g.text(font, font.plainSubstrByWidth("Minister: " + minister, pw - 24), px + 12, y, TrackerHud.LIGHT, false);
             }
         }
     }
