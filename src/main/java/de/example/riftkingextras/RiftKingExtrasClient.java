@@ -151,6 +151,7 @@ public class RiftKingExtrasClient implements ClientModInitializer {
         });
         // Low health vignette and confetti (above the other HUD parts)
         HudElementRegistry.addLast(Identifier.fromNamespaceAndPath(MOD_ID, "extras"), (graphics, tracker) -> safe("hud", () -> Extras.renderAll(graphics)));
+        HudElementRegistry.attachElementAfter(VanillaHudElements.HOTBAR, Identifier.fromNamespaceAndPath(MOD_ID, "slotlock"), (graphics, tracker) -> safe("hud", () -> SlotLock.render(graphics)));
         HudElementRegistry.attachElementAfter(VanillaHudElements.CROSSHAIR, Identifier.fromNamespaceAndPath(MOD_ID, "hitmarker"), (graphics, tracker) -> safe("hud", () -> HitMarker.render(graphics)));
 
         // Waypoint hint and the info HUD
@@ -250,6 +251,7 @@ public class RiftKingExtrasClient implements ClientModInitializer {
         RkeLook.init();
         de.example.riftkingextras.chat.ChatUi.init(KeyMapping.Category.register(Identifier.fromNamespaceAndPath(MOD_ID, "chat")));
         Drops.init(category);
+        SlotLock.init(category);
         WorldDraw.init();
         RiftHelpers.init();
         VisitorHelper.init();
@@ -318,6 +320,7 @@ public class RiftKingExtrasClient implements ClientModInitializer {
             safe("SessionStats", () -> SessionStats.tick(client));
             safe("GardenAlerts", () -> GardenAlerts.tick(client));
             safe("WorldCosmetics", () -> WorldCosmetics.tick(client));
+            safe("SlotLock", () -> SlotLock.tick(client));
             safe("ChatFilters", ChatFilters::tick);
             safe("screens", () -> replaceScreens(client));
             safe("MusicKeybinds", MusicKeybinds::tick);

@@ -52,7 +52,8 @@
     "MelonSliderMixin",
     "MenuItemIconMixin",
     "MouseLockMixin",
-    "CompactDamageMixin"
+    "CompactDamageMixin",
+    "SlotLockMixin"
   ],
   "injectors": {
     "defaultRequire": 1
