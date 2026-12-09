@@ -163,6 +163,10 @@ public final class DungeonScore {
             Map.entry("Which of these enemies does not spawn in the Spider's Den?", List.of("Zombie Spider", "Cave Spider", "Wither Skeleton", "Dashing Spooder", "Broodfather", "Night Spider")),
             Map.entry("Which of these monsters only spawns at night?", List.of("Zombie Villager", "Ghast")),
             Map.entry("Which of these is not a dragon in The End?", List.of("Zoomer Dragon", "Weak Dragon", "Stonk Dragon", "Holy Dragon", "Boomer Dragon", "Booger Dragon", "Older Dragon", "Elder Dragon", "Stable Dragon", "Professor Dragon")));
+    private static final Map<String, String> FAIRY_Q = Map.ofEntries(
+            Map.entry("Spider's Den", "combat_1"), Map.entry("The End", "combat_3"), Map.entry("The Farming Islands", "farming_1"),
+            Map.entry("Crimson Isle", "crimson_isle"), Map.entry("The Park", "foraging_1"), Map.entry("Jerry's Workshop", "winter"),
+            Map.entry("Hub", "hub"), Map.entry("Deep Caverns", "mining_2"), Map.entry("Gold Mine", "mining_1"), Map.entry("Dungeon Hub", "dungeon_hub"));
     private static final Pattern TRIVIA_OPTION = Pattern.compile("^ +([ⓐⓑⓒ]) (.+)$");
 
     static void onChat(String raw) {
@@ -179,6 +183,12 @@ public final class DungeonScore {
         String full = message.getString().replaceAll("§.", "");
         String q = full.trim();
         List<String> sol = TRIVIA.get(q);
+        if (sol == null && q.startsWith("How many") && q.contains("Fairy Souls")) {
+            String loc = null;
+            for (Map.Entry<String, String> e : FAIRY_Q.entrySet()) if (q.contains(e.getKey())) loc = e.getValue();
+            String ans = FairySouls.countText(q.startsWith("How many total") ? null : loc);
+            if (ans != null) sol = List.of(ans);
+        }
         if (sol != null) {
             trivia = sol;
             return true;

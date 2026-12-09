@@ -220,6 +220,7 @@ public class RiftKingExtrasClient implements ClientModInitializer {
         MiningHelpers.init();
         ExperimentSolvers.init();
         DungeonHelpers.init();
+        FairySouls.init();
         net.fabricmc.fabric.api.event.client.player.ClientPlayerBlockBreakEvents.AFTER.register((level, player, pos, state) -> safe("farm", FarmingHud::onBlockBreak));
         KeyMapping openSettings = KeyMappingHelper.registerKeyMapping(new KeyMapping(
                 "key.riftkingextras.open_settings", InputConstants.Type.KEYSYM, InputConstants.KEY_H, category));
@@ -261,6 +262,7 @@ public class RiftKingExtrasClient implements ClientModInitializer {
             safe("FishingHelper", () -> FishingHelper.tick(client));
             safe("DungeonHelpers", () -> DungeonHelpers.tick(client));
             safe("DungeonScore", () -> DungeonScore.tick(client));
+            safe("FairySouls", () -> FairySouls.tick(client));
             safe("ChatFilters", ChatFilters::tick);
             safe("screens", () -> replaceScreens(client));
             safe("MusicKeybinds", MusicKeybinds::tick);
@@ -468,6 +470,8 @@ public class RiftKingExtrasClient implements ClientModInitializer {
                         }))
                         .then(ClientCommands.literal("storagedebug").executes(ctx -> clickDebug(ctx.getSource())))
                         .then(ClientCommands.literal("achievements").executes(ctx -> openScreen(AchievementsScreen::new)))
+                        .then(ClientCommands.literal("fairy").executes(ctx -> { ChatOut.send(Component.literal("\u00A7a[Melon] \u00A7dFairy Souls \u00A77marked as found: \u00A7f" + FairySouls.found() + (FairySouls.max() > 0 ? " / " + FairySouls.max() : ""))); return 1; })
+                                .then(ClientCommands.literal("reset").executes(ctx -> { FairySouls.reset(); ChatOut.send(Component.literal("\u00A7a[Melon] \u00A77All Fairy Souls marked as missing.")); return 1; })))
                         .then(ClientCommands.literal("coords").executes(ctx -> {
                             Minecraft mc = Minecraft.getInstance();
                             mc.execute(() -> { if (mc.player != null) mc.player.connection.sendChat("x: " + mc.player.getBlockX() + ", y: " + mc.player.getBlockY() + ", z: " + mc.player.getBlockZ()); });
@@ -575,6 +579,7 @@ public class RiftKingExtrasClient implements ClientModInitializer {
         FishingHelper.onChat(text);
         DungeonHelpers.onChat(text);
         DungeonScore.onChat(text);
+        FairySouls.onChat(text);
         if (MiscConfig.zealotAlert && text.contains("A special Zealot has spawned nearby!")) Titles.show("zealot", "SPECIAL ZEALOT!", 0xFFAA00AA, 3000, true);
     }
 
