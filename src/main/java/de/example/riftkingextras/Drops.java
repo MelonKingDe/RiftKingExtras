@@ -182,15 +182,9 @@ public final class Drops {
 
     private static void release() {
         if (HELD.isEmpty()) return;
-        Minecraft mc = Minecraft.getInstance();
         List<Component> out = new ArrayList<>(HELD);
         HELD.clear();
-        for (Component c : out) {
-            try {
-                mc.gui.hud.getChat().addMessage(c);
-            } catch (Throwable ignored) {
-            }
-        }
+        for (Component c : out) ChatOut.send(c);
     }
 
     private static void count(Drop d, double price) {
