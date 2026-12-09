@@ -133,6 +133,12 @@ public class RiftKingExtrasClient implements ClientModInitializer {
         HudElementRegistry.addLast(Identifier.fromNamespaceAndPath(MOD_ID, "drops"),
                 (graphics, tracker) -> safe("hud", () -> Drops.render(graphics)));
 
+        // Slayer HUD and the alert titles
+        HudElementRegistry.attachElementBefore(VanillaHudElements.CHAT, Identifier.fromNamespaceAndPath(MOD_ID, "slayer"),
+                (graphics, tracker) -> safe("hud", () -> SlayerHelper.render(graphics)));
+        HudElementRegistry.attachElementBefore(VanillaHudElements.CHAT, Identifier.fromNamespaceAndPath(MOD_ID, "titles"),
+                (graphics, tracker) -> safe("hud", () -> Titles.render(graphics)));
+
         // Quiver warning
         HudElementRegistry.attachElementBefore(VanillaHudElements.CHAT, Identifier.fromNamespaceAndPath(MOD_ID, "quiver"),
                 (graphics, tracker) -> safe("hud", () -> QuiverWarning.render(graphics)));
@@ -194,6 +200,7 @@ public class RiftKingExtrasClient implements ClientModInitializer {
         VisitorHelper.init();
         ItemPrices.init();
         ContainerTools.init();
+        SlayerHelper.init();
         net.fabricmc.fabric.api.event.client.player.ClientPlayerBlockBreakEvents.AFTER.register((level, player, pos, state) -> safe("farm", FarmingHud::onBlockBreak));
         KeyMapping openSettings = KeyMappingHelper.registerKeyMapping(new KeyMapping(
                 "key.riftkingextras.open_settings", InputConstants.Type.KEYSYM, InputConstants.KEY_H, category));
@@ -230,6 +237,7 @@ public class RiftKingExtrasClient implements ClientModInitializer {
             safe("Drops", () -> Drops.tick(client));
             safe("RiftHelpers", () -> RiftHelpers.tick(client));
             safe("FarmingHud", () -> FarmingHud.tick(client));
+            safe("SlayerHelper", () -> SlayerHelper.tick(client));
             safe("screens", () -> replaceScreens(client));
             safe("MusicKeybinds", MusicKeybinds::tick);
             safe("InventoryHud", () -> InventoryHud.tick(client));
@@ -533,6 +541,7 @@ public class RiftKingExtrasClient implements ClientModInitializer {
         Achievements.onChat(text);
         RiftHelpers.onChat(text);
         QuiverWarning.onChat(text);
+        SlayerHelper.onChat(text);
     }
 
     private static int openScreen(Function<Screen, Screen> factory) {

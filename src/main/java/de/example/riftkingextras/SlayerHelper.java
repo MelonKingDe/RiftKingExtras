@@ -171,8 +171,7 @@ public final class SlayerHelper {
         boolean stake = false, claws = false, mania = false;
         for (Entity e : mc.level.getEntitiesOfClass(ArmorStand.class, box, a -> a.hasCustomName())) {
             String n = e.getName().getString();
-            if (n.contains("҉") && n.contains(mc.player.getName().getString().substring(0, Math.min(3, mc.player.getName().getString().length())))) stake = true;
-            else if (n.contains("҉")) stake = true;
+            if (n.contains("҉")) stake = true; // the boss shows this when it can be staked
             if (n.contains("TWINCLAWS")) claws = true;
             if (n.contains("MANIA")) mania = true;
         }
