@@ -1,3 +1,41 @@
+## 3.55.0
+- Price alerts: /mc alert <price> <item> (e.g. /mc alert 1.5m Hyperion) – popup + chat when it can be bought for that or less; /mc alert lists them, /mc alert remove <n>
+
+## 3.54.0
+- Profile viewer: rough networth (inventory, armor and equipment, ender chest, wardrobe, backpacks, accessories, pets, purse and bank) with a breakdown
+
+## 3.53.1
+- Item values are cached briefly – less work in big menus (chest value, shops, search)
+
+## 3.53.0
+- /mc backup (also in the settings): zips all MelonClient settings and data into config/MelonClient-backups and opens the folder
+
+## 3.52.0
+- Quick warp wheel: press G on SkyBlock, click a destination (or release G over it) – Island, Hub, Garden, Dungeon Hub, Crimson Isle, Dwarven Mines, Crystal Hollows, Park, End, Spider's Den, Barn, Museum
+
+## 3.51.0
+- F7 hides / shows all MelonClient HUDs at once (for clean screenshots and clips)
+
+## 3.50.0
+- Info HUD: SkyBlock date and your last rare drop (with how long ago)
+
+## 3.49.0
+- Item list: 7-day price graph for Auction House items (Coflnet) with change in %, low and high
+
+## 3.48.0 / 3.48.1
+- Mining: popup when a commission is done
+- Popup when an ability is available again ("Mining Speed Boost ready!")
+- /mc networth – what your inventory and armor are worth together (and the most valuable item)
+
+## 3.47.1
+- Calendar also shows the current mayor with perks and the minister (public Hypixel API)
+
+## 3.47.0
+- SkyBlock calendar (/mc calendar): today's SkyBlock date and time, countdowns to Spooky Festival, Traveling Zoo, Season of Jerry, New Year, Cult of the Fallen Star, Dark Auction, Jacob's Contest and the mayor election; optional reminder 5 minutes before the festivals
+
+## 3.46.1
+- Freelook is switched off on Hypixel (not allowed there)
+
 ## 3.46.0
 - Confetti also when a pet levels up
 
