@@ -151,7 +151,15 @@ public final class ChatUi {
     /** How far the chat is moved down right now (0 while the chat is open), animated. */
     public static float drop() {
         boolean open = MC.gui.screen() instanceof ChatScreen;
-        float target = ChatSettings.d.bottomWhenClosed && !open ? DROP : 0f;
+        float target = 0f;
+        if (ChatSettings.d.bottomWhenClosed && !open) {
+            // so far down that the bottom of the newest line sits at the screen edge (minus the chosen gap),
+            // wherever the chat was moved to and whatever the chat scale is
+            int h = MC.getWindow().getGuiScaledHeight();
+            float s = Math.max(0.01f, (float) (double) MC.options.chatScale().get());
+            float lineBottom = Mth.floor((h - 40) / s) * s + ChatSettings.d.offsetY;
+            target = Math.max(0f, Math.min(DROP, h - ChatSettings.d.bottomGap - lineBottom));
+        }
         long now = System.nanoTime();
         float dt = dropFrame == 0 ? 1f : Math.min(0.1f, (now - dropFrame) / 1e9f);
         dropFrame = now;
