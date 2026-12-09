@@ -529,6 +529,8 @@ public class ClientSettingsScreen extends Screen {
                 () -> MiscConfig.updateCheck, v -> MiscConfig.updateCheck = v).with(
                 toggle("Install updates automatically", () -> MiscConfig.updateInstall, v -> MiscConfig.updateInstall = v),
                 new ActionOpt("Check now (and install)", "Check", () -> AutoUpdater.check(true))));
+        modules.add(new Module("timestamps", 4, "Timestamps", "The time in front of every chat message, in grey.", null, null).with(
+                intCycle("Timestamps", new int[]{0, 1, 2, 3}, () -> MiscConfig.chatTimestamps, v -> { MiscConfig.chatTimestamps = v; MiscConfig.save(); }, v -> v == 0 ? "Off" : v == 1 ? "14:05" : v == 2 ? "14:05:09" : "2:05 PM")));
         modules.add(new Module("chatfilters", 4, "Spam filters and reminders", "Hides SkyBlock chat spam you pick (ability cooldowns, hits of Implosion and friends, Autopet, heals, teleport pads ...), reminds you a minute before the Dark Auction and every Jacob's Contest, and /mc coords sends your position to the chat.", null, null).with(
                 toggle("Hide: Ability cooldowns", ChatFilters.Filter.COOLDOWN::on, ChatFilters.Filter.COOLDOWN::set),
                 toggle("Hide: Implosion, Molten Wave, Spirit Sceptre hits", ChatFilters.Filter.HITS::on, ChatFilters.Filter.HITS::set),

@@ -235,6 +235,18 @@ public class RiftKingExtrasClient implements ClientModInitializer {
         });
         // drop reveals hold a rare drop message (and the chat during the reveal) back; the trackers still see it at once
         Drops.setHandlers(m -> safe("chat", () -> onChatMessage(m)));
+        // chat timestamps
+        ClientReceiveMessageEvents.MODIFY_GAME.register((message, overlay) -> {
+            if (overlay || MiscConfig.chatTimestamps == 0) return message;
+            try {
+                java.time.LocalTime now = java.time.LocalTime.now();
+                String pattern = MiscConfig.chatTimestamps == 1 ? "HH:mm" : MiscConfig.chatTimestamps == 2 ? "HH:mm:ss" : "h:mm a";
+                String ts = now.format(java.time.format.DateTimeFormatter.ofPattern(pattern, java.util.Locale.ROOT));
+                return net.minecraft.network.chat.Component.literal("[" + ts + "] ").withStyle(net.minecraft.ChatFormatting.DARK_GRAY).append(message);
+            } catch (RuntimeException e) {
+                return message;
+            }
+        });
         ClientReceiveMessageEvents.ALLOW_GAME.register((message, overlay) -> {
             try {
                 if (!ChatFilters.allow(message, overlay)) return false;
