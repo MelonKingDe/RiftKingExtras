@@ -291,6 +291,8 @@ public class ClientSettingsScreen extends Screen {
                 () -> MiscConfig.dungeons, v -> { MiscConfig.dungeons = v; MiscConfig.save(); }).with(
                 toggle("Terminal solvers", () -> MiscConfig.dungeonTerminals, v -> { MiscConfig.dungeonTerminals = v; MiscConfig.save(); }),
                 toggle("Chest profit", () -> MiscConfig.dungeonChestProfit, v -> { MiscConfig.dungeonChestProfit = v; MiscConfig.save(); }),
+                toggle("Party Finder: fill state and colours", () -> MiscConfig.partyFinder, v -> { MiscConfig.partyFinder = v; MiscConfig.save(); }),
+                intCycle("Your class (Party Finder)", new int[]{0, 1, 2, 3, 4, 5}, () -> MiscConfig.partyFinderClass, v -> { MiscConfig.partyFinderClass = v; MiscConfig.save(); }, v -> PartyFinderHelper.CLASSES[v]),
                 toggle("Score HUD (skill, explore, time, bonus)", () -> MiscConfig.dungeonScoreHud, v -> { MiscConfig.dungeonScoreHud = v; MiscConfig.save(); }),
                 toggle("Alerts at 270 and 300 score", () -> MiscConfig.dungeonScoreAlerts, v -> { MiscConfig.dungeonScoreAlerts = v; MiscConfig.save(); }),
                 move(HudKind.DSCORE)));

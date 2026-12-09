@@ -238,6 +238,7 @@ public class RiftKingExtrasClient implements ClientModInitializer {
         FairySouls.init();
         HealthBars.init();
         CrimsonHelpers.init();
+        PartyFinderHelper.init();
         net.fabricmc.fabric.api.event.client.player.ClientPlayerBlockBreakEvents.AFTER.register((level, player, pos, state) -> safe("farm", FarmingHud::onBlockBreak));
         KeyMapping openSettings = KeyMappingHelper.registerKeyMapping(new KeyMapping(
                 "key.riftkingextras.open_settings", InputConstants.Type.KEYSYM, InputConstants.KEY_H, category));

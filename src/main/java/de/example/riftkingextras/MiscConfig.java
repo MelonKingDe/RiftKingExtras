@@ -77,6 +77,8 @@ public final class MiscConfig {
     public static volatile boolean remindDarkAuction = true, remindJacob = true;
     public static volatile boolean fairySouls = true, compactDamage = true, healthBars = true, itemPickups = false, tabHud = true, tabHudHidePlayers = false;
     public static volatile boolean crimson = true, kuudraWaypoints = true, kuudraDanger = true, kuudraArrowPoison = true, dojoHelpers = true;
+    public static volatile boolean partyFinder = true;
+    public static volatile int partyFinderClass = 0;
     public static volatile boolean itemPrices = true, itemPricesNpc = true, chestValue = true, invSearch = true, quiverWarning = true;
     public static volatile boolean invLogo = true, invTitle = true, coopMode = false; // inventory screen
     public static volatile String coopPartner = "", coopLogo = "";
@@ -181,6 +183,8 @@ public final class MiscConfig {
         boolean remindDarkAuction = true, remindJacob = true;
         boolean fairySouls = true, compactDamage = true, healthBars = true, itemPickups = false, tabHud = true, tabHudHidePlayers = false;
         boolean crimson = true, kuudraWaypoints = true, kuudraDanger = true, kuudraArrowPoison = true, dojoHelpers = true;
+        boolean partyFinder = true;
+        int partyFinderClass = 0;
         boolean itemPrices = true, itemPricesNpc = true, chestValue = true, invSearch = true, quiverWarning = true;
         boolean invLogo = true, invTitle = true, coopMode = false;
         String coopPartner = "", coopLogo = "";
@@ -248,6 +252,7 @@ public final class MiscConfig {
                     chatFilters = d.chatFilters; remindDarkAuction = d.remindDarkAuction; remindJacob = d.remindJacob;
                     fairySouls = d.fairySouls; compactDamage = d.compactDamage; healthBars = d.healthBars; itemPickups = d.itemPickups; tabHud = d.tabHud; tabHudHidePlayers = d.tabHudHidePlayers;
                     crimson = d.crimson; kuudraWaypoints = d.kuudraWaypoints; kuudraDanger = d.kuudraDanger; kuudraArrowPoison = d.kuudraArrowPoison; dojoHelpers = d.dojoHelpers;
+                    partyFinder = d.partyFinder; partyFinderClass = d.partyFinderClass;
                     itemPrices = d.itemPrices; itemPricesNpc = d.itemPricesNpc; chestValue = d.chestValue; invSearch = d.invSearch; quiverWarning = d.quiverWarning;
                     gardenVisitors = d.gardenVisitors; farmX = d.farmX; farmY = d.farmY; farmScale = d.farmScale > 0.2f && d.farmScale < 5f ? d.farmScale : 1.0f;
                     invLogo = d.invLogo; invTitle = d.invTitle; coopMode = d.coopMode; coopPartner = d.coopPartner == null ? "" : d.coopPartner; coopLogo = d.coopLogo == null ? "" : d.coopLogo; coopSize = d.coopSize >= 30 && d.coopSize <= 200 ? d.coopSize : 88;
@@ -315,6 +320,7 @@ public final class MiscConfig {
         d.chatFilters = chatFilters; d.remindDarkAuction = remindDarkAuction; d.remindJacob = remindJacob;
         d.fairySouls = fairySouls; d.compactDamage = compactDamage; d.healthBars = healthBars; d.itemPickups = itemPickups; d.tabHud = tabHud; d.tabHudHidePlayers = tabHudHidePlayers;
         d.crimson = crimson; d.kuudraWaypoints = kuudraWaypoints; d.kuudraDanger = kuudraDanger; d.kuudraArrowPoison = kuudraArrowPoison; d.dojoHelpers = dojoHelpers;
+        d.partyFinder = partyFinder; d.partyFinderClass = partyFinderClass;
         d.itemPrices = itemPrices; d.itemPricesNpc = itemPricesNpc; d.chestValue = chestValue; d.invSearch = invSearch; d.quiverWarning = quiverWarning;
         d.gardenVisitors = gardenVisitors; d.farmX = farmX; d.farmY = farmY; d.farmScale = farmScale; d.invLogo = invLogo; d.invTitle = invTitle; d.coopMode = coopMode; d.coopPartner = coopPartner; d.coopLogo = coopLogo; d.coopSize = coopSize; d.petEnabled = petEnabled; d.petBubbles = petBubbles; d.petSkin = petSkin; d.petX = petX; d.petY = petY; d.petScale = petScale; d.browserHudX = browserHudX; d.browserHudY = browserHudY;
             d.browserHudWidth = browserHudWidth; d.browserHome = browserHome; d.browserLastUrl = browserLastUrl;
