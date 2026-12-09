@@ -49,7 +49,8 @@
     "MelonScreenBackgroundMixin",
     "MelonListMixin",
     "MelonButtonMixin",
-    "MelonSliderMixin"
+    "MelonSliderMixin",
+    "MenuItemIconMixin"
   ],
   "injectors": {
     "defaultRequire": 1
