@@ -195,6 +195,35 @@ public final class Extras {
         if (MiscConfig.levelConfetti && (t.startsWith("SKILL LEVEL UP") || t.startsWith("LVL UP! ➜") || t.contains("SKYBLOCK LEVEL UP") || t.startsWith("SLAYER LVL UP") || t.startsWith("GARDEN MILESTONE") || t.contains("GARDEN LEVEL UP") || t.startsWith("CROP MILESTONE") || t.matches("^Your .+ leveled up to level \\d+!$"))) confetti();
     }
 
+    // ------------------------------------------------------------------ settings backup
+
+    /** Zips every MelonClient settings and data file into config/MelonClient-backups/. */
+    static String backup() {
+        try {
+            java.nio.file.Path cfg = net.fabricmc.loader.api.FabricLoader.getInstance().getConfigDir();
+            java.nio.file.Path dir = cfg.resolve("MelonClient-backups");
+            java.nio.file.Files.createDirectories(dir);
+            String name = "MelonClient-" + java.time.LocalDateTime.now().format(java.time.format.DateTimeFormatter.ofPattern("yyyy-MM-dd_HH-mm")) + ".zip";
+            java.nio.file.Path zip = dir.resolve(name);
+            int n = 0;
+            try (var out = new java.util.zip.ZipOutputStream(java.nio.file.Files.newOutputStream(zip));
+                 var files = java.nio.file.Files.list(cfg)) {
+                for (java.nio.file.Path p : (Iterable<java.nio.file.Path>) files::iterator) {
+                    String f = p.getFileName().toString();
+                    if (!java.nio.file.Files.isRegularFile(p) || !f.startsWith("riftkingextras")) continue;
+                    out.putNextEntry(new java.util.zip.ZipEntry(f));
+                    java.nio.file.Files.copy(p, out);
+                    out.closeEntry();
+                    n++;
+                }
+            }
+            net.minecraft.util.Util.getPlatform().openPath(dir);
+            return "Saved " + n + " files to config/MelonClient-backups/" + name + ". To restore, unzip them into your config folder.";
+        } catch (Exception e) {
+            return "Backup failed: " + e.getMessage();
+        }
+    }
+
     // ------------------------------------------------------------------ what your inventory is worth
 
     static void inventoryValue() {
