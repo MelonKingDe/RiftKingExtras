@@ -93,7 +93,7 @@ final class Stalker {
         });
     }
 
-    private static JsonObject get(String url, boolean withKey) throws Exception {
+    static JsonObject get(String url, boolean withKey) throws Exception {
         HttpRequest.Builder req = HttpRequest.newBuilder(URI.create(url))
                 .timeout(Duration.ofSeconds(15))
                 .header("Accept", "application/json")
@@ -108,7 +108,7 @@ final class Stalker {
         return JsonParser.parseString(res.body()).getAsJsonObject();
     }
 
-    private static String uuidOf(String name) throws Exception {
+    static String uuidOf(String name) throws Exception {
         try {
             JsonObject o = get("https://api.mojang.com/users/profiles/minecraft/" + URLEncoder.encode(name, StandardCharsets.UTF_8), false);
             return o.get("id").getAsString();
