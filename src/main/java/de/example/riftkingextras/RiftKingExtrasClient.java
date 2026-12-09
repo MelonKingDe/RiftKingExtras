@@ -139,6 +139,10 @@ public class RiftKingExtrasClient implements ClientModInitializer {
         HudElementRegistry.attachElementBefore(VanillaHudElements.CHAT, Identifier.fromNamespaceAndPath(MOD_ID, "mining"),
                 (graphics, tracker) -> safe("hud", () -> MiningHelpers.render(graphics)));
 
+        // Dungeon score HUD
+        HudElementRegistry.attachElementBefore(VanillaHudElements.CHAT, Identifier.fromNamespaceAndPath(MOD_ID, "dscore"),
+                (graphics, tracker) -> safe("hud", () -> DungeonScore.render(graphics)));
+
         // Fishing HUD
         HudElementRegistry.attachElementBefore(VanillaHudElements.CHAT, Identifier.fromNamespaceAndPath(MOD_ID, "fishing"),
                 (graphics, tracker) -> safe("hud", () -> FishingHelper.render(graphics)));
@@ -194,6 +198,7 @@ public class RiftKingExtrasClient implements ClientModInitializer {
         ClientReceiveMessageEvents.ALLOW_GAME.register((message, overlay) -> {
             try {
                 if (!ChatFilters.allow(message, overlay)) return false;
+                if (!DungeonScore.allowTrivia(message, overlay)) return false;
                 return Drops.allowChat(message, overlay);
             } catch (Throwable t) {
                 return true;
@@ -255,6 +260,7 @@ public class RiftKingExtrasClient implements ClientModInitializer {
             safe("MiningHelpers", () -> MiningHelpers.tick(client));
             safe("FishingHelper", () -> FishingHelper.tick(client));
             safe("DungeonHelpers", () -> DungeonHelpers.tick(client));
+            safe("DungeonScore", () -> DungeonScore.tick(client));
             safe("ChatFilters", ChatFilters::tick);
             safe("screens", () -> replaceScreens(client));
             safe("MusicKeybinds", MusicKeybinds::tick);
@@ -568,6 +574,7 @@ public class RiftKingExtrasClient implements ClientModInitializer {
         MiningHelpers.onChat(text);
         FishingHelper.onChat(text);
         DungeonHelpers.onChat(text);
+        DungeonScore.onChat(text);
         if (MiscConfig.zealotAlert && text.contains("A special Zealot has spawned nearby!")) Titles.show("zealot", "SPECIAL ZEALOT!", 0xFFAA00AA, 3000, true);
     }
 

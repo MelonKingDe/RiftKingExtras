@@ -17,7 +17,8 @@ enum HudKind {
     FARMING("Move farming HUD"),
     SLAYER("Move slayer HUD"),
     MINING("Move mining HUD"),
-    FISHING("Move fishing HUD");
+    FISHING("Move fishing HUD"),
+    DSCORE("Move dungeon score HUD");
 
     final String title;
 
@@ -41,6 +42,7 @@ enum HudKind {
             case SLAYER -> MiscConfig.slayerX;
             case MINING -> MiscConfig.miningX;
             case FISHING -> MiscConfig.fishingX;
+            case DSCORE -> MiscConfig.dscoreX;
         };
     }
 
@@ -60,6 +62,7 @@ enum HudKind {
             case SLAYER -> MiscConfig.slayerY;
             case MINING -> MiscConfig.miningY;
             case FISHING -> MiscConfig.fishingY;
+            case DSCORE -> MiscConfig.dscoreY;
         };
     }
 
@@ -79,6 +82,7 @@ enum HudKind {
             case SLAYER -> MiscConfig.slayerScale;
             case MINING -> MiscConfig.miningScale;
             case FISHING -> MiscConfig.fishingScale;
+            case DSCORE -> MiscConfig.dscoreScale;
         };
     }
 
@@ -98,6 +102,7 @@ enum HudKind {
             case SLAYER -> MiscConfig.slayerX = v;
             case MINING -> MiscConfig.miningX = v;
             case FISHING -> MiscConfig.fishingX = v;
+            case DSCORE -> MiscConfig.dscoreX = v;
         }
     }
 
@@ -117,6 +122,7 @@ enum HudKind {
             case SLAYER -> MiscConfig.slayerY = v;
             case MINING -> MiscConfig.miningY = v;
             case FISHING -> MiscConfig.fishingY = v;
+            case DSCORE -> MiscConfig.dscoreY = v;
         }
     }
 
@@ -136,6 +142,7 @@ enum HudKind {
             case SLAYER -> MiscConfig.slayerScale = v;
             case MINING -> MiscConfig.miningScale = v;
             case FISHING -> MiscConfig.fishingScale = v;
+            case DSCORE -> MiscConfig.dscoreScale = v;
         }
     }
 
@@ -155,6 +162,7 @@ enum HudKind {
             case SLAYER -> SlayerHelper.scaledWidth();
             case MINING -> MiningHelpers.scaledWidth();
             case FISHING -> FishingHelper.scaledWidth();
+            case DSCORE -> DungeonScore.scaledWidth();
         };
     }
 
@@ -174,6 +182,7 @@ enum HudKind {
             case SLAYER -> SlayerHelper.scaledHeight();
             case MINING -> MiningHelpers.scaledHeight();
             case FISHING -> FishingHelper.scaledHeight();
+            case DSCORE -> DungeonScore.scaledHeight();
         };
     }
 
@@ -210,6 +219,7 @@ enum HudKind {
             case SLAYER -> SlayerHelper.draw(g, x, y);
             case MINING -> MiningHelpers.draw(g, x, y);
             case FISHING -> FishingHelper.draw(g, x, y);
+            case DSCORE -> DungeonScore.draw(g, x, y);
         }
     }
 
@@ -284,6 +294,11 @@ enum HudKind {
                 MiscConfig.fishingX = 8;
                 MiscConfig.fishingY = 60;
                 MiscConfig.fishingScale = 1.0f;
+            }
+            case DSCORE -> {
+                MiscConfig.dscoreX = -1;
+                MiscConfig.dscoreY = 40;
+                MiscConfig.dscoreScale = 1.0f;
             }
         }
     }

@@ -281,10 +281,13 @@ public class ClientSettingsScreen extends Screen {
                 toggle("Rare sea creature alerts", () -> MiscConfig.fishingAlerts, v -> { MiscConfig.fishingAlerts = v; MiscConfig.save(); }),
                 toggle("Special Zealot alert", () -> MiscConfig.zealotAlert, v -> { MiscConfig.zealotAlert = v; MiscConfig.save(); }),
                 move(HudKind.FISHING)));
-        modules.add(new Module("dungeons", 2, "Dungeon helpers", "F7 terminals solved (click in order, starts with, select all colour, correct all panes, change all to same colour), the Three Weirdos riddle (the right one is marked), a Fire Freeze timer for the Professor and the profit of every reward chest (in the chest and in Croesus).",
+        modules.add(new Module("dungeons", 2, "Dungeon helpers", "F7 terminals solved (click in order, starts with, select all colour, correct all panes, change all to same colour), the Three Weirdos riddle (the right one is marked), a Fire Freeze timer for the Professor and the profit of every reward chest (in the chest and in Croesus), a live score estimate with alerts at 270 and 300 and the Trivia answers (wrong ones greyed out).",
                 () -> MiscConfig.dungeons, v -> { MiscConfig.dungeons = v; MiscConfig.save(); }).with(
                 toggle("Terminal solvers", () -> MiscConfig.dungeonTerminals, v -> { MiscConfig.dungeonTerminals = v; MiscConfig.save(); }),
-                toggle("Chest profit", () -> MiscConfig.dungeonChestProfit, v -> { MiscConfig.dungeonChestProfit = v; MiscConfig.save(); })));
+                toggle("Chest profit", () -> MiscConfig.dungeonChestProfit, v -> { MiscConfig.dungeonChestProfit = v; MiscConfig.save(); }),
+                toggle("Score HUD (skill, explore, time, bonus)", () -> MiscConfig.dungeonScoreHud, v -> { MiscConfig.dungeonScoreHud = v; MiscConfig.save(); }),
+                toggle("Alerts at 270 and 300 score", () -> MiscConfig.dungeonScoreAlerts, v -> { MiscConfig.dungeonScoreAlerts = v; MiscConfig.save(); }),
+                move(HudKind.DSCORE)));
         modules.add(new Module("experiments", 2, "Experiment solvers", "At the Experimentation Table: Ultrasequencer shows the numbers and marks the next one, Chronomatron marks the next colour of the order, Superpairs keeps every revealed item visible on its slot and marks pairs.",
                 () -> MiscConfig.experiments, v -> { MiscConfig.experiments = v; MiscConfig.save(); }));
         modules.add(new Module("slayer", 0, "Slayer", "A HUD with your quest, progress, fight timer, kills this session, best and average time, bosses per hour and XP to the next level. Alerts when the boss or a mini-boss spawns, your kill time in chat, the Bloodfiend's stake, Twinclaws and Mania, and the Voidgloom's beacons highlighted.",
