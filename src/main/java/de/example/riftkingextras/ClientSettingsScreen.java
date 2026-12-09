@@ -358,6 +358,9 @@ public class ClientSettingsScreen extends Screen {
                 move(HudKind.INFO)));
         modules.add(new Module("rename", 1, "Rename items", "Give your SkyBlock items your own names, only you see them: hold the item and type /mc rename <name> (colour codes with &, e.g. &6&lExcalibur), /mc rename reset for the real name.",
                 () -> MiscConfig.itemRename, v -> { MiscConfig.itemRename = v; MiscConfig.save(); }));
+        modules.add(new Module("cape", 3, "Cape", "A MelonClient cape on your player: Melon, Rift, Midnight or MelonClient. Only you see it (client-side). The \"Cape\" skin part has to be on (Options, Skin Customization).", null, null).with(
+                intCycle("Cape", new int[]{0, 1, 2, 3, 4}, () -> MiscConfig.cape, v -> { MiscConfig.cape = v; MiscConfig.save(); }, v -> Capes.NAMES[v]),
+                toggle("Also over a real cape", () -> MiscConfig.capeOverride, v -> { MiscConfig.capeOverride = v; MiscConfig.save(); })));
         modules.add(new Module("itemglow", 3, "Glowing drops", "Items lying on the ground glow in their rarity colour; epic and better ones also get a small beam, so you never miss a drop.",
                 () -> MiscConfig.itemGlow, v -> { MiscConfig.itemGlow = v; MiscConfig.save(); }));
         modules.add(new Module("snow", 3, "Snowfall", "Gentle snow falls over the screen - automatically in December, always, or never.", null, null).with(

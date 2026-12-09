@@ -57,7 +57,8 @@
     "ZoomMixin",
     "ZoomScrollMixin",
     "FreelookCameraMixin",
-    "ItemRenameMixin"
+    "ItemRenameMixin",
+    "CapeMixin"
   ],
   "injectors": {
     "defaultRequire": 1
