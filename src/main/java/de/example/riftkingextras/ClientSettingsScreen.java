@@ -268,6 +268,12 @@ public class ClientSettingsScreen extends Screen {
                 toggle("MelonClient logo instead of the SkyBlock Menu star (hotbar slot 9)", () -> MiscConfig.melonMenuItem, v -> { MiscConfig.melonMenuItem = v; MiscConfig.save(); }),
                 toggle("All buttons and sliders in the game in the melon look", () -> MiscConfig.melonButtons, v -> { MiscConfig.melonButtons = v; MiscConfig.save(); }),
                 toggle("MelonClient logo as the window and taskbar icon (off: after a restart)", () -> MiscConfig.windowIcon, v -> { MiscConfig.windowIcon = v; MiscConfig.save(); if (v) WindowIcon.apply(net.minecraft.client.Minecraft.getInstance()); })));
+        modules.add(new Module("mining", 0, "Mining", "A Mining HUD with your commissions (from the tab list), powder gained this session and per hour and the Glacite cold. Fetchur's and the Puzzler's riddles solved, corpses in Glacite Mineshafts highlighted by type, completed commissions highlighted in the Commissions menu and a frost overlay that grows with the cold.",
+                () -> MiscConfig.miningHelpers, v -> { MiscConfig.miningHelpers = v; MiscConfig.save(); }).with(
+                toggle("HUD", () -> MiscConfig.miningHud, v -> { MiscConfig.miningHud = v; MiscConfig.save(); }),
+                toggle("Corpse finder (Glacite Mineshafts)", () -> MiscConfig.miningCorpses, v -> { MiscConfig.miningCorpses = v; MiscConfig.save(); }),
+                toggle("Frost overlay", () -> MiscConfig.miningFrost, v -> { MiscConfig.miningFrost = v; MiscConfig.save(); }),
+                move(HudKind.MINING)));
         modules.add(new Module("slayer", 0, "Slayer", "A HUD with your quest, progress, fight timer, kills this session, best and average time, bosses per hour and XP to the next level. Alerts when the boss or a mini-boss spawns, your kill time in chat, the Bloodfiend's stake, Twinclaws and Mania, and the Voidgloom's beacons highlighted.",
                 () -> MiscConfig.slayer, v -> { MiscConfig.slayer = v; MiscConfig.save(); }).with(
                 toggle("HUD", () -> MiscConfig.slayerHud, v -> { MiscConfig.slayerHud = v; MiscConfig.save(); }),

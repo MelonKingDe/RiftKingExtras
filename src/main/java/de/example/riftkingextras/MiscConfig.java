@@ -64,6 +64,9 @@ public final class MiscConfig {
     public static volatile boolean slayer = true, slayerHud = true, slayerAlerts = true, slayerTimeChat = true, slayerVampire = true, slayerBeacons = true;
     public static volatile int slayerX = -1, slayerY = 60;
     public static volatile float slayerScale = 1.0f;
+    public static volatile boolean miningHelpers = true, miningHud = true, miningCorpses = true, miningFrost = true;
+    public static volatile int miningX = -1, miningY = 200;
+    public static volatile float miningScale = 1.0f;
     public static volatile boolean itemPrices = true, itemPricesNpc = true, chestValue = true, invSearch = true, quiverWarning = true;
     public static volatile boolean invLogo = true, invTitle = true, coopMode = false; // inventory screen
     public static volatile String coopPartner = "", coopLogo = "";
@@ -155,6 +158,9 @@ public final class MiscConfig {
         boolean slayer = true, slayerHud = true, slayerAlerts = true, slayerTimeChat = true, slayerVampire = true, slayerBeacons = true;
         int slayerX = -1, slayerY = 60;
         float slayerScale = 1.0f;
+        boolean miningHelpers = true, miningHud = true, miningCorpses = true, miningFrost = true;
+        int miningX = -1, miningY = 200;
+        float miningScale = 1.0f;
         boolean itemPrices = true, itemPricesNpc = true, chestValue = true, invSearch = true, quiverWarning = true;
         boolean invLogo = true, invTitle = true, coopMode = false;
         String coopPartner = "", coopLogo = "";
@@ -213,6 +219,8 @@ public final class MiscConfig {
                     farmHud = d.farmHud; farmHudOnlyFarming = d.farmHudOnlyFarming; gardenMouseLock = d.gardenMouseLock; gardenMouseLockGround = d.gardenMouseLockGround;
                     slayer = d.slayer; slayerHud = d.slayerHud; slayerAlerts = d.slayerAlerts; slayerTimeChat = d.slayerTimeChat; slayerVampire = d.slayerVampire;
                     slayerBeacons = d.slayerBeacons; slayerX = d.slayerX; slayerY = d.slayerY; slayerScale = d.slayerScale > 0.2f && d.slayerScale < 5f ? d.slayerScale : 1.0f;
+                    miningHelpers = d.miningHelpers; miningHud = d.miningHud; miningCorpses = d.miningCorpses; miningFrost = d.miningFrost;
+                    miningX = d.miningX; miningY = d.miningY; miningScale = d.miningScale > 0.2f && d.miningScale < 5f ? d.miningScale : 1.0f;
                     itemPrices = d.itemPrices; itemPricesNpc = d.itemPricesNpc; chestValue = d.chestValue; invSearch = d.invSearch; quiverWarning = d.quiverWarning;
                     gardenVisitors = d.gardenVisitors; farmX = d.farmX; farmY = d.farmY; farmScale = d.farmScale > 0.2f && d.farmScale < 5f ? d.farmScale : 1.0f;
                     invLogo = d.invLogo; invTitle = d.invTitle; coopMode = d.coopMode; coopPartner = d.coopPartner == null ? "" : d.coopPartner; coopLogo = d.coopLogo == null ? "" : d.coopLogo; coopSize = d.coopSize >= 30 && d.coopSize <= 200 ? d.coopSize : 88;
@@ -271,6 +279,8 @@ public final class MiscConfig {
         d.farmHud = farmHud; d.farmHudOnlyFarming = farmHudOnlyFarming; d.gardenMouseLock = gardenMouseLock; d.gardenMouseLockGround = gardenMouseLockGround;
         d.slayer = slayer; d.slayerHud = slayerHud; d.slayerAlerts = slayerAlerts; d.slayerTimeChat = slayerTimeChat; d.slayerVampire = slayerVampire;
         d.slayerBeacons = slayerBeacons; d.slayerX = slayerX; d.slayerY = slayerY; d.slayerScale = slayerScale;
+        d.miningHelpers = miningHelpers; d.miningHud = miningHud; d.miningCorpses = miningCorpses; d.miningFrost = miningFrost;
+        d.miningX = miningX; d.miningY = miningY; d.miningScale = miningScale;
         d.itemPrices = itemPrices; d.itemPricesNpc = itemPricesNpc; d.chestValue = chestValue; d.invSearch = invSearch; d.quiverWarning = quiverWarning;
         d.gardenVisitors = gardenVisitors; d.farmX = farmX; d.farmY = farmY; d.farmScale = farmScale; d.invLogo = invLogo; d.invTitle = invTitle; d.coopMode = coopMode; d.coopPartner = coopPartner; d.coopLogo = coopLogo; d.coopSize = coopSize; d.petEnabled = petEnabled; d.petBubbles = petBubbles; d.petSkin = petSkin; d.petX = petX; d.petY = petY; d.petScale = petScale; d.browserHudX = browserHudX; d.browserHudY = browserHudY;
             d.browserHudWidth = browserHudWidth; d.browserHome = browserHome; d.browserLastUrl = browserLastUrl;

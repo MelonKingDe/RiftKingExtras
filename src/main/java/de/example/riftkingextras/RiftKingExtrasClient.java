@@ -133,6 +133,12 @@ public class RiftKingExtrasClient implements ClientModInitializer {
         HudElementRegistry.addLast(Identifier.fromNamespaceAndPath(MOD_ID, "drops"),
                 (graphics, tracker) -> safe("hud", () -> Drops.render(graphics)));
 
+        // Mining: frost overlay (under everything) and the mining HUD
+        HudElementRegistry.attachElementBefore(VanillaHudElements.CHAT, Identifier.fromNamespaceAndPath(MOD_ID, "frost"),
+                (graphics, tracker) -> safe("hud", () -> MiningHelpers.renderFrost(graphics)));
+        HudElementRegistry.attachElementBefore(VanillaHudElements.CHAT, Identifier.fromNamespaceAndPath(MOD_ID, "mining"),
+                (graphics, tracker) -> safe("hud", () -> MiningHelpers.render(graphics)));
+
         // Slayer HUD and the alert titles
         HudElementRegistry.attachElementBefore(VanillaHudElements.CHAT, Identifier.fromNamespaceAndPath(MOD_ID, "slayer"),
                 (graphics, tracker) -> safe("hud", () -> SlayerHelper.render(graphics)));
@@ -201,6 +207,7 @@ public class RiftKingExtrasClient implements ClientModInitializer {
         ItemPrices.init();
         ContainerTools.init();
         SlayerHelper.init();
+        MiningHelpers.init();
         net.fabricmc.fabric.api.event.client.player.ClientPlayerBlockBreakEvents.AFTER.register((level, player, pos, state) -> safe("farm", FarmingHud::onBlockBreak));
         KeyMapping openSettings = KeyMappingHelper.registerKeyMapping(new KeyMapping(
                 "key.riftkingextras.open_settings", InputConstants.Type.KEYSYM, InputConstants.KEY_H, category));
@@ -238,6 +245,7 @@ public class RiftKingExtrasClient implements ClientModInitializer {
             safe("RiftHelpers", () -> RiftHelpers.tick(client));
             safe("FarmingHud", () -> FarmingHud.tick(client));
             safe("SlayerHelper", () -> SlayerHelper.tick(client));
+            safe("MiningHelpers", () -> MiningHelpers.tick(client));
             safe("screens", () -> replaceScreens(client));
             safe("MusicKeybinds", MusicKeybinds::tick);
             safe("InventoryHud", () -> InventoryHud.tick(client));
@@ -542,6 +550,7 @@ public class RiftKingExtrasClient implements ClientModInitializer {
         RiftHelpers.onChat(text);
         QuiverWarning.onChat(text);
         SlayerHelper.onChat(text);
+        MiningHelpers.onChat(text);
     }
 
     private static int openScreen(Function<Screen, Screen> factory) {
