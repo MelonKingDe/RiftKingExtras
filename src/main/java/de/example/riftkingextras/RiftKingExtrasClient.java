@@ -129,6 +129,10 @@ public class RiftKingExtrasClient implements ClientModInitializer {
                 Identifier.fromNamespaceAndPath(MOD_ID, "race_graph"),
                 (graphics, tracker) -> safe("hud", () -> RaceGraphHud.render(graphics)));
 
+        // Drop reveals (drawn over everything else of the HUD)
+        HudElementRegistry.addLast(Identifier.fromNamespaceAndPath(MOD_ID, "drops"),
+                (graphics, tracker) -> safe("hud", () -> Drops.render(graphics)));
+
         // Achievement popups
         HudElementRegistry.attachElementBefore(VanillaHudElements.CHAT,
                 Identifier.fromNamespaceAndPath(MOD_ID, "achievements"),
@@ -152,13 +156,15 @@ public class RiftKingExtrasClient implements ClientModInitializer {
         // Game messages: action bar (overlay) feeds the stats bars, normal chat feeds the Time Warp countdown
         ClientReceiveMessageEvents.GAME.register((message, overlay) -> {
             if (overlay) StatsTracker.onActionBar(ScoreboardModel.plain(message));
-            else {
-                TimewarpTracker.onChat(message.getString());
-                AutoRejoin.onChat(message.getString());
-                MiscFeatures.onChat(message.getString());
-                Wrapped.onChat(message.getString());
-                Companion.onChat(message.getString());
-                Achievements.onChat(message.getString());
+            else onChatMessage(message);
+        });
+        // drop reveals hold a rare drop message (and the chat during the reveal) back; the trackers still see it at once
+        Drops.setHandlers(m -> safe("chat", () -> onChatMessage(m)));
+        ClientReceiveMessageEvents.ALLOW_GAME.register((message, overlay) -> {
+            try {
+                return Drops.allowChat(message, overlay);
+            } catch (Throwable t) {
+                return true;
             }
         });
 
@@ -167,6 +173,7 @@ public class RiftKingExtrasClient implements ClientModInitializer {
                 Identifier.fromNamespaceAndPath(MOD_ID, "main"));
         RkeLook.init();
         de.example.riftkingextras.chat.ChatUi.init(KeyMapping.Category.register(Identifier.fromNamespaceAndPath(MOD_ID, "chat")));
+        Drops.init(category);
         KeyMapping openSettings = KeyMappingHelper.registerKeyMapping(new KeyMapping(
                 "key.riftkingextras.open_settings", InputConstants.Type.KEYSYM, InputConstants.KEY_H, category));
 
@@ -199,6 +206,7 @@ public class RiftKingExtrasClient implements ClientModInitializer {
             safe("Companion", () -> Companion.tick(client));
             safe("WindowIcon", () -> WindowIcon.tick(client));
             safe("Achievements", () -> Achievements.tick(client));
+            safe("Drops", () -> Drops.tick(client));
             safe("screens", () -> replaceScreens(client));
             safe("MusicKeybinds", MusicKeybinds::tick);
             safe("InventoryHud", () -> InventoryHud.tick(client));
@@ -405,6 +413,11 @@ public class RiftKingExtrasClient implements ClientModInitializer {
                         }))
                         .then(ClientCommands.literal("storagedebug").executes(ctx -> clickDebug(ctx.getSource())))
                         .then(ClientCommands.literal("achievements").executes(ctx -> openScreen(AchievementsScreen::new)))
+                        .then(ClientCommands.literal("drops").executes(ctx -> openScreen(DropsScreen::new))
+                                .then(ClientCommands.literal("test").executes(ctx -> { Minecraft.getInstance().execute(() -> Drops.test(3)); return 1; })
+                                        .then(ClientCommands.argument("tier", com.mojang.brigadier.arguments.IntegerArgumentType.integer(0, 4))
+                                                .executes(ctx -> { int t = com.mojang.brigadier.arguments.IntegerArgumentType.getInteger(ctx, "tier"); Minecraft.getInstance().execute(() -> Drops.test(t)); return 1; })))
+                                .then(ClientCommands.literal("stop").executes(ctx -> { Minecraft.getInstance().execute(Drops::stop); return 1; })))
                         .then(ClientCommands.literal("clickdebug").executes(ctx -> clickDebug(ctx.getSource())))
                         .then(ClientCommands.literal("coop")
                                 .then(ClientCommands.literal("size").then(ClientCommands.argument("percent", com.mojang.brigadier.arguments.IntegerArgumentType.integer(30, 200)).executes(ctx -> {
@@ -480,6 +493,16 @@ public class RiftKingExtrasClient implements ClientModInitializer {
     }
 
     /** Opens a screen delayed, otherwise closing the chat overwrites it. */
+    private static void onChatMessage(net.minecraft.network.chat.Component message) {
+        String text = message.getString();
+        TimewarpTracker.onChat(text);
+        AutoRejoin.onChat(text);
+        MiscFeatures.onChat(text);
+        Wrapped.onChat(text);
+        Companion.onChat(text);
+        Achievements.onChat(text);
+    }
+
     private static int openScreen(Function<Screen, Screen> factory) {
         Minecraft mc = Minecraft.getInstance();
         mc.execute(() -> mc.gui.setScreen(factory.apply(null)));
