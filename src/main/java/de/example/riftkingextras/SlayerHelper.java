@@ -178,7 +178,7 @@ public final class SlayerHelper {
         if (stake) Titles.show("stake", "STAKE NOW!", 0xFFFF3030, 700, true);
         if (claws) Titles.show("claws", "TWINCLAWS - ICE NOW!", 0xFF55FFFF, 700, true);
         if (mania) {
-            boolean green = mc.level.getBlockState(mc.player.blockPosition().below()).is(Blocks.GREEN_TERRACOTTA);
+            boolean green = net.minecraft.core.registries.BuiltInRegistries.BLOCK.getKey(mc.level.getBlockState(mc.player.blockPosition().below()).getBlock()).getPath().equals("green_terracotta");
             Titles.show("mania", green ? "MANIA - on green" : "MANIA - get on green!", green ? 0xFF55FF55 : 0xFFFF5555, 700, !green);
         }
     }
