@@ -254,6 +254,7 @@ public class RiftKingExtrasClient implements ClientModInitializer {
         SlotLock.init(category);
         Zoom.init(category);
         Freelook.init(category);
+        MobHighlight.init();
         WorldDraw.init();
         RiftHelpers.init();
         VisitorHelper.init();
@@ -326,6 +327,7 @@ public class RiftKingExtrasClient implements ClientModInitializer {
             safe("SlotLock", () -> SlotLock.tick(client));
             safe("Freelook", () -> Freelook.tick(client));
             safe("Changelog", () -> ChangelogScreen.tick(client));
+            safe("MobHighlight", () -> MobHighlight.tick(client));
             safe("ChatFilters", ChatFilters::tick);
             safe("screens", () -> replaceScreens(client));
             safe("MusicKeybinds", MusicKeybinds::tick);

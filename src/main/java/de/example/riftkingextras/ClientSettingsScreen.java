@@ -290,6 +290,7 @@ public class ClientSettingsScreen extends Screen {
         modules.add(new Module("dungeons", 2, "Dungeon helpers", "F7 terminals solved (click in order, starts with, select all colour, correct all panes, change all to same colour), the Three Weirdos riddle (the right one is marked), a Fire Freeze timer for the Professor and the profit of every reward chest (in the chest and in Croesus), a live score estimate with alerts at 270 and 300 and the Trivia answers (wrong ones greyed out).",
                 () -> MiscConfig.dungeons, v -> { MiscConfig.dungeons = v; MiscConfig.save(); }).with(
                 toggle("Terminal solvers", () -> MiscConfig.dungeonTerminals, v -> { MiscConfig.dungeonTerminals = v; MiscConfig.save(); }),
+                toggle("Box around starred mobs", () -> MiscConfig.starredMobs, v -> { MiscConfig.starredMobs = v; MiscConfig.save(); }),
                 toggle("Chest profit", () -> MiscConfig.dungeonChestProfit, v -> { MiscConfig.dungeonChestProfit = v; MiscConfig.save(); }),
                 toggle("Party Finder: fill state and colours", () -> MiscConfig.partyFinder, v -> { MiscConfig.partyFinder = v; MiscConfig.save(); }),
                 intCycle("Your class (Party Finder)", new int[]{0, 1, 2, 3, 4, 5}, () -> MiscConfig.partyFinderClass, v -> { MiscConfig.partyFinderClass = v; MiscConfig.save(); }, v -> PartyFinderHelper.CLASSES[v]),
@@ -306,6 +307,7 @@ public class ClientSettingsScreen extends Screen {
                 toggle("Boss and mini-boss alerts", () -> MiscConfig.slayerAlerts, v -> { MiscConfig.slayerAlerts = v; MiscConfig.save(); }),
                 toggle("Kill time in chat", () -> MiscConfig.slayerTimeChat, v -> { MiscConfig.slayerTimeChat = v; MiscConfig.save(); }),
                 toggle("Bloodfiend: stake, Twinclaws, Mania", () -> MiscConfig.slayerVampire, v -> { MiscConfig.slayerVampire = v; MiscConfig.save(); }),
+                toggle("Box around your slayer boss", () -> MiscConfig.slayerBossBox, v -> { MiscConfig.slayerBossBox = v; MiscConfig.save(); }),
                 toggle("Voidgloom: highlight beacons", () -> MiscConfig.slayerBeacons, v -> { MiscConfig.slayerBeacons = v; MiscConfig.save(); }),
                 move(HudKind.SLAYER)));
         modules.add(new Module("itemprices", 1, "Item prices and search", "Prices in every tooltip (Bazaar buy and sell, lowest BIN from Coflnet, NPC price, also for the whole stack), the value of everything in a chest above it, a search box over every menu that dims what does not match, and a warning when your quiver runs low.", null, null).with(
