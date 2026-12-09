@@ -173,7 +173,10 @@ public final class Extras {
         return "I will remind you in " + time + ".";
     }
 
+    private static int fortuneTicks = 0;
+
     static void tick() {
+        if (++fortuneTicks % 200 == 0) dailyFortune();
         long now = System.currentTimeMillis();
         for (Iterator<Reminder> it = REMINDERS.iterator(); it.hasNext(); ) {
             Reminder r = it.next();
@@ -196,6 +199,25 @@ public final class Extras {
     private static final String[] ANSWERS = {"Yes, definitely.", "The melon says yes.", "Without a doubt.", "Ask again after your next drop.",
             "Better not tell you now.", "My sources say no.", "Very doubtful.", "Outlook good.", "The Rift says maybe.", "Signs point to yes.",
             "Not before your Booster Cookie runs out.", "Only if RNGesus wills it.", "No. But the next one will.", "Absolutely, go for it!"};
+
+    private static final String[] FORTUNES = {"Today smells like a CRAZY RARE drop.", "The melon sees motes in your future.",
+            "Beware of rotten melons and empty quivers.", "A good day to finally finish that collection.", "Your next Enigma Soul is closer than you think.",
+            "Luck +100 today. Probably.", "Today the Rift is kind to you.", "Someone will ask you for coins today. Say no.",
+            "Your Booster Cookie loves you.", "Go touch some grass. Garden grass counts."};
+    private static String fortuneDay = "";
+
+    /** Once a day on SkyBlock: a little fortune from the melon (and the companion says hi). */
+    static void dailyFortune() {
+        if (!MiscConfig.dailyFortune || !SkyBlockState.onSkyBlock) return;
+        String today = java.time.LocalDate.now().toString();
+        if (today.equals(fortuneDay) || today.equals(MiscConfig.lastFortuneDay)) return;
+        fortuneDay = today;
+        MiscConfig.lastFortuneDay = today;
+        MiscConfig.save();
+        String f = FORTUNES[Math.floorMod(today.hashCode(), FORTUNES.length)];
+        ChatOut.send(Component.literal("\u00A7a[Melon] \u00A77Your melon fortune for today: \u00A7a" + f));
+        Companion.cheer("Good to see you!");
+    }
 
     static String eightBall(String question) {
         return "\u00A7a[Melon] \u00A77" + question + " \u00A78\u2192 \u00A7a" + ANSWERS[new Random().nextInt(ANSWERS.length)];

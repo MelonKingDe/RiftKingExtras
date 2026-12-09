@@ -26,7 +26,19 @@ public final class BazaarOrders {
 
     static void init() {
         ScreenEvents.AFTER_INIT.register((client, screen, w, h) -> {
-            if (!(screen instanceof AbstractContainerScreen<?> cs) || !screen.getTitle().getString().contains("Bazaar Orders")) return;
+            if (!(screen instanceof AbstractContainerScreen<?> cs)) return;
+            String title = screen.getTitle().getString();
+            if (title.contains("Manage Auctions") || title.contains("Your Bids") || title.contains("Co-op Auctions")) {
+                ScreenEvents.afterExtract(screen).register((scr, g, mx, my, d) -> {
+                    if (!MiscConfig.bazaarOrders) return;
+                    try {
+                        auctions(cs, g);
+                    } catch (RuntimeException ignored) {
+                    }
+                });
+                return;
+            }
+            if (!title.contains("Bazaar Orders")) return;
             ScreenEvents.afterExtract(screen).register((scr, g, mx, my, d) -> {
                 if (!MiscConfig.bazaarOrders) return;
                 try {
@@ -35,6 +47,43 @@ public final class BazaarOrders {
                 }
             });
         });
+    }
+
+    /** Your auctions and bids: sold / won ones green ("claim"), expired ones red. */
+    private static void auctions(AbstractContainerScreen<?> cs, GuiGraphicsExtractor g) {
+        AbstractContainerScreenAccessor acc = (AbstractContainerScreenAccessor) cs;
+        int l = acc.riftkingextras$leftPos(), t = acc.riftkingextras$topPos();
+        Font font = Minecraft.getInstance().font;
+        int chest = cs.getMenu().slots.size() - 36;
+        for (int i = 0; i < chest; i++) {
+            Slot s = cs.getMenu().slots.get(i);
+            ItemLore lore = s.getItem().get(DataComponents.LORE);
+            if (lore == null) continue;
+            String tag = null;
+            int color = 0;
+            for (Component c : lore.lines()) {
+                String line = c.getString();
+                if (line.contains("Status: Sold") || line.contains("Status: Ended") && line.contains("won") || line.contains("Did you win") || line.contains("You won")) {
+                    tag = "claim";
+                    color = 0xFF55FF55;
+                } else if (line.contains("Status: Expired") || line.contains("Expired!")) {
+                    tag = "expired";
+                    color = 0xFFFF5555;
+                } else if (line.contains("Outbid") || line.contains("outbid")) {
+                    tag = "outbid";
+                    color = 0xFFFF5555;
+                }
+            }
+            if (tag == null) continue;
+            int x = l + s.x, y = t + s.y;
+            g.fill(x, y, x + 16, y + 16, (color & 0xFFFFFF) | 0x50000000);
+            var pose = g.pose();
+            pose.pushMatrix();
+            pose.translate(x + 8 - font.width(tag) * 0.25f, y + 11);
+            pose.scale(0.5f, 0.5f);
+            g.text(font, tag, 0, 0, color, true);
+            pose.popMatrix();
+        }
     }
 
     private static void draw(AbstractContainerScreen<?> cs, GuiGraphicsExtractor g) {

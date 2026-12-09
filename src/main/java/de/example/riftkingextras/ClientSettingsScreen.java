@@ -311,7 +311,7 @@ public class ClientSettingsScreen extends Screen {
         modules.add(new Module("itemprices", 1, "Item prices and search", "Prices in every tooltip (Bazaar buy and sell, lowest BIN from Coflnet, NPC price, also for the whole stack), the value of everything in a chest above it, a search box over every menu that dims what does not match, and a warning when your quiver runs low.", null, null).with(
                 toggle("Prices in tooltips", () -> MiscConfig.itemPrices, v -> { MiscConfig.itemPrices = v; MiscConfig.save(); }),
                 toggle("Coins per Bit / Copper in shops, sack value", () -> MiscConfig.shopValue, v -> { MiscConfig.shopValue = v; MiscConfig.save(); }),
-                toggle("Bazaar orders: filled, outbid, undercut", () -> MiscConfig.bazaarOrders, v -> { MiscConfig.bazaarOrders = v; MiscConfig.save(); }),
+                toggle("Bazaar orders and your auctions: filled, sold, outbid, expired", () -> MiscConfig.bazaarOrders, v -> { MiscConfig.bazaarOrders = v; MiscConfig.save(); }),
                 toggle("Bazaar flip margin", () -> MiscConfig.itemPricesFlip, v -> { MiscConfig.itemPricesFlip = v; MiscConfig.save(); }),
                 toggle("Also the NPC price", () -> MiscConfig.itemPricesNpc, v -> { MiscConfig.itemPricesNpc = v; MiscConfig.save(); }),
                 toggle("Chest value", () -> MiscConfig.chestValue, v -> { MiscConfig.chestValue = v; MiscConfig.save(); }),
@@ -365,6 +365,8 @@ public class ClientSettingsScreen extends Screen {
                 new ActionOpt("Locked slots", "Unlock all", () -> { MiscConfig.lockedSlots = 0; MiscConfig.save(); })));
         modules.add(new Module("gallery", 2, "Screenshot gallery", "Your newest screenshots as thumbnails; click one to view it big, arrow keys to flip through, Delete removes it, a button opens the folder. /mc screenshots", null, null).with(
                 openScreen("Screenshots", "Open gallery", ScreenshotGallery::new)));
+        modules.add(new Module("fortune", 2, "Daily fortune", "Once a day when you join SkyBlock the melon tells you your fortune for the day (and your companion says hi).",
+                () -> MiscConfig.dailyFortune, v -> { MiscConfig.dailyFortune = v; MiscConfig.save(); }));
         modules.add(new Module("melongame", 2, "Melon Catcher", "A small arcade game: catch falling melons with the basket, golden ones are worth 5, rotten ones cost a life, it gets faster and faster. Highscore saved. /mc game. Bonus: ask the magic melon with /mc 8ball <question>.", null, null).with(
                 openScreen("Play", "Play", MelonGameScreen::new)));
         modules.add(new Module("session", 2, "Session overview", "/mc session: this session at a glance - time on SkyBlock, coins and motes gained, coins per hour, rare drops, sea creatures, slayer bosses and achievements.", null, null).with(
