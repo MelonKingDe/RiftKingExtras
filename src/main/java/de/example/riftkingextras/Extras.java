@@ -267,6 +267,7 @@ public final class Extras {
     }
 
     static void renderAll(GuiGraphicsExtractor g) {
+        WorldCosmetics.renderSnow(g);
         renderLowHealth(g);
         renderConfetti(g);
     }

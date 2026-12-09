@@ -265,6 +265,7 @@ public class RiftKingExtrasClient implements ClientModInitializer {
         PartyFinderHelper.init();
         Waypoints.init();
         HitMarker.init();
+        WorldCosmetics.init();
         net.fabricmc.fabric.api.event.client.player.ClientPlayerBlockBreakEvents.AFTER.register((level, player, pos, state) -> safe("farm", FarmingHud::onBlockBreak));
         KeyMapping openSettings = KeyMappingHelper.registerKeyMapping(new KeyMapping(
                 "key.riftkingextras.open_settings", InputConstants.Type.KEYSYM, InputConstants.KEY_H, category));
@@ -315,6 +316,7 @@ public class RiftKingExtrasClient implements ClientModInitializer {
             safe("InfoBar", () -> InfoBar.tick(client));
             safe("SessionStats", () -> SessionStats.tick(client));
             safe("GardenAlerts", () -> GardenAlerts.tick(client));
+            safe("WorldCosmetics", () -> WorldCosmetics.tick(client));
             safe("ChatFilters", ChatFilters::tick);
             safe("screens", () -> replaceScreens(client));
             safe("MusicKeybinds", MusicKeybinds::tick);
@@ -547,6 +549,9 @@ public class RiftKingExtrasClient implements ClientModInitializer {
                                         .executes(ctx -> { ChatOut.send(Component.literal("\u00A7a[Melon] \u00A77" + Waypoints.remove(com.mojang.brigadier.arguments.StringArgumentType.getString(ctx, "name")))); return 1; })))
                                 .then(ClientCommands.literal("clear").executes(ctx -> { ChatOut.send(Component.literal("\u00A7a[Melon] \u00A77" + Waypoints.clear())); return 1; })))
                         .then(ClientCommands.literal("session").executes(ctx -> openScreen(SessionStats.SessionScreen::new)))
+                        .then(ClientCommands.literal("price").then(ClientCommands.argument("item", com.mojang.brigadier.arguments.StringArgumentType.greedyString())
+                                .executes(ctx -> { WorldCosmetics.priceCheck(com.mojang.brigadier.arguments.StringArgumentType.getString(ctx, "item")); return 1; })))
+                        .then(ClientCommands.literal("held").executes(ctx -> { Minecraft.getInstance().execute(WorldCosmetics::held); return 1; }))
                         .then(ClientCommands.literal("coords").executes(ctx -> {
                             Minecraft mc = Minecraft.getInstance();
                             mc.execute(() -> { if (mc.player != null) mc.player.connection.sendChat("x: " + mc.player.getBlockX() + ", y: " + mc.player.getBlockY() + ", z: " + mc.player.getBlockZ()); });
