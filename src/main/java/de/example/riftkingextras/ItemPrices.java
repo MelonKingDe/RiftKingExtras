@@ -52,8 +52,19 @@ public final class ItemPrices {
         return id;
     }
 
-    /** The value of one item: Bazaar sell, else lowest BIN, else NPC price; -1 if unknown. */
+    private static final java.util.Map<ItemStack, double[]> CACHE = java.util.Collections.synchronizedMap(new java.util.WeakHashMap<>());
+
+    /** The value of one item: Bazaar sell, else lowest BIN, else NPC price; -1 if unknown. Cached for 3 s per stack. */
     static double value(ItemStack stack) {
+        long now = System.currentTimeMillis();
+        double[] c = CACHE.get(stack);
+        if (c != null && now - c[1] < 3000) return c[0];
+        double v = computeValue(stack);
+        CACHE.put(stack, new double[]{v, now});
+        return v;
+    }
+
+    private static double computeValue(ItemStack stack) {
         String id = priceId(stack);
         if (id == null) return -1;
         double v = DropPrices.bazaarSell(id);
