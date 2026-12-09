@@ -314,6 +314,9 @@ public class ClientSettingsScreen extends Screen {
                 toggle("Visitor helper", () -> MiscConfig.gardenVisitors, v -> { MiscConfig.gardenVisitors = v; MiscConfig.save(); })));
         modules.add(new Module("fairysouls", 2, "Fairy Souls", "Waypoints for every Fairy Soul you have not found yet on the island you are on (positions from the public NotEnoughUpdates repository). Found ones disappear by themselves. /mc fairy shows your count, /mc fairy reset starts over.",
                 () -> MiscConfig.fairySouls, v -> { MiscConfig.fairySouls = v; MiscConfig.save(); }));
+        modules.add(new Module("tabhud", 0, "Tab HUD", "On SkyBlock the tab list (hold Tab) shows Hypixel's widgets - Info, Skills, Stats, Commissions, Pets ... - as separate cards in the MelonClient look, arranged in columns.",
+                () -> MiscConfig.tabHud, v -> { MiscConfig.tabHud = v; MiscConfig.save(); }).with(
+                toggle("Leave out the player list", () -> MiscConfig.tabHudHidePlayers, v -> { MiscConfig.tabHudHidePlayers = v; MiscConfig.save(); })));
         modules.add(new Module("healthbars", 3, "Health bars", "A health bar over every SkyBlock mob whose name shows its health: green, then yellow, then red.",
                 () -> MiscConfig.healthBars, v -> { MiscConfig.healthBars = v; MiscConfig.save(); }));
         modules.add(new Module("pickups", 0, "Item pickups", "A small list next to the crosshair of what just came into or left your inventory (+64 Enchanted Hay Bale), fading out after a few seconds.",

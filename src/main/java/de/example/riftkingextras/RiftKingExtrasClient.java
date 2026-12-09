@@ -139,6 +139,17 @@ public class RiftKingExtrasClient implements ClientModInitializer {
         HudElementRegistry.attachElementBefore(VanillaHudElements.CHAT, Identifier.fromNamespaceAndPath(MOD_ID, "mining"),
                 (graphics, tracker) -> safe("hud", () -> MiningHelpers.render(graphics)));
 
+        // Tab list as cards on SkyBlock
+        HudElementRegistry.replaceElement(VanillaHudElements.PLAYER_LIST, original -> (graphics, tracker) -> {
+            boolean ours = false;
+            try {
+                ours = TabHud.shouldReplace();
+                if (ours) TabHud.render(graphics);
+            } catch (RuntimeException ignored) {
+            }
+            if (!ours) ScoreboardHud.callOriginal(original, graphics, tracker);
+        });
+
         // Item pickups under the crosshair
         HudElementRegistry.attachElementBefore(VanillaHudElements.CHAT, Identifier.fromNamespaceAndPath(MOD_ID, "pickups"),
                 (graphics, tracker) -> safe("hud", () -> ItemPickups.render(graphics)));
