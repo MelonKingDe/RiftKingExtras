@@ -404,6 +404,8 @@ public class ClientSettingsScreen extends Screen {
                 intCycle("Every", new int[]{0, 1, 2, 3, 4}, () -> FunConfig.c.touchGrassHours, v -> { FunConfig.c.touchGrassHours = v; FunConfig.save(); }, v -> v == 0 ? "Off" : v + " h")));
         modules.add(new Module("birthday", 3, "Birthday mode", "Set your birthday with /mc birthday DD.MM – on that day you get a party when you join: confetti, melon rain and a cheering companion. /mc streak shows your days-in-a-row.",
                 () -> FunConfig.c.birthday != null && !FunConfig.c.birthday.isEmpty(), v -> { if (!v) { FunConfig.c.birthday = ""; FunConfig.save(); } else ChatOut.send(Component.literal("\u00A7a[Melon] \u00A77Type /mc birthday DD.MM")); }));
+        modules.add(new Module("arcade", 3, "Arcade", "All MelonClient mini-games with your best scores: Melon Catcher, Melon Snake, 2048, Minesweeper, Tic-Tac-Toe, reaction test, Memory and Melon Clicker. Open it with /mc arcade (switch this on to open it now).",
+                () -> false, v -> { if (v) net.minecraft.client.Minecraft.getInstance().execute(() -> net.minecraft.client.Minecraft.getInstance().gui.setScreen(new Arcade.Menu(net.minecraft.client.Minecraft.getInstance().gui.screen()))); }));
         modules.add(new Module("killfx", 3, "Kill effects", "A small burst of particles and a sound when a mob you hit dies: melon burst, hearts, fireworks, souls, sparks or notes. Only you see it.", null, null).with(
                 intCycle("Effect", new int[]{0, 1, 2, 3, 4, 5, 6}, () -> MiscConfig.killEffect, v -> { MiscConfig.killEffect = v; MiscConfig.save(); }, v -> KillEffects.NAMES[v]),
                 toggle("Sound", () -> MiscConfig.killEffectSound, v -> { MiscConfig.killEffectSound = v; MiscConfig.save(); })));
@@ -478,7 +480,7 @@ public class ClientSettingsScreen extends Screen {
         modules.add(new Module("companion", 0, "Companion", "A little pixel buddy on your HUD. It celebrates rare drops, cheers on level ups, gets scared when you are hit, sleeps when you are AFK and loves pats (tap sneak twice).",
                 () -> MiscConfig.petEnabled, v -> { MiscConfig.petEnabled = v; MiscConfig.save(); }).with(
                 move(HudKind.PET),
-                intCycle("Look", new int[]{0, 1, 2, 3, 4}, () -> MiscConfig.petSkin, v -> { MiscConfig.petSkin = v; MiscConfig.save(); }, v -> Companion.SKINS[v]),
+                intCycle("Look", new int[]{0, 1, 2, 3, 4, 5, 6}, () -> MiscConfig.petSkin, v -> { MiscConfig.petSkin = v; MiscConfig.save(); }, v -> Companion.SKINS[v]),
                 toggle("Speech bubbles", () -> MiscConfig.petBubbles, v -> { MiscConfig.petBubbles = v; MiscConfig.save(); }),
                 new ActionOpt("Give it a pat", "Pat", Companion::pet)));
         modules.add(new Module("social", 0, "Social XP", "Coop Social XP, the gain since start and the time played.",

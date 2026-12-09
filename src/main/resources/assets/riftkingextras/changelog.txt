@@ -1,3 +1,7 @@
+## 3.69.0
+- Two new companion looks: Mitzi (cat) and Pip (penguin, waddles)
+- Arcade entry in the settings
+
 ## 3.68.0
 - MelonClient Arcade: /mc arcade – all mini-games in one menu with your best scores
 - 2048 (/mc 2048)
