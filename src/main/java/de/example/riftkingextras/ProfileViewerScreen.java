@@ -408,31 +408,44 @@ public class ProfileViewerScreen extends Screen {
             return null;
         }
         if (model == null) {
+            if (modelError != null) return null; // failed before, show the head instead of retrying every frame
             try {
                 com.mojang.authlib.GameProfile gp = gameProfile(tex);
-                java.util.function.Supplier<net.minecraft.world.entity.player.PlayerSkin> skin = this.minecraft.getSkinManager().createLookup(gp, false);
                 net.minecraft.world.item.component.ResolvableProfile rp = net.minecraft.world.item.component.ResolvableProfile.createResolved(gp);
+                java.util.function.Supplier<net.minecraft.client.renderer.PlayerSkinRenderCache.RenderInfo> look =
+                        this.minecraft.playerSkinRenderCache().createLookup(rp);
                 model = new net.minecraft.client.entity.ClientMannequin(this.minecraft.level, this.minecraft.playerSkinRenderCache()) {
                     {
+                        setId(-4242);
                         try {
-                            getEntityData().set(DATA_PROFILE, rp);
-                        } catch (RuntimeException ignored) {
+                            setComponent(net.minecraft.core.component.DataComponents.PROFILE, rp);
+                        } catch (Throwable ignored) {
                         }
                     }
 
                     @Override
                     public net.minecraft.world.entity.player.PlayerSkin getSkin() {
                         try {
-                            net.minecraft.world.entity.player.PlayerSkin s = skin.get();
-                            if (s != null) return s;
-                        } catch (RuntimeException ignored) {
+                            net.minecraft.client.renderer.PlayerSkinRenderCache.RenderInfo info = look.get();
+                            if (info != null) return info.playerSkin();
+                        } catch (Throwable ignored) {
                         }
-                        return super.getSkin();
+                        return net.minecraft.client.resources.DefaultPlayerSkin.get(getUUID());
+                    }
+
+                    @Override
+                    public boolean isSpectator() {
+                        return false;
+                    }
+
+                    @Override
+                    public boolean shouldShowName() {
+                        return false;
                     }
                 };
-                model.setCustomNameVisible(false);
             } catch (Throwable e) {
                 modelError = e.getClass().getSimpleName() + ": " + e.getMessage();
+                org.slf4j.LoggerFactory.getLogger("MelonClient").warn("[MelonClient] profile viewer model failed", e);
                 return null;
             }
         }
@@ -973,11 +986,18 @@ public class ProfileViewerScreen extends Screen {
         int ex0 = bx0 + 24, ex1 = bx1 - 24, ey0 = pbTop + 4, ey1 = pbBot - 4;
         if (body != null && ex1 - ex0 > 20 && ey1 - ey0 > 40) {
             int size = Math.max(20, Math.min((ey1 - ey0) * 30 / 75, (ex1 - ex0) * 30 / 34));
+            g.pose().pushMatrix();
+            g.pose().identity();
+            g.enableScissor(ex0, ey0, ex1, ey1);
             try {
                 net.minecraft.client.gui.screens.inventory.InventoryScreen.extractEntityInInventoryFollowsMouse(g, ex0, ey0, ex1, ey1, size, 0.0625f, mx, my, body);
             } catch (Throwable e) {
                 modelError = e.getClass().getSimpleName() + ": " + e.getMessage();
+                org.slf4j.LoggerFactory.getLogger("MelonClient").warn("[MelonClient] profile viewer model failed", e);
                 model = null;
+            } finally {
+                g.disableScissor();
+                g.pose().popMatrix();
             }
         } else {
             Matrix3x2fStack pose = g.pose();

@@ -1,3 +1,6 @@
+## 3.82.2
+- Profile viewer: player model reworked (own render area, skin from the skin cache, never treated as spectator); if it still fails the head is shown with the error, and the error is written to the log
+
 ## 3.82.1
 - Profile viewer: Runecrafting and Social use their own XP tables, Social adds up all co-op members (like in game)
 - Profile viewer: HOTM read from the new skill tree data; farming, foraging and taming caps follow perks, extra caps and George
