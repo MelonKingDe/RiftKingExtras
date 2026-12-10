@@ -120,6 +120,30 @@ public class ProfileViewerScreen extends Screen {
         return num(obj(me, "player_data", "experience"), "SKILL_" + key);
     }
 
+    /**
+     * Uncapped (overflow) skill level like the in-game Skills menu: the normal table up to 60, after that every
+     * level costs 600k more than the one before (starting at 7.6M), and that step doubles every 10 levels.
+     * Returns {level with fraction, xp into the next level, xp the next level needs}.
+     */
+    static double[] overflowLevel(double xp) {
+        double rest = Math.max(0, xp);
+        int lvl = 0;
+        while (lvl < SKILL_XP.length && rest >= SKILL_XP[lvl]) {
+            rest -= SKILL_XP[lvl];
+            lvl++;
+        }
+        if (lvl < SKILL_XP.length) return new double[]{lvl + rest / SKILL_XP[lvl], rest, SKILL_XP[lvl]};
+        long slope = 600_000L;
+        double need = 7_000_000L + slope;
+        while (rest >= need && lvl < 1000) {
+            rest -= need;
+            lvl++;
+            need += slope;
+            if (lvl % 10 == 0) slope *= 2;
+        }
+        return new double[]{lvl + rest / need, rest, need};
+    }
+
     /** HOTM XP: the new API keeps it in skill_tree.experience.mining, older profiles in mining_core.experience. */
     static double hotmXp(JsonObject me) {
         JsonObject tree = obj(me, "skill_tree", "experience");
@@ -1180,6 +1204,15 @@ public class ProfileViewerScreen extends Screen {
                 double lv = level(total, tbl, cap);
                 boolean maxed = lv >= cap;
                 String next = maxed ? "§6Maxed" : "§7" + big(xpFor((int) lv + 1, tbl) - total) + " XP to " + ((int) lv + 1);
+                double[] of = tbl == SKILL_XP ? overflowLevel(total) : null;
+                if (maxed && of != null && (int) of[0] > cap) {
+                    int ol = (int) of[0];
+                    barCell(g, i % 2 == 0 ? c1 : c2, y, colW, s[1], 0xFFFFFFFF, ol + "", of[1] / of[2], true, mx, my,
+                            "\u00a7f" + s[1] + " " + cap + " \u00a76(overflow " + String.format(Locale.ROOT, "%.2f", of[0]) + ")",
+                            "\u00a77Total XP: \u00a7e" + TrackerHud.fmt(Math.round(total)),
+                            "\u00a77Overflow XP: \u00a76" + big(total - xpFor(cap, tbl)),
+                            "\u00a77" + big(of[1]) + " / " + big(of[2]) + " XP to " + (ol + 1));
+                } else
                 barCell(g, i % 2 == 0 ? c1 : c2, y, colW, s[1], 0xFFFFFFFF, String.valueOf((int) lv), maxed ? 1 : lv - Math.floor(lv), maxed, mx, my,
                         "§f" + s[1] + " " + String.format(Locale.ROOT, "%.2f", lv), "§7Total XP: §e" + TrackerHud.fmt(Math.round(total)), next);
                 if (i % 2 == 1) y += rowH;
@@ -1507,7 +1540,10 @@ public class ProfileViewerScreen extends Screen {
             long[] tbl = skillTable(s[0]);
             double lv = level(total, tbl, cap);
             String right;
-            if (lv >= cap) right = TrackerHud.fmt(Math.round(total)) + " XP";
+            double[] of = tbl == SKILL_XP ? overflowLevel(total) : null;
+            if (lv >= cap && of != null && (int) of[0] > cap)
+                right = "overflow " + String.format(Locale.ROOT, "%.2f", of[0]) + ",  " + big(total - xpFor(cap, tbl)) + " overflow XP";
+            else if (lv >= cap) right = TrackerHud.fmt(Math.round(total)) + " XP";
             else {
                 double next = xpFor((int) lv + 1, tbl) - total;
                 right = big(next) + " to " + ((int) lv + 1) + ",  " + big(xpFor(cap, tbl) - total) + " to " + cap;
