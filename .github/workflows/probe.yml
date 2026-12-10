@@ -18,6 +18,11 @@ jobs:
           set +e
           MC=/home/runner/.gradle/caches/fabric-loom/26.2/minecraft-client.jar
           echo "#####START"
-          for c in net.minecraft.client.gui.screens.inventory.InventoryScreen net.minecraft.world.entity.decoration.Mannequin net.minecraft.client.entity.ClientMannequin net.minecraft.client.player.RemotePlayer net.minecraft.client.player.AbstractClientPlayer net.minecraft.client.resources.SkinManager net.minecraft.world.entity.player.PlayerSkin net.minecraft.client.renderer.entity.player.AvatarRenderer; do echo "== $c"; javap -p -cp "$MC" $c | grep -v "lambda\|private static final" | head -40; done
-          unzip -l "$MC" | grep -i "mannequin\|Avatar" | head -20
+          javap -p -cp "$MC" net.minecraft.client.Minecraft | grep -i "skin"
+          javap -p -cp "$MC" net.minecraft.client.renderer.PlayerSkinRenderCache | head -30
+          javap -p -cp "$MC" net.minecraft.world.item.component.CustomData | grep "static\|public" | head -20
+          javap -p -cp "$MC" net.minecraft.core.component.DataComponents | grep -i "ITEM_MODEL\|CUSTOM_DATA\|CUSTOM_NAME\| LORE"
+          javap -p -cp "$MC" net.minecraft.world.item.component.ItemLore | grep public | head
+          javap -c -p -cp "$MC" net.minecraft.client.gui.screens.inventory.InventoryScreen | grep -A60 "EntityRenderState extractRenderState(net.minecraft.world.entity.LivingEntity)" | grep -i "invoke" | head -30
+          javap -c -p -cp "$MC" net.minecraft.client.entity.ClientMannequin | grep -A30 "void updateSkin" | grep invoke
           echo "#####END"
