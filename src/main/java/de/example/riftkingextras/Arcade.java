@@ -106,7 +106,9 @@ public final class Arcade {
                 new Game("Mastermind", "Crack the colour code", Arcade3.Mastermind::new, () -> FunConfig.c.mastermindWins + " wins"),
                 new Game("Word Scramble", "Unscramble SkyBlock words", Arcade3.Scramble::new, () -> FunConfig.c.scrambleWins + " solved"),
                 new Game("Math Sprint", "60 seconds of math", Arcade3.MathSprint::new, () -> "Best " + FunConfig.c.bestMath),
-                new Game("Tower Stack", "Stack it high", Arcade3.Tower::new, () -> "Best " + FunConfig.c.bestTower));
+                new Game("Tower Stack", "Stack it high", Arcade3.Tower::new, () -> "Best " + FunConfig.c.bestTower),
+                new Game("Bubble Wrap", "Pop pop pop", Toolbox.BubbleWrap::new, () -> FunConfig.c.bubblesPopped + " popped"),
+                new Game("Calculator", "With k / m / b", Toolbox.Calculator::new, () -> ""));
 
         Menu(Screen parent) {
             super("MelonClient Arcade", parent);
@@ -124,12 +126,14 @@ public final class Arcade {
         @Override
         public void extractBackground(GuiGraphicsExtractor g, int mx, int my, float delta) {
             super.extractBackground(g, mx, my, delta);
-            int[] f = frame(g, W, rows() * (CH + GAP) - GAP, games.size() + " games");
+            int[] f = frame(g, W, rows() * (CH + GAP) - GAP, games.size() + " games  ★ = game of the day");
             for (int i = 0; i < games.size(); i++) {
                 int[] c = cell(i, f);
                 boolean hover = in(mx, my, c[0], c[1], c[2], c[3]);
                 TrackerHud.rrect(g, c[0], c[1], c[0] + c[2], c[1] + c[3], hover ? 0xFF1C2A22 : 0xFF12181A);
-                if (hover) TrackerHud.border(g, c[0], c[1], c[0] + c[2], c[1] + c[3], Theme.accent());
+                boolean daily = i == (int) (java.time.LocalDate.now().toEpochDay() % games.size());
+                if (hover || daily) TrackerHud.border(g, c[0], c[1], c[0] + c[2], c[1] + c[3], daily ? 0xFFFFD84A : Theme.accent());
+                if (daily) g.text(this.font, "★", c[0] + c[2] - 9, c[1] + 3, 0xFFFFD84A, false);
                 Game gm = games.get(i);
                 g.text(this.font, gm.name(), c[0] + 5, c[1] + 4, 0xFFFFFFFF, false);
                 String b = gm.best().get();
@@ -700,8 +704,11 @@ public final class Arcade {
             return String.format(java.util.Locale.ROOT, v < 10 ? "%.2f%s" : v < 100 ? "%.1f%s" : "%.0f%s", v, u[i]);
         }
 
-        private static double perClick() { return 1 + FunConfig.c.clickerLevel * (1 + FunConfig.c.clickerLevel / 5.0); }
-        private static double perSecond() { return FunConfig.c.clickerFarmers * 0.8 * (1 + FunConfig.c.clickerFarmers / 10.0); }
+        private static double mult() { return 1 + FunConfig.c.clickerPrestige * 0.25; }
+        private static double perClick() { return (1 + FunConfig.c.clickerLevel * (1 + FunConfig.c.clickerLevel / 5.0)) * mult(); }
+        private long goldenUntil = 0, nextGolden = System.currentTimeMillis() + 20000 + R.nextInt(40000);
+        private int gx, gy;
+        private static double perSecond() { return FunConfig.c.clickerFarmers * 0.8 * (1 + FunConfig.c.clickerFarmers / 10.0) * mult(); }
         private static double knifeCost() { return Math.floor(15 * Math.pow(1.55, FunConfig.c.clickerLevel)); }
         private static double farmerCost() { return Math.floor(40 * Math.pow(1.45, FunConfig.c.clickerFarmers)); }
 
@@ -753,6 +760,29 @@ public final class Arcade {
             shop(g, mx, my, sx, f[1] + 62, sw, "Hire farmer (" + FunConfig.c.clickerFarmers + ")", "Melons every second", farmerCost());
             if (offline > 0) g.text(this.font, "While you were away: +" + fmt(offline), sx, f[1] + 110, 0xFFB0B0B0, false);
             g.text(this.font, "Click the melon!", sx, f[1] + 150, 0xFF707070, false);
+            if (FunConfig.c.clickerPrestige > 0) g.text(this.font, "Prestige " + FunConfig.c.clickerPrestige + " (x" + mult() + ")", f[0] + 4, f[1] + 4, 0xFFFFD84A, false);
+            if (FunConfig.c.clickerMelons >= 1_000_000) {
+                boolean hov = in(mx, my, sx, f[1] + 124, 120, 20);
+                TrackerHud.rrect(g, sx, f[1] + 124, sx + 120, f[1] + 144, hov ? 0xFF5A4A10 : 0xFF3A3010);
+                g.text(this.font, "Prestige (+25% forever)", sx + 4, f[1] + 130, 0xFFFFD84A, false);
+            }
+            // golden melon
+            if (now > nextGolden && goldenUntil == 0) {
+                goldenUntil = now + 5000;
+                gx = f[0] + 10 + R.nextInt(240);
+                gy = f[1] + 10 + R.nextInt(150);
+            }
+            if (goldenUntil > 0) {
+                if (now > goldenUntil) { goldenUntil = 0; nextGolden = now + 30000 + R.nextInt(60000); }
+                else {
+                    int gr = 7 + (int) (Math.sin(now / 120.0) * 1.5);
+                    for (int dy = -gr; dy <= gr; dy++) {
+                        int dx = (int) Math.round(Math.sqrt(gr * gr - dy * dy));
+                        g.fill(gx - dx, gy + dy, gx + dx, gy + dy + 1, 0xFFE8B030);
+                    }
+                    g.fill(gx - 2, gy - 4, gx, gy - 2, 0xFFFFF4C0);
+                }
+            }
         }
 
         private void shop(GuiGraphicsExtractor g, int mx, int my, int x, int y, int w, String name, String desc, double cost) {
@@ -767,6 +797,25 @@ public final class Arcade {
         @Override
         public boolean mouseClicked(MouseButtonEvent e, boolean dbl) {
             int[] f = f();
+            if (goldenUntil > 0 && Math.abs(e.x() - gx) < 9 && Math.abs(e.y() - gy) < 9) {
+                double bonus = Math.max(perClick() * 50, perSecond() * 60);
+                FunConfig.c.clickerMelons += bonus;
+                pops.add(new float[]{(float) e.x(), (float) e.y(), 0, (float) bonus});
+                goldenUntil = 0;
+                nextGolden = System.currentTimeMillis() + 30000 + R.nextInt(60000);
+                sound(SoundEvents.PLAYER_LEVELUP, 1.6f);
+                return true;
+            }
+            if (FunConfig.c.clickerMelons >= 1_000_000 && in(e.x(), e.y(), f[0] + 140, f[1] + 124, 120, 20)) {
+                FunConfig.c.clickerPrestige++;
+                FunConfig.c.clickerMelons = 0;
+                FunConfig.c.clickerLevel = 0;
+                FunConfig.c.clickerFarmers = 0;
+                FunConfig.save();
+                Extras.confetti();
+                sound(SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, 1.0f);
+                return true;
+            }
             int cx = f[0] + 70, cy = f[1] + 80;
             double dx = e.x() - cx, dy = e.y() - cy;
             if (dx * dx + dy * dy <= 46 * 46) {

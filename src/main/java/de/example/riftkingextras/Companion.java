@@ -391,8 +391,21 @@ final class Companion {
                 set(Mood.CELEBRATE, 5000, "PARTY!!");
                 Extras.confetti();
             }
+            case "sing" -> {
+                set(Mood.DANCE, 5000, pick(new String[]{"♪ Melons, melons, everywhere ♪", "♫ La la laaa ♫", "♪ Farming all day long ♪", "♫ Do re mi fa melon ♫"}));
+                FunEffects.sound(net.minecraft.sounds.SoundEvents.NOTE_BLOCK_FLUTE.value(), 1.2f, 0.6f);
+            }
+            case "spin" -> set(Mood.CELEBRATE, 2500, "Wheeee!");
+            case "highfive" -> {
+                set(Mood.HAPPY, 2500, "High five! ✋");
+                FunEffects.sound(net.minecraft.sounds.SoundEvents.PLAYER_ATTACK_SWEEP, 1.6f, 0.5f);
+            }
+            case "magic" -> {
+                set(Mood.EXCITED, 3500, "Abracadabra! ✧");
+                FunExtras.fireworks();
+            }
             default -> {
-                return "Emotes: dance, joke, feed, pat, sleep, wake, party";
+                return "Emotes: dance, joke, feed, pat, sleep, wake, party, sing, spin, highfive, magic";
             }
         }
         return null;

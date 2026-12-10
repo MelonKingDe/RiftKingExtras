@@ -80,7 +80,15 @@ public final class Wearables {
         for (double[] fp : PRINTS) {
             int a = (int) (0x70 * Math.min(1, (8000 - (now - fp[4])) / 2500.0));
             double ca = Math.cos(fp[3]) * 0.11, sa = Math.sin(fp[3]) * 0.11;
-            f.box(fp[0] - Math.abs(ca) - 0.04, fp[1], fp[2] - Math.abs(sa) - 0.04, fp[0] + Math.abs(ca) + 0.04, fp[1] + 0.005, fp[2] + Math.abs(sa) + 0.04, (a << 24) | 0x2A1E14, false);
+            f.box(fp[0] - Math.abs(ca) - 0.04, fp[1], fp[2] - Math.abs(sa) - 0.04, fp[0] + Math.abs(ca) + 0.04, fp[1] + 0.005, fp[2] + Math.abs(sa) + 0.04, (a << 24) | switch (FunConfig.c.footprintColor) { case 1 -> 0xF0F8FF; case 2 -> Theme.accent() & 0xFFFFFF; case 3 -> rainbow(fp[4] / 4000.0); default -> 0x2A1E14; }, false);
+        }
+
+        if (FunConfig.c.spotlight) {
+            for (int i = 0; i < 12; i++) {
+                double r = 0.15 + i * 0.07, by = y + height + 2 + i * 1.5;
+                int a = (int) (0x50 * (1 - i / 12.0));
+                f.box(x - r, by, z - r, x + r, by + 1.5, z + r, (a << 24) | 0xFFF4C0, false);
+            }
         }
 
         // aura ring at the feet

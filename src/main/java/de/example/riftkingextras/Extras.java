@@ -23,7 +23,7 @@ public final class Extras {
 
     // ------------------------------------------------------------------ crosshair
 
-    static final String[] CROSSHAIRS = {"Vanilla", "Cross", "Dot", "Circle", "Plus with gap", "Melon"};
+    static final String[] CROSSHAIRS = {"Vanilla", "Cross", "Dot", "Circle", "Plus with gap", "Melon", "Heart", "X", "Chevron"};
 
     /** True when our crosshair replaces the vanilla one. */
     static boolean customCrosshair() {
@@ -68,6 +68,27 @@ public final class Extras {
                 g.fill(cx - 2, cy - 2, cx + 3, cy - 1, 0xFFFF5A6E);
                 g.fill(cx - 1, cy - 1, cx, cy, 0xFF202020);
                 g.fill(cx + 1, cy, cx + 2, cy + 1, 0xFF202020);
+            }
+            case 6 -> {
+                int h2 = MiscConfig.crosshairAccent ? c : 0xFFFF4060;
+                g.fill(cx - 3, cy - 2, cx - 1, cy - 1, h2);
+                g.fill(cx + 1, cy - 2, cx + 3, cy - 1, h2);
+                g.fill(cx - 4, cy - 1, cx + 4, cy + 1, h2);
+                g.fill(cx - 3, cy + 1, cx + 3, cy + 2, h2);
+                g.fill(cx - 2, cy + 2, cx + 2, cy + 3, h2);
+                g.fill(cx - 1, cy + 3, cx + 1, cy + 4, h2);
+            }
+            case 7 -> {
+                for (int i = -4; i <= 4; i++) {
+                    g.fill(cx + i, cy + i, cx + i + 1, cy + i + 1, c);
+                    g.fill(cx + i, cy - i, cx + i + 1, cy - i + 1, c);
+                }
+            }
+            case 8 -> {
+                for (int i = 0; i < 5; i++) {
+                    g.fill(cx - i, cy + i - 1, cx - i + 1, cy + i, c);
+                    g.fill(cx + i, cy + i - 1, cx + i + 1, cy + i, c);
+                }
             }
             default -> {
             }

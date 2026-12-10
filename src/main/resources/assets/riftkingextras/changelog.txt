@@ -1,3 +1,12 @@
+## 3.77.0
+- Calculator (/mc calcgui), /mc num, /mc cph, /mc timeuntil, /mc time <zone>, location bookmarks (/mc bookmark), /mc copyname, /mc copylore, /mc pin, /mc randomwarp
+- Daily play goal bar, water and posture reminders
+- /mc cookie, /mc joke, /mc riddle, /mc love, /mc emojis, /mc horoscope, daily melon lottery (/mc lottery), daily arcade bonus, /mc party
+- Companion emotes: sing, spin, highfive, magic
+- Rain on screen, underwater bubbles, shooting stars, aurora, AFK screensaver, spotlight
+- Footprint colors, hit marker colors, 3 new crosshairs (heart, X, chevron), typing sound styles, title screen splash texts
+- Melon Clicker: golden melons and prestige; Bubble Wrap; arcade game of the day; 10 new achievements
+
 ## 3.76.0
 - 10 new arcade games (the arcade now has 4 columns): Blocks (/mc blocks), Sudoku (/mc sudoku), Melon Invaders (/mc invaders), Blackjack (/mc blackjack), Melon Slots (/mc slots), Higher or Lower (/mc hilo), Mastermind (/mc mastermind), Word Scramble (/mc scramble), Math Sprint (/mc mathsprint), Tower Stack (/mc tower)
 - Arcade chips for Blackjack and Slots (play money only, you get 100 new chips when you are broke)

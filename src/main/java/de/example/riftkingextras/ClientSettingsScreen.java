@@ -346,7 +346,7 @@ public class ClientSettingsScreen extends Screen {
                 () -> MiscConfig.tabHud, v -> { MiscConfig.tabHud = v; MiscConfig.save(); }).with(
                 toggle("Leave out the player list", () -> MiscConfig.tabHudHidePlayers, v -> { MiscConfig.tabHudHidePlayers = v; MiscConfig.save(); })));
         modules.add(new Module("crosshairstyle", 3, "Crosshair style", "Your own crosshair: cross, dot, circle, plus with a gap or a tiny melon, in white or the MelonClient colour.", null, null).with(
-                intCycle("Style", new int[]{0, 1, 2, 3, 4, 5}, () -> MiscConfig.crosshairStyle, v -> { MiscConfig.crosshairStyle = v; MiscConfig.save(); }, v -> Extras.CROSSHAIRS[v]),
+                intCycle("Style", range(Extras.CROSSHAIRS.length), () -> MiscConfig.crosshairStyle, v -> { MiscConfig.crosshairStyle = v; MiscConfig.save(); }, v -> Extras.CROSSHAIRS[v]),
                 toggle("In the MelonClient colour", () -> MiscConfig.crosshairAccent, v -> { MiscConfig.crosshairAccent = v; MiscConfig.save(); })));
         modules.add(new Module("lowhealth", 3, "Low health vignette", "The screen edges glow red and pulse when your health drops below a third.",
                 () -> MiscConfig.lowHealthVignette, v -> { MiscConfig.lowHealthVignette = v; MiscConfig.save(); }));
@@ -397,11 +397,13 @@ public class ClientSettingsScreen extends Screen {
         modules.add(new Module("orbit", 3, "Orbiting buddies", "Three little melons, stars or rift shards circle around your head (third person).", null, null).with(
                 intCycle("Orbit", range(Wearables.ORBITS.length), () -> FunConfig.c.orbit, v -> { FunConfig.c.orbit = v; FunConfig.save(); }, v -> Wearables.ORBITS[v])));
         modules.add(new Module("footprints", 3, "Footprints", "You leave footprints on the ground that slowly fade away.",
-                () -> FunConfig.c.footprints, v -> { FunConfig.c.footprints = v; FunConfig.save(); }));
+                () -> FunConfig.c.footprints, v -> { FunConfig.c.footprints = v; FunConfig.save(); }).with(
+                intCycle("Color", new int[]{0, 1, 2, 3}, () -> FunConfig.c.footprintColor, v -> { FunConfig.c.footprintColor = v; FunConfig.save(); }, v -> new String[]{"Dirt", "Snow", "Accent", "Rainbow"}[v])));
         modules.add(new Module("seasonal", 3, "Seasonal effects", "Autumn leaves in October and November, bats around Halloween, hearts on Valentine's Day and sparkles at New Year (the snow in December has its own switch).",
                 () -> FunConfig.c.seasonal, v -> { FunConfig.c.seasonal = v; FunConfig.save(); }));
         modules.add(new Module("typingsounds", 3, "Typing sounds", "Soft keyboard clicks while you type in chat.",
-                () -> FunConfig.c.typingSounds, v -> { FunConfig.c.typingSounds = v; FunConfig.save(); }));
+                () -> FunConfig.c.typingSounds, v -> { FunConfig.c.typingSounds = v; FunConfig.save(); }).with(
+                intCycle("Sound", new int[]{0, 1, 2, 3}, () -> FunConfig.c.typingStyle, v -> { FunConfig.c.typingStyle = v; FunConfig.save(); }, v -> new String[]{"Soft", "Typewriter", "Bubbles", "Piano"}[v])));
         modules.add(new Module("dropflash", 3, "Rare drop flash", "The screen flashes gold for a moment on a crazy rare drop.",
                 () -> FunConfig.c.dropFlash, v -> { FunConfig.c.dropFlash = v; FunConfig.save(); }));
         modules.add(new Module("killstreak", 3, "Kill streaks", "DOUBLE KILL! TRIPLE KILL! RAMPAGE! when you kill mobs quickly one after another (needs Kill effects on).",
@@ -481,6 +483,26 @@ public class ClientSettingsScreen extends Screen {
                 () -> FunConfig.c.clickSparkles, v -> { FunConfig.c.clickSparkles = v; FunConfig.save(); }));
         modules.add(new Module("cursortrail", 3, "Cursor trail", "A rainbow trail behind your mouse in menus.",
                 () -> FunConfig.c.cursorTrail, v -> { FunConfig.c.cursorTrail = v; FunConfig.save(); }));
+        modules.add(new Module("screenrain", 3, "Rain on screen", "Raindrops run down your screen when it rains where you stand.",
+                () -> FunConfig.c.screenRain, v -> { FunConfig.c.screenRain = v; FunConfig.save(); }));
+        modules.add(new Module("screenbubbles", 3, "Underwater bubbles", "Bubbles rise over your screen while you are under water.",
+                () -> FunConfig.c.screenBubbles, v -> { FunConfig.c.screenBubbles = v; FunConfig.save(); }));
+        modules.add(new Module("shootingstars", 3, "Shooting stars", "Shooting stars fly across the top of your screen late in the evening (real time).",
+                () -> FunConfig.c.shootingStars, v -> { FunConfig.c.shootingStars = v; FunConfig.save(); }));
+        modules.add(new Module("aurora", 3, "Aurora", "Northern lights shimmer at the top of your screen at night (real time).",
+                () -> FunConfig.c.aurora, v -> { FunConfig.c.aurora = v; FunConfig.save(); }));
+        modules.add(new Module("screensaver", 3, "AFK screensaver", "After 2 minutes without moving, a bouncing MelonClient logo appears until you move again.",
+                () -> FunConfig.c.screensaver, v -> { FunConfig.c.screensaver = v; FunConfig.save(); }));
+        modules.add(new Module("spotlight", 3, "Spotlight", "A soft beam of light shines down on you from above (third person).",
+                () -> FunConfig.c.spotlight, v -> { FunConfig.c.spotlight = v; FunConfig.save(); }));
+        modules.add(new Module("splash", 3, "Title splash", "A yellow splash text next to the MelonClient logo on the title screen.",
+                () -> FunConfig.c.splash, v -> { FunConfig.c.splash = v; FunConfig.save(); }));
+        modules.add(new Module("hydration", 3, "Water reminder", "Reminds you to drink some water.", null, null).with(
+                intCycle("Every", new int[]{0, 30, 45, 60, 90}, () -> FunConfig.c.hydration, v -> { FunConfig.c.hydration = v; FunConfig.save(); }, v -> v == 0 ? "Off" : v + " min")));
+        modules.add(new Module("posture", 3, "Posture reminder", "Reminds you to sit up straight.", null, null).with(
+                intCycle("Every", new int[]{0, 20, 30, 45, 60}, () -> FunConfig.c.posture, v -> { FunConfig.c.posture = v; FunConfig.save(); }, v -> v == 0 ? "Off" : v + " min")));
+        modules.add(new Module("playgoal", 3, "Daily play goal", "Set how long you want to play today; a thin bar at the top fills up and you get a message when you reach it.", null, null).with(
+                intCycle("Goal", new int[]{0, 30, 60, 90, 120, 180, 240}, () -> FunConfig.c.playGoal, v -> { FunConfig.c.playGoal = v; FunConfig.save(); }, v -> v == 0 ? "Off" : v + " min")));
         modules.add(new Module("killfx", 3, "Kill effects", "A small burst of particles and a sound when a mob you hit dies: melon burst, hearts, fireworks, souls, sparks or notes. Only you see it.", null, null).with(
                 intCycle("Effect", range(KillEffects.NAMES.length), () -> MiscConfig.killEffect, v -> { MiscConfig.killEffect = v; MiscConfig.save(); }, v -> KillEffects.NAMES[v]),
                 toggle("Sound", () -> MiscConfig.killEffectSound, v -> { MiscConfig.killEffectSound = v; MiscConfig.save(); })));
@@ -498,6 +520,7 @@ public class ClientSettingsScreen extends Screen {
         modules.add(new Module("hitmarker", 3, "Hit marker", "A small X flashes around the crosshair when you hit something, like in shooters. Optionally with a soft tick.",
                 () -> MiscConfig.hitMarker, v -> { MiscConfig.hitMarker = v; MiscConfig.save(); }).with(
                 toggle("Sound", () -> MiscConfig.hitMarkerSound, v -> { MiscConfig.hitMarkerSound = v; MiscConfig.save(); }),
+                intCycle("Color", new int[]{0, 1, 2, 3}, () -> FunConfig.c.hitColor, v -> { FunConfig.c.hitColor = v; FunConfig.save(); }, v -> new String[]{"White", "Accent", "Red", "Rainbow"}[v]),
                 intCycle("Which sound", range(FunExtras.HIT_SOUNDS.length), () -> FunConfig.c.hitSound, v -> { FunConfig.c.hitSound = v; FunConfig.save(); FunExtras.hitSound(); }, v -> FunExtras.HIT_SOUNDS[v])));
         modules.add(new Module("freelook", 3, "Freelook", "Hold Left Alt (changeable under Controls) to look around your character in third person while you keep walking straight; let go and the camera snaps back. Not on Hypixel: freelook is not allowed there, so it stays off on that server.",
                 () -> MiscConfig.freelook, v -> { MiscConfig.freelook = v; MiscConfig.save(); }));

@@ -30,7 +30,7 @@ public final class HitMarker {
         if (!MiscConfig.hitMarker || age > 260) return;
         float k = 1 - age / 260f;
         int a = (int) (k * 255) << 24;
-        int c = a | 0xFFFFFF;
+        int c = a | switch (FunConfig.c.hitColor) { case 1 -> Theme.accent() & 0xFFFFFF; case 2 -> 0xFF4040; case 3 -> java.awt.Color.HSBtoRGB((System.currentTimeMillis() % 1000) / 1000f, 0.8f, 1f) & 0xFFFFFF; default -> 0xFFFFFF; };
         int cx = g.guiWidth() / 2, cy = g.guiHeight() / 2;
         int r0 = 4 + (int) ((1 - k) * 2), r1 = r0 + 3;
         for (int i = r0; i < r1; i++) {

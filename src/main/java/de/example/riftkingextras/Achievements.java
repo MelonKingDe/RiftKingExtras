@@ -94,6 +94,16 @@ public final class Achievements {
             new Ach("reflex", Cat.MELON, "Reflexes", "Get under 250 ms in the reaction test", 1, d -> FunConfig.c.bestReactionMs > 0 && FunConfig.c.bestReactionMs < 250 ? 1 : 0, "", false),
             new Ach("memory", Cat.MELON, "Elephant Brain", "Finish Memory in 12 moves or less", 1, d -> FunConfig.c.bestMemoryMoves > 0 && FunConfig.c.bestMemoryMoves <= 12 ? 1 : 0, "", true),
             new Ach("clicker", Cat.MELON, "Melon Tycoon", "Own 1,000,000 melons in Melon Clicker", 1000000, d -> (long) Math.min(Long.MAX_VALUE, FunConfig.c.clickerMelons), "", true),
+            new Ach("blocks", Cat.MELON, "Line Clearer", "Score 2,000 in Blocks", 2000, d -> FunConfig.c.bestTetris, "", false),
+            new Ach("sudoku", Cat.MELON, "Number Wizard", "Solve a Sudoku", 1, d -> FunConfig.c.sudokuWins, "", false),
+            new Ach("invaders", Cat.MELON, "Defender", "Score 500 in Melon Invaders", 500, d -> FunConfig.c.bestInvaders, "", false),
+            new Ach("blackjack", Cat.MELON, "Card Shark", "Win 5 hands of Blackjack", 5, d -> FunConfig.c.bjWins, "", false),
+            new Ach("jackpot", Cat.MELON, "Jackpot!", "Hit three of a kind in Melon Slots", 1, d -> FunConfig.c.slotsBest >= 50 ? 1 : 0, "", true),
+            new Ach("hilo", Cat.MELON, "Card Counter", "A streak of 10 in Higher or Lower", 10, d -> FunConfig.c.hiloBest, "", false),
+            new Ach("codebreaker", Cat.MELON, "Codebreaker", "Win Mastermind 3 times", 3, d -> FunConfig.c.mastermindWins, "", false),
+            new Ach("skyscraper", Cat.MELON, "Skyscraper", "Stack a tower 20 high", 20, d -> FunConfig.c.bestTower, "", false),
+            new Ach("bubbles", Cat.MELON, "Stress Free", "Pop 1,000 bubbles", 1000, d -> FunConfig.c.bubblesPopped, "", false),
+            new Ach("prestige", Cat.MELON, "Melon Mogul", "Prestige in Melon Clicker", 1, d -> FunConfig.c.clickerPrestige, "", true),
             new Ach("snake", Cat.MELON, "Snake Charmer", "Score 30 in Melon Snake (/mc snake)", 30, d -> MiscConfig.snakeBest, "", false)
     );
 

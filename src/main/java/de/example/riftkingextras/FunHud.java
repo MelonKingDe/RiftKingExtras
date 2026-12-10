@@ -74,6 +74,7 @@ public final class FunHud {
         if (FunConfig.c.compass) compass(g, mc);
         Utilities.render(g, mc, used);
         MoreFun.render(g, mc, used);
+        Toolbox.render(g, mc);
     }
 
     private static int panel(GuiGraphicsExtractor g, int x, int y, int w, int h) {

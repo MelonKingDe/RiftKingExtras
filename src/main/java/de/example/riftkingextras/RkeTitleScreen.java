@@ -236,6 +236,11 @@ public class RkeTitleScreen extends Screen {
         hits.add(new Hit(x, y, size, size, run));
     }
 
+    private static final String[] SPLASHES = {"Now with 200 features!", "100% melon!", "Also try Melon Snake!", "Touch grass!", "Not a cheat client!",
+            "Rift-approved!", "Ask your companion!", "/mc arcade!", "Juicy!", "Seeds not included!", "Hydrate!", "Powered by melons!",
+            "RNG be with you!", "One more run!", "Jerry approves!", "Made with love!", "Moo... wait, wrong game", "Farming simulator 2026!"};
+    private static final String SPLASH = SPLASHES[new java.util.Random().nextInt(SPLASHES.length)];
+
     @Override
     public void extractBackground(GuiGraphicsExtractor g, int mouseX, int mouseY, float delta) {
         boolean melon = Theme.melon();
@@ -288,6 +293,16 @@ public class RkeTitleScreen extends Screen {
         g.blit(RenderPipelines.GUI_TEXTURED, WORDMARK, (w - wmW) / 2, wmY, 0f, 0f, wmW, wmH, WM_W, WM_H, WM_W, WM_H);
         String update = AutoUpdater.banner();
         if (update != null) g.text(this.font, update, (w - this.font.width(update)) / 2, wmY + wmH + 8, 0xFF7CFFB4, false);
+        else if (FunConfig.c.splash) {
+            var pose = g.pose();
+            pose.pushMatrix();
+            pose.translate((w + wmW) / 2f - 10, wmY + wmH - 6);
+            pose.rotate((float) Math.toRadians(-18));
+            float sc = 1.0f + (float) Math.abs(Math.sin(System.currentTimeMillis() / 300.0)) * 0.1f;
+            pose.scale(sc, sc);
+            g.text(this.font, SPLASH, -this.font.width(SPLASH) / 2, -4, 0xFFFFFF55, true);
+            pose.popMatrix();
+        }
 
         // ---- buttons ----
         int bw = Math.min(200, w - 40), bh = 20, step = 25;

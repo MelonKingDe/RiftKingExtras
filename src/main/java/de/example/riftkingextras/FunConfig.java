@@ -30,6 +30,12 @@ public final class FunConfig {
                 clickSparkles = false, cursorTrail = false;
         public int fpsCorner = 1, armorCorner = 2, effectsCorner = 1, radarCorner = 0;
         public String lastGreeting = "";
+        public java.util.Map<String, int[]> bookmarks = new java.util.LinkedHashMap<>();
+        public String pin = "", goalDay = "", lastLottery = "", lastBonus = "";
+        public int hydration = 0, posture = 0, playGoal = 0, footprintColor = 0, hitColor = 0, typingStyle = 0, bubblesPopped = 0, clickerPrestige = 0;
+        public long goalMs = 0;
+        public boolean splash = true;
+        public boolean goalDone = false, screenRain = false, screenBubbles = false, shootingStars = false, aurora = false, screensaver = false, spotlight = false;
         public int accentPreset = 0, hitSound = 0, fireflies = 0, petAccessory = 0;
         public boolean matrix = false, petNameTag = true;
         public String petName = "";
@@ -61,6 +67,11 @@ public final class FunConfig {
         } catch (Exception ignored) {
         }
         if (c.birthday == null) c.birthday = "";
+        if (c.bookmarks == null) c.bookmarks = new java.util.LinkedHashMap<>();
+        if (c.pin == null) c.pin = "";
+        if (c.goalDay == null) c.goalDay = "";
+        if (c.lastLottery == null) c.lastLottery = "";
+        if (c.lastBonus == null) c.lastBonus = "";
         if (c.lastGreeting == null) c.lastGreeting = "";
         if (c.petName == null) c.petName = "";
         if (c.todos == null) c.todos = new java.util.ArrayList<>();

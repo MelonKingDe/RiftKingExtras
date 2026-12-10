@@ -37,9 +37,15 @@ public final class FunEffects {
                 ScreenKeyboardEvents.afterKeyPress(screen).register((scr, key) -> {
                     if (!FunConfig.c.typingSounds) return;
                     int k = key.key();
-                    if (k == 257 || k == 335) sound(SoundEvents.NOTE_BLOCK_HAT.value(), 0.7f, 0.35f);
-                    else if (k == 259) sound(SoundEvents.NOTE_BLOCK_HAT.value(), 1.3f, 0.2f);
-                    else sound(SoundEvents.NOTE_BLOCK_HAT.value(), 1.6f + R.nextFloat() * 0.3f, 0.18f);
+                    SoundEvent ev = switch (FunConfig.c.typingStyle) {
+                        case 1 -> SoundEvents.WOODEN_BUTTON_CLICK_ON;
+                        case 2 -> SoundEvents.BUBBLE_COLUMN_BUBBLE_POP;
+                        case 3 -> SoundEvents.NOTE_BLOCK_HARP.value();
+                        default -> SoundEvents.NOTE_BLOCK_HAT.value();
+                    };
+                    if (k == 257 || k == 335) sound(FunConfig.c.typingStyle == 1 ? SoundEvents.NOTE_BLOCK_BELL.value() : ev, 0.7f, 0.35f);
+                    else if (k == 259) sound(ev, 1.3f, 0.2f);
+                    else sound(ev, FunConfig.c.typingStyle == 3 ? new float[]{0.7f, 0.8f, 0.9f, 1.0f, 1.2f, 1.35f, 1.5f}[R.nextInt(7)] : 1.6f + R.nextFloat() * 0.3f, 0.18f);
                 });
         });
     }
