@@ -337,26 +337,69 @@ public class ProfileViewerScreen extends Screen {
         ClientSettingsScreen.outlineRound(g, x0, y0, x1, y1, 4, 0x28FFFFFF);
     }
 
+    private com.mojang.authlib.GameProfile gameProfile(String[] tex) {
+        java.util.UUID id = java.util.UUID.fromString(uuid.replaceFirst("(\\w{8})(\\w{4})(\\w{4})(\\w{4})(\\w{12})", "$1-$2-$3-$4-$5"));
+        com.mojang.authlib.properties.Property prop = tex.length > 1 && !tex[1].isEmpty()
+                ? new com.mojang.authlib.properties.Property("textures", tex[0], tex[1]) : new com.mojang.authlib.properties.Property("textures", tex[0]);
+        return new com.mojang.authlib.GameProfile(id, name, new com.mojang.authlib.properties.PropertyMap(
+                com.google.common.collect.ImmutableMultimap.of("textures", prop)));
+    }
+
+    private net.minecraft.client.player.RemotePlayer model;
+    private String modelKey = "";
+
+    /** A full-body copy of the player with their skin, wearing the armour from the API (null while loading). */
+    private net.minecraft.client.player.RemotePlayer model(List<PvItems.Item> armorBootsFirst) {
+        if (uuid == null || this.minecraft.level == null) return null;
+        Object v = extra.get("skin:" + uuid);
+        if (!(v instanceof String[] tex)) {
+            head(); // starts the skin lookup
+            return null;
+        }
+        if (model == null) {
+            try {
+                com.mojang.authlib.GameProfile gp = gameProfile(tex);
+                java.util.function.Supplier<net.minecraft.world.entity.player.PlayerSkin> skin = this.minecraft.getSkinManager().createLookup(gp, false);
+                model = new net.minecraft.client.player.RemotePlayer(this.minecraft.level, gp) {
+                    @Override
+                    public net.minecraft.world.entity.player.PlayerSkin getSkin() {
+                        net.minecraft.world.entity.player.PlayerSkin s = skin.get();
+                        return s != null ? s : super.getSkin();
+                    }
+                };
+            } catch (RuntimeException e) {
+                return null;
+            }
+        }
+        String key = pid() + armorBootsFirst.size();
+        if (!key.equals(modelKey)) {
+            modelKey = key;
+            net.minecraft.world.entity.EquipmentSlot[] slots = {net.minecraft.world.entity.EquipmentSlot.FEET, net.minecraft.world.entity.EquipmentSlot.LEGS,
+                    net.minecraft.world.entity.EquipmentSlot.CHEST, net.minecraft.world.entity.EquipmentSlot.HEAD};
+            for (int i = 0; i < slots.length; i++) {
+                PvItems.Item it = i < armorBootsFirst.size() ? armorBootsFirst.get(i) : null;
+                model.setItemSlot(slots[i], it == null ? ItemStack.EMPTY : it.stack().copy());
+            }
+        }
+        return model;
+    }
+
     /** The player's own head with their skin (loaded once from Mojang). */
     private ItemStack head() {
         if (headStack != null) return headStack;
         if (uuid == null) return stack(Items.PLAYER_HEAD);
         Object v = fetch("skin:" + uuid, () -> {
-            JsonObject o = Stalker.get("https://sessionserver.mojang.com/session/minecraft/profile/" + uuid, false);
+            JsonObject o = Stalker.get("https://sessionserver.mojang.com/session/minecraft/profile/" + uuid + "?unsigned=false", false);
             for (JsonElement e : arr(o, "properties")) {
                 JsonObject p = e.getAsJsonObject();
-                if (str(p, "name").equals("textures")) return new String[]{str(p, "value")};
+                if (str(p, "name").equals("textures")) return new String[]{str(p, "value"), str(p, "signature")};
             }
             return null;
         });
         if (v instanceof String[] tex) {
             try {
                 ItemStack st = new ItemStack(Items.PLAYER_HEAD);
-                com.mojang.authlib.GameProfile gp = new com.mojang.authlib.GameProfile(java.util.UUID.fromString(uuid.replaceFirst(
-                        "(\\w{8})(\\w{4})(\\w{4})(\\w{4})(\\w{12})", "$1-$2-$3-$4-$5")), name,
-                        new com.mojang.authlib.properties.PropertyMap(com.google.common.collect.ImmutableMultimap.of("textures",
-                                new com.mojang.authlib.properties.Property("textures", tex[0]))));
-                st.set(net.minecraft.core.component.DataComponents.PROFILE, net.minecraft.world.item.component.ResolvableProfile.createResolved(gp));
+                st.set(net.minecraft.core.component.DataComponents.PROFILE, net.minecraft.world.item.component.ResolvableProfile.createResolved(gameProfile(tex)));
                 headStack = st;
             } catch (RuntimeException e) {
                 headStack = stack(Items.PLAYER_HEAD);
@@ -798,40 +841,43 @@ public class ProfileViewerScreen extends Screen {
         int pbTop = y, pbBot = T + H - 22;
         box(g, lx0 + 8, pbTop, lx0 + lw - 8, pbBot);
         JsonObject inv = obj(me, "inventory");
-        List<PvItems.Item> armor = new ArrayList<>(inv == null ? List.of() : items("armor", data(inv, "inv_armor")));
-        java.util.Collections.reverse(armor);
+        List<PvItems.Item> armorRaw = inv == null ? List.of() : items("armor", data(inv, "inv_armor"));
+        List<PvItems.Item> armor = new ArrayList<>(armorRaw);
+        java.util.Collections.reverse(armor); // helmet first
         List<PvItems.Item> equip = inv == null ? List.of() : items("equip", data(inv, "equipment_contents"));
-        int need = 48 + 8 + 26 + 6 + 18;
-        int py0 = pbTop + Math.max(6, (pbBot - pbTop - need) / 2);
-        Matrix3x2fStack pose = g.pose();
-        pose.pushMatrix();
-        pose.translate(lc - 24, py0);
-        pose.scale(3f, 3f);
-        g.item(head(), 0, 0);
-        pose.popMatrix();
-        int ay = py0 + 48 + 8;
-        int n = Math.max(1, armor.size());
-        int ax = lc - (n * 26) / 2;
-        for (int i = 0; i < armor.size(); i++) {
-            PvItems.Item it = armor.get(i);
-            int x = ax + i * 26;
-            box(g, x, ay, x + 24, ay + 24);
-            if (it == null) continue;
-            pose.pushMatrix();
-            pose.translate(x + 1, ay + 1);
-            pose.scale(1.4f, 1.4f);
-            g.item(it.stack(), 0, 0);
-            pose.popMatrix();
-            if (in(mx, my, x, ay, 24, 24)) tooltip = it.tooltip();
+        int bx0 = lx0 + 8, bx1 = lx0 + lw - 8;
+        // armour slots down the left side, equipment down the right side
+        for (int i = 0; i < 4; i++) {
+            int sy = pbTop + 6 + i * 20;
+            if (sy + 18 > pbBot) break;
+            PvItems.Item a = i < armor.size() ? armor.get(i) : null;
+            g.fill(bx0 + 4, sy, bx0 + 22, sy + 18, 0x40000000);
+            if (a != null) {
+                g.item(a.stack(), bx0 + 5, sy + 1);
+                if (in(mx, my, bx0 + 4, sy, 18, 18)) tooltip = a.tooltip();
+            }
+            PvItems.Item e = i < equip.size() ? equip.get(i) : null;
+            g.fill(bx1 - 22, sy, bx1 - 4, sy + 18, 0x40000000);
+            if (e != null) {
+                g.item(e.stack(), bx1 - 21, sy + 1);
+                if (in(mx, my, bx1 - 22, sy, 18, 18)) tooltip = e.tooltip();
+            }
         }
-        int ey = ay + 26 + 6, ex = lc - (Math.max(1, equip.size()) * 19) / 2;
-        for (int i = 0; i < equip.size(); i++) {
-            PvItems.Item it = equip.get(i);
-            int x = ex + i * 19;
-            g.fill(x, ey, x + 18, ey + 18, 0x30000000);
-            if (it == null) continue;
-            g.item(it.stack(), x + 1, ey + 1);
-            if (in(mx, my, x, ey, 18, 18)) tooltip = it.tooltip();
+        net.minecraft.client.player.RemotePlayer body = model(armorRaw);
+        int ex0 = bx0 + 24, ex1 = bx1 - 24, ey0 = pbTop + 4, ey1 = pbBot - 4;
+        if (body != null && ex1 - ex0 > 20 && ey1 - ey0 > 40) {
+            int size = Math.max(20, Math.min((ey1 - ey0) * 30 / 75, (ex1 - ex0) * 30 / 34));
+            try {
+                net.minecraft.client.gui.screens.inventory.InventoryScreen.extractEntityInInventoryFollowsMouse(g, ex0, ey0, ex1, ey1, size, 0.0625f, mx, my, body);
+            } catch (RuntimeException ignored) {
+            }
+        } else {
+            Matrix3x2fStack pose = g.pose();
+            pose.pushMatrix();
+            pose.translate((ex0 + ex1) / 2f - 24, (ey0 + ey1) / 2f - 24);
+            pose.scale(3f, 3f);
+            g.item(head(), 0, 0);
+            pose.popMatrix();
         }
         // bottom of the left box: game mode and first join
         double firstJoin = num(obj(me, "profile"), "first_join");

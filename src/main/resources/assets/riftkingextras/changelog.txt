@@ -1,3 +1,6 @@
+## 3.81.1
+- Profile viewer: full-body player model with their skin and the armour they are wearing (follows the mouse), armour and equipment slots beside it with tooltips
+
 ## 3.81.0
 - Profile viewer redesigned: icon tabs on top, inventory pages and recent players as a side column, overview with networth/weight/player panel, SkyBlock level panel and skill + slayer bars
 - Profile viewer: profile switcher and links (SkyCrypt, Plancke, Elite Bot, NameMC) in a bottom bar with the player search
