@@ -42,6 +42,8 @@ public final class FunConfig {
         public double clickerMelons = 0;
         public int clickerLevel = 0, clickerFarmers = 0;
         public long clickerLast = 0;
+        public int chips = 100, bestTetris = 0, sudokuWins = 0, bestInvaders = 0, bjWins = 0, slotsBest = 0, hiloBest = 0, mastermindWins = 0,
+                scrambleWins = 0, bestMath = 0, bestTower = 0;
         public int bestFlappy = 0, pongWins = 0, bestBreakout = 0, bestSimon = 0, hangmanWins = 0, wordleWins = 0, guessBest = 0,
                 bestWpm = 0, c4Wins = 0, lightsBest = 0, puzzleBest = 0, bestWhack = 0, bestRunner = 0, quizBest = 0;
     }

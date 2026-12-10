@@ -1,3 +1,7 @@
+## 3.76.0
+- 10 new arcade games (the arcade now has 4 columns): Blocks (/mc blocks), Sudoku (/mc sudoku), Melon Invaders (/mc invaders), Blackjack (/mc blackjack), Melon Slots (/mc slots), Higher or Lower (/mc hilo), Mastermind (/mc mastermind), Word Scramble (/mc scramble), Math Sprint (/mc mathsprint), Tower Stack (/mc tower)
+- Arcade chips for Blackjack and Slots (play money only, you get 100 new chips when you are broke)
+
 ## 3.75.0
 - 6 new hats: Viking helmet, chef hat, graduation cap, beanie, wizard hat, pirate hat
 - 4 new auras: ocean, lava, double rainbow, snow

@@ -42,6 +42,10 @@ public final class Arcade {
             return false;
         }
 
+        net.minecraft.client.gui.Font getFont() {
+            return this.font;
+        }
+
         void sound(SoundEvent e, float pitch) {
             try {
                 this.minecraft.getSoundManager().play(SimpleSoundInstance.forUI(e, pitch, 0.5f));
@@ -96,13 +100,23 @@ public final class Arcade {
                 new Game("15 Puzzle", "Slide the tiles in order", Arcade2.SlidePuzzle::new, () -> FunConfig.c.puzzleBest > 0 ? "Best " + FunConfig.c.puzzleBest : "-"),
                 new Game("Whack-a-Melon", "30 seconds of whacking", Arcade2.Whack::new, () -> "Best " + FunConfig.c.bestWhack),
                 new Game("Melon Runner", "Jump over the cacti", Arcade2.Runner::new, () -> "Best " + FunConfig.c.bestRunner),
-                new Game("SkyBlock Quiz", "10 questions", Arcade2.Quiz::new, () -> "Best " + FunConfig.c.quizBest + "/10"));
+                new Game("SkyBlock Quiz", "10 questions", Arcade2.Quiz::new, () -> "Best " + FunConfig.c.quizBest + "/10"),
+                new Game("Blocks", "Falling blocks, clear lines", Arcade3.Blocks::new, () -> "Best " + FunConfig.c.bestTetris),
+                new Game("Sudoku", "Fill the 9x9 grid", Arcade3.Sudoku::new, () -> FunConfig.c.sudokuWins + " solved"),
+                new Game("Melon Invaders", "Defend against the melons", Arcade3.Invaders::new, () -> "Best " + FunConfig.c.bestInvaders),
+                new Game("Blackjack", "Get to 21 (chips)", Arcade3.Blackjack::new, () -> FunConfig.c.chips + " chips"),
+                new Game("Melon Slots", "Spin for chips", Arcade3.Slots::new, () -> "Best +" + FunConfig.c.slotsBest),
+                new Game("Higher or Lower", "Guess the next card", Arcade3.HiLo::new, () -> "Best " + FunConfig.c.hiloBest),
+                new Game("Mastermind", "Crack the colour code", Arcade3.Mastermind::new, () -> FunConfig.c.mastermindWins + " wins"),
+                new Game("Word Scramble", "Unscramble SkyBlock words", Arcade3.Scramble::new, () -> FunConfig.c.scrambleWins + " solved"),
+                new Game("Math Sprint", "60 seconds of math", Arcade3.MathSprint::new, () -> "Best " + FunConfig.c.bestMath),
+                new Game("Tower Stack", "Stack it high", Arcade3.Tower::new, () -> "Best " + FunConfig.c.bestTower));
 
         Menu(Screen parent) {
             super("MelonClient Arcade", parent);
         }
 
-        private static final int COLS = 3, CH = 26, GAP = 4, W = 390;
+        private static final int COLS = 4, CH = 24, GAP = 3, W = 420;
 
         private int rows() { return (games.size() + COLS - 1) / COLS; }
 
