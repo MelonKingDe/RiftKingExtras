@@ -34,7 +34,8 @@ public final class FunConfig {
         public String pin = "", goalDay = "", lastLottery = "", lastBonus = "";
         public int hydration = 0, posture = 0, playGoal = 0, footprintColor = 0, hitColor = 0, typingStyle = 0, bubblesPopped = 0, clickerPrestige = 0;
         public long goalMs = 0;
-        public boolean splash = true;
+        public boolean splash = true, sessionCheck = true;
+        public String sessionClientId = "";
         public boolean goalDone = false, screenRain = false, screenBubbles = false, shootingStars = false, aurora = false, screensaver = false, spotlight = false;
         public int accentPreset = 0, hitSound = 0, fireflies = 0, petAccessory = 0;
         public boolean matrix = false, petNameTag = true;

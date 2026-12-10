@@ -59,7 +59,8 @@
     "FreelookCameraMixin",
     "ItemRenameMixin",
     "CapeMixin",
-    "WeatherMixin"
+    "WeatherMixin",
+    "MinecraftUserAccessor"
   ],
   "injectors": {
     "defaultRequire": 1
