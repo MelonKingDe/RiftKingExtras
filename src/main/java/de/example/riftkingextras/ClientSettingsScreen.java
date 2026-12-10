@@ -505,6 +505,10 @@ public class ClientSettingsScreen extends Screen {
                 intCycle("Goal", new int[]{0, 30, 60, 90, 120, 180, 240}, () -> FunConfig.c.playGoal, v -> { FunConfig.c.playGoal = v; FunConfig.save(); }, v -> v == 0 ? "Off" : v + " min")));
         modules.add(new Module("pvlinks", 3, "Profile viewer links", "A green [PV] after party joins, Party Finder joins and friend list lines - click it to open the profile viewer (/pv). Press O while looking at a player to open theirs.",
                 () -> FunConfig.c.pvLinks, v -> { FunConfig.c.pvLinks = v; FunConfig.save(); }));
+        modules.add(new Module("itemlistoverlay", 3, "Item list in inventories", "Every SkyBlock item on the right side of open inventories with a search bar at the bottom. Hover for prices, click for recipe and price history, scroll for more pages. Tab jumps into the search bar, right click clears it.",
+                () -> FunConfig.c.itemList, v -> { FunConfig.c.itemList = v; FunConfig.save(); }).with(
+                toggle("Tab focuses the search", () -> FunConfig.c.itemListTab, v -> { FunConfig.c.itemListTab = v; FunConfig.save(); }),
+                toggle("Slot backgrounds", () -> FunConfig.c.itemListSlots, v -> { FunConfig.c.itemListSlots = v; FunConfig.save(); })));
         modules.add(new Module("killfx", 3, "Kill effects", "A small burst of particles and a sound when a mob you hit dies: melon burst, hearts, fireworks, souls, sparks or notes. Only you see it.", null, null).with(
                 intCycle("Effect", range(KillEffects.NAMES.length), () -> MiscConfig.killEffect, v -> { MiscConfig.killEffect = v; MiscConfig.save(); }, v -> KillEffects.NAMES[v]),
                 toggle("Sound", () -> MiscConfig.killEffectSound, v -> { MiscConfig.killEffectSound = v; MiscConfig.save(); })));

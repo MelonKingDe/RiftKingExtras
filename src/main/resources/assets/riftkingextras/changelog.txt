@@ -1,3 +1,6 @@
+## 3.80.0
+- Item list next to open inventories on SkyBlock: every item on the right side, search bar at the bottom, pages with the mouse wheel or the arrows, prices on hover, click for recipe and price history. Tab jumps into the search, right click on it clears it (Settings: "Item list in inventories")
+
 ## 3.79.0
 - Profile viewer rebuilt with 20 tabs: Overview (networth, Senither weight, co-op members), Inventory (inventory, armor, equipment, ender chest, backpacks, wardrobe, vault, accessory/fishing/potion bag, quiver, sacks – with item icons, tooltips and values, and a filter box), Accessories (magical power, missing accessories sorted by coins per MP), Pets, Skills (XP to next and to max), Slayers (kills per tier), Dungeons (floors, best scores, fastest times, classes, essence), Collections, Minions (slots), Garden, Mining (HotM, powder, perks, crystals, Glacite), Fishing (trophy fish), Crimson Isle (factions, Kuudra, Dojo), Rift, Museum, Bestiary, Chocolate Factory, Bingo, Auctions, Rankings (Elite weight and leaderboard ranks)
 - /pv [player] [page], player search and recent searches in the viewer, click co-op members to open them

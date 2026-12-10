@@ -34,7 +34,7 @@ public final class FunConfig {
         public String pin = "", goalDay = "", lastLottery = "", lastBonus = "";
         public int hydration = 0, posture = 0, playGoal = 0, footprintColor = 0, hitColor = 0, typingStyle = 0, bubblesPopped = 0, clickerPrestige = 0;
         public long goalMs = 0;
-        public boolean splash = true, sessionCheck = true, pvLinks = true;
+        public boolean splash = true, sessionCheck = true, pvLinks = true, itemList = true, itemListTab = true, itemListSlots = true;
         public java.util.List<String> pvHistory = new java.util.ArrayList<>();
         public String sessionClientId = "";
         public boolean goalDone = false, screenRain = false, screenBubbles = false, shootingStars = false, aurora = false, screensaver = false, spotlight = false;
