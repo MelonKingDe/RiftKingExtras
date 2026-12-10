@@ -1,3 +1,6 @@
+## 3.82.3
+- Profile viewer: co-op list shows current members first, former members as "+x ex members" with their names on hover
+
 ## 3.82.2
 - Profile viewer: player model reworked (own render area, skin from the skin cache, never treated as spectator); if it still fails the head is shown with the error, and the error is written to the log
 

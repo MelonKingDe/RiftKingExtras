@@ -1060,19 +1060,35 @@ public class ProfileViewerScreen extends Screen {
         }
         JsonObject members = obj(profile, "members");
         if (members != null && members.size() > 1 && y + 24 < T + H) {
-            y += 4;
-            g.text(font, "Co-op (" + members.size() + ")", mx0 + 8, y, Theme.accent(), false);
-            y += 12;
+            List<String> current = new ArrayList<>(), former = new ArrayList<>();
             for (String m : members.keySet()) {
                 if (m.equals(uuid)) continue;
+                JsonObject mp = obj(members, m, "profile");
+                if (mp != null && mp.has("deletion_notice")) former.add(m);
+                else current.add(m);
+            }
+            y += 4;
+            g.text(font, "Co-op (" + (current.size() + 1) + ")", mx0 + 8, y, Theme.accent(), false);
+            y += 12;
+            for (String m : current) {
                 if (y + 10 > T + H - 4) break;
                 String nm = nameOf(m);
-                boolean left = obj(members, m, "profile") != null && obj(members, m, "profile").has("deletion_notice");
-                String lab = nm + (left ? " (left)" : "");
+                boolean hv = in(mx, my, mx0 + 10, y - 1, font.width(nm), 10);
+                g.text(font, nm, mx0 + 10, y, hv ? 0xFFFFFFFF : 0xFFB8C0C6, false);
+                if (hv) tip("\u00a77Click to open " + nm);
+                click(mx0 + 10, y - 1, font.width(nm), 10, () -> this.minecraft.gui.setScreen(new ProfileViewerScreen(parent, nm, tab)));
+                y += 11;
+            }
+            if (!former.isEmpty() && y + 10 <= T + H - 4) {
+                String lab = "+" + former.size() + " ex member" + (former.size() == 1 ? "" : "s");
                 boolean hv = in(mx, my, mx0 + 10, y - 1, font.width(lab), 10);
-                g.text(font, lab, mx0 + 10, y, hv ? 0xFFFFFFFF : left ? TrackerHud.MUTED : 0xFFB8C0C6, false);
-                if (hv) tip("§7Click to open " + nm);
-                click(mx0 + 10, y - 1, font.width(lab), 10, () -> this.minecraft.gui.setScreen(new ProfileViewerScreen(parent, nm, tab)));
+                g.text(font, lab, mx0 + 10, y, hv ? 0xFFFFFFFF : TrackerHud.MUTED, false);
+                if (hv) {
+                    List<String> lines = new ArrayList<>();
+                    lines.add("\u00a77Left the co-op:");
+                    for (String m : former) lines.add("\u00a78- \u00a7f" + nameOf(m));
+                    tip(lines.toArray(new String[0]));
+                }
                 y += 11;
             }
         }
