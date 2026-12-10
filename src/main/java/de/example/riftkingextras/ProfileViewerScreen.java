@@ -76,9 +76,56 @@ public class ProfileViewerScreen extends Screen {
     static final long[] CATA_XP = {50, 75, 110, 160, 230, 330, 470, 670, 950, 1340, 1890, 2665, 3760, 5260, 7380, 10300, 14400, 20000, 27600,
             38000, 52500, 71500, 97000, 132000, 180000, 243000, 328000, 445000, 600000, 800000, 1065000, 1410000, 1900000, 2500000, 3300000, 4300000,
             5600000, 7200000, 9200000, 12000000, 15000000, 19000000, 24000000, 30000000, 38000000, 48000000, 60000000, 75000000, 93000000, 116250000};
-    static final String[][] SKILLS = {{"FARMING", "Farming", "60"}, {"MINING", "Mining", "60"}, {"COMBAT", "Combat", "60"},
-            {"FORAGING", "Foraging", "54"}, {"FISHING", "Fishing", "50"}, {"ENCHANTING", "Enchanting", "60"}, {"ALCHEMY", "Alchemy", "50"},
-            {"TAMING", "Taming", "60"}, {"CARPENTRY", "Carpentry", "50"}, {"RUNECRAFTING", "Runecrafting", "25"}, {"SOCIAL", "Social", "25"}};
+    /** {api key, name, base cap}; farming, foraging and taming caps grow (see skillCap). */
+    static final String[][] SKILLS = {{"FARMING", "Farming", "50"}, {"MINING", "Mining", "60"}, {"COMBAT", "Combat", "60"},
+            {"FORAGING", "Foraging", "50"}, {"FISHING", "Fishing", "50"}, {"ENCHANTING", "Enchanting", "60"}, {"ALCHEMY", "Alchemy", "50"},
+            {"TAMING", "Taming", "50"}, {"CARPENTRY", "Carpentry", "50"}, {"HUNTING", "Hunting", "50"}, {"RUNECRAFTING", "Runecrafting", "25"},
+            {"SOCIAL", "Social", "25"}};
+    static final long[] RUNE_XP = {50, 100, 125, 160, 200, 250, 315, 400, 500, 625, 785, 1000, 1250, 1600, 2000, 2465, 3125, 4000, 5000,
+            6200, 7800, 9800, 12200, 15300, 19050};
+    static final long[] SOCIAL_XP = {50, 100, 150, 250, 500, 750, 1000, 1250, 1500, 2000, 2500, 3000, 3750, 4500, 6000, 8000, 10000,
+            12500, 15000, 20000, 25000, 30000, 35000, 40000, 50000};
+
+    static long[] skillTable(String key) {
+        return key.equals("RUNECRAFTING") ? RUNE_XP : key.equals("SOCIAL") ? SOCIAL_XP : SKILL_XP;
+    }
+
+    /** The level cap this player has right now (farming: Jacob perks, foraging: extra cap, taming: George sacrifices). */
+    static int skillCap(String key, int base, JsonObject me) {
+        switch (key) {
+            case "FARMING" -> {
+                JsonObject perks = obj(me, "jacobs_contest", "perks");
+                return base + (int) num(perks, "farming_level_cap");
+            }
+            case "FORAGING" -> {
+                return base + (int) Math.min(7, num(obj(me, "player_data", "experience"), "SKILL_FORAGING_extra_level_cap"));
+            }
+            case "TAMING" -> {
+                return Math.min(60, base + arr(obj(me, "pets_data", "pet_care"), "pet_types_sacrificed").size());
+            }
+            default -> {
+                return base;
+            }
+        }
+    }
+
+    /** Skill XP; social XP is shared, so it is the sum over every co-op member. */
+    static double skillXp(String key, JsonObject me, JsonObject profile) {
+        if (key.equals("SOCIAL") && obj(profile, "members") != null) {
+            double sum = 0;
+            for (Map.Entry<String, JsonElement> e : obj(profile, "members").entrySet())
+                if (e.getValue().isJsonObject()) sum += num(obj(e.getValue().getAsJsonObject(), "player_data", "experience"), "SKILL_SOCIAL");
+            return sum;
+        }
+        return num(obj(me, "player_data", "experience"), "SKILL_" + key);
+    }
+
+    /** HOTM XP: the new API keeps it in skill_tree.experience.mining, older profiles in mining_core.experience. */
+    static double hotmXp(JsonObject me) {
+        JsonObject tree = obj(me, "skill_tree", "experience");
+        if (tree != null && tree.has("mining")) return num(tree, "mining");
+        return num(obj(me, "mining_core"), "experience");
+    }
     static final String[][] SLAYERS = {{"zombie", "Revenant Horror"}, {"spider", "Tarantula Broodfather"}, {"wolf", "Sven Packmaster"},
             {"enderman", "Voidgloom Seraph"}, {"blaze", "Inferno Demonlord"}, {"vampire", "Riftstalker Bloodfiend"}};
     static final long[] SLAYER_ZOMBIE = {5, 15, 200, 1000, 5000, 20000, 100000, 400000, 1000000};
@@ -796,8 +843,8 @@ public class ProfileViewerScreen extends Screen {
         double avg = 0;
         int n = 0;
         for (String[] s : SKILLS) {
-            if (s[0].equals("CARPENTRY") || s[0].equals("RUNECRAFTING") || s[0].equals("SOCIAL")) continue;
-            avg += Math.floor(level(num(xp, "SKILL_" + s[0]), SKILL_XP, Integer.parseInt(s[2])));
+            if (s[0].equals("CARPENTRY") || s[0].equals("RUNECRAFTING") || s[0].equals("SOCIAL") || s[0].equals("HUNTING")) continue;
+            avg += Math.floor(level(skillXp(s[0], me, profile()), SKILL_XP, skillCap(s[0], Integer.parseInt(s[2]), me)));
             n++;
         }
         return avg / Math.max(1, n);
@@ -818,9 +865,14 @@ public class ProfileViewerScreen extends Screen {
         if (!worthAsked.add(idx)) return;
         Thread t = new Thread(() -> {
             try {
-                worth.put(idx, Networth.compute(me, p));
-                Thread.sleep(4000);
-                worth.put(idx, Networth.compute(me, p));
+                worth.put(idx, Networth.compute(me, p, null));
+                JsonObject museum = null;
+                try {
+                    JsonObject m = Stalker.get("https://api.hypixel.net/v2/skyblock/museum?profile=" + str(p, "profile_id"), true);
+                    museum = obj(m, "members", uuid);
+                } catch (Exception ignored) {
+                }
+                worth.put(idx, Networth.compute(me, p, museum));
             } catch (Exception ignored) {
             }
         }, "MelonClient networth");
@@ -1018,11 +1070,12 @@ public class ProfileViewerScreen extends Screen {
         } else {
             for (int i = 0; i < SKILLS.length; i++) {
                 String[] s = SKILLS[i];
-                double total = num(xp, "SKILL_" + s[0]);
-                int cap = Integer.parseInt(s[2]);
-                double lv = level(total, SKILL_XP, cap);
+                double total = skillXp(s[0], me, profile);
+                int cap = skillCap(s[0], Integer.parseInt(s[2]), me);
+                long[] tbl = skillTable(s[0]);
+                double lv = level(total, tbl, cap);
                 boolean maxed = lv >= cap;
-                String next = maxed ? "§6Maxed" : "§7" + big(xpFor((int) lv + 1, SKILL_XP) - total) + " XP to " + ((int) lv + 1);
+                String next = maxed ? "§6Maxed" : "§7" + big(xpFor((int) lv + 1, tbl) - total) + " XP to " + ((int) lv + 1);
                 barCell(g, i % 2 == 0 ? c1 : c2, y, colW, s[1], 0xFFFFFFFF, String.valueOf((int) lv), maxed ? 1 : lv - Math.floor(lv), maxed, mx, my,
                         "§f" + s[1] + " " + String.format(Locale.ROOT, "%.2f", lv), "§7Total XP: §e" + TrackerHud.fmt(Math.round(total)), next);
                 if (i % 2 == 1) y += rowH;
@@ -1055,7 +1108,7 @@ public class ProfileViewerScreen extends Screen {
             y += 7;
             barCell(g, c1, y, colW, "Catacombs", 0xFFE05555, String.valueOf((int) cata), cata >= 50 ? 1 : cata - Math.floor(cata), cata >= 50, mx, my,
                     "§cCatacombs " + String.format(Locale.ROOT, "%.2f", cata), "§8Dungeons tab for floors and classes");
-            double hotmXp = num(obj(me, "mining_core"), "experience");
+            double hotmXp = hotmXp(me);
             int hl = 0;
             for (int i = 0; i < HOTM_XP.length; i++) if (hotmXp >= HOTM_XP[i]) hl = i + 1;
             boolean hmax = hl >= HOTM_XP.length;
@@ -1345,14 +1398,15 @@ public class ProfileViewerScreen extends Screen {
         c.head("SKILLS  (average " + String.format(Locale.ROOT, "%.2f", skillAverage(me())) + ")");
         if (xp == null) c.text("Skills API is off for this player.", TrackerHud.MUTED);
         for (String[] s : SKILLS) {
-            double total = num(xp, "SKILL_" + s[0]);
-            int cap = Integer.parseInt(s[2]);
-            double lv = level(total, SKILL_XP, cap);
+            double total = skillXp(s[0], me(), profile());
+            int cap = skillCap(s[0], Integer.parseInt(s[2]), me());
+            long[] tbl = skillTable(s[0]);
+            double lv = level(total, tbl, cap);
             String right;
             if (lv >= cap) right = TrackerHud.fmt(Math.round(total)) + " XP";
             else {
-                double next = xpFor((int) lv + 1, SKILL_XP) - total;
-                right = big(next) + " to " + ((int) lv + 1) + ",  " + big(xpFor(cap, SKILL_XP) - total) + " to " + cap;
+                double next = xpFor((int) lv + 1, tbl) - total;
+                right = big(next) + " to " + ((int) lv + 1) + ",  " + big(xpFor(cap, tbl) - total) + " to " + cap;
             }
             c.bar(s[1], lv, cap, right);
         }
@@ -1545,7 +1599,7 @@ public class ProfileViewerScreen extends Screen {
             c.text("No mining data.", TrackerHud.MUTED);
             return;
         }
-        double xp = num(core, "experience");
+        double xp = hotmXp(me());
         int lv = 1;
         for (int i = 0; i < HOTM_XP.length; i++) if (xp >= HOTM_XP[i]) lv = i + 1;
         c.head("HEART OF THE MOUNTAIN");

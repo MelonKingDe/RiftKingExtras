@@ -1,3 +1,11 @@
+## 3.82.1
+- Profile viewer: Runecrafting and Social use their own XP tables, Social adds up all co-op members (like in game)
+- Profile viewer: HOTM read from the new skill tree data; farming, foraging and taming caps follow perks, extra caps and George
+- Profile viewer: Hunting skill added
+- Networth rewritten: full item model (stars, master stars, enchantments, gemstones, HPB/fuming, recombobulator, reforge stones,
+  scrolls, drill/rod parts, dyes, runes, skins), pets priced by level, plus wardrobe loadouts, storage, vault, all bags, sacks,
+  essence and museum; prices from the public SkyHelper price list
+
 ## 3.82.0
 - Profile viewer: player model is now a mannequin with the player's skin and armour (the old model did not show up)
 - Profile viewer: window is resizable, drag the bottom right corner of the panel (right click there = default size)
