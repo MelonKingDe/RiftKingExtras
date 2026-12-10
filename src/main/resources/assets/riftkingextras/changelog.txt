@@ -1,3 +1,6 @@
+## 3.80.1
+- Item list: clicking an empty spot of the list no longer drops the item on your cursor
+
 ## 3.80.0
 - Item list next to open inventories on SkyBlock: every item on the right side, search bar at the bottom, pages with the mouse wheel or the arrows, prices on hover, click for recipe and price history. Tab jumps into the search, right click on it clears it (Settings: "Item list in inventories")
 

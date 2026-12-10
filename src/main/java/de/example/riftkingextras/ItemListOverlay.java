@@ -96,7 +96,8 @@ public final class ItemListOverlay {
                     }
                     return false;
                 }
-                return true;
+                // clicks on the empty part of the list must not count as "outside the menu" (that drops the held item)
+                return !(event.x() >= a.x0() - 4 && event.y() >= 2 && event.y() < h - 24);
             });
             ScreenMouseEvents.allowMouseScroll(screen).register((scr, mx, my, hs, vs) -> {
                 Area a = area(cs, acc, w, h);
