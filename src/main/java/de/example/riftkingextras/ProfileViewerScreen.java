@@ -954,13 +954,28 @@ public class ProfileViewerScreen extends Screen {
 
     // ================================================================== pages
 
+    /** Like skillAverage, but maxed skills count with their overflow level. */
+    private double overflowAverage(JsonObject me) {
+        double avg = 0;
+        int n = 0;
+        for (String[] s : SKILLS) {
+            if (s[0].equals("RUNECRAFTING") || s[0].equals("SOCIAL")) continue;
+            double xp = skillXp(s[0], me, profile());
+            int cap = skillCap(s[0], Integer.parseInt(s[2]), me);
+            double lv = level(xp, SKILL_XP, cap);
+            avg += lv >= cap ? Math.max(cap, overflowLevel(xp)[0]) : lv;
+            n++;
+        }
+        return avg / Math.max(1, n);
+    }
+
     private double skillAverage(JsonObject me) {
         JsonObject xp = obj(me, "player_data", "experience");
         double avg = 0;
         int n = 0;
         for (String[] s : SKILLS) {
-            if (s[0].equals("CARPENTRY") || s[0].equals("RUNECRAFTING") || s[0].equals("SOCIAL") || s[0].equals("HUNTING")) continue;
-            avg += Math.floor(level(skillXp(s[0], me, profile()), SKILL_XP, skillCap(s[0], Integer.parseInt(s[2]), me)));
+            if (s[0].equals("RUNECRAFTING") || s[0].equals("SOCIAL")) continue;
+            avg += level(skillXp(s[0], me, profile()), SKILL_XP, skillCap(s[0], Integer.parseInt(s[2]), me));
             n++;
         }
         return avg / Math.max(1, n);
@@ -1051,7 +1066,11 @@ public class ProfileViewerScreen extends Screen {
         }
         y = stat(g, lc, y, "Weight", String.format(Locale.ROOT, "%,.1f", Weight.senither(me)), mx, my,
                 "§bSenither weight", "§8An approximation, the Rankings tab has Elite farming weight");
-        y = stat(g, lc, y, "Skill Avg", String.format(Locale.ROOT, "%.2f", skillAverage(me)), mx, my);
+        double sa = skillAverage(me), oa = overflowAverage(me);
+        y = stat(g, lc, y, "Skill Avg", String.format(Locale.ROOT, oa > sa + 0.005 ? "%.2f (%.2f)" : "%.2f", sa, oa), mx, my,
+                "\u00a7fSkill average: \u00a76" + String.format(Locale.ROOT, "%.2f", sa),
+                "\u00a7fWith overflow levels: \u00a76" + String.format(Locale.ROOT, "%.2f", oa),
+                "\u00a78All skills except Runecrafting and Social, with progress");
         y = stat(g, lc, y, "Coins", big(purse) + " / " + (bank > 0 ? big(bank) : "off"), mx, my,
                 "§7Purse: §6" + TrackerHud.fmt(Math.round(purse)), "§7Bank: §6" + (bank > 0 ? TrackerHud.fmt(Math.round(bank)) : "API off"));
         y += 4;
@@ -1543,7 +1562,7 @@ public class ProfileViewerScreen extends Screen {
 
     private void skills(Ctx c) {
         JsonObject xp = obj(me(), "player_data", "experience");
-        c.head("SKILLS  (average " + String.format(Locale.ROOT, "%.2f", skillAverage(me())) + ")");
+        c.head("SKILLS  (average " + String.format(Locale.ROOT, "%.2f", skillAverage(me())) + ", with overflow " + String.format(Locale.ROOT, "%.2f", overflowAverage(me())) + ")");
         if (xp == null) c.text("Skills API is off for this player.", TrackerHud.MUTED);
         for (String[] s : SKILLS) {
             double total = skillXp(s[0], me(), profile());
