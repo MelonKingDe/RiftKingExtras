@@ -462,6 +462,47 @@ public class ProfileViewerScreen extends Screen {
         return model;
     }
 
+    /** name -> ItemStack (done), String[] texture (loaded), Boolean (loading or failed). Kept between screens. */
+    private static final Map<String, Object> HEADS = new ConcurrentHashMap<>();
+
+    /** Head with the real skin of any player name, loaded once in the background. */
+    static ItemStack headOf(String player) {
+        String k = player.toLowerCase(Locale.ROOT);
+        Object v = HEADS.get(k);
+        if (v instanceof ItemStack st) return st;
+        if (v instanceof String[] tex) {
+            ItemStack st = new ItemStack(Items.PLAYER_HEAD);
+            try {
+                java.util.UUID id = java.util.UUID.fromString(tex[0].replaceFirst("(\\w{8})(\\w{4})(\\w{4})(\\w{4})(\\w{12})", "$1-$2-$3-$4-$5"));
+                com.mojang.authlib.properties.Property prop = tex[2].isEmpty() ? new com.mojang.authlib.properties.Property("textures", tex[1])
+                        : new com.mojang.authlib.properties.Property("textures", tex[1], tex[2]);
+                st.set(net.minecraft.core.component.DataComponents.PROFILE, net.minecraft.world.item.component.ResolvableProfile.createResolved(
+                        new com.mojang.authlib.GameProfile(id, player, new com.mojang.authlib.properties.PropertyMap(
+                                com.google.common.collect.ImmutableMultimap.of("textures", prop)))));
+            } catch (RuntimeException ignored) {
+            }
+            HEADS.put(k, st);
+            return st;
+        }
+        if (v == null) {
+            HEADS.put(k, Boolean.TRUE);
+            Thread t = new Thread(() -> {
+                try {
+                    String id = Stalker.uuidOf(player);
+                    JsonObject o = Stalker.get("https://sessionserver.mojang.com/session/minecraft/profile/" + id + "?unsigned=false", false);
+                    for (JsonElement e : arr(o, "properties")) {
+                        JsonObject p = e.getAsJsonObject();
+                        if (str(p, "name").equals("textures")) HEADS.put(k, new String[]{id, str(p, "value"), str(p, "signature")});
+                    }
+                } catch (Exception ignored) {
+                }
+            }, "MelonClient head " + player);
+            t.setDaemon(true);
+            t.start();
+        }
+        return stack(Items.PLAYER_HEAD);
+    }
+
     /** The player's own head with their skin (loaded once from Mojang). */
     private ItemStack head() {
         if (headStack != null) return headStack;
@@ -663,7 +704,7 @@ public class ProfileViewerScreen extends Screen {
                 boolean hv = in(mx, my, px, ly, 21, 21);
                 ClientSettingsScreen.fillRound(g, px, ly, px + 21, ly + 21, 3, hv ? 0xD0202A30 : 0xC0101519);
                 ClientSettingsScreen.outlineRound(g, px, ly, px + 21, ly + 21, 3, hv ? RkeColors.withAlpha(accent, 0x80) : 0x30FFFFFF);
-                g.item(stack(Items.PLAYER_HEAD), px + 3, ly + 3);
+                g.item(headOf(h), px + 3, ly + 3);
                 if (hv) tip("\u00a7f" + h, "\u00a77Recent search, click to open");
                 final String target = h;
                 click(px, ly, 21, 21, () -> this.minecraft.gui.setScreen(new ProfileViewerScreen(parent, target, tab)));
