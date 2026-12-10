@@ -42,10 +42,6 @@ public final class Arcade {
             return false;
         }
 
-        net.minecraft.client.gui.Font getFont() {
-            return this.font;
-        }
-
         void sound(SoundEvent e, float pitch) {
             try {
                 this.minecraft.getSoundManager().play(SimpleSoundInstance.forUI(e, pitch, 0.5f));
