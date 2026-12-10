@@ -36,7 +36,7 @@ public class ItemListScreen extends Screen {
     private String lastQuery = null;
     private float scroll = 0;
     private DropPrices.ItemInfo selected;
-    private static final Map<String, JsonObject> RECIPES = new ConcurrentHashMap<>();
+    static final Map<String, JsonObject> RECIPES = new ConcurrentHashMap<>();
     private static final Map<String, Boolean> ASKED = new ConcurrentHashMap<>();
     private static final HttpClient HTTP = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(10)).build();
     private static final int CELL = 18;
@@ -118,7 +118,7 @@ public class ItemListScreen extends Screen {
 
     // ------------------------------------------------------------------ recipes from the NEU repository
 
-    private static void requestRecipe(String id) {
+    static void requestRecipe(String id) {
         if (ASKED.putIfAbsent(id, true) != null) return;
         Thread t = new Thread(() -> {
             try {

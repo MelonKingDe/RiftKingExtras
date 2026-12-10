@@ -59,7 +59,8 @@
     "FreelookCameraMixin",
     "ItemRenameMixin",
     "CapeMixin",
-    "WeatherMixin"
+    "WeatherMixin",
+    "ScreenTooltipLayerMixin"
   ],
   "injectors": {
     "defaultRequire": 1

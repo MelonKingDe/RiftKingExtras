@@ -118,13 +118,27 @@ public final class ItemListOverlay {
                 page = Math.max(0, page - (int) Math.signum(vs));
                 return false;
             });
-            ScreenEvents.afterExtract(screen).register((scr, g, mx, my, delta) -> {
-                try {
-                    draw(cs, acc, g, mx, my, w, h);
-                } catch (RuntimeException ignored) {
-                }
+            ScreenEvents.remove(screen).register(scr -> {
+                if (active == scr) active = null;
             });
+            active = cs;
         });
+    }
+
+    /** The container screen the list is shown on right now (null = none). */
+    private static AbstractContainerScreen<?> active;
+
+    /**
+     * Called by ScreenTooltipLayerMixin right before the screen draws its tooltips, so the list sits under the item
+     * lore of the menu and our own tooltip is drawn in the same frame.
+     */
+    public static void beforeTooltips(net.minecraft.client.gui.screens.Screen screen, GuiGraphicsExtractor g, int mx, int my) {
+        if (screen != active || !(screen instanceof AbstractContainerScreen<?> cs) || !FunConfig.c.itemList || !SkyBlockState.onSkyBlock) return;
+        try {
+            g.nextStratum();
+            draw(cs, (AbstractContainerScreenAccessor) cs, g, mx, my, screen.width, screen.height);
+        } catch (RuntimeException ignored) {
+        }
     }
 
     private static boolean inside(EditBox b, double x, double y) {
@@ -242,9 +256,19 @@ public final class ItemListOverlay {
         }
         if (hovered != null) {
             List<Component> tip = new ArrayList<>();
-            tip.add(Component.literal(hovered.name()).withColor(tierColor(hovered.tier()) & 0xFFFFFF));
-            if (hovered.tier() != null && !hovered.tier().isEmpty()) tip.add(Component.literal("§8" + hovered.tier().replace('_', ' ')));
+            ItemListScreen.requestRecipe(hovered.id());
+            com.google.gson.JsonObject neu = ItemListScreen.RECIPES.get(hovered.id());
+            String display = neu != null && neu.has("displayname") ? neu.get("displayname").getAsString() : null;
+            if (display != null && !display.isBlank()) tip.add(Component.literal(display));
+            else tip.add(Component.literal(hovered.name()).withColor(tierColor(hovered.tier()) & 0xFFFFFF));
+            if (neu != null && neu.has("lore") && neu.get("lore").isJsonArray()) {
+                for (com.google.gson.JsonElement l : neu.getAsJsonArray("lore")) tip.add(Component.literal(l.getAsString()));
+            } else {
+                if (hovered.tier() != null && !hovered.tier().isEmpty()) tip.add(Component.literal("§8" + hovered.tier().replace('_', ' ')));
+                tip.add(Component.literal("§8Loading lore..."));
+            }
             double bin = DropPrices.bin(hovered.id()), bzBuy = DropPrices.bazaarBuyById(hovered.id()), bzSell = DropPrices.bazaarSell(hovered.id()), npc = DropPrices.npc(hovered.id());
+            if (bin > 0 || bzBuy > 0 || bzSell > 0 || npc > 0) tip.add(Component.literal(""));
             if (bin > 0) tip.add(Component.literal("§7Lowest BIN: §6" + TrackerHud.fmt(Math.round(bin))));
             if (bzBuy > 0) tip.add(Component.literal("§7Bazaar buy: §6" + TrackerHud.fmt(Math.round(bzBuy))));
             if (bzSell > 0) tip.add(Component.literal("§7Bazaar sell: §6" + TrackerHud.fmt(Math.round(bzSell))));

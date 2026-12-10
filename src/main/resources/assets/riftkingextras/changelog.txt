@@ -1,3 +1,9 @@
+## 3.81.0
+- Profile viewer redesigned: icon tabs on top, inventory pages and recent players as a side column, overview with networth/weight/player panel, SkyBlock level panel and skill + slayer bars
+- Profile viewer: profile switcher and links (SkyCrypt, Plancke, Elite Bot, NameMC) in a bottom bar with the player search
+- Item list: now drawn under item tooltips instead of over them
+- Item list: hovering an item shows its real lore (from the NEU item repo) plus prices
+
 ## 3.80.2
 - Item list width: Ctrl + mouse wheel over the list makes it narrower or wider, or pick 3-16 columns in the settings ("All free space" = as before)
 

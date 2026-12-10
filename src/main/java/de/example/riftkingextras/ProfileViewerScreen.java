@@ -40,6 +40,16 @@ public class ProfileViewerScreen extends Screen {
     static final String[] INV = {"Inventory", "Armor", "Equipment", "Ender Chest", "Backpacks", "Wardrobe", "Vault", "Accessory Bag",
             "Fishing Bag", "Quiver", "Potion Bag", "Sacks"};
 
+    static final net.minecraft.world.item.Item[] TAB_ICONS = {Items.PAPER, Items.CHEST, Items.EMERALD, Items.BONE, Items.EXPERIENCE_BOTTLE,
+            Items.ROTTEN_FLESH, Items.WITHER_SKELETON_SKULL, Items.PAINTING, Items.COBBLESTONE, Items.WHEAT, Items.IRON_PICKAXE,
+            Items.FISHING_ROD, Items.NETHER_WART_BLOCK, Items.ENDER_EYE, Items.GOLD_BLOCK, Items.SPIDER_EYE, Items.COCOA_BEANS,
+            Items.TARGET, Items.GOLD_INGOT, Items.GOLDEN_HOE};
+    static final net.minecraft.world.item.Item[] INV_ICONS = {Items.CHEST, Items.DIAMOND_CHESTPLATE, Items.LEAD, Items.ENDER_CHEST,
+            Items.BUNDLE, Items.LEATHER_CHESTPLATE, Items.BARREL, Items.EMERALD, Items.FISHING_ROD, Items.ARROW, Items.POTION, Items.LEATHER};
+    private static final Map<net.minecraft.world.item.Item, ItemStack> STACKS = new HashMap<>();
+    private boolean profilesOpen = false, linksOpen = false;
+    private ItemStack headStack = null;
+
     private final Screen parent;
     private final String name;
     private volatile String status = "Loading...";
@@ -179,11 +189,12 @@ public class ProfileViewerScreen extends Screen {
     @Override
     protected void init() {
         int[] f = frame();
-        search = new EditBox(this.font, f[0] + f[2] - 118, f[1] + 7, 108, 14, Component.literal("Search player"));
+        int x1 = f[0] + f[2], y1 = f[1] + f[3] - 18;
+        search = new EditBox(this.font, x1 - 120, y1 + 3, 120, 14, Component.literal("Search player"));
         search.setHint(Component.literal("Search player..."));
         search.setMaxLength(16);
         addRenderableWidget(search);
-        filter = new EditBox(this.font, f[0] + f[2] - 118, f[1] + 7, 108, 14, Component.literal("Filter items"));
+        filter = new EditBox(this.font, x1 - 246, y1 + 3, 120, 14, Component.literal("Filter items"));
         filter.setHint(Component.literal("Filter items..."));
         filter.visible = false;
         addRenderableWidget(filter);
@@ -291,8 +302,68 @@ public class ProfileViewerScreen extends Screen {
     // ------------------------------------------------------------------ layout
 
     private int[] frame() {
-        int pw = Math.min(this.width - 16, 620), ph = Math.min(this.height - 16, 390);
+        int pw = Math.min(this.width - 16, 620), ph = Math.min(this.height - 16, 400);
         return new int[]{(this.width - pw) / 2, (this.height - ph) / 2, pw, ph};
+    }
+
+    /** {x0, y0, x1, y1} of the main panel. */
+    private int[] panel() {
+        int[] f = frame();
+        return new int[]{f[0] + 24, f[1] + 22, f[0] + f[2], f[1] + f[3] - 18};
+    }
+
+    private static ItemStack stack(net.minecraft.world.item.Item item) {
+        return STACKS.computeIfAbsent(item, ItemStack::new);
+    }
+
+    private void tip(String... lines) {
+        List<Component> l = new ArrayList<>();
+        for (String x : lines) l.add(Component.literal(x));
+        tooltip = l;
+    }
+
+    private void click(int x, int y, int w, int h, Runnable r) {
+        clickAreas.add(new int[]{x, y, w, h});
+        clicks.add(r);
+    }
+
+    private static boolean in(int mx, int my, int x, int y, int w, int h) {
+        return mx >= x && mx < x + w && my >= y && my < y + h;
+    }
+
+    /** A dark rounded inner panel like the boxes on the overview page. */
+    static void box(GuiGraphicsExtractor g, int x0, int y0, int x1, int y1) {
+        ClientSettingsScreen.fillRound(g, x0, y0, x1, y1, 4, 0x70000000);
+        ClientSettingsScreen.outlineRound(g, x0, y0, x1, y1, 4, 0x28FFFFFF);
+    }
+
+    /** The player's own head with their skin (loaded once from Mojang). */
+    private ItemStack head() {
+        if (headStack != null) return headStack;
+        if (uuid == null) return stack(Items.PLAYER_HEAD);
+        Object v = fetch("skin:" + uuid, () -> {
+            JsonObject o = Stalker.get("https://sessionserver.mojang.com/session/minecraft/profile/" + uuid, false);
+            for (JsonElement e : arr(o, "properties")) {
+                JsonObject p = e.getAsJsonObject();
+                if (str(p, "name").equals("textures")) return new String[]{str(p, "value")};
+            }
+            return null;
+        });
+        if (v instanceof String[] tex) {
+            try {
+                ItemStack st = new ItemStack(Items.PLAYER_HEAD);
+                com.mojang.authlib.GameProfile gp = new com.mojang.authlib.GameProfile(java.util.UUID.fromString(uuid.replaceFirst(
+                        "(\\w{8})(\\w{4})(\\w{4})(\\w{4})(\\w{12})", "$1-$2-$3-$4-$5")), name,
+                        new com.mojang.authlib.properties.PropertyMap(com.google.common.collect.ImmutableMultimap.of("textures",
+                                new com.mojang.authlib.properties.Property("textures", tex[0]))));
+                st.set(net.minecraft.core.component.DataComponents.PROFILE, net.minecraft.world.item.component.ResolvableProfile.createResolved(gp));
+                headStack = st;
+            } catch (RuntimeException e) {
+                headStack = stack(Items.PLAYER_HEAD);
+            }
+            return headStack;
+        }
+        return stack(Items.PLAYER_HEAD);
     }
 
     /** Running layout inside the content area. */
@@ -407,120 +478,198 @@ public class ProfileViewerScreen extends Screen {
         tooltip = null;
         clicks.clear();
         clickAreas.clear();
-        int[] f = frame();
-        int px = f[0], py = f[1], pw = f[2], ph = f[3];
+        int[] f = frame(), pn = panel();
+        int px = f[0], py = f[1], pw = f[2];
+        int x0 = pn[0], y0 = pn[1], x1 = pn[2], y1 = pn[3];
         int accent = Theme.accent();
         Font font = this.font;
-        ClientSettingsScreen.fillRound(g, px, py, px + pw, py + ph, 8, 0xD805080A);
-        ClientSettingsScreen.outlineRound(g, px, py, px + pw, py + ph, 8, 0x40FFFFFF);
-        Matrix3x2fStack pose = g.pose();
-        pose.pushMatrix();
-        pose.translate(px + 10, py + 9);
-        pose.scale(1.3f, 1.3f);
-        g.text(font, name, 0, 0, 0xFFFFFFFF, true);
-        pose.popMatrix();
-        boolean inv = tab == 1;
-        if (search != null) search.visible = !inv;
-        if (filter != null) filter.visible = inv;
-        // sidebar
-        int sx = px + 6, sy = py + 30;
+        final int bg = 0xE80A0F12;
+        // ---- top tab strip (icons)
+        int step = Math.min(22, (x1 - x0) / TABS.length);
         for (int i = 0; i < TABS.length; i++) {
-            int ty = sy + i * 15;
-            boolean sel = i == tab, hv = mx >= sx && mx < sx + 82 && my >= ty && my < ty + 14;
-            if (sel || hv) ClientSettingsScreen.fillRound(g, sx, ty, sx + 82, ty + 13, 4, sel ? RkeColors.withAlpha(accent, 0x60) : 0x18FFFFFF);
-            g.text(font, TABS[i], sx + 6, ty + 3, sel ? 0xFFFFFFFF : 0xFFB8C0C6, false);
-        }
-        // recent searches under the tabs
-        int ry = sy + TABS.length * 15 + 6;
-        if (ry + 20 < py + ph) {
-            g.text(font, "Recent", sx + 2, ry, TrackerHud.MUTED, false);
-            ry += 11;
-            for (String h : FunConfig.c.pvHistory) {
-                if (ry + 10 > py + ph - 4) break;
-                if (h.equalsIgnoreCase(name)) continue;
-                boolean hv = mx >= sx && mx < sx + 82 && my >= ry - 1 && my < ry + 9;
-                g.text(font, font.plainSubstrByWidth(h, 80), sx + 4, ry, hv ? 0xFFFFFFFF : 0xFF8A949B, false);
-                final String target = h;
-                clickAreas.add(new int[]{sx, ry - 1, 82, 10});
-                clicks.add(() -> this.minecraft.gui.setScreen(new ProfileViewerScreen(parent, target, tab)));
-                ry += 10;
+            int tx = x0 + i * step, sz = step - 2;
+            boolean sel = i == tab, hv = in(mx, my, tx, py, sz, 22);
+            if (sel) {
+                ClientSettingsScreen.fillRound(g, tx, py, tx + sz, y0 + 4, 3, bg);
+                ClientSettingsScreen.outlineRound(g, tx, py, tx + sz, y0 + 4, 3, RkeColors.withAlpha(accent, 0xC0));
+            } else {
+                ClientSettingsScreen.fillRound(g, tx, py + 2, tx + sz, y0 - 1, 3, hv ? 0xD0202A30 : 0xC0101519);
+                ClientSettingsScreen.outlineRound(g, tx, py + 2, tx + sz, y0 - 1, 3, hv ? RkeColors.withAlpha(accent, 0x80) : 0x30FFFFFF);
             }
-        }
-        g.fill(px + 92, py + 28, px + 93, py + ph - 6, 0x20FFFFFF);
-        if (!status.isEmpty()) {
-            g.text(font, status, px + 100, py + 40, 0xFF8A949B, false);
-            return;
-        }
-        // profile chips
-        List<JsonObject> ps = profiles;
-        int tx = px + 14 + Math.round(font.width(name) * 1.3f) + 10;
-        for (int i = 0; i < ps.size(); i++) {
-            JsonObject p = ps.get(i);
-            String cute = p.has("cute_name") ? p.get("cute_name").getAsString() : "Profile " + (i + 1);
-            String mode = str(p, "game_mode");
-            if (!mode.isEmpty()) cute += mode.equals("ironman") ? " ♲" : mode.equals("bingo") ? " Ⓑ" : mode.equals("island") ? " ☀" : "";
-            int w = font.width(cute) + 10;
-            if (tx + w > px + pw - 124) break;
-            ClientSettingsScreen.fillRound(g, tx, py + 8, tx + w, py + 21, 4, i == selected ? RkeColors.withAlpha(accent, 0x70) : 0x20FFFFFF);
-            g.text(font, cute, tx + 5, py + 11, i == selected ? 0xFFFFFFFF : 0xFFB8C0C6, false);
+            g.item(stack(TAB_ICONS[i]), tx + sz / 2 - 8, py + (sel ? 3 : 4));
+            if (hv) tip((sel ? "\u00a7a" : "\u00a7f") + TABS[i]);
             final int idx = i;
-            clickAreas.add(new int[]{tx, py + 8, w, 13});
-            clicks.add(() -> selected = idx);
-            tx += w + 4;
+            click(tx, py, sz, 22, () -> {
+                tab = idx;
+                profilesOpen = linksOpen = false;
+            });
         }
-        if (me() == null) {
-            g.text(font, "No data for this profile.", px + 100, py + 40, 0xFF8A949B, false);
-            return;
-        }
-        // content
-        int cx = px + 100, top = py + 30, bottom = py + ph - 6, cw = pw - 108;
-        g.enableScissor(cx - 2, top, cx + cw + 2, bottom);
-        Ctx c = new Ctx(g, cx, top - scroll[tab], cw, mx, my, top, bottom);
-        try {
-            switch (tab) {
-                case 0 -> overview(c);
-                case 1 -> inventory(c);
-                case 2 -> accessories(c);
-                case 3 -> pets(c);
-                case 4 -> skills(c);
-                case 5 -> slayers(c);
-                case 6 -> dungeons(c);
-                case 7 -> collections(c);
-                case 8 -> minions(c);
-                case 9 -> garden(c);
-                case 10 -> mining(c);
-                case 11 -> fishing(c);
-                case 12 -> crimson(c);
-                case 13 -> rift(c);
-                case 14 -> museum(c);
-                case 15 -> bestiary(c);
-                case 16 -> chocolate(c);
-                case 17 -> bingo(c);
-                case 18 -> auctions(c);
-                default -> rankings(c);
+        // ---- main panel
+        ClientSettingsScreen.fillRound(g, x0, y0, x1, y1, 6, bg);
+        ClientSettingsScreen.outlineRound(g, x0, y0, x1, y1, 6, RkeColors.withAlpha(accent, 0xA0));
+        // join the selected tab into the panel
+        int stx = x0 + tab * step;
+        g.fill(stx + 1, y0 - 1, stx + step - 3, y0 + 2, bg);
+        // ---- left column: inventory sub pages or recent players
+        boolean inv = tab == 1;
+        int ly = y0 + 4;
+        if (inv) {
+            for (int i = 0; i < INV.length && ly + 20 <= y1; i++, ly += 22) {
+                boolean sel = i == invTab, hv = in(mx, my, px, ly, 21, 21);
+                ClientSettingsScreen.fillRound(g, px, ly, sel ? x0 + 2 : px + 21, ly + 21, 3, sel ? bg : hv ? 0xD0202A30 : 0xC0101519);
+                ClientSettingsScreen.outlineRound(g, px, ly, px + 21, ly + 21, 3, sel ? RkeColors.withAlpha(accent, 0xC0) : 0x30FFFFFF);
+                g.item(stack(INV_ICONS[i]), px + 3, ly + 3);
+                if (hv) tip(INV[i]);
+                final int idx = i;
+                click(px, ly, 21, 21, () -> invTab = idx);
             }
-        } catch (RuntimeException e) {
-            c.text("Could not show this page: " + e.getMessage(), 0xFFFF5A6E);
+        } else {
+            for (String h : FunConfig.c.pvHistory) {
+                if (ly + 20 > y1) break;
+                if (h.equalsIgnoreCase(name)) continue;
+                boolean hv = in(mx, my, px, ly, 21, 21);
+                ClientSettingsScreen.fillRound(g, px, ly, px + 21, ly + 21, 3, hv ? 0xD0202A30 : 0xC0101519);
+                ClientSettingsScreen.outlineRound(g, px, ly, px + 21, ly + 21, 3, hv ? RkeColors.withAlpha(accent, 0x80) : 0x30FFFFFF);
+                g.item(stack(Items.PLAYER_HEAD), px + 3, ly + 3);
+                if (hv) tip("\u00a7f" + h, "\u00a77Recent search, click to open");
+                final String target = h;
+                click(px, ly, 21, 21, () -> this.minecraft.gui.setScreen(new ProfileViewerScreen(parent, target, tab)));
+                ly += 22;
+            }
         }
-        g.disableScissor();
-        contentH[tab] = c.y + scroll[tab] - top;
-        int maxScroll = Math.max(0, contentH[tab] - (bottom - top));
-        if (scroll[tab] > maxScroll) scroll[tab] = maxScroll;
-        if (maxScroll > 0) {
-            int bh = Math.max(20, (bottom - top) * (bottom - top) / Math.max(1, contentH[tab]));
-            int by = top + (int) ((bottom - top - bh) * (scroll[tab] / (double) maxScroll));
-            g.fill(px + pw - 5, by, px + pw - 3, by + bh, 0x60FFFFFF);
+        if (search != null) search.visible = true;
+        if (filter != null) filter.visible = inv;
+        // ---- bottom bar
+        int by = y1 + 6;
+        List<JsonObject> ps = profiles;
+        JsonObject prof = profile();
+        String cute = prof == null ? "-" : prof.has("cute_name") ? prof.get("cute_name").getAsString() : "Profile";
+        String pl = "Profile: " + cute + " \u25bc";
+        boolean phv = in(mx, my, x0, by - 2, font.width(pl), 12);
+        g.text(font, pl, x0 + 2, by, phv || profilesOpen ? 0xFFFFFFFF : 0xFFB8C0C6, false);
+        click(x0, by - 2, font.width(pl) + 4, 12, () -> {
+            profilesOpen = !profilesOpen;
+            linksOpen = false;
+        });
+        int lx = x0 + font.width(pl) + 16;
+        String ll = "Links \u25bc";
+        boolean lhv = in(mx, my, lx, by - 2, font.width(ll), 12);
+        g.text(font, ll, lx, by, lhv || linksOpen ? 0xFFFFFFFF : 0xFFB8C0C6, false);
+        click(lx, by - 2, font.width(ll) + 4, 12, () -> {
+            linksOpen = !linksOpen;
+            profilesOpen = false;
+        });
+        String title = name + (prof == null ? "" : "  \u00b7  " + cute);
+        int midL = lx + font.width(ll) + 10, midR = x1 - (inv ? 250 : 124);
+        if (midR - midL > font.width(title)) g.text(font, title, (midL + midR) / 2 - font.width(title) / 2, by, accent, false);
+        // ---- content
+        int cx = x0 + 8, top = y0 + 8, bottom = y1 - 6, cw = x1 - x0 - 16;
+        if (!status.isEmpty()) {
+            g.text(font, status, cx + 4, top + 6, 0xFF8A949B, false);
+        } else if (me() == null) {
+            g.text(font, "No data for this profile.", cx + 4, top + 6, 0xFF8A949B, false);
+        } else {
+            g.enableScissor(cx - 2, top, cx + cw + 2, bottom);
+            Ctx c = new Ctx(g, cx, top - scroll[tab], cw, mx, my, top, bottom);
+            try {
+                switch (tab) {
+                    case 0 -> overview(c);
+                    case 1 -> inventory(c);
+                    case 2 -> accessories(c);
+                    case 3 -> pets(c);
+                    case 4 -> skills(c);
+                    case 5 -> slayers(c);
+                    case 6 -> dungeons(c);
+                    case 7 -> collections(c);
+                    case 8 -> minions(c);
+                    case 9 -> garden(c);
+                    case 10 -> mining(c);
+                    case 11 -> fishing(c);
+                    case 12 -> crimson(c);
+                    case 13 -> rift(c);
+                    case 14 -> museum(c);
+                    case 15 -> bestiary(c);
+                    case 16 -> chocolate(c);
+                    case 17 -> bingo(c);
+                    case 18 -> auctions(c);
+                    default -> rankings(c);
+                }
+            } catch (RuntimeException e) {
+                c.text("Could not show this page: " + e.getMessage(), 0xFFFF5A6E);
+            }
+            g.disableScissor();
+            contentH[tab] = c.y + scroll[tab] - top;
+            int maxScroll = Math.max(0, contentH[tab] - (bottom - top));
+            if (scroll[tab] > maxScroll) scroll[tab] = maxScroll;
+            if (maxScroll > 0) {
+                int bh = Math.max(20, (bottom - top) * (bottom - top) / Math.max(1, contentH[tab]));
+                int sy = top + (int) ((bottom - top - bh) * (scroll[tab] / (double) maxScroll));
+                ClientSettingsScreen.fillRound(g, x1 - 5, sy, x1 - 2, sy + bh, 1, RkeColors.withAlpha(accent, 0x90));
+            }
+        }
+        // ---- dropdowns (opening upwards, drawn last so they sit on top)
+        if (profilesOpen && !ps.isEmpty()) {
+            int w = 0;
+            String[] labels = new String[ps.size()];
+            for (int i = 0; i < ps.size(); i++) {
+                JsonObject p = ps.get(i);
+                String n = p.has("cute_name") ? p.get("cute_name").getAsString() : "Profile " + (i + 1);
+                String mode = str(p, "game_mode");
+                if (!mode.isEmpty()) n += mode.equals("ironman") ? " \u2672" : mode.equals("bingo") ? " \u24b7" : mode.equals("island") ? " \u2600" : "";
+                if (p.has("selected") && p.get("selected").getAsBoolean()) n += "  \u00a78(active)";
+                labels[i] = n;
+                w = Math.max(w, font.width(n) + 14);
+            }
+            int dh = ps.size() * 13 + 4, dy = by - 6 - dh;
+            ClientSettingsScreen.fillRound(g, x0, dy, x0 + w, by - 4, 4, 0xF0101519);
+            ClientSettingsScreen.outlineRound(g, x0, dy, x0 + w, by - 4, 4, RkeColors.withAlpha(accent, 0xB0));
+            for (int i = 0; i < labels.length; i++) {
+                int ry = dy + 2 + i * 13;
+                boolean hv = in(mx, my, x0, ry, w, 13);
+                if (hv || i == selected) g.fill(x0 + 2, ry, x0 + w - 2, ry + 13, i == selected ? RkeColors.withAlpha(accent, 0x50) : 0x20FFFFFF);
+                g.text(font, labels[i], x0 + 7, ry + 3, 0xFFFFFFFF, false);
+                final int idx = i;
+                click(x0, ry, w, 13, () -> {
+                    selected = idx;
+                    profilesOpen = false;
+                });
+            }
+        }
+        if (linksOpen) {
+            String[][] links = {{"SkyCrypt", "https://sky.shiiyu.moe/stats/" + name + (prof == null ? "" : "/" + cute)},
+                    {"Plancke", "https://plancke.io/hypixel/player/stats/" + name},
+                    {"Elite Bot", "https://elitebot.dev/@" + name},
+                    {"NameMC", "https://namemc.com/profile/" + name}};
+            int w = 90, dh = links.length * 13 + 4, dy = by - 6 - dh;
+            ClientSettingsScreen.fillRound(g, lx - 4, dy, lx - 4 + w, by - 4, 4, 0xF0101519);
+            ClientSettingsScreen.outlineRound(g, lx - 4, dy, lx - 4 + w, by - 4, 4, RkeColors.withAlpha(accent, 0xB0));
+            for (int i = 0; i < links.length; i++) {
+                int ry = dy + 2 + i * 13;
+                boolean hv = in(mx, my, lx - 4, ry, w, 13);
+                if (hv) g.fill(lx - 2, ry, lx - 6 + w, ry + 13, 0x20FFFFFF);
+                g.text(font, links[i][0], lx + 3, ry + 3, hv ? accent : 0xFFFFFFFF, false);
+                final String url = links[i][1];
+                click(lx - 4, ry, w, 13, () -> {
+                    linksOpen = false;
+                    try {
+                        net.minecraft.util.Util.getPlatform().openUri(java.net.URI.create(url.replace(" ", "%20")));
+                    } catch (RuntimeException ignored) {
+                    }
+                });
+            }
         }
     }
 
     @Override
     public void extractRenderState(GuiGraphicsExtractor g, int mx, int my, float d) {
         super.extractRenderState(g, mx, my, d);
-        if (tooltip != null) g.setComponentTooltipForNextFrame(this.font, tooltip, tipX, tipY);
+        if (tooltip != null) g.setComponentTooltipForNextFrame(this.font, tooltip, tipX == 0 && tipY == 0 ? mx : tipX, tipX == 0 && tipY == 0 ? my : tipY);
+        tipX = tipY = 0;
     }
 
     @Override
     public boolean mouseScrolled(double mx, double my, double dx, double dy) {
+        if (tab == 0) return true;
         scroll[tab] = Math.max(0, scroll[tab] - (int) Math.round(dy * 24));
         return true;
     }
@@ -528,21 +677,17 @@ public class ProfileViewerScreen extends Screen {
     @Override
     public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
         if (super.mouseClicked(event, doubleClick)) return true;
-        int[] f = frame();
-        int sx = f[0] + 6, sy = f[1] + 30;
-        for (int i = 0; i < TABS.length; i++) {
-            int ty = sy + i * 15;
-            if (event.x() >= sx && event.x() < sx + 82 && event.y() >= ty && event.y() < ty + 14) {
-                tab = i;
-                return true;
-            }
-        }
-        for (int i = 0; i < clickAreas.size(); i++) {
+        boolean wasOpen = profilesOpen || linksOpen;
+        for (int i = clickAreas.size() - 1; i >= 0; i--) { // last drawn (dropdowns) first
             int[] a = clickAreas.get(i);
             if (event.x() >= a[0] && event.x() < a[0] + a[2] && event.y() >= a[1] && event.y() < a[1] + a[3]) {
                 clicks.get(i).run();
                 return true;
             }
+        }
+        if (wasOpen) {
+            profilesOpen = linksOpen = false;
+            return true;
         }
         return false;
     }
@@ -569,73 +714,247 @@ public class ProfileViewerScreen extends Screen {
         return v instanceof String s && !s.startsWith("Could not") ? s : memberUuid.substring(0, 8);
     }
 
+    static final String[][] SLAYER_SHORT = {{"zombie", "Revenant", "FF55FF55"}, {"spider", "Tarantula", "FFFF5555"}, {"wolf", "Sven", "FF55FFFF"},
+            {"enderman", "Enderman", "FFC77DFF"}, {"blaze", "Blaze", "FFFFAA00"}, {"vampire", "Vampire", "FFFF55FF"}};
+
+    private void startNetworth(JsonObject me, JsonObject p, int idx) {
+        if (!worthAsked.add(idx)) return;
+        Thread t = new Thread(() -> {
+            try {
+                worth.put(idx, Networth.compute(me, p));
+                Thread.sleep(4000);
+                worth.put(idx, Networth.compute(me, p));
+            } catch (Exception ignored) {
+            }
+        }, "MelonClient networth");
+        t.setDaemon(true);
+        t.start();
+    }
+
+    /** "Label: value" centred, label in green like the classic profile viewers, value in gold. */
+    private int stat(GuiGraphicsExtractor g, int cx, int y, String label, String value, int mx, int my, String... tipLines) {
+        String l = label + ": ";
+        int w = font.width(l) + font.width(value);
+        int x = cx - w / 2;
+        g.text(font, l, x, y, 0xFF7CE38B, true);
+        g.text(font, value, x + font.width(l), y, TrackerHud.GOLD, true);
+        if (tipLines.length > 0 && in(mx, my, x, y - 1, w, 10)) tip(tipLines);
+        return y + 12;
+    }
+
+    /** One skill or slayer cell: name left, level right, progress bar underneath. */
+    private void barCell(GuiGraphicsExtractor g, int x, int y, int w, String label, int labelColor, String right, double frac, boolean maxed,
+                         int mx, int my, String... tipLines) {
+        g.text(font, label, x, y, labelColor, true);
+        TrackerHud.right(g, font, right, x + w, y, maxed ? TrackerHud.GOLD : 0xFFE0E0E0);
+        int by = y + 11;
+        ClientSettingsScreen.fillRound(g, x, by, x + w, by + 5, 2, 0x50FFFFFF);
+        int fw = (int) Math.round(w * Math.max(0, Math.min(1, frac)));
+        if (fw >= 3) ClientSettingsScreen.fillRound(g, x, by, x + fw, by + 5, 2, maxed ? TrackerHud.GOLD : Theme.accent());
+        if (tipLines.length > 0 && in(mx, my, x, y - 1, w, 18)) tip(tipLines);
+    }
+
     private void overview(Ctx c) {
+        GuiGraphicsExtractor g = c.g;
         JsonObject profile = profile(), me = me();
-        double sbLevel = num(obj(me, "leveling"), "experience") / 100.0;
         JsonObject cur = obj(me, "currencies");
-        c.head("PROFILE");
-        c.row("SkyBlock level", String.format(Locale.ROOT, "%.0f", Math.floor(sbLevel)), TrackerHud.GOLD);
+        int mx = c.mx, my = c.my;
+        int X = c.x, T = c.top, W = c.w, H = c.bottom - c.top;
+        int gap = 6;
+        int lw = Math.max(120, W * 27 / 100), mw = Math.max(110, W * 24 / 100), rw = W - lw - mw - gap * 2;
+        int lx0 = X, mx0 = X + lw + gap, rx0 = mx0 + mw + gap;
+        c.y = T + H; // this page never scrolls
+
+        // ============ left: money, weight, player
+        box(g, lx0, T, lx0 + lw, T + H);
+        int lc = lx0 + lw / 2, y = T + 6;
+        int idx = Math.min(selected, profiles.size() - 1);
+        startNetworth(me, profile, idx);
+        Map<String, Double> nw = worth.get(idx);
+        double purse = num(cur, "coin_purse"), bank = num(obj(profile, "banking"), "balance");
+        if (nw == null) y = stat(g, lc, y, "Networth", "...", mx, my);
+        else {
+            double sum = 0;
+            List<String> lines = new ArrayList<>();
+            lines.add("§6Networth (approx.)");
+            for (Map.Entry<String, Double> e : nw.entrySet()) {
+                sum += e.getValue();
+                if (e.getValue() > 0) lines.add("§7" + e.getKey() + ": §6" + big(e.getValue()));
+            }
+            lines.add("§8Without purse and bank: " + big(sum - purse - bank));
+            y = stat(g, lc, y, "Networth", big(sum), mx, my, lines.toArray(new String[0]));
+        }
+        y = stat(g, lc, y, "Weight", String.format(Locale.ROOT, "%,.1f", Weight.senither(me)), mx, my,
+                "§bSenither weight", "§8An approximation, the Rankings tab has Elite farming weight");
+        y = stat(g, lc, y, "Skill Avg", String.format(Locale.ROOT, "%.2f", skillAverage(me)), mx, my);
+        y = stat(g, lc, y, "Coins", big(purse) + " / " + (bank > 0 ? big(bank) : "off"), mx, my,
+                "§7Purse: §6" + TrackerHud.fmt(Math.round(purse)), "§7Bank: §6" + (bank > 0 ? TrackerHud.fmt(Math.round(bank)) : "API off"));
+        y += 4;
         String mode = str(profile, "game_mode");
-        c.row("Game mode", mode.isEmpty() ? "Classic" : title(mode));
+        String shown = name + (mode.equals("ironman") ? " ♲" : mode.equals("bingo") ? " Ⓑ" : mode.equals("island") ? " ☀" : "");
+        g.text(font, shown, lc - font.width(shown) / 2, y, Theme.accent(), true);
+        y += 13;
+        // player box: head, armour, equipment
+        int pbTop = y, pbBot = T + H - 22;
+        box(g, lx0 + 8, pbTop, lx0 + lw - 8, pbBot);
+        JsonObject inv = obj(me, "inventory");
+        List<PvItems.Item> armor = new ArrayList<>(inv == null ? List.of() : items("armor", data(inv, "inv_armor")));
+        java.util.Collections.reverse(armor);
+        List<PvItems.Item> equip = inv == null ? List.of() : items("equip", data(inv, "equipment_contents"));
+        int need = 48 + 8 + 26 + 6 + 18;
+        int py0 = pbTop + Math.max(6, (pbBot - pbTop - need) / 2);
+        Matrix3x2fStack pose = g.pose();
+        pose.pushMatrix();
+        pose.translate(lc - 24, py0);
+        pose.scale(3f, 3f);
+        g.item(head(), 0, 0);
+        pose.popMatrix();
+        int ay = py0 + 48 + 8;
+        int n = Math.max(1, armor.size());
+        int ax = lc - (n * 26) / 2;
+        for (int i = 0; i < armor.size(); i++) {
+            PvItems.Item it = armor.get(i);
+            int x = ax + i * 26;
+            box(g, x, ay, x + 24, ay + 24);
+            if (it == null) continue;
+            pose.pushMatrix();
+            pose.translate(x + 1, ay + 1);
+            pose.scale(1.4f, 1.4f);
+            g.item(it.stack(), 0, 0);
+            pose.popMatrix();
+            if (in(mx, my, x, ay, 24, 24)) tooltip = it.tooltip();
+        }
+        int ey = ay + 26 + 6, ex = lc - (Math.max(1, equip.size()) * 19) / 2;
+        for (int i = 0; i < equip.size(); i++) {
+            PvItems.Item it = equip.get(i);
+            int x = ex + i * 19;
+            g.fill(x, ey, x + 18, ey + 18, 0x30000000);
+            if (it == null) continue;
+            g.item(it.stack(), x + 1, ey + 1);
+            if (in(mx, my, x, ey, 18, 18)) tooltip = it.tooltip();
+        }
+        // bottom of the left box: game mode and first join
         double firstJoin = num(obj(me, "profile"), "first_join");
-        if (firstJoin > 0) c.row("First joined", DateTimeFormatter.ofPattern("dd MMM yyyy").format(Instant.ofEpochMilli((long) firstJoin).atZone(ZoneId.systemDefault())));
-        c.row("Purse", TrackerHud.fmt(Math.round(num(cur, "coin_purse"))), TrackerHud.GOLD);
-        double bank = num(obj(profile, "banking"), "balance");
-        c.row("Bank", bank > 0 ? TrackerHud.fmt(Math.round(bank)) : "API off", TrackerHud.GOLD);
-        c.row("Motes", TrackerHud.fmt(Math.round(num(cur, "motes_purse"))), 0xFFD58CFF);
-        c.row("Fairy Souls", String.valueOf((long) num(obj(me, "fairy_soul"), "total_collected")));
-        c.row("Magical Power", String.valueOf((long) num(obj(me, "accessory_bag_storage"), "highest_magical_power")), 0xFF55FFFF);
-        c.row("Skill average", String.format(Locale.ROOT, "%.2f", skillAverage(me)));
+        String sub = (mode.isEmpty() ? "Classic" : title(mode)) + (firstJoin > 0 ? "  ·  since " + DateTimeFormatter.ofPattern("MMM yyyy", Locale.ENGLISH)
+                .format(Instant.ofEpochMilli((long) firstJoin).atZone(ZoneId.systemDefault())) : "");
+        sub = font.plainSubstrByWidth(sub, lw - 10);
+        g.text(font, sub, lc - font.width(sub) / 2, T + H - 14, TrackerHud.MUTED, false);
+
+        // ============ middle: SkyBlock level and quick facts
+        box(g, mx0, T, mx0 + mw, T + H);
+        int mc = mx0 + mw / 2;
+        y = T + 8;
+        double sbXp = num(obj(me, "leveling"), "experience");
+        String lvl = "SB Level: " + (long) Math.floor(sbXp / 100);
+        g.text(font, lvl, mc - font.width(lvl) / 2, y, Theme.accent(), true);
+        y += 13;
+        int bw = mw - 30;
+        String prog = (long) (sbXp % 100) + "/100";
+        g.text(font, prog, mc - font.width(prog) / 2, y, 0xFFE0E0E0, true);
+        y += 11;
+        ClientSettingsScreen.fillRound(g, mc - bw / 2, y, mc + bw / 2, y + 5, 2, 0x50FFFFFF);
+        int fw = (int) Math.round(bw * (sbXp % 100) / 100.0);
+        if (fw >= 3) ClientSettingsScreen.fillRound(g, mc - bw / 2, y, mc - bw / 2 + fw, y + 5, 2, Theme.accent());
+        y += 14;
+        g.fill(mx0 + 8, y, mx0 + mw - 8, y + 1, 0x25FFFFFF);
+        y += 6;
         double cata = level(num(obj(me, "dungeons", "dungeon_types", "catacombs"), "experience"), CATA_XP, 50);
-        c.row("Catacombs", String.format(Locale.ROOT, "%.2f", cata));
         int slayerTotal = 0;
         for (String[] s : SLAYERS) slayerTotal += slayerLevel(num(obj(me, "slayer", "slayer_bosses", s[0]), "xp"), slayerTable(s[0]));
-        c.row("Slayer levels (total)", String.valueOf(slayerTotal));
-        c.row("Senither weight (approx.)", String.format(Locale.ROOT, "%,.0f", Weight.senither(me)), 0xFF55FFFF);
         String pet = "";
         for (JsonElement e : arr(obj(me, "pets_data"), "pets")) {
             JsonObject p = e.getAsJsonObject();
-            if (p.has("active") && p.get("active").getAsBoolean()) pet = title(str(p, "tier")) + " " + title(str(p, "type"));
+            if (p.has("active") && p.get("active").getAsBoolean()) pet = title(str(p, "type"));
         }
-        c.row("Active pet", pet.isEmpty() ? "-" : pet);
-        // co-op
+        String[][] facts = {
+                {"Fairy Souls", String.valueOf((long) num(obj(me, "fairy_soul"), "total_collected"))},
+                {"Magical Power", String.valueOf((long) num(obj(me, "accessory_bag_storage"), "highest_magical_power"))},
+                {"Catacombs", String.format(Locale.ROOT, "%.2f", cata)},
+                {"Slayer levels", String.valueOf(slayerTotal)},
+                {"Motes", big(num(cur, "motes_purse"))},
+                {"Pet", pet.isEmpty() ? "-" : pet}};
+        for (String[] fct : facts) {
+            if (y + 10 > T + H - 4) break;
+            g.text(font, fct[0], mx0 + 8, y, TrackerHud.LIGHT, false);
+            TrackerHud.right(g, font, font.plainSubstrByWidth(fct[1], mw - 20 - font.width(fct[0])), mx0 + mw - 8, y, 0xFFFFFFFF);
+            y += 12;
+        }
         JsonObject members = obj(profile, "members");
-        if (members != null && members.size() > 1) {
-            c.head("CO-OP MEMBERS (" + members.size() + ")");
+        if (members != null && members.size() > 1 && y + 24 < T + H) {
+            y += 4;
+            g.text(font, "Co-op (" + members.size() + ")", mx0 + 8, y, Theme.accent(), false);
+            y += 12;
             for (String m : members.keySet()) {
                 if (m.equals(uuid)) continue;
-                String n = nameOf(m);
+                if (y + 10 > T + H - 4) break;
+                String nm = nameOf(m);
                 boolean left = obj(members, m, "profile") != null && obj(members, m, "profile").has("deletion_notice");
-                c.link(n + (left ? " (left)" : ""), () -> this.minecraft.gui.setScreen(new ProfileViewerScreen(parent, n, tab)));
+                String lab = nm + (left ? " (left)" : "");
+                boolean hv = in(mx, my, mx0 + 10, y - 1, font.width(lab), 10);
+                g.text(font, lab, mx0 + 10, y, hv ? 0xFFFFFFFF : left ? TrackerHud.MUTED : 0xFFB8C0C6, false);
+                if (hv) tip("§7Click to open " + nm);
+                click(mx0 + 10, y - 1, font.width(lab), 10, () -> this.minecraft.gui.setScreen(new ProfileViewerScreen(parent, nm, tab)));
+                y += 11;
             }
         }
-        // networth
-        int idx = Math.min(selected, profiles.size() - 1);
-        if (worthAsked.add(idx)) {
-            JsonObject p = profile;
-            Thread t = new Thread(() -> {
-                try {
-                    worth.put(idx, Networth.compute(me, p));
-                    Thread.sleep(4000);
-                    worth.put(idx, Networth.compute(me, p));
-                } catch (Exception ignored) {
-                }
-            }, "MelonClient networth");
-            t.setDaemon(true);
-            t.start();
+
+        // ============ right: skills and slayers
+        box(g, rx0, T, rx0 + rw, T + H);
+        int colW = (rw - 24) / 2;
+        int c1 = rx0 + 8, c2 = rx0 + 16 + colW;
+        y = T + 7;
+        JsonObject xp = obj(me, "player_data", "experience");
+        if (xp == null) {
+            g.text(font, "Skills API is off.", c1, y, TrackerHud.MUTED, false);
+            y += 22;
+        } else {
+            for (int i = 0; i < SKILLS.length; i++) {
+                String[] s = SKILLS[i];
+                double total = num(xp, "SKILL_" + s[0]);
+                int cap = Integer.parseInt(s[2]);
+                double lv = level(total, SKILL_XP, cap);
+                boolean maxed = lv >= cap;
+                String next = maxed ? "§6Maxed" : "§7" + big(xpFor((int) lv + 1, SKILL_XP) - total) + " XP to " + ((int) lv + 1);
+                barCell(g, i % 2 == 0 ? c1 : c2, y, colW, s[1], 0xFFFFFFFF, String.valueOf((int) lv), maxed ? 1 : lv - Math.floor(lv), maxed, mx, my,
+                        "§f" + s[1] + " " + String.format(Locale.ROOT, "%.2f", lv), "§7Total XP: §e" + TrackerHud.fmt(Math.round(total)), next);
+                if (i % 2 == 1) y += 24;
+            }
+            if (SKILLS.length % 2 == 1) y += 24;
         }
-        c.head("NETWORTH");
-        Map<String, Double> nw = worth.get(idx);
-        if (nw == null) c.text("Counting...", TrackerHud.MUTED);
-        else {
-            double sum = 0;
-            for (double v : nw.values()) sum += v;
-            c.row("Total (approx.)", TrackerHud.fmt(Math.round(sum)), TrackerHud.GOLD);
-            double liquid = num(cur, "coin_purse") + bank;
-            c.row("Without purse and bank", TrackerHud.fmt(Math.round(sum - liquid)), TrackerHud.LIGHT);
-            for (Map.Entry<String, Double> e : nw.entrySet()) if (e.getValue() > 0) c.row("  " + e.getKey(), TrackerHud.fmt(Math.round(e.getValue())), TrackerHud.LIGHT);
+        g.fill(rx0 + 8, y, rx0 + rw - 8, y + 1, 0x25FFFFFF);
+        y += 7;
+        JsonObject bosses = obj(me, "slayer", "slayer_bosses");
+        for (int i = 0; i < SLAYER_SHORT.length; i++) {
+            String[] s = SLAYER_SHORT[i];
+            JsonObject b = obj(bosses, s[0]);
+            double sx = num(b, "xp");
+            long[] table = slayerTable(s[0]);
+            int lv = slayerLevel(sx, table);
+            boolean maxed = lv >= table.length;
+            double frac = maxed ? 1 : (sx - (lv == 0 ? 0 : table[lv - 1])) / (double) (table[lv] - (lv == 0 ? 0 : table[lv - 1]));
+            StringBuilder kills = new StringBuilder();
+            for (int t = 0; t < 5; t++) {
+                double k = num(b, "boss_kills_tier_" + t);
+                if (k > 0) kills.append(kills.length() > 0 ? "  " : "").append("T").append(t + 1).append(": ").append((long) k);
+            }
+            barCell(g, i % 2 == 0 ? c1 : c2, y, colW, s[1], (int) Long.parseLong(s[2], 16), "Lv " + lv, frac, maxed, mx, my,
+                    "§f" + s[1] + " §7level " + lv, "§7XP: §e" + TrackerHud.fmt(Math.round(sx)),
+                    maxed ? "§6Maxed" : "§7" + big(table[lv] - sx) + " XP to " + (lv + 1), "§8" + (kills.length() > 0 ? kills : "No kills"));
+            if (i % 2 == 1) y += 24;
         }
-        c.text("Click a tab on the left for more. /pv <name> <page> opens a page directly.", TrackerHud.MUTED);
+        if (y + 30 < T + H) {
+            g.fill(rx0 + 8, y, rx0 + rw - 8, y + 1, 0x25FFFFFF);
+            y += 7;
+            barCell(g, c1, y, colW, "Catacombs", 0xFFE05555, String.valueOf((int) cata), cata >= 50 ? 1 : cata - Math.floor(cata), cata >= 50, mx, my,
+                    "§cCatacombs " + String.format(Locale.ROOT, "%.2f", cata), "§8Dungeons tab for floors and classes");
+            double hotmXp = num(obj(me, "mining_core"), "experience");
+            int hl = 0;
+            for (int i = 0; i < HOTM_XP.length; i++) if (hotmXp >= HOTM_XP[i]) hl = i + 1;
+            boolean hmax = hl >= HOTM_XP.length;
+            double hfrac = hmax ? 1 : (hotmXp - HOTM_XP[hl - 1]) / (double) (HOTM_XP[hl] - HOTM_XP[hl - 1]);
+            barCell(g, c2, y, colW, "HOTM", 0xFF55FFFF, String.valueOf(hl), hfrac, hmax, mx, my,
+                    "\u00a7bHeart of the Mountain " + hl, "\u00a78Mining tab for more");
+        }
     }
 
     // ---------------------------------------------------------------- inventory
@@ -664,24 +983,7 @@ public class ProfileViewerScreen extends Screen {
             return;
         }
         String q = filter == null ? "" : filter.getValue().trim().toLowerCase(Locale.ROOT);
-        // sub tabs
-        int x = c.x;
-        int y = c.y;
-        for (int i = 0; i < INV.length; i++) {
-            int w = font.width(INV[i]) + 8;
-            if (x + w > c.x + c.w) {
-                x = c.x;
-                y += 14;
-            }
-            boolean sel = i == invTab;
-            ClientSettingsScreen.fillRound(c.g, x, y, x + w, y + 12, 3, sel ? RkeColors.withAlpha(Theme.accent(), 0x70) : 0x20FFFFFF);
-            c.g.text(font, INV[i], x + 4, y + 2, sel ? 0xFFFFFFFF : 0xFFB8C0C6, false);
-            final int idx = i;
-            clickAreas.add(new int[]{x, y, w, 12});
-            clicks.add(() -> invTab = idx);
-            x += w + 3;
-        }
-        c.y = y + 18;
+        c.head(INV[invTab].toUpperCase(Locale.ROOT));
         JsonObject bags = obj(inv, "bag_contents");
         switch (invTab) {
             case 0 -> {
