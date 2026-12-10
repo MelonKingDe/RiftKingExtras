@@ -1,3 +1,8 @@
+## 3.78.1
+- Fix: on "Invalid session" and other login errors the normal disconnect screen is shown again, so your launcher's "Renew session" button (e.g. NoRisk) is back
+- Auto reconnect no longer tries again and again after a login error
+- Removed the own session renewal from 3.78.0 (your launcher already does this)
+
 ## 3.78.0
 - Session renewal: when the game was open so long that your session expired, renew it without restarting – /mc relogin or the "Renew session" button on the disconnect screen. Sign in once with Microsoft in your browser (microsoft.com/link + code); after that it refreshes by itself while the game runs. Warns you in chat when the session ran out. Nothing is saved to disk.
 

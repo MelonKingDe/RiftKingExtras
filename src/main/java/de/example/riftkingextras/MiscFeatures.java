@@ -48,7 +48,8 @@ public final class MiscFeatures {
         ScreenEvents.BEFORE_INIT.register((client, screen, width, height) -> {
             try {
                 RkeTitleScreen.replace(client, screen);
-                if (MiscConfig.rkeDisconnect && screen instanceof net.minecraft.client.gui.screens.DisconnectedScreen d) {
+                // login problems keep the vanilla screen: launchers like NoRisk put their "renew session" button there
+                if (MiscConfig.rkeDisconnect && screen instanceof net.minecraft.client.gui.screens.DisconnectedScreen d && !AutoRejoin.authProblem(d)) {
                     client.gui.setScreen(new RkeDisconnectScreen(d));
                 }
             } catch (RuntimeException ignored) {

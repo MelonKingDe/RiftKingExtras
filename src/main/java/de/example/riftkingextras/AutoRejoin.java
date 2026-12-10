@@ -269,7 +269,32 @@ final class AutoRejoin {
 
     private static boolean isBanReason(String text) {
         String lower = text == null ? "" : text.toLowerCase(Locale.ROOT);
-        return lower.contains("banned") || lower.contains("ban id");
+        return lower.contains("banned") || lower.contains("ban id") || isAuthReason(lower);
+    }
+
+    /** Login problems (expired session): reconnecting can't help, the launcher has to renew the session first. */
+    static boolean isAuthReason(String text) {
+        String lower = text == null ? "" : text.toLowerCase(Locale.ROOT);
+        return lower.contains("invalid session") || lower.contains("failed to log in") || lower.contains("failed to login")
+                || lower.contains("authenticat") || lower.contains("session") && lower.contains("expired") || lower.contains("multiplayer is disabled");
+    }
+
+    /** True if a vanilla disconnect screen is about a login problem (any text field of it). */
+    static boolean authProblem(DisconnectedScreen screen) {
+        for (Class<?> c = screen.getClass(); c != null && c != Object.class; c = c.getSuperclass()) {
+            for (Field f : c.getDeclaredFields()) {
+                if (Modifier.isStatic(f.getModifiers())) continue;
+                try {
+                    f.setAccessible(true);
+                    Object value = f.get(screen);
+                    String text = value instanceof Component comp ? comp.getString() : value == null ? "" : value.toString();
+                    if (isAuthReason(text)) return true;
+                } catch (ReflectiveOperationException | RuntimeException ignored) {
+                    // next field
+                }
+            }
+        }
+        return false;
     }
 
     // ------------------------------------------------------------------ for the RKE disconnect screen
@@ -318,7 +343,7 @@ final class AutoRejoin {
                     Object value = f.get(screen);
                     String text = value instanceof Component comp ? comp.getString() : value == null ? "" : value.toString();
                     String lower = text.toLowerCase(Locale.ROOT);
-                    if (lower.contains("banned") || lower.contains("ban id")) return true;
+                    if (lower.contains("banned") || lower.contains("ban id") || isAuthReason(lower)) return true;
                 } catch (ReflectiveOperationException | RuntimeException ignored) {
                     // next field
                 }

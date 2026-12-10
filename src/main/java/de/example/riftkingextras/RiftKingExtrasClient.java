@@ -304,7 +304,6 @@ public class RiftKingExtrasClient implements ClientModInitializer {
         FunEffects.init();
         Utilities.init();
         MoreFun.init();
-        SessionRenew.init();
         BazaarOrders.init();
         ShopValue.init();
         net.fabricmc.fabric.api.event.client.player.ClientPlayerBlockBreakEvents.AFTER.register((level, player, pos, state) -> safe("farm", FarmingHud::onBlockBreak));
@@ -367,7 +366,6 @@ public class RiftKingExtrasClient implements ClientModInitializer {
             safe("Utilities", () -> Utilities.tick(client));
             safe("MoreFun", () -> MoreFun.tick(client));
             safe("Toolbox", () -> Toolbox.tick(client));
-            safe("SessionRenew", () -> SessionRenew.tick(client));
             safe("SlotLock", () -> SlotLock.tick(client));
             safe("Freelook", () -> Freelook.tick(client));
             safe("Changelog", () -> ChangelogScreen.tick(client));
@@ -694,7 +692,6 @@ public class RiftKingExtrasClient implements ClientModInitializer {
                         .then(ClientCommands.literal("horoscope").executes(ctx -> { Minecraft.getInstance().execute(() -> Toolbox.horoscope("")); return 1; }).then(ClientCommands.argument("sign", com.mojang.brigadier.arguments.StringArgumentType.word()).executes(ctx -> { String q = com.mojang.brigadier.arguments.StringArgumentType.getString(ctx, "sign"); Minecraft.getInstance().execute(() -> Toolbox.horoscope(q)); return 1; })))
                         .then(ClientCommands.literal("lottery").executes(ctx -> { Minecraft.getInstance().execute(Toolbox::lottery); return 1; }))
                         .then(ClientCommands.literal("party").executes(ctx -> { Minecraft.getInstance().execute(() -> { Extras.confetti(); Extras.melonRain(); FunExtras.fireworks(); Companion.emote("party"); }); return 1; }))
-                        .then(ClientCommands.literal("relogin").executes(ctx -> { Minecraft.getInstance().execute(() -> SessionRenew.open(Minecraft.getInstance().gui.screen())); return 1; }))
                         .then(ClientCommands.literal("melonrain").executes(ctx -> { Minecraft.getInstance().execute(Extras::melonRain); return 1; }))
                         .then(ClientCommands.literal("held").executes(ctx -> { Minecraft.getInstance().execute(WorldCosmetics::held); return 1; }))
                         .then(ClientCommands.literal("game").executes(ctx -> openScreen(MelonGameScreen::new)))
