@@ -72,6 +72,11 @@ public final class ItemListOverlay {
                     scr.setFocused(box);
                     return false;
                 }
+                if (box.isFocused() && (key.key() == 257 || key.key() == 335)) { // Enter: put the result into the box
+                    Double r = calcResult(box.getValue());
+                    if (r != null) box.setValue(plain(r));
+                    return false;
+                }
                 if (box.isFocused() && key.key() != 256) {
                     box.keyPressed(key); // backspace, arrows, Enter; letters arrive as typed characters
                     return false;
@@ -151,7 +156,7 @@ public final class ItemListOverlay {
         int cols = Math.max(1, (right - left) / 18);
         if (FunConfig.c.itemListCols > 0) cols = Math.max(2, Math.min(cols, FunConfig.c.itemListCols));
         int top = 22;
-        int rows = Math.max(1, (h - 26 - top) / 18);
+        int rows = Math.max(1, (h - 26 - (calcResult(query) != null ? 16 : 0) - top) / 18);
         int x0 = right - cols * 18;
         return new Area(x0, top, cols, rows);
     }
@@ -169,7 +174,26 @@ public final class ItemListOverlay {
         return new int[]{r * a.cols() + c, 0};
     }
 
+    /** The search text as a calculation (3.5m*4, (2b-750m)/3, 15%*8m), or null if it is no calculation. */
+    static Double calcResult(String q) {
+        String t = q == null ? "" : q.trim().toLowerCase(Locale.ROOT);
+        if (t.isEmpty() || !t.matches("[0-9.,kmbt%+\\-*/x^() ]+") || !t.matches(".*[0-9].*")) return null;
+        if (!t.matches(".*([+\\-*/x^%(]|[0-9][kmbt]).*")) return null; // a plain number is no calculation
+        try {
+            double v = Extras.calc(t);
+            return Double.isFinite(v) ? v : null;
+        } catch (RuntimeException e) {
+            return null;
+        }
+    }
+
+    static String plain(double v) {
+        return v == Math.floor(v) && Math.abs(v) < 1e15 ? String.format(Locale.ROOT, "%d", (long) v)
+                : String.format(Locale.ROOT, "%.4f", v).replaceAll("0+$", "").replaceAll("\\.$", "");
+    }
+
     private static List<DropPrices.ItemInfo> list() {
+        if (calcResult(query) != null) return DropPrices.items().stream().sorted((a, b) -> a.name().compareToIgnoreCase(b.name())).toList();
         List<DropPrices.ItemInfo> all = DropPrices.items();
         if (query.equals(filteredFor) && all.size() == filteredSize) return filtered;
         String[] words = query.toLowerCase(Locale.ROOT).trim().split("\\s+");
@@ -243,6 +267,21 @@ public final class ItemListOverlay {
         g.text(font, p, (a.x0() + right) / 2 - font.width(p) / 2, 8, 0xFFE0E0E0, false);
         g.text(font, "<", a.x0() + 3, 8, page > 0 ? Theme.accent() : 0xFF505050, false);
         g.text(font, ">", right - 8, 8, page < pages - 1 ? Theme.accent() : 0xFF505050, false);
+        Double calc = calcResult(query);
+        if (calc != null) {
+            String nice = Math.abs(calc) >= 1000 ? (calc == Math.floor(calc) && Math.abs(calc) < 1e15 ? String.format(Locale.ROOT, "%,d", calc.longValue())
+                    : String.format(Locale.ROOT, "%,.2f", calc)) : plain(calc);
+            String shortV = Math.abs(calc) >= 1e4 ? "  \u00a78(" + ProfileViewerScreen.big(calc) + ")" : "";
+            String line = "= " + nice;
+            int bx0 = a.x0() - 2, by1 = h - 22, by0 = by1 - 14;
+            ClientSettingsScreen.fillRound(g, bx0, by0, right + 1, by1, 3, 0xE0101519);
+            ClientSettingsScreen.outlineRound(g, bx0, by0, right + 1, by1, 3, RkeColors.withAlpha(Theme.accent(), 0xB0));
+            String shown = font.plainSubstrByWidth(line + shortV, right - bx0 - 8);
+            g.text(font, shown, bx0 + 4, by0 + 3, 0xFFFFFFFF, false);
+            if (mx >= bx0 && mx < right && my >= by0 && my < by1)
+                g.setComponentTooltipForNextFrame(font, List.of(Component.literal("\u00a7aCalculator"), Component.literal("\u00a77" + query.trim() + " = \u00a7f" + nice),
+                        Component.literal("\u00a78Enter puts the result into the search bar"), Component.literal("\u00a78k, m, b, t, %, + - * / ^ and brackets")), mx, my);
+        }
         if (list.isEmpty()) {
             String s = DropPrices.items().isEmpty() ? "Loading items..." : "Nothing found";
             g.text(font, s, (a.x0() + right) / 2 - font.width(s) / 2, a.y0() + 8, 0xFF8A949B, false);

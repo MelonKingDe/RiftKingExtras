@@ -397,6 +397,8 @@ public final class Extras {
                     if (eat('k')) x *= 1e3;
                     else if (eat('m')) x *= 1e6;
                     else if (eat('b')) x *= 1e9;
+                    else if (eat('t')) x *= 1e12;
+                    if (eat('%')) x /= 100;
                 } else throw new IllegalArgumentException("Unexpected: " + (char) ch);
                 if (eat('^')) x = Math.pow(x, factor());
                 return x;
