@@ -232,6 +232,26 @@ public class ProfileViewerScreen extends Screen {
     }
 
     private static final Object LOADING = new Object();
+    private String preloadedFor = null;
+
+    /** Starts every background load of every tab at once (like BetterPV), so tabs are ready when opened. */
+    private void preload() {
+        String pid = pid();
+        JsonObject me = me(), profile = profile();
+        if (me == null || pid.isEmpty()) return;
+        startNetworth(me, profile, Math.min(selected, profiles.size() - 1));
+        head();
+        fetch("accessories", PvApi::accessories);
+        fetch("collections", () -> Stalker.get("https://api.hypixel.net/v2/resources/skyblock/collections", false));
+        fetch("garden:" + pid, () -> Stalker.get("https://api.hypixel.net/v2/skyblock/garden?profile=" + pid, true));
+        fetch("museum:" + pid, () -> Stalker.get("https://api.hypixel.net/v2/skyblock/museum?profile=" + pid, true));
+        fetch("bingo:" + uuid, () -> Stalker.get("https://api.hypixel.net/v2/skyblock/bingo?uuid=" + uuid, true));
+        fetch("auctions:" + uuid, () -> Stalker.get("https://api.hypixel.net/v2/skyblock/auction?player=" + uuid, true));
+        fetch("eliteweight:" + uuid, () -> PvApi.eliteWeight(uuid));
+        fetch("eliteranks:" + uuid, () -> PvApi.eliteRanks(uuid, name));
+        JsonObject members = obj(profile, "members");
+        if (members != null) for (String m : members.keySet()) if (!m.equals(uuid)) nameOf(m);
+    }
 
     @Override
     protected void init() {
@@ -743,6 +763,13 @@ public class ProfileViewerScreen extends Screen {
         } else if (me() == null) {
             g.text(font, "No data for this profile.", cx + 4, top + 6, 0xFF8A949B, false);
         } else {
+            if (!pid().equals(preloadedFor)) {
+                preloadedFor = pid();
+                try {
+                    preload();
+                } catch (RuntimeException ignored) {
+                }
+            }
             g.enableScissor(cx - 2, top, cx + cw + 2, bottom);
             Ctx c = new Ctx(g, cx, top - scroll[tab], cw, mx, my, top, bottom);
             try {
