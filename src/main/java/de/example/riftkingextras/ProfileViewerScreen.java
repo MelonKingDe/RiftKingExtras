@@ -126,13 +126,24 @@ public class ProfileViewerScreen extends Screen {
      * Returns {level with fraction, xp into the next level, xp the next level needs}.
      */
     static double[] overflowLevel(double xp) {
+        return overflowLevel(xp, SKILL_XP);
+    }
+
+    /** Runecrafting and Social: past the end of their table every level costs as much as the last one. */
+    static double[] overflowLevel(double xp, long[] table) {
         double rest = Math.max(0, xp);
         int lvl = 0;
-        while (lvl < SKILL_XP.length && rest >= SKILL_XP[lvl]) {
-            rest -= SKILL_XP[lvl];
+        while (lvl < table.length && rest >= table[lvl]) {
+            rest -= table[lvl];
             lvl++;
         }
-        if (lvl < SKILL_XP.length) return new double[]{lvl + rest / SKILL_XP[lvl], rest, SKILL_XP[lvl]};
+        if (lvl < table.length) return new double[]{lvl + rest / table[lvl], rest, table[lvl]};
+        if (table != SKILL_XP) {
+            double step = table[table.length - 1];
+            int extra = (int) Math.min(10000, Math.floor(rest / step));
+            rest -= extra * step;
+            return new double[]{lvl + extra + rest / step, rest, step};
+        }
         long slope = 600_000L;
         double need = 7_000_000L + slope;
         while (rest >= need && lvl < 1000) {
@@ -1204,7 +1215,7 @@ public class ProfileViewerScreen extends Screen {
                 double lv = level(total, tbl, cap);
                 boolean maxed = lv >= cap;
                 String next = maxed ? "§6Maxed" : "§7" + big(xpFor((int) lv + 1, tbl) - total) + " XP to " + ((int) lv + 1);
-                double[] of = tbl == SKILL_XP ? overflowLevel(total) : null;
+                double[] of = overflowLevel(total, tbl);
                 if (maxed && of != null && (int) of[0] > cap) {
                     int ol = (int) of[0];
                     barCell(g, i % 2 == 0 ? c1 : c2, y, colW, s[1], 0xFFFFFFFF, ol + "", of[1] / of[2], true, mx, my,
@@ -1540,7 +1551,7 @@ public class ProfileViewerScreen extends Screen {
             long[] tbl = skillTable(s[0]);
             double lv = level(total, tbl, cap);
             String right;
-            double[] of = tbl == SKILL_XP ? overflowLevel(total) : null;
+            double[] of = overflowLevel(total, tbl);
             if (lv >= cap && of != null && (int) of[0] > cap)
                 right = "overflow " + String.format(Locale.ROOT, "%.2f", of[0]) + ",  " + big(total - xpFor(cap, tbl)) + " overflow XP";
             else if (lv >= cap) right = TrackerHud.fmt(Math.round(total)) + " XP";

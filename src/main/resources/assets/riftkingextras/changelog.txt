@@ -1,3 +1,6 @@
+## 3.82.8
+- Profile viewer: Runecrafting and Social also show overflow levels (every level past 25 costs as much as the last one)
+
 ## 3.82.7
 - Profile viewer: overflow skill levels (like the in-game Skills menu): maxed skills show their overflow level and progress, hover for overflow XP
 
