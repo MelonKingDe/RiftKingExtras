@@ -508,7 +508,8 @@ public class ClientSettingsScreen extends Screen {
         modules.add(new Module("itemlistoverlay", 3, "Item list in inventories", "Every SkyBlock item on the right side of open inventories with a search bar at the bottom. Hover for prices, click for recipe and price history, scroll for more pages. Tab jumps into the search bar, right click clears it.",
                 () -> FunConfig.c.itemList, v -> { FunConfig.c.itemList = v; FunConfig.save(); }).with(
                 toggle("Tab focuses the search", () -> FunConfig.c.itemListTab, v -> { FunConfig.c.itemListTab = v; FunConfig.save(); }),
-                toggle("Slot backgrounds", () -> FunConfig.c.itemListSlots, v -> { FunConfig.c.itemListSlots = v; FunConfig.save(); })));
+                toggle("Slot backgrounds", () -> FunConfig.c.itemListSlots, v -> { FunConfig.c.itemListSlots = v; FunConfig.save(); }),
+                intCycle("Width", new int[]{0, 3, 4, 5, 6, 7, 8, 9, 10, 12, 14, 16}, () -> FunConfig.c.itemListCols, v -> { FunConfig.c.itemListCols = v; FunConfig.save(); }, v -> v == 0 ? "All free space" : v + " columns")));
         modules.add(new Module("killfx", 3, "Kill effects", "A small burst of particles and a sound when a mob you hit dies: melon burst, hearts, fireworks, souls, sparks or notes. Only you see it.", null, null).with(
                 intCycle("Effect", range(KillEffects.NAMES.length), () -> MiscConfig.killEffect, v -> { MiscConfig.killEffect = v; MiscConfig.save(); }, v -> KillEffects.NAMES[v]),
                 toggle("Sound", () -> MiscConfig.killEffectSound, v -> { MiscConfig.killEffectSound = v; MiscConfig.save(); })));

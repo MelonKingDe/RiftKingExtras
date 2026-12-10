@@ -30,7 +30,8 @@ import java.util.UUID;
 /**
  * The item list next to open inventories (like NEU / Skysoft): every SkyBlock item on the right side of the screen,
  * a search bar at the bottom, pages with the mouse wheel or the arrows. Hover for prices, click to open the item
- * (recipe, price history). Tab jumps into the search bar, right click on it clears it.
+ * (recipe, price history). Tab jumps into the search bar, right click on it clears it. Ctrl + mouse wheel makes the
+ * list narrower or wider (also in the settings).
  */
 public final class ItemListOverlay {
     private ItemListOverlay() {}
@@ -55,7 +56,8 @@ public final class ItemListOverlay {
             int left = acc.riftkingextras$leftPos() + acc.riftkingextras$imageWidth() + 8;
             int right = w - 6;
             if (right - left < 18 * 4) return; // no room next to this menu
-            EditBox box = new EditBox(client.font, left, h - 20, right - left, 14, Component.literal("Search items"));
+            Area a0 = area(cs, acc, w, h);
+            EditBox box = new EditBox(client.font, a0.x0() - 2, h - 20, right - a0.x0() + 2, 14, Component.literal("Search items"));
             box.setHint(Component.literal("Search items...").withStyle(net.minecraft.ChatFormatting.DARK_GRAY));
             box.setMaxLength(60);
             box.setValue(query);
@@ -102,6 +104,17 @@ public final class ItemListOverlay {
             ScreenMouseEvents.allowMouseScroll(screen).register((scr, mx, my, hs, vs) -> {
                 Area a = area(cs, acc, w, h);
                 if (mx < a.x0() || my > h - 22) return true;
+                if (Minecraft.getInstance().hasControlDown()) { // Ctrl + scroll: narrower / wider
+                    int avail = Math.max(1, (w - 6 - (acc.riftkingextras$leftPos() + acc.riftkingextras$imageWidth() + 8)) / 18);
+                    int cur = FunConfig.c.itemListCols > 0 ? Math.min(FunConfig.c.itemListCols, avail) : avail;
+                    cur = Math.max(2, Math.min(avail, cur + (vs > 0 ? 1 : -1)));
+                    FunConfig.c.itemListCols = cur >= avail ? 0 : cur;
+                    FunConfig.save();
+                    Area n = area(cs, acc, w, h);
+                    box.setX(n.x0() - 2);
+                    box.setWidth(w - 6 - n.x0() + 2);
+                    return false;
+                }
                 page = Math.max(0, page - (int) Math.signum(vs));
                 return false;
             });
@@ -122,6 +135,7 @@ public final class ItemListOverlay {
         int left = acc.riftkingextras$leftPos() + acc.riftkingextras$imageWidth() + 8;
         int right = w - 6;
         int cols = Math.max(1, (right - left) / 18);
+        if (FunConfig.c.itemListCols > 0) cols = Math.max(2, Math.min(cols, FunConfig.c.itemListCols));
         int top = 22;
         int rows = Math.max(1, (h - 26 - top) / 18);
         int x0 = right - cols * 18;
