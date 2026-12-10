@@ -18,10 +18,6 @@ jobs:
           set +e
           MC=/home/runner/.gradle/caches/fabric-loom/26.2/minecraft-client.jar
           echo "#####START"
-          javap -p -cp "$MC" net.minecraft.client.gui.screens.Screen | grep -i "extract\|tooltip"
-          javap -p -cp "$MC" net.minecraft.client.gui.GuiGraphicsExtractor | grep -i "tooltip\|stratum\|defer"
-          javap -c -p -cp "$MC" net.minecraft.client.gui.screens.Screen | grep -A40 "void extractRenderStateWithTooltipAndSubtitles" | head -60
-          javap -p -cp "$MC" net.minecraft.client.gui.screens.inventory.AbstractContainerScreen | grep -i "extract\|tooltip"
-          J=$(find /home/runner/.gradle -name "fabric-screen-api*.jar" | head -1); echo "JAR $J"
-          mkdir /tmp/f && cd /tmp/f && unzip -q -o "$J"; find . -name "*.json" | head; cat *.mixins.json 2>/dev/null; find . -name "ScreenMixin*.class" | while read c; do javap -v -p "$c" | grep -i "method\|at=\|target\|value" | head -40; done
+          for c in net.minecraft.client.gui.screens.inventory.InventoryScreen net.minecraft.world.entity.decoration.Mannequin net.minecraft.client.entity.ClientMannequin net.minecraft.client.player.RemotePlayer net.minecraft.client.player.AbstractClientPlayer net.minecraft.client.resources.SkinManager net.minecraft.world.entity.player.PlayerSkin net.minecraft.client.renderer.entity.player.AvatarRenderer; do echo "== $c"; javap -p -cp "$MC" $c | grep -v "lambda\|private static final" | head -40; done
+          unzip -l "$MC" | grep -i "mannequin\|Avatar" | head -20
           echo "#####END"
