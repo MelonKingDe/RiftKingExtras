@@ -1,3 +1,8 @@
+## 3.79.0
+- Profile viewer rebuilt with 20 tabs: Overview (networth, Senither weight, co-op members), Inventory (inventory, armor, equipment, ender chest, backpacks, wardrobe, vault, accessory/fishing/potion bag, quiver, sacks – with item icons, tooltips and values, and a filter box), Accessories (magical power, missing accessories sorted by coins per MP), Pets, Skills (XP to next and to max), Slayers (kills per tier), Dungeons (floors, best scores, fastest times, classes, essence), Collections, Minions (slots), Garden, Mining (HotM, powder, perks, crystals, Glacite), Fishing (trophy fish), Crimson Isle (factions, Kuudra, Dojo), Rift, Museum, Bestiary, Chocolate Factory, Bingo, Auctions, Rankings (Elite weight and leaderboard ranks)
+- /pv [player] [page], player search and recent searches in the viewer, click co-op members to open them
+- [PV] buttons after party joins, Party Finder joins and friend list lines; key O opens the profile of the player you look at
+
 ## 3.78.1
 - Fix: on "Invalid session" and other login errors the normal disconnect screen is shown again, so your launcher's "Renew session" button (e.g. NoRisk) is back
 - Auto reconnect no longer tries again and again after a login error

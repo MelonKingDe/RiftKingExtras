@@ -34,7 +34,8 @@ public final class FunConfig {
         public String pin = "", goalDay = "", lastLottery = "", lastBonus = "";
         public int hydration = 0, posture = 0, playGoal = 0, footprintColor = 0, hitColor = 0, typingStyle = 0, bubblesPopped = 0, clickerPrestige = 0;
         public long goalMs = 0;
-        public boolean splash = true, sessionCheck = true;
+        public boolean splash = true, sessionCheck = true, pvLinks = true;
+        public java.util.List<String> pvHistory = new java.util.ArrayList<>();
         public String sessionClientId = "";
         public boolean goalDone = false, screenRain = false, screenBubbles = false, shootingStars = false, aurora = false, screensaver = false, spotlight = false;
         public int accentPreset = 0, hitSound = 0, fireflies = 0, petAccessory = 0;
@@ -75,6 +76,7 @@ public final class FunConfig {
         if (c.lastBonus == null) c.lastBonus = "";
         if (c.lastGreeting == null) c.lastGreeting = "";
         if (c.petName == null) c.petName = "";
+        if (c.pvHistory == null) c.pvHistory = new java.util.ArrayList<>();
         if (c.todos == null) c.todos = new java.util.ArrayList<>();
         if (c.notes == null) c.notes = new java.util.ArrayList<>();
     }

@@ -503,6 +503,8 @@ public class ClientSettingsScreen extends Screen {
                 intCycle("Every", new int[]{0, 20, 30, 45, 60}, () -> FunConfig.c.posture, v -> { FunConfig.c.posture = v; FunConfig.save(); }, v -> v == 0 ? "Off" : v + " min")));
         modules.add(new Module("playgoal", 3, "Daily play goal", "Set how long you want to play today; a thin bar at the top fills up and you get a message when you reach it.", null, null).with(
                 intCycle("Goal", new int[]{0, 30, 60, 90, 120, 180, 240}, () -> FunConfig.c.playGoal, v -> { FunConfig.c.playGoal = v; FunConfig.save(); }, v -> v == 0 ? "Off" : v + " min")));
+        modules.add(new Module("pvlinks", 3, "Profile viewer links", "A green [PV] after party joins, Party Finder joins and friend list lines - click it to open the profile viewer (/pv). Press O while looking at a player to open theirs.",
+                () -> FunConfig.c.pvLinks, v -> { FunConfig.c.pvLinks = v; FunConfig.save(); }));
         modules.add(new Module("killfx", 3, "Kill effects", "A small burst of particles and a sound when a mob you hit dies: melon burst, hearts, fireworks, souls, sparks or notes. Only you see it.", null, null).with(
                 intCycle("Effect", range(KillEffects.NAMES.length), () -> MiscConfig.killEffect, v -> { MiscConfig.killEffect = v; MiscConfig.save(); }, v -> KillEffects.NAMES[v]),
                 toggle("Sound", () -> MiscConfig.killEffectSound, v -> { MiscConfig.killEffectSound = v; MiscConfig.save(); })));

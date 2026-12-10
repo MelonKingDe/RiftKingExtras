@@ -15,5 +15,6 @@
   "key.riftkingextras.zoom": "Zoom (hold)",
   "key.riftkingextras.freelook": "Freelook (hold)",
   "key.riftkingextras.hide_huds": "Hide / show all MelonClient HUDs",
-  "key.riftkingextras.quick_warp": "Quick warp wheel"
+  "key.riftkingextras.quick_warp": "Quick warp wheel",
+  "key.riftkingextras.pv_look": "Profile of the player you look at"
 }
