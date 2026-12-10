@@ -75,7 +75,7 @@ final class PvItems {
         String name = display.getStringOr("Name", id.isEmpty() ? "?" : id);
         int count = Math.max(1, nbt.getByteOr("Count", (byte) 1));
         DropPrices.ItemInfo info = id.isEmpty() ? null : info(id);
-        ItemStack stack = info != null ? ItemListScreen.icon(info.material()) : legacy(nbt.getShortOr("id", (short) 0));
+        ItemStack stack = info != null ? ItemListOverlay.icon(info).copy() : legacy(nbt.getShortOr("id", (short) 0));
         if (stack.isEmpty()) stack = new ItemStack(Items.PAPER);
         stack.setCount(Math.min(stack.getMaxStackSize(), count));
         // player head texture
@@ -98,6 +98,7 @@ final class PvItems {
             } catch (Throwable ignored) {
             }
         }
+        ItemTextures.dress(stack, id, extra, name);
         if (!tag.getListOrEmpty("ench").isEmpty()) stack.set(DataComponents.ENCHANTMENT_GLINT_OVERRIDE, true);
         double value = value(id, extra) * count;
         List<Component> tip = new ArrayList<>();

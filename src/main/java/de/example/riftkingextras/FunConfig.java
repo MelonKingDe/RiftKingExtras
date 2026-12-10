@@ -37,6 +37,7 @@ public final class FunConfig {
         public boolean splash = true, sessionCheck = true, pvLinks = true, itemList = true, itemListTab = true, itemListSlots = true;
         public int itemListCols = 0;
         public java.util.List<String> pvHistory = new java.util.ArrayList<>();
+        public int pvW = 0, pvH = 0;
         public String sessionClientId = "";
         public boolean goalDone = false, screenRain = false, screenBubbles = false, shootingStars = false, aurora = false, screensaver = false, spotlight = false;
         public int accentPreset = 0, hitSound = 0, fireflies = 0, petAccessory = 0;

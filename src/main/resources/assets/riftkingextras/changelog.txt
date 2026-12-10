@@ -1,3 +1,10 @@
+## 3.82.0
+- Profile viewer: player model is now a mannequin with the player's skin and armour (the old model did not show up)
+- Profile viewer: window is resizable, drag the bottom right corner of the panel (right click there = default size)
+- Profile viewer and item list: items carry their SkyBlock id and name, so SkyBlock texture packs apply to them
+- Server resource pack textures: item models the server uses are learned from items you see and used in the profile viewer and item list
+- Profile viewer: items without a known icon (e.g. equipment) now use the right head/material
+
 ## 3.81.1
 - Profile viewer: full-body player model with their skin and the armour they are wearing (follows the mouse), armour and equipment slots beside it with tooltips
 

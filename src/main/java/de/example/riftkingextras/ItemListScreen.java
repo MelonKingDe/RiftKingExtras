@@ -241,7 +241,7 @@ public class ItemListScreen extends Screen {
             if (over) hover = it;
             g.fill(cx, cy, cx + CELL - 1, cy + CELL - 1, it == selected ? RkeColors.withAlpha(accent, 0x60) : over ? 0x30FFFFFF : 0x14FFFFFF);
             g.fill(cx, cy + CELL - 2, cx + CELL - 1, cy + CELL - 1, tierColor(it.tier()));
-            g.item(icon(it.material()), cx + 1, cy + 1);
+            g.item(ItemListOverlay.icon(it), cx + 1, cy + 1);
         }
         g.disableScissor();
         int rows = (shown.size() + cols - 1) / cols;
@@ -255,7 +255,7 @@ public class ItemListScreen extends Screen {
             g.text(this.font, "Click an item for its recipe.", dx + 8, top + 8, 0xFF8A949B, false);
             return;
         }
-        g.item(icon(it.material()), dx + 8, top + 8);
+        g.item(ItemListOverlay.icon(it), dx + 8, top + 8);
         g.text(this.font, this.font.plainSubstrByWidth(it.name(), dw - 40), dx + 30, top + 8, tierColor(it.tier()), true);
         g.text(this.font, it.id(), dx + 30, top + 18, 0xFF6B7078, false);
         int ly = top + 34;
@@ -297,7 +297,7 @@ public class ItemListScreen extends Screen {
             String ingId = parts[0];
             int n = parts.length > 1 ? Integer.parseInt(parts[parts.length - 1]) : 1;
             DropPrices.ItemInfo ing = info(ingId);
-            g.item(icon(ing == null ? ingId : ing.material()), gx + 1, gy + 1);
+            g.item(ing == null ? icon(ingId) : ItemListOverlay.icon(ing), gx + 1, gy + 1);
             if (n > 1) g.text(this.font, String.valueOf(n), gx + 17 - this.font.width(String.valueOf(n)), gy + 10, 0xFFFFFFFF, true);
             if (mx >= gx && mx < gx + 18 && my >= gy && my < gy + 18) {
                 hoverIng = ing;

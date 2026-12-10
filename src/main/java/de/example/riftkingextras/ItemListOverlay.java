@@ -187,7 +187,13 @@ public final class ItemListOverlay {
         return out;
     }
 
+    private static int iconsVersion = -1;
+
     static ItemStack icon(DropPrices.ItemInfo info) {
+        if (iconsVersion != ItemTextures.version) {
+            ICONS.clear();
+            iconsVersion = ItemTextures.version;
+        }
         return ICONS.computeIfAbsent(info.id(), k -> {
             ItemStack st = ItemListScreen.icon(info.material());
             String skin = info.skin();
@@ -205,7 +211,7 @@ public final class ItemListOverlay {
                 } catch (Throwable ignored) {
                 }
             }
-            return st;
+            return ItemTextures.dress(st, info.id(), null, info.name());
         });
     }
 

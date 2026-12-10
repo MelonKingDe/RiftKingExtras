@@ -290,6 +290,7 @@ public class RiftKingExtrasClient implements ClientModInitializer {
         ItemPrices.init();
         ContainerTools.init();
         ItemListOverlay.init();
+        ItemTextures.init();
         SlayerHelper.init();
         MiningHelpers.init();
         ExperimentSolvers.init();

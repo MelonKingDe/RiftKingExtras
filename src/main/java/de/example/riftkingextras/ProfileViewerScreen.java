@@ -301,8 +301,12 @@ public class ProfileViewerScreen extends Screen {
 
     // ------------------------------------------------------------------ layout
 
+    private boolean resizing = false;
+
     private int[] frame() {
-        int pw = Math.min(this.width - 16, 620), ph = Math.min(this.height - 16, 400);
+        int pw = FunConfig.c.pvW > 0 ? FunConfig.c.pvW : 620, ph = FunConfig.c.pvH > 0 ? FunConfig.c.pvH : 400;
+        pw = Math.max(Math.min(420, this.width - 8), Math.min(this.width - 8, pw));
+        ph = Math.max(Math.min(260, this.height - 8), Math.min(this.height - 8, ph));
         return new int[]{(this.width - pw) / 2, (this.height - ph) / 2, pw, ph};
     }
 
@@ -345,11 +349,11 @@ public class ProfileViewerScreen extends Screen {
                 com.google.common.collect.ImmutableMultimap.of("textures", prop)));
     }
 
-    private net.minecraft.client.player.RemotePlayer model;
-    private String modelKey = "";
+    private net.minecraft.client.entity.ClientMannequin model;
+    private String modelKey = "", modelError = null;
 
-    /** A full-body copy of the player with their skin, wearing the armour from the API (null while loading). */
-    private net.minecraft.client.player.RemotePlayer model(List<PvItems.Item> armorBootsFirst) {
+    /** A mannequin with the player's skin, wearing the armour from the API (null while loading). */
+    private net.minecraft.client.entity.ClientMannequin model(List<PvItems.Item> armorBootsFirst) {
         if (uuid == null || this.minecraft.level == null) return null;
         Object v = extra.get("skin:" + uuid);
         if (!(v instanceof String[] tex)) {
@@ -360,14 +364,28 @@ public class ProfileViewerScreen extends Screen {
             try {
                 com.mojang.authlib.GameProfile gp = gameProfile(tex);
                 java.util.function.Supplier<net.minecraft.world.entity.player.PlayerSkin> skin = this.minecraft.getSkinManager().createLookup(gp, false);
-                model = new net.minecraft.client.player.RemotePlayer(this.minecraft.level, gp) {
+                net.minecraft.world.item.component.ResolvableProfile rp = net.minecraft.world.item.component.ResolvableProfile.createResolved(gp);
+                model = new net.minecraft.client.entity.ClientMannequin(this.minecraft.level, this.minecraft.playerSkinRenderCache()) {
+                    {
+                        try {
+                            getEntityData().set(DATA_PROFILE, rp);
+                        } catch (RuntimeException ignored) {
+                        }
+                    }
+
                     @Override
                     public net.minecraft.world.entity.player.PlayerSkin getSkin() {
-                        net.minecraft.world.entity.player.PlayerSkin s = skin.get();
-                        return s != null ? s : super.getSkin();
+                        try {
+                            net.minecraft.world.entity.player.PlayerSkin s = skin.get();
+                            if (s != null) return s;
+                        } catch (RuntimeException ignored) {
+                        }
+                        return super.getSkin();
                     }
                 };
-            } catch (RuntimeException e) {
+                model.setCustomNameVisible(false);
+            } catch (Throwable e) {
+                modelError = e.getClass().getSimpleName() + ": " + e.getMessage();
                 return null;
             }
         }
@@ -521,8 +539,20 @@ public class ProfileViewerScreen extends Screen {
         tooltip = null;
         clicks.clear();
         clickAreas.clear();
+        if (resizing) {
+            FunConfig.c.pvW = Math.max(420, 2 * mx - this.width);
+            FunConfig.c.pvH = Math.max(260, 2 * (my + 18) - this.height);
+        }
         int[] f = frame(), pn = panel();
         int px = f[0], py = f[1], pw = f[2];
+        if (search != null) {
+            search.setX(pn[2] - 120);
+            search.setY(pn[3] + 3);
+        }
+        if (filter != null) {
+            filter.setX(pn[2] - 246);
+            filter.setY(pn[3] + 3);
+        }
         int x0 = pn[0], y0 = pn[1], x1 = pn[2], y1 = pn[3];
         int accent = Theme.accent();
         Font font = this.font;
@@ -650,6 +680,12 @@ public class ProfileViewerScreen extends Screen {
                 ClientSettingsScreen.fillRound(g, x1 - 5, sy, x1 - 2, sy + bh, 1, RkeColors.withAlpha(accent, 0x90));
             }
         }
+        // ---- resize handle (bottom right corner of the panel)
+        boolean rh = resizing || in(mx, my, x1 - 10, y1 - 10, 10, 10);
+        for (int k = 0; k < 3; k++) g.fill(x1 - 4 - k * 3, y1 - 3 - (2 - k) * 0, x1 - 2 - k * 3, y1 - 1, rh ? accent : 0x60FFFFFF);
+        g.fill(x1 - 3, y1 - 10, x1 - 1, y1 - 2, rh ? accent : 0x60FFFFFF);
+        g.fill(x1 - 10, y1 - 3, x1 - 2, y1 - 1, rh ? accent : 0x60FFFFFF);
+        if (rh && !resizing) tip("\u00a7fDrag to resize", "\u00a77Right click: default size");
         // ---- dropdowns (opening upwards, drawn last so they sit on top)
         if (profilesOpen && !ps.isEmpty()) {
             int w = 0;
@@ -718,7 +754,25 @@ public class ProfileViewerScreen extends Screen {
     }
 
     @Override
+    public boolean mouseReleased(MouseButtonEvent event) {
+        if (resizing) {
+            resizing = false;
+            FunConfig.save();
+            return true;
+        }
+        return super.mouseReleased(event);
+    }
+
+    @Override
     public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
+        int[] pn0 = panel();
+        if (event.x() >= pn0[2] - 10 && event.x() < pn0[2] && event.y() >= pn0[3] - 10 && event.y() < pn0[3]) {
+            if (event.button() == 1) {
+                FunConfig.c.pvW = FunConfig.c.pvH = 0;
+                FunConfig.save();
+            } else resizing = true;
+            return true;
+        }
         if (super.mouseClicked(event, doubleClick)) return true;
         boolean wasOpen = profilesOpen || linksOpen;
         for (int i = clickAreas.size() - 1; i >= 0; i--) { // last drawn (dropdowns) first
@@ -863,13 +917,15 @@ public class ProfileViewerScreen extends Screen {
                 if (in(mx, my, bx1 - 22, sy, 18, 18)) tooltip = e.tooltip();
             }
         }
-        net.minecraft.client.player.RemotePlayer body = model(armorRaw);
+        net.minecraft.client.entity.ClientMannequin body = model(armorRaw);
         int ex0 = bx0 + 24, ex1 = bx1 - 24, ey0 = pbTop + 4, ey1 = pbBot - 4;
         if (body != null && ex1 - ex0 > 20 && ey1 - ey0 > 40) {
             int size = Math.max(20, Math.min((ey1 - ey0) * 30 / 75, (ex1 - ex0) * 30 / 34));
             try {
                 net.minecraft.client.gui.screens.inventory.InventoryScreen.extractEntityInInventoryFollowsMouse(g, ex0, ey0, ex1, ey1, size, 0.0625f, mx, my, body);
-            } catch (RuntimeException ignored) {
+            } catch (Throwable e) {
+                modelError = e.getClass().getSimpleName() + ": " + e.getMessage();
+                model = null;
             }
         } else {
             Matrix3x2fStack pose = g.pose();
@@ -878,6 +934,11 @@ public class ProfileViewerScreen extends Screen {
             pose.scale(3f, 3f);
             g.item(head(), 0, 0);
             pose.popMatrix();
+            if (modelError != null) {
+                String er = font.plainSubstrByWidth(modelError, ex1 - ex0);
+                g.text(font, er, (ex0 + ex1) / 2 - font.width(er) / 2, ey1 - 12, 0xFFFF5A6E, false);
+                if (in(mx, my, ex0, ey1 - 12, ex1 - ex0, 10)) tip("\u00a7cModel error", "\u00a77" + modelError);
+            }
         }
         // bottom of the left box: game mode and first join
         double firstJoin = num(obj(me, "profile"), "first_join");
@@ -947,6 +1008,7 @@ public class ProfileViewerScreen extends Screen {
         // ============ right: skills and slayers
         box(g, rx0, T, rx0 + rw, T + H);
         int colW = (rw - 24) / 2;
+        int rowH = Math.max(17, Math.min(24, (H - 14 - 21) / ((SKILLS.length + 1) / 2 + 4)));
         int c1 = rx0 + 8, c2 = rx0 + 16 + colW;
         y = T + 7;
         JsonObject xp = obj(me, "player_data", "experience");
@@ -963,9 +1025,9 @@ public class ProfileViewerScreen extends Screen {
                 String next = maxed ? "§6Maxed" : "§7" + big(xpFor((int) lv + 1, SKILL_XP) - total) + " XP to " + ((int) lv + 1);
                 barCell(g, i % 2 == 0 ? c1 : c2, y, colW, s[1], 0xFFFFFFFF, String.valueOf((int) lv), maxed ? 1 : lv - Math.floor(lv), maxed, mx, my,
                         "§f" + s[1] + " " + String.format(Locale.ROOT, "%.2f", lv), "§7Total XP: §e" + TrackerHud.fmt(Math.round(total)), next);
-                if (i % 2 == 1) y += 24;
+                if (i % 2 == 1) y += rowH;
             }
-            if (SKILLS.length % 2 == 1) y += 24;
+            if (SKILLS.length % 2 == 1) y += rowH;
         }
         g.fill(rx0 + 8, y, rx0 + rw - 8, y + 1, 0x25FFFFFF);
         y += 7;
@@ -986,9 +1048,9 @@ public class ProfileViewerScreen extends Screen {
             barCell(g, i % 2 == 0 ? c1 : c2, y, colW, s[1], (int) Long.parseLong(s[2], 16), "Lv " + lv, frac, maxed, mx, my,
                     "§f" + s[1] + " §7level " + lv, "§7XP: §e" + TrackerHud.fmt(Math.round(sx)),
                     maxed ? "§6Maxed" : "§7" + big(table[lv] - sx) + " XP to " + (lv + 1), "§8" + (kills.length() > 0 ? kills : "No kills"));
-            if (i % 2 == 1) y += 24;
+            if (i % 2 == 1) y += rowH;
         }
-        if (y + 30 < T + H) {
+        if (y + 20 < T + H) {
             g.fill(rx0 + 8, y, rx0 + rw - 8, y + 1, 0x25FFFFFF);
             y += 7;
             barCell(g, c1, y, colW, "Catacombs", 0xFFE05555, String.valueOf((int) cata), cata >= 50 ? 1 : cata - Math.floor(cata), cata >= 50, mx, my,
