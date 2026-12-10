@@ -1,3 +1,17 @@
+## 3.75.0
+- 6 new hats: Viking helmet, chef hat, graduation cap, beanie, wizard hat, pirate hat
+- 4 new auras: ocean, lava, double rainbow, snow
+- 3 new orbiting buddies: diamonds, leaves, snowflakes
+- 3 new wings: dragon, bat, phoenix
+- 3 new balloons: purple, gold, pink
+- 4 new trails: ash, water drops, sculk souls, nautilus
+- 3 new kill effects: explosion, smoke, squid ink
+- 4 new screen filters: golden hour, arctic, blood moon, matrix
+- 5 new capes: rainbow, cherry, lava, ice, pumpkin
+- 3 new companion looks: bunny, duck, panda; 3 new accessories: Santa hat, headphones, halo
+- 3 new accent colors: coral, teal, silver; 3 new hit sounds: anvil, glass, pop
+- 12 more chat emotes
+
 ## 3.74.0
 - Death quotes, achievement fireworks, daily greeting
 - Landing puff, speed lines while sprinting, red hit flash

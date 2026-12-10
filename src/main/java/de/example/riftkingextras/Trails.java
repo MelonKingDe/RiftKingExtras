@@ -11,7 +11,7 @@ import java.util.Random;
 public final class Trails {
     private Trails() {}
 
-    static final String[] NAMES = {"Off", "Melon", "Hearts", "Flames", "Souls", "End rods", "Notes", "Snow", "Bubbles", "Cherry", "Enchant", "Totem", "Glow"};
+    static final String[] NAMES = {"Off", "Melon", "Hearts", "Flames", "Souls", "End rods", "Notes", "Snow", "Bubbles", "Cherry", "Enchant", "Totem", "Glow", "Ash", "Water drops", "Sculk souls", "Nautilus"};
     private static final Random R = new Random();
     private static int t = 0;
 
@@ -37,7 +37,11 @@ public final class Trails {
             case 9 -> ParticleTypes.CHERRY_LEAVES;
             case 10 -> ParticleTypes.ENCHANT;
             case 11 -> ParticleTypes.TOTEM_OF_UNDYING;
-            default -> ParticleTypes.GLOW;
+            case 12 -> ParticleTypes.GLOW;
+            case 13 -> ParticleTypes.ASH;
+            case 14 -> ParticleTypes.DRIPPING_WATER;
+            case 15 -> ParticleTypes.SCULK_SOUL;
+            default -> ParticleTypes.NAUTILUS;
         };
         try {
             double x = p.getX() - dx * 2 + (R.nextDouble() - 0.5) * 0.4, y = p.getY() + 0.1 + R.nextDouble() * 0.2, z = p.getZ() - dz * 2 + (R.nextDouble() - 0.5) * 0.4;

@@ -63,6 +63,18 @@ public final class ChatFun {
         EMOTES.put(":cute:", "(◕‿◕)");
         EMOTES.put(":dance:", "┏(・o･)┛♪");
         EMOTES.put(":wave:", "(^_^)/");
+        EMOTES.put(":star2:", "✦");
+        EMOTES.put(":snow:", "❄");
+        EMOTES.put(":check:", "✓");
+        EMOTES.put(":cross:", "✗");
+        EMOTES.put(":note:", "♪");
+        EMOTES.put(":spade:", "♠");
+        EMOTES.put(":club:", "♣");
+        EMOTES.put(":diamond:", "♦");
+        EMOTES.put(":hearts:", "♥");
+        EMOTES.put(":infinity:", "∞");
+        EMOTES.put(":shy:", "(⁄ ⁄•⁄ω⁄•⁄ ⁄)");
+        EMOTES.put(":owo:", "(・ω・)");
         EMOTES.put(":rage:", "(ノಠ益ಠ)ノ彡┻━┻");
     }
 

@@ -20,7 +20,7 @@ import java.util.Random;
 public final class KillEffects {
     private KillEffects() {}
 
-    static final String[] NAMES = {"Off", "Melon burst", "Hearts", "Fireworks", "Souls", "Sparks", "Notes", "Totem", "Poof", "Witch magic"};
+    static final String[] NAMES = {"Off", "Melon burst", "Hearts", "Fireworks", "Souls", "Sparks", "Notes", "Totem", "Poof", "Witch magic", "Explosion", "Smoke", "Squid ink"};
     private static final Map<Integer, double[]> HIT = new HashMap<>(); // id -> x, y, z, height, time
     private static final Random RNG = new Random();
     static int kills = 0;
@@ -72,9 +72,12 @@ public final class KillEffects {
             case 7 -> ParticleTypes.TOTEM_OF_UNDYING;
             case 8 -> ParticleTypes.POOF;
             case 9 -> ParticleTypes.WITCH;
+            case 10 -> ParticleTypes.EXPLOSION;
+            case 11 -> ParticleTypes.LARGE_SMOKE;
+            case 12 -> ParticleTypes.SQUID_INK;
             default -> ParticleTypes.NOTE;
         };
-        int n = style == 2 || style == 6 ? 8 : 22;
+        int n = style == 2 || style == 6 ? 8 : style == 10 ? 3 : 22;
         try {
             for (int i = 0; i < n; i++) {
                 double vx = (RNG.nextDouble() - 0.5) * 0.4, vy = RNG.nextDouble() * 0.3, vz = (RNG.nextDouble() - 0.5) * 0.4;
@@ -98,6 +101,9 @@ public final class KillEffects {
             case 7 -> SoundEvents.AMETHYST_CLUSTER_BREAK;
             case 8 -> SoundEvents.PUFFER_FISH_BLOW_UP;
             case 9 -> SoundEvents.WITCH_CELEBRATE;
+            case 10 -> SoundEvents.GENERIC_EXPLODE.value();
+            case 11 -> SoundEvents.FIRE_EXTINGUISH;
+            case 12 -> SoundEvents.SQUID_SQUIRT;
             default -> SoundEvents.NOTE_BLOCK_BELL.value();
         };
         try {

@@ -14,7 +14,7 @@ import java.util.Deque;
 public final class FunHud {
     private FunHud() {}
 
-    static final String[] FILTERS = {"Off", "Warm", "Cool", "Sepia", "Night", "Retro green", "Candy", "Noir", "Vaporwave", "Sunset", "Underwater"};
+    static final String[] FILTERS = {"Off", "Warm", "Cool", "Sepia", "Night", "Retro green", "Candy", "Noir", "Vaporwave", "Sunset", "Underwater", "Golden hour", "Arctic", "Blood moon", "Matrix"};
     static final String[] CORNERS = {"Top left", "Top right", "Bottom left", "Bottom right"};
     static final String[] BARS = {"Off", "Thin", "Cinema", "Only in F5"};
 
@@ -35,7 +35,11 @@ public final class FunHud {
                 case 7 -> 0x60303030;
                 case 8 -> 0x30C060FF;
                 case 9 -> 0x30FF7040;
-                default -> 0x402060A0;
+                case 10 -> 0x402060A0;
+                case 11 -> 0x30FFB040;
+                case 12 -> 0x30C0F0FF;
+                case 13 -> 0x40A00010;
+                default -> 0x3020C040;
             };
             g.fill(0, 0, w, h, col);
         }

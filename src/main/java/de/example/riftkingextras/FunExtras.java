@@ -24,8 +24,8 @@ public final class FunExtras {
 
     // ------------------------------------------------------------------ accent presets
 
-    static final String[] PRESETS = {"Theme", "Melon", "Ocean", "Sunset", "Rose", "Gold", "Mint", "Lavender", "Ice", "Blood"};
-    private static final int[] PRESET_COLORS = {0, 0xFF2BD67B, 0xFF3AA0FF, 0xFFFF7A40, 0xFFFF5FA0, 0xFFFFC830, 0xFF60F0C0, 0xFFB090FF, 0xFFA0E8FF, 0xFFE02030};
+    static final String[] PRESETS = {"Theme", "Melon", "Ocean", "Sunset", "Rose", "Gold", "Mint", "Lavender", "Ice", "Blood", "Coral", "Teal", "Silver"};
+    private static final int[] PRESET_COLORS = {0, 0xFF2BD67B, 0xFF3AA0FF, 0xFFFF7A40, 0xFFFF5FA0, 0xFFFFC830, 0xFF60F0C0, 0xFFB090FF, 0xFFA0E8FF, 0xFFE02030, 0xFFFF7F6A, 0xFF20B0A8, 0xFFC8D0D8};
 
     /** 0 = no override. */
     static int presetAccent() {
@@ -35,7 +35,7 @@ public final class FunExtras {
 
     // ------------------------------------------------------------------ hit sounds
 
-    static final String[] HIT_SOUNDS = {"Tick", "Bell", "Pling", "XP", "Bass", "Chime", "Squish"};
+    static final String[] HIT_SOUNDS = {"Tick", "Bell", "Pling", "XP", "Bass", "Chime", "Squish", "Anvil", "Glass", "Pop"};
 
     static void hitSound() {
         var s = switch (FunConfig.c.hitSound) {
@@ -45,6 +45,9 @@ public final class FunExtras {
             case 4 -> SoundEvents.NOTE_BLOCK_BASS.value();
             case 5 -> SoundEvents.NOTE_BLOCK_CHIME.value();
             case 6 -> SoundEvents.SLIME_SQUISH_SMALL;
+            case 7 -> SoundEvents.ANVIL_LAND;
+            case 8 -> SoundEvents.GLASS_BREAK;
+            case 9 -> SoundEvents.ITEM_PICKUP;
             default -> SoundEvents.NOTE_BLOCK_HAT.value();
         };
         FunEffects.sound(s, FunConfig.c.hitSound == 0 ? 1.8f : 1.5f, 0.35f);

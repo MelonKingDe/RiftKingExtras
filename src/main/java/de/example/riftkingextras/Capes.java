@@ -10,8 +10,8 @@ import net.minecraft.world.entity.player.PlayerSkin;
 public final class Capes {
     private Capes() {}
 
-    static final String[] NAMES = {"Off", "Melon", "Rift", "Midnight", "MelonClient", "Galaxy", "Sunset", "Ocean", "Fire", "Checker"};
-    private static final String[] FILES = {"", "melon", "rift", "midnight", "classic", "galaxy", "sunset", "ocean", "fire", "checker"};
+    static final String[] NAMES = {"Off", "Melon", "Rift", "Midnight", "MelonClient", "Galaxy", "Sunset", "Ocean", "Fire", "Checker", "Rainbow", "Cherry", "Lava", "Ice", "Pumpkin"};
+    private static final String[] FILES = {"", "melon", "rift", "midnight", "classic", "galaxy", "sunset", "ocean", "fire", "checker", "rainbow", "cherry", "lava", "ice", "pumpkin"};
     private static final ClientAsset.Texture[] TEX = new ClientAsset.Texture[FILES.length];
 
     private static ClientAsset.Texture texture(int i) {

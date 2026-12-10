@@ -18,8 +18,8 @@ final class Companion {
 
     enum Mood { IDLE, HAPPY, CELEBRATE, EXCITED, SCARED, SAD, SLEEP, DANCE }
 
-    static final String[] SKINS = {"Rifty (ghost)", "Shroomy (mushroom)", "Gloop (slime)", "Slice (melon)", "Boo (white ghost)", "Mitzi (cat)", "Pip (penguin)", "Rusty (fox)", "Hoppy (frog)", "Bolt (robot)"};
-    static final String[] ACCESSORIES = {"None", "Crown", "Party hat", "Bow", "Sunglasses", "Top hat", "Flower"};
+    static final String[] SKINS = {"Rifty (ghost)", "Shroomy (mushroom)", "Gloop (slime)", "Slice (melon)", "Boo (white ghost)", "Mitzi (cat)", "Pip (penguin)", "Rusty (fox)", "Hoppy (frog)", "Bolt (robot)", "Clover (bunny)", "Quackers (duck)", "Bamboo (panda)"};
+    static final String[] ACCESSORIES = {"None", "Crown", "Party hat", "Bow", "Sunglasses", "Top hat", "Flower", "Santa hat", "Headphones", "Halo"};
     private static final int BOX_W = 40, BOX_H = 46, P = 2; // logical size, one sprite pixel = 2 x 2
     private static final Random R = new Random();
 
@@ -205,6 +205,60 @@ final class Companion {
                     ".##############.",
                     "..###......###..",
                     "..###......###.."}, 0xFF8A94A0, 0xFF70E0F0, 0xFFFF5050, 5, 10, 5, 7, false),
+            // a bunny
+            new Skin(new String[]{
+                    "...##......##...",
+                    "...#d#....#d#...",
+                    "...#d#....#d#...",
+                    "...#d#....#d#...",
+                    "..############..",
+                    ".##############.",
+                    "################",
+                    "################",
+                    "################",
+                    "#######ss#######",
+                    ".#####ssss#####.",
+                    ".####ssssss####.",
+                    ".##############.",
+                    "..############..",
+                    "..##..####..##..",
+                    "..##........##.."}, 0xFFF0EAE4, 0xFFFFFFFF, 0xFFFFB0C8, 5, 10, 7, 10, true),
+            // a duck
+            new Skin(new String[]{
+                    "................",
+                    ".....######.....",
+                    "....########....",
+                    "...##########...",
+                    "...##########...",
+                    "...####dddd###..",
+                    "...###dddddd##..",
+                    "....##########..",
+                    "..############..",
+                    ".##############.",
+                    "################",
+                    "################",
+                    ".##############.",
+                    "..############..",
+                    "....dd....dd....",
+                    "...ddd...ddd...."}, 0xFFFFE050, 0xFFFFF0A0, 0xFFFF9020, 5, 10, 4, 7, true),
+            // a panda
+            new Skin(new String[]{
+                    ".##..........##.",
+                    "####........####",
+                    ".##############.",
+                    ".ssssssssssssss.",
+                    "ssssssssssssssss",
+                    "ss###ssssss###ss",
+                    "ss###ssssss###ss",
+                    "sssssssssssssss.",
+                    "ssssssddssssssss",
+                    ".ssssssssssssss.",
+                    "..############..",
+                    ".##ssssssssss##.",
+                    ".##ssssssssss##.",
+                    "..############..",
+                    "..###......###..",
+                    "..###......###.."}, 0xFF202020, 0xFFF4F4F4, 0xFF303030, 4, 11, 6, 9, false),
     };
 
     private static final int[][][] COLORS = new int[SKIN.length][][];
@@ -610,6 +664,25 @@ final class Companion {
                 g.fill(cx - 9, top - 2, cx + 9, top, 0xFF181818);
                 g.fill(cx - 6, top - 12, cx + 6, top - 2, 0xFF202020);
                 g.fill(cx - 6, top - 5, cx + 6, top - 3, 0xFFB02030);
+            }
+            case 7 -> {
+                for (int i = 0; i < 5; i++) g.fill(cx - 7 + i, top - 2 - i * 2, cx + 7 - i * 2, top - i * 2, 0xFFD02030);
+                g.fill(cx - 8, top - 2, cx + 8, top, 0xFFF0F0F0);
+                g.fill(cx + 1, top - 12, cx + 4, top - 9, 0xFFFFFFFF);
+            }
+            case 8 -> {
+                g.fill(sx - 1, top + 6, sx + 3, top + 14, 0xFF202028);
+                g.fill(sx + 29, top + 6, sx + 33, top + 14, 0xFF202028);
+                g.fill(sx + 1, top - 2, sx + 31, top, 0xFF303038);
+                g.fill(sx - 1, top, sx + 1, top + 6, 0xFF303038);
+                g.fill(sx + 31, top, sx + 33, top + 6, 0xFF303038);
+            }
+            case 9 -> {
+                int hy = top - 7 + (int) Math.round(Math.sin(System.currentTimeMillis() / 400.0));
+                g.fill(cx - 7, hy, cx + 7, hy + 1, 0xFFFFE070);
+                g.fill(cx - 8, hy + 1, cx - 6, hy + 2, 0xFFFFE070);
+                g.fill(cx + 6, hy + 1, cx + 8, hy + 2, 0xFFFFE070);
+                g.fill(cx - 7, hy + 2, cx + 7, hy + 3, 0xFFFFE070);
             }
             default -> {
                 g.fill(cx - 10, top - 2, cx - 6, top + 2, 0xFFFF8AE0);
