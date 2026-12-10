@@ -55,6 +55,38 @@ final class PvApi {
         return elite("/weight/" + uuid.replace("-", "")).getAsJsonObject();
     }
 
+    /**
+     * Every Elite leaderboard placement of one profile in one request (/leaderboards/{player}/{profile}), best rank
+     * first: {title, rank, amount, interval label, decimal ("1"/"0")}.
+     */
+    static Object eliteProfileRanks(String uuid, String profileId) throws Exception {
+        JsonElement root = elite("/leaderboards/" + uuid.replace("-", "") + "/" + profileId.replace("-", "").toLowerCase(Locale.ROOT));
+        List<String[]> out = new ArrayList<>();
+        JsonObject ranks = root.isJsonObject() && root.getAsJsonObject().has("ranks") && root.getAsJsonObject().get("ranks").isJsonObject()
+                ? root.getAsJsonObject().getAsJsonObject("ranks") : new JsonObject();
+        for (java.util.Map.Entry<String, JsonElement> e : ranks.entrySet()) {
+            if (!e.getValue().isJsonObject()) continue;
+            JsonObject o = e.getValue().getAsJsonObject();
+            int rank = o.has("rank") && o.get("rank").isJsonPrimitive() ? o.get("rank").getAsInt() : -1;
+            if (rank < 1) continue;
+            String slug = o.has("slug") && o.get("slug").isJsonPrimitive() ? o.get("slug").getAsString() : e.getKey();
+            String title = o.has("title") && o.get("title").isJsonPrimitive() ? o.get("title").getAsString() : e.getKey();
+            String iv = o.has("intervalIdentifier") && o.get("intervalIdentifier").isJsonPrimitive() ? o.get("intervalIdentifier").getAsString().trim() : "";
+            String interval = iv.matches("\\d{4}-W\\d{1,2}") || slug.endsWith("-weekly") ? "Weekly"
+                    : iv.matches("\\d{4}-\\d{2}") || slug.endsWith("-monthly") ? "Monthly" : iv;
+            double amount = o.has("amount") && o.get("amount").isJsonPrimitive() ? o.get("amount").getAsDouble() : 0;
+            boolean dec = o.has("type") && o.get("type").isJsonPrimitive() && o.get("type").getAsString().equalsIgnoreCase("decimal");
+            out.add(new String[]{title, String.valueOf(rank), String.valueOf(amount), interval, dec ? "1" : "0"});
+        }
+        out.sort((a, b) -> {
+            int c = Integer.compare(Integer.parseInt(a[1]), Integer.parseInt(b[1]));
+            if (c != 0) return c;
+            c = Integer.compare(a[3].isEmpty() ? 0 : a[3].equals("Monthly") ? 1 : 2, b[3].isEmpty() ? 0 : b[3].equals("Monthly") ? 1 : 2);
+            return c != 0 ? c : a[0].compareToIgnoreCase(b[0]);
+        });
+        return out;
+    }
+
     /** Rank on the bigger all-time Elite leaderboards: {title, rank, amount}. */
     static Object eliteRanks(String uuid, String name) throws Exception {
         UUID id = UUID.fromString(uuid.replaceFirst("(\\w{8})(\\w{4})(\\w{4})(\\w{4})(\\w{12})", "$1-$2-$3-$4-$5"));

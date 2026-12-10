@@ -283,7 +283,7 @@ public class ProfileViewerScreen extends Screen {
         fetch("bingo:" + uuid, () -> Stalker.get("https://api.hypixel.net/v2/skyblock/bingo?uuid=" + uuid, true));
         fetch("auctions:" + uuid, () -> Stalker.get("https://api.hypixel.net/v2/skyblock/auction?player=" + uuid, true));
         fetch("eliteweight:" + uuid, () -> PvApi.eliteWeight(uuid));
-        fetch("eliteranks:" + uuid, () -> PvApi.eliteRanks(uuid, name));
+        fetch("eliteranks:" + uuid + ":" + pid, () -> PvApi.eliteProfileRanks(uuid, pid));
         JsonObject members = obj(profile, "members");
         if (members != null) for (String m : members.keySet()) if (!m.equals(uuid)) nameOf(m);
     }
@@ -2025,14 +2025,51 @@ public class ProfileViewerScreen extends Screen {
         }
     }
 
+    private static int rankColor(int rank) {
+        return rank == 1 ? 0xFF55FFFF : rank == 2 ? 0xFFFFAA00 : rank == 3 ? 0xFFFF55FF : rank <= 1000 ? 0xFFFFFFFF : 0xFFAAAAAA;
+    }
+
     private void rankings(Ctx c) {
+        String pid = pid();
+        Object ranks = fetch("eliteranks:" + uuid + ":" + pid, () -> PvApi.eliteProfileRanks(uuid, pid));
+        if (ranks instanceof List<?> l) {
+            if (l.isEmpty()) {
+                c.head("LEADERBOARDS");
+                c.text("Not ranked on any Elite leaderboard yet.", TrackerHud.MUTED);
+            } else {
+                String best = ((String[]) l.get(0))[1], worst = ((String[]) l.get(l.size() - 1))[1];
+                c.head("LEADERBOARDS  (" + l.size() + " placements, #" + best + " to #" + worst + ")");
+                for (Object o : l) {
+                    String[] r = (String[]) o;
+                    int rank = Integer.parseInt(r[1]);
+                    double amount = Double.parseDouble(r[2]);
+                    if (c.visible(10)) {
+                        String rk = "#" + TrackerHud.fmt(rank);
+                        c.g.text(font, rk, c.x + 4, c.y, rankColor(rank), true);
+                        String label = r[0] + (r[3].isEmpty() ? "" : "  \u00a78\u00b7 " + r[3]);
+                        String val = r[4].equals("1") && Math.abs(amount) < 1000 ? String.format(Locale.ROOT, "%.2f", amount) : big(amount);
+                        int lx = c.x + 4 + 52;
+                        c.g.text(font, font.plainSubstrByWidth(label, c.w - 60 - font.width(val) - 10), lx, c.y, 0xFFE0E0E0, false);
+                        TrackerHud.right(c.g, font, val, c.x + c.w - 2, c.y, TrackerHud.GOLD);
+                        if (c.mx >= c.x && c.mx < c.x + c.w && c.my >= c.y - 1 && c.my < c.y + 10 && c.my >= c.top && c.my <= c.bottom)
+                            tip("\u00a7f" + r[0], "\u00a77Rank: " + (rank <= 3 ? "\u00a7b" : "\u00a7f") + "#" + TrackerHud.fmt(rank),
+                                    "\u00a77Amount: \u00a76" + (r[4].equals("1") ? String.format(Locale.ROOT, "%,.2f", amount) : TrackerHud.fmt(Math.round(amount))),
+                                    r[3].isEmpty() ? "\u00a78All time" : "\u00a78" + r[3]);
+                    }
+                    c.y += 12;
+                }
+            }
+        } else {
+            c.head("LEADERBOARDS");
+            c.text(ranks == null ? "Loading Elite rankings..." : ranks.toString(), TrackerHud.MUTED);
+        }
         Object w = fetch("eliteweight:" + uuid, () -> PvApi.eliteWeight(uuid));
         c.head("FARMING WEIGHT (Elite)");
         if (w instanceof JsonObject o) {
             JsonObject sel = null;
             for (JsonElement e : arr(o, "profiles")) {
                 JsonObject p = e.getAsJsonObject();
-                if (str(p, "profileId").replace("-", "").equals(pid().replace("-", ""))) sel = p;
+                if (str(p, "profileId").replace("-", "").equals(pid.replace("-", ""))) sel = p;
             }
             if (sel == null && arr(o, "profiles").size() > 0) sel = arr(o, "profiles").get(0).getAsJsonObject();
             if (sel != null) {
@@ -2042,14 +2079,6 @@ public class ProfileViewerScreen extends Screen {
                     c.row("  " + e.getKey(), String.format(Locale.ROOT, "%,.2f", e.getValue().getAsDouble()), TrackerHud.LIGHT);
             } else c.text("Elite has no weight for this player yet.", TrackerHud.MUTED);
         } else c.text(w == null ? "Loading..." : w.toString(), TrackerHud.MUTED);
-        c.head("LEADERBOARD RANKS (Elite)");
-        Object ranks = fetch("eliteranks:" + uuid, () -> PvApi.eliteRanks(uuid, name));
-        if (ranks instanceof List<?> l) {
-            if (l.isEmpty()) c.text("Not on any of the big leaderboards.", TrackerHud.MUTED);
-            for (Object o : l) {
-                String[] s = (String[]) o;
-                c.row(s[0], "#" + s[1] + "   (" + s[2] + ")", Integer.parseInt(s[1]) <= 100 ? TrackerHud.GOLD : 0xFFFFFFFF);
-            }
-        } else c.text(ranks == null ? "Loading the ranks (this takes a moment)..." : ranks.toString(), TrackerHud.MUTED);
+        c.text("Leaderboard data from eliteskyblock.com", TrackerHud.MUTED);
     }
 }

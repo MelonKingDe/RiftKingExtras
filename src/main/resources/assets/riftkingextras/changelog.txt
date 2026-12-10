@@ -1,3 +1,6 @@
+## 3.83.0
+- Profile viewer: new Rankings tab like BetterPV: every Elite leaderboard placement of the profile in one list, best rank first (top 3 colored, monthly/weekly boards marked), hover for exact amount; farming weight below
+
 ## 3.82.9
 - Profile viewer: skill average shows the overflow skill average next to it (hover for both); averages now include Carpentry and Hunting and count level progress, like BetterPV / in game
 
