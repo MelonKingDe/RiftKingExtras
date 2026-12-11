@@ -34,11 +34,8 @@ processResources {
         expand "version": inputs.properties.version
     }
 
-    // The Windows music helper (built by buildMusicHelper) is packed into the jar
-    from("MusicHelper/publish") {
-        include "RiftKingMusicHelper.exe"
-        into "assets/riftkingextras/bin"
-    }
+    // The Windows music helper is NOT packed into the jar any more (it is ~27 MB); the release workflow attaches it
+    // to the release and the mod downloads it once on Windows.
 }
 
 tasks.named("processResources") {

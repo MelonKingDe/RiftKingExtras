@@ -53,7 +53,9 @@ jobs:
           fi
           JAR=$(ls build/libs/*.jar | grep -v -- '-sources' | head -n1)
           NOTES=$(git log -1 --pretty=%B | grep -v -e '^Co-Authored-By:' -e '^Claude-Session:')
-          gh release create "$TAG" "$JAR" \
+          FILES="$JAR"
+          if [ -f MusicHelper/publish/RiftKingMusicHelper.exe ]; then FILES="$FILES MusicHelper/publish/RiftKingMusicHelper.exe"; fi
+          gh release create "$TAG" $FILES \
             --title "MelonClient $VERSION" \
             --notes "$NOTES" \
             --target "$GITHUB_SHA" \

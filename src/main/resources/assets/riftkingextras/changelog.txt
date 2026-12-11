@@ -1,3 +1,9 @@
+## 3.86.1
+- Much smaller download: the Windows music helper (~27 MB) is no longer packed into the jar; on Windows it is downloaded once from the release when music is used
+- Item list: the calculator no longer sorts every item each frame
+- Mob counter HUD counts nearby mobs twice a second instead of every frame
+- Textures recompressed losslessly
+
 ## 3.86.0
 - New: Quality of life: fullbright, auto sprint, no front camera, hotbar scroll lock, hide damage numbers, command tooltips in chat, arrow keys for menu pages, number keys in the Wardrobe, recipe lookup key, active pet highlight
 - New: chat rules (/mc chatrule), command shortcuts (/mc shortcut), client-side player block list (/mc block)

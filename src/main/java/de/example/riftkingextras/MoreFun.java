@@ -210,11 +210,18 @@ public final class MoreFun {
         return h;
     }
 
+    private static long mobsAt = 0;
+    private static int mobsNear = 0;
+
     private static int radar(GuiGraphicsExtractor g, Minecraft mc, LocalPlayer p, int slot) {
         List<String> ls = new ArrayList<>();
         if (FunConfig.c.mobsHud) {
-            int n = mc.level.getEntitiesOfClass(Mob.class, p.getBoundingBox().inflate(16), m -> m.isAlive()).size();
-            ls.add("Mobs nearby  " + n);
+            long now = System.currentTimeMillis();
+            if (now - mobsAt > 500) {
+                mobsAt = now;
+                mobsNear = mc.level.getEntitiesOfClass(Mob.class, p.getBoundingBox().inflate(16), m -> m.isAlive()).size();
+            }
+            ls.add("Mobs nearby  " + mobsNear);
         }
         if (FunConfig.c.playersHud) {
             List<AbstractClientPlayer> near = new ArrayList<>();

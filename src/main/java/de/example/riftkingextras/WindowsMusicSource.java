@@ -120,24 +120,60 @@ final class WindowsMusicSource implements MusicSource {
         }
     }
 
-    /** Copies the helper out of the jar into the config folder (an already running copy is simply reused). */
+    /** Bump when the helper itself changes, so everyone downloads the new one once. */
+    private static final int HELPER_REV = 1;
+
+    /**
+     * The helper is not packed into the jar any more (it is ~27 MB): it is downloaded once from the GitHub release of
+     * this version (or the latest one) into the config folder and reused after that. An old copy inside a jar still works.
+     */
     private static Path extractHelper() throws IOException {
         Path dir = FabricLoader.getInstance().getConfigDir().resolve("riftkingextras");
         Files.createDirectories(dir);
         Path target = dir.resolve("RiftKingMusicHelper.exe");
-        try (InputStream in = WindowsMusicSource.class
-                .getResourceAsStream("/assets/riftkingextras/bin/RiftKingMusicHelper.exe")) {
-            if (in == null) {
-                if (Files.exists(target)) return target;
-                throw new MissingHelperException();
-            }
-            try {
-                Files.copy(in, target, StandardCopyOption.REPLACE_EXISTING);
-            } catch (IOException e) {
-                if (!Files.exists(target)) throw e; // locked by a running helper: use that one
+        Path rev = dir.resolve("RiftKingMusicHelper.rev");
+        try (InputStream in = WindowsMusicSource.class.getResourceAsStream("/assets/riftkingextras/bin/RiftKingMusicHelper.exe")) {
+            if (in != null) {
+                try {
+                    Files.copy(in, target, StandardCopyOption.REPLACE_EXISTING);
+                } catch (IOException e) {
+                    if (!Files.exists(target)) throw e; // locked by a running helper: use that one
+                }
+                return target;
             }
         }
-        return target;
+        String have = Files.exists(rev) ? Files.readString(rev).trim() : "";
+        if (Files.exists(target) && have.equals(String.valueOf(HELPER_REV))) return target;
+        String base = "https://github.com/MelonKingDe/RiftKingExtras/releases/";
+        String[] urls = {base + "download/v" + RiftKingExtrasClient.version() + "/RiftKingMusicHelper.exe", base + "latest/download/RiftKingMusicHelper.exe"};
+        java.net.http.HttpClient http = java.net.http.HttpClient.newBuilder().followRedirects(java.net.http.HttpClient.Redirect.NORMAL)
+                .connectTimeout(java.time.Duration.ofSeconds(15)).build();
+        for (String url : urls) {
+            try {
+                Path tmp = dir.resolve("RiftKingMusicHelper.exe.part");
+                java.net.http.HttpResponse<Path> r = http.send(java.net.http.HttpRequest.newBuilder(java.net.URI.create(url))
+                        .timeout(java.time.Duration.ofMinutes(3)).GET().build(), java.net.http.HttpResponse.BodyHandlers.ofFile(tmp));
+                if (r.statusCode() != 200 || Files.size(tmp) < 100_000) {
+                    Files.deleteIfExists(tmp);
+                    continue;
+                }
+                try {
+                    Files.move(tmp, target, StandardCopyOption.REPLACE_EXISTING);
+                } catch (IOException e) {
+                    Files.deleteIfExists(tmp);
+                    if (!Files.exists(target)) throw e;
+                }
+                Files.writeString(rev, String.valueOf(HELPER_REV));
+                return target;
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+                break;
+            } catch (IOException ignored) {
+                // try the next address
+            }
+        }
+        if (Files.exists(target)) return target;
+        throw new MissingHelperException();
     }
 
     private static String str(JsonObject o, String key) {

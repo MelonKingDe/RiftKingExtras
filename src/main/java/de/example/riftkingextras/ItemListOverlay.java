@@ -175,7 +175,17 @@ public final class ItemListOverlay {
     }
 
     /** The search text as a calculation (3.5m*4, (2b-750m)/3, 15%*8m), or null if it is no calculation. */
+    private static String calcFor = null;
+    private static Double calcValue = null;
+
     static Double calcResult(String q) {
+        if (q != null && q.equals(calcFor)) return calcValue;
+        calcFor = q;
+        calcValue = calcNow(q);
+        return calcValue;
+    }
+
+    private static Double calcNow(String q) {
         String t = q == null ? "" : q.trim().toLowerCase(Locale.ROOT);
         if (t.isEmpty() || !t.matches("[0-9.,kmbt%+\\-*/x^() ]+") || !t.matches(".*[0-9].*")) return null;
         if (!t.matches(".*([+\\-*/x^%(]|[0-9][kmbt]).*")) return null; // a plain number is no calculation
@@ -193,10 +203,10 @@ public final class ItemListOverlay {
     }
 
     private static List<DropPrices.ItemInfo> list() {
-        if (calcResult(query) != null) return DropPrices.items().stream().sorted((a, b) -> a.name().compareToIgnoreCase(b.name())).toList();
+        String q = calcResult(query) != null ? "" : query; // while calculating, show every item
         List<DropPrices.ItemInfo> all = DropPrices.items();
-        if (query.equals(filteredFor) && all.size() == filteredSize) return filtered;
-        String[] words = query.toLowerCase(Locale.ROOT).trim().split("\\s+");
+        if (q.equals(filteredFor) && all.size() == filteredSize) return filtered;
+        String[] words = q.toLowerCase(Locale.ROOT).trim().split("\\s+");
         List<DropPrices.ItemInfo> out = new ArrayList<>();
         for (DropPrices.ItemInfo i : all) {
             String n = i.name().toLowerCase(Locale.ROOT), id = i.id().toLowerCase(Locale.ROOT);
@@ -206,7 +216,7 @@ public final class ItemListOverlay {
         }
         out.sort((a, b) -> a.name().compareToIgnoreCase(b.name()));
         filtered = out;
-        filteredFor = query;
+        filteredFor = q;
         filteredSize = all.size();
         return out;
     }
