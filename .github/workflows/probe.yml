@@ -18,6 +18,7 @@ jobs:
           set +e
           MC=/home/runner/.gradle/caches/fabric-loom/26.2/minecraft-client.jar
           echo "#####START"
-          for c in net.minecraft.client.sounds.SoundManager net.minecraft.client.MouseHandler net.minecraft.client.renderer.LightTexture net.minecraft.client.ScrollWheelHandler net.minecraft.client.OptionInstance net.minecraft.world.entity.player.Inventory net.minecraft.client.player.LocalPlayer; do echo "== $c"; javap -p -cp "$MC" $c | grep -v "lambda\|private static final\|static {}" | grep -i "play\|turn\|scroll\|gamma\|bright\|update\|setSelected\|value\|set(\|onScroll\|class\|extract\|lightmap" | head -40; done
-          unzip -l "$MC" | grep -i "lighttexture\|Lightmap" | head
+          javap -p -cp "$MC" 'net.minecraft.client.sounds.SoundEngine$PlayResult' | head
+          javap -c -p -cp "$MC" net.minecraft.client.ScrollWheelHandler | grep -A20 "getNextScrollWheelSelection" | head -25
+          javap -p -cp "$MC" net.minecraft.client.renderer.LightmapRenderStateExtractor | head -20
           echo "#####END"
