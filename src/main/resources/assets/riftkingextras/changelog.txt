@@ -1,3 +1,7 @@
+## 3.85.0
+- Profile viewer: Collections rebuilt as an icon grid per category (tier under each item, gold when maxed); hover shows the co-op total, every member's amount and share, and progress to the next tier
+- Profile viewer: Minions moved into Collections as a side tab: every minion type with its highest crafted tier, hover shows which tiers are crafted; unique crafts counted once per co-op
+
 ## 3.84.0
 - Profile viewer: Inventory page now shows inventory, armor and equipment side by side
 - Profile viewer: new Storage page with every ender chest page and backpack, several next to each other when there is room

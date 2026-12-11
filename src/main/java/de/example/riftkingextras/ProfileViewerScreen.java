@@ -727,10 +727,13 @@ public class ProfileViewerScreen extends Screen {
         Font font = this.font;
         final int bg = 0xE80A0F12;
         // ---- top tab strip (icons)
-        int step = Math.min(22, (x1 - x0) / TABS.length);
-        for (int i = 0; i < TABS.length; i++) {
-            int tx = x0 + i * step, sz = step - 2;
-            boolean sel = i == tab, hv = in(mx, my, tx, py, sz, 22);
+        int step = Math.min(22, (x1 - x0) / (TABS.length - 1));
+        int shownTab = tab == 8 ? 7 : tab; // minions live under collections
+        for (int i = 0, pos = 0; i < TABS.length; i++) {
+            if (i == 8) continue;
+            int tx = x0 + pos * step, sz = step - 2;
+            pos++;
+            boolean sel = i == shownTab, hv = in(mx, my, tx, py, sz, 22);
             if (sel) {
                 ClientSettingsScreen.fillRound(g, tx, py, tx + sz, y0 + 4, 3, bg);
                 ClientSettingsScreen.outlineRound(g, tx, py, tx + sz, y0 + 4, 3, RkeColors.withAlpha(accent, 0xC0));
@@ -739,7 +742,7 @@ public class ProfileViewerScreen extends Screen {
                 ClientSettingsScreen.outlineRound(g, tx, py + 2, tx + sz, y0 - 1, 3, hv ? RkeColors.withAlpha(accent, 0x80) : 0x30FFFFFF);
             }
             g.item(stack(TAB_ICONS[i]), tx + sz / 2 - 8, py + (sel ? 3 : 4));
-            if (hv) tip((sel ? "\u00a7a" : "\u00a7f") + TABS[i]);
+            if (hv) tip((sel ? "§a" : "§f") + TABS[i]);
             final int idx = i;
             click(tx, py, sz, 22, () -> {
                 tab = idx;
@@ -750,12 +753,24 @@ public class ProfileViewerScreen extends Screen {
         ClientSettingsScreen.fillRound(g, x0, y0, x1, y1, 6, bg);
         ClientSettingsScreen.outlineRound(g, x0, y0, x1, y1, 6, RkeColors.withAlpha(accent, 0xA0));
         // join the selected tab into the panel
-        int stx = x0 + tab * step;
+        int stx = x0 + (shownTab > 8 ? shownTab - 1 : shownTab) * step;
         g.fill(stx + 1, y0 - 1, stx + step - 3, y0 + 2, bg);
         // ---- left column: inventory sub pages or recent players
         boolean inv = tab == 1;
         int ly = y0 + 4;
-        if (inv) {
+        if (tab == 7 || tab == 8) {
+            String[] names = {"Collections", "Minions"};
+            net.minecraft.world.item.Item[] icons = {Items.PAINTING, Items.HOPPER};
+            for (int i = 0; i < 2; i++, ly += 22) {
+                boolean sel = tab == 7 + i, hv = in(mx, my, px, ly, 21, 21);
+                ClientSettingsScreen.fillRound(g, px, ly, sel ? x0 + 2 : px + 21, ly + 21, 3, sel ? bg : hv ? 0xD0202A30 : 0xC0101519);
+                ClientSettingsScreen.outlineRound(g, px, ly, px + 21, ly + 21, 3, sel ? RkeColors.withAlpha(accent, 0xC0) : 0x30FFFFFF);
+                g.item(stack(icons[i]), px + 3, ly + 3);
+                if (hv) tip(names[i]);
+                final int idx = 7 + i;
+                click(px, ly, 21, 21, () -> tab = idx);
+            }
+        } else if (inv) {
             for (int i = 0; i < INV.length && ly + 20 <= y1; i++, ly += 22) {
                 boolean sel = i == invTab, hv = in(mx, my, px, ly, 21, 21);
                 ClientSettingsScreen.fillRound(g, px, ly, sel ? x0 + 2 : px + 21, ly + 21, 3, sel ? bg : hv ? 0xD0202A30 : 0xC0101519);
@@ -1779,75 +1794,246 @@ public class ProfileViewerScreen extends Screen {
 
     // ---------------------------------------------------------------- collections, minions
 
-    private void collections(Ctx c) {
-        JsonObject col = obj(me(), "collection");
-        if (col == null) {
-            c.text("Collections API is off for this player.", TrackerHud.MUTED);
-            return;
+    /** Icon for a collection id like WHEAT, LOG:2, INK_SACK:3 or MUSHROOM_COLLECTION. */
+    private static ItemStack colIcon(String id) {
+        String[] tries = {id, id.replace(':', '-'), id.replace("_COLLECTION", ""), id.contains(":") ? id.substring(0, id.indexOf(':')) : id};
+        for (String t : tries) {
+            DropPrices.ItemInfo info = PvItems.info(t);
+            if (info != null) return ItemListOverlay.icon(info);
         }
+        String vanilla = switch (id) {
+            case "LOG" -> "oak_log";
+            case "LOG:1" -> "spruce_log";
+            case "LOG:2" -> "birch_log";
+            case "LOG:3" -> "jungle_log";
+            case "LOG_2" -> "acacia_log";
+            case "LOG_2:1" -> "dark_oak_log";
+            case "INK_SACK:3" -> "cocoa_beans";
+            case "INK_SACK:4" -> "lapis_lazuli";
+            case "INK_SACK" -> "ink_sac";
+            case "RAW_FISH" -> "cod";
+            case "RAW_FISH:1" -> "salmon";
+            case "RAW_FISH:2" -> "tropical_fish";
+            case "RAW_FISH:3" -> "pufferfish";
+            case "MUSHROOM_COLLECTION" -> "red_mushroom";
+            case "SULPHUR" -> "gunpowder";
+            case "NETHER_STALK" -> "nether_wart";
+            case "POTATO_ITEM" -> "potato";
+            case "CARROT_ITEM" -> "carrot";
+            case "SEEDS" -> "wheat_seeds";
+            default -> id.toLowerCase(Locale.ROOT).replaceAll(":.*", "");
+        };
+        net.minecraft.resources.Identifier key = net.minecraft.resources.Identifier.tryParse("minecraft:" + vanilla);
+        if (key != null) {
+            var item = net.minecraft.core.registries.BuiltInRegistries.ITEM.getValue(key);
+            if (item != null && item != Items.AIR) return stack(item);
+        }
+        return stack(Items.PAPER);
+    }
+
+    private static net.minecraft.world.item.Item catIcon(String cat) {
+        return switch (cat) {
+            case "FARMING" -> Items.GOLDEN_HOE;
+            case "MINING" -> Items.STONE_PICKAXE;
+            case "COMBAT" -> Items.STONE_SWORD;
+            case "FORAGING" -> Items.JUNGLE_SAPLING;
+            case "FISHING" -> Items.FISHING_ROD;
+            case "RIFT" -> Items.MYCELIUM;
+            default -> Items.BOOK;
+        };
+    }
+
+    /** One cell of an icon grid with a number under it (tier); returns true when hovered. */
+    private boolean cell(Ctx c, int x, int y, ItemStack icon, String num, int numColor) {
+        boolean vis = y + 28 >= c.top && y <= c.bottom;
+        boolean hv = vis && in(c.mx, c.my, x, y, 18, 28) && c.my >= c.top && c.my <= c.bottom;
+        if (!vis) return false;
+        c.g.fill(x, y, x + 18, y + 18, hv ? 0x50FFFFFF : 0x40000000);
+        TrackerHud.border(c.g, x, y, x + 18, y + 18, hv ? Theme.accent() : 0x30FFFFFF);
+        c.g.item(icon, x + 1, y + 1);
+        c.g.text(font, num, x + 9 - font.width(num) / 2, y + 19, numColor, true);
+        return hv;
+    }
+
+    /** Groups laid out as columns next to each other (wrapping), each group: header icon + grid of cells. */
+    private void groups(Ctx c, List<String> names, List<ItemStack> heads, List<Integer> sizes, java.util.function.BiConsumer<Integer, int[]> drawCell) {
+        int x0 = c.x, gap = 12, cw = 20, ch = 30;
+        int gi = 0;
+        while (gi < sizes.size()) {
+            int y0 = c.y, used = 0, maxY = c.y, start = gi;
+            while (gi < sizes.size()) {
+                int n = sizes.get(gi);
+                int cols = Math.max(2, (int) Math.ceil(n / 5.0));
+                int w = cols * cw;
+                if (gi > start && used + w > c.w) break;
+                int gx = x0 + used;
+                // header icon
+                int hx = gx + w / 2 - 10, hy = y0;
+                if (hy + 20 >= c.top && hy <= c.bottom) {
+                    c.g.fill(hx, hy, hx + 20, hy + 20, 0x40000000);
+                    TrackerHud.border(c.g, hx, hy, hx + 20, hy + 20, RkeColors.withAlpha(Theme.accent(), 0x90));
+                    c.g.item(heads.get(gi), hx + 2, hy + 2);
+                    if (in(c.mx, c.my, hx, hy, 20, 20) && c.my >= c.top && c.my <= c.bottom) tip("§f" + names.get(gi));
+                }
+                int gy = y0 + 26;
+                for (int k = 0; k < n; k++) drawCell.accept(gi, new int[]{k, gx + (k % cols) * cw, gy + (k / cols) * ch});
+                maxY = Math.max(maxY, gy + ((n + cols - 1) / cols) * ch);
+                if (gi > start || used > 0) c.g.fill(gx - gap / 2 - 1, y0, gx - gap / 2, gy + ((n + cols - 1) / cols) * ch - 4, 0x20FFFFFF);
+                used += w + gap;
+                gi++;
+            }
+            c.y = maxY + 6;
+        }
+    }
+
+    private void collections(Ctx c) {
+        JsonObject members = obj(profile(), "members");
         Object res = fetch("collections", () -> Stalker.get("https://api.hypixel.net/v2/resources/skyblock/collections", false));
         if (!(res instanceof JsonObject r)) {
             c.text(res == null ? "Loading..." : res.toString(), TrackerHud.MUTED);
             return;
         }
-        JsonObject cats = obj(r, "collections");
-        int maxed = 0, totalItems = 0;
-        for (String cat : cats.keySet()) {
-            JsonObject items = obj(cats, cat, "items");
-            if (items == null) continue;
-            c.head(title(str(obj(cats, cat), "name")));
-            for (String id : items.keySet()) {
-                JsonObject info = obj(items, id);
-                double have = num(col, id);
-                int maxTiers = (int) num(info, "maxTiers");
-                int tier = 0;
-                double nextReq = 0;
-                for (JsonElement t : arr(info, "tiers")) {
-                    double req = num(t.getAsJsonObject(), "amountRequired");
-                    if (have >= req) tier = (int) num(t.getAsJsonObject(), "tier");
-                    else if (nextReq == 0) nextReq = req;
-                }
-                totalItems++;
-                if (tier >= maxTiers && maxTiers > 0) maxed++;
-                String right = TrackerHud.fmt(Math.round(have)) + (nextReq > 0 ? " / " + big(nextReq) : "");
-                c.row(str(info, "name") + "  " + tier + "/" + maxTiers, right, tier >= maxTiers ? TrackerHud.GOLD : TrackerHud.LIGHT);
+        if (obj(me(), "collection") == null) {
+            c.text("Collections API is off for this player.", TrackerHud.MUTED);
+            return;
+        }
+        // co-op totals: collections count for the whole profile
+        Map<String, Double> total = new HashMap<>();
+        Map<String, List<String[]>> per = new HashMap<>();
+        if (members != null) for (String m : members.keySet()) {
+            JsonObject col = obj(members, m, "collection");
+            if (col == null) continue;
+            for (Map.Entry<String, JsonElement> e : col.entrySet()) {
+                if (!e.getValue().isJsonPrimitive()) continue;
+                double v = e.getValue().getAsDouble();
+                if (v <= 0) continue;
+                total.merge(e.getKey(), v, Double::sum);
+                per.computeIfAbsent(e.getKey(), k -> new ArrayList<>()).add(new String[]{m, String.valueOf(v)});
             }
         }
-        c.head("SUMMARY");
-        c.row("Maxed collections", maxed + " / " + totalItems, TrackerHud.GOLD);
+        JsonObject cats = obj(r, "collections");
+        List<String> names = new ArrayList<>();
+        List<ItemStack> heads = new ArrayList<>();
+        List<Integer> sizes = new ArrayList<>();
+        List<List<String>> ids = new ArrayList<>();
+        List<JsonObject> infos = new ArrayList<>();
+        int maxed = 0, count = 0;
+        for (String cat : cats.keySet()) {
+            JsonObject items = obj(cats, cat, "items");
+            if (items == null || items.isEmpty()) continue;
+            names.add(title(str(obj(cats, cat), "name")));
+            heads.add(stack(catIcon(cat)));
+            List<String> l = new ArrayList<>(items.keySet());
+            ids.add(l);
+            infos.add(items);
+            sizes.add(l.size());
+        }
+        int[] stats = new int[2];
+        c.head("COLLECTIONS  (whole co-op)");
+        int summaryY = c.y;
+        c.y += 12;
+        groups(c, names, heads, sizes, (gi, a) -> {
+            String id = ids.get(gi).get(a[0]);
+            JsonObject info = obj(infos.get(gi), id);
+            double have = total.getOrDefault(id, 0.0);
+            int maxTiers = (int) num(info, "maxTiers");
+            int tier = 0;
+            double nextReq = 0, prevReq = 0;
+            for (JsonElement t : arr(info, "tiers")) {
+                double req = num(t.getAsJsonObject(), "amountRequired");
+                if (have >= req) {
+                    tier = (int) num(t.getAsJsonObject(), "tier");
+                    prevReq = req;
+                } else if (nextReq == 0) nextReq = req;
+            }
+            boolean isMax = maxTiers > 0 && tier >= maxTiers;
+            stats[1]++;
+            if (isMax) stats[0]++;
+            int color = isMax ? TrackerHud.GOLD : tier == 0 ? 0xFF808080 : 0xFFFFFFFF;
+            if (cell(c, a[1], a[2], colIcon(id), String.valueOf(tier), color)) {
+                List<String> lines = new ArrayList<>();
+                lines.add("§f" + str(info, "name") + " " + (isMax ? "§6" : "§7") + "Tier " + tier + "/" + maxTiers);
+                lines.add("§7Total: §e" + TrackerHud.fmt(Math.round(have)));
+                List<String[]> who = new ArrayList<>(per.getOrDefault(id, List.of()));
+                who.sort((x, y2) -> Double.compare(Double.parseDouble(y2[1]), Double.parseDouble(x[1])));
+                if (!who.isEmpty()) lines.add("");
+                for (String[] w : who)
+                    lines.add("§7" + nameOf(w[0]) + ": §f" + TrackerHud.fmt(Math.round(Double.parseDouble(w[1])))
+                            + (have > 0 && who.size() > 1 ? " §8(" + Math.round(Double.parseDouble(w[1]) * 100 / have) + "%)" : ""));
+                lines.add("");
+                if (isMax) lines.add("§6Maxed");
+                else if (nextReq > 0) lines.add("§7Tier " + (tier + 1) + ": §e" + TrackerHud.fmt(Math.round(have)) + "§7 / §e"
+                        + TrackerHud.fmt(Math.round(nextReq)) + " §8(" + Math.round(Math.max(0, have - prevReq) * 100 / Math.max(1, nextReq - prevReq)) + "%)");
+                tip(lines.toArray(new String[0]));
+            }
+        });
+        if (summaryY + 10 >= c.top && summaryY <= c.bottom)
+            c.g.text(font, "Maxed: " + stats[0] + " / " + stats[1] + "   \u00b7   hover for every co-op member's amount", c.x + 4, summaryY, TrackerHud.MUTED, false);
     }
 
     private void minions(Ctx c) {
-        Map<String, Integer> best = new java.util.TreeMap<>();
-        int crafted = 0;
+        Map<String, java.util.TreeSet<Integer>> crafted = new java.util.TreeMap<>();
+        java.util.Set<String> unique = new java.util.HashSet<>();
         JsonObject members = obj(profile(), "members");
-        for (String m : members.keySet()) {
+        if (members != null) for (String m : members.keySet()) {
             for (JsonElement e : arr(obj(members, m, "player_data"), "crafted_generators")) {
-                String s = e.getAsString();
-                int us = s.lastIndexOf('_');
+                String s2 = e.getAsString();
+                int us = s2.lastIndexOf('_');
                 if (us < 0) continue;
                 try {
-                    String type = s.substring(0, us);
-                    int tier = Integer.parseInt(s.substring(us + 1));
-                    crafted++;
-                    best.merge(type, tier, Math::max);
+                    String type = s2.substring(0, us);
+                    int tier = Integer.parseInt(s2.substring(us + 1));
+                    if (unique.add(s2)) crafted.computeIfAbsent(type, k -> new java.util.TreeSet<>()).add(tier);
                 } catch (NumberFormatException ignored) {
                 }
             }
         }
+        // every minion type and its highest tier from the item list
+        Map<String, Integer> maxTier = new java.util.TreeMap<>();
+        for (DropPrices.ItemInfo it : DropPrices.items()) {
+            String id = it.id();
+            if (!id.matches("[A-Z_]+_GENERATOR_\\d+")) continue;
+            int us = id.lastIndexOf('_');
+            maxTier.merge(id.substring(0, us), Integer.parseInt(id.substring(us + 1)), Math::max);
+        }
+        for (String t : crafted.keySet()) maxTier.putIfAbsent(t, crafted.get(t).last());
+        int n = unique.size();
         int slots = 5;
-        for (int i = 0; i < MINION_SLOTS.length; i++) if (crafted >= MINION_SLOTS[i]) slots = 5 + i;
+        for (int i = 0; i < MINION_SLOTS.length; i++) if (n >= MINION_SLOTS[i]) slots = 5 + i;
         int nextAt = 0;
-        for (int t : MINION_SLOTS) if (t > crafted) {
+        for (int t : MINION_SLOTS) if (t > n) {
             nextAt = t;
             break;
         }
-        c.head("MINIONS (whole co-op)");
-        c.row("Unique minion tiers crafted", String.valueOf(crafted), TrackerHud.GOLD);
-        c.row("Minion slots (from crafting)", slots + (nextAt > 0 ? "  -  " + (nextAt - crafted) + " more for the next" : ""));
-        c.row("Minion types", String.valueOf(best.size()));
-        for (Map.Entry<String, Integer> e : best.entrySet())
-            c.row(title(e.getKey()), "Tier " + e.getValue(), e.getValue() >= 11 ? TrackerHud.GOLD : TrackerHud.LIGHT);
+        c.head("CRAFTED MINIONS  (whole co-op)");
+        c.row("Unique minion tiers crafted", String.valueOf(n), TrackerHud.GOLD);
+        c.row("Minion slots (from crafting)", slots + (nextAt > 0 ? "  -  " + (nextAt - n) + " more for the next" : ""));
+        List<String> types = new ArrayList<>(maxTier.keySet());
+        int cols = Math.max(1, c.w / 22);
+        int x0 = c.x, y0 = c.y + 4;
+        for (int k = 0; k < types.size(); k++) {
+            String type = types.get(k);
+            java.util.TreeSet<Integer> got = crafted.getOrDefault(type, new java.util.TreeSet<>());
+            int best = got.isEmpty() ? 0 : got.last(), max = maxTier.get(type);
+            int x = x0 + (k % cols) * 22, y = y0 + (k / cols) * 30;
+            DropPrices.ItemInfo info = PvItems.info(type + "_GENERATOR_" + Math.max(1, best));
+            ItemStack icon = info != null ? ItemListOverlay.icon(info) : stack(Items.PLAYER_HEAD);
+            int color = best >= max ? TrackerHud.GOLD : best == 0 ? 0xFF808080 : 0xFFFFFFFF;
+            if (cell(c, x, y, icon, String.valueOf(best), color)) {
+                List<String> lines = new ArrayList<>();
+                lines.add("§f" + title(type) + " Minion " + (best >= max ? "§6" : "§7") + best + "/" + max);
+                StringBuilder sb = new StringBuilder();
+                for (int t = 1; t <= max; t++) sb.append(got.contains(t) ? "§a" : "§8").append(t).append(' ');
+                lines.add(sb.toString().trim());
+                if (best < max) {
+                    int missing = 0;
+                    for (int t = 1; t <= max; t++) if (!got.contains(t)) missing++;
+                    lines.add("§7" + missing + " tier" + (missing == 1 ? "" : "s") + " not crafted");
+                } else lines.add("§6All tiers crafted");
+                tip(lines.toArray(new String[0]));
+            }
+        }
+        c.y = y0 + ((types.size() + cols - 1) / cols) * 30 + 4;
     }
 
     // ---------------------------------------------------------------- garden, mining, fishing
