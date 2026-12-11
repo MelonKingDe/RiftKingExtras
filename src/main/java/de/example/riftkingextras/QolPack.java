@@ -32,7 +32,6 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.ambient.Bat;
 import net.minecraft.world.entity.decoration.ArmorStand;
-import net.minecraft.world.entity.monster.MagmaCube;
 import net.minecraft.world.inventory.ContainerInput;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
@@ -370,7 +369,8 @@ public final class QolPack {
             for (Bat b : mc.level.getEntitiesOfClass(Bat.class, mc.player.getBoundingBox().inflate(40), Bat::isAlive)) box(b, 0x5050FF50);
         }
         if (c().qKuudraBox && CrimsonHelpers.inKuudra()) {
-            for (MagmaCube m : mc.level.getEntitiesOfClass(MagmaCube.class, mc.player.getBoundingBox().inflate(80), x -> x.isAlive() && x.getSize() >= 20)) box(m, 0x40FF5050);
+            for (LivingEntity m : mc.level.getEntitiesOfClass(LivingEntity.class, mc.player.getBoundingBox().inflate(80),
+                    x -> x.isAlive() && x.getType() == net.minecraft.world.entity.EntityType.MAGMA_CUBE && x.getBbWidth() >= 8)) box(m, 0x40FF5050);
         }
         if (!dungeon) SEEN_KEYS.clear();
     }
