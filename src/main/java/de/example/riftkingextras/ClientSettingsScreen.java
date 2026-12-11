@@ -1548,8 +1548,8 @@ public class ClientSettingsScreen extends Screen {
             boolean hover = ClientPage.inside(mouseX, mouseY, x, y + 2, w, 16) && visible;
             TrackerHud.rrect(g, x, y + 2, x + w, y + 18, hover ? BTN_HOVER : BTN);
             TrackerHud.border(g, x, y + 2, x + w, y + 18, hover ? ACCENT : BTN_BORDER);
-            g.text(this.font, "<", x + 5, y + 6, 0xFFC9B4F0, false);
-            g.text(this.font, ">", x + w - 5 - this.font.width(">"), y + 6, 0xFFC9B4F0, false);
+            g.text(this.font, "<", x + 5, y + 6, Theme.tint(0xFFC9B4F0), false);
+            g.text(this.font, ">", x + w - 5 - this.font.width(">"), y + 6, Theme.tint(0xFFC9B4F0), false);
             g.text(this.font, value, x + (w - this.font.width(value)) / 2, y + 6, 0xFFFFFFFF, false);
             hit(x, y + 2, w / 2, 16, true, () -> {
                 c.prev.run();
@@ -1583,8 +1583,8 @@ public class ClientSettingsScreen extends Screen {
             String text = sl.shown(value);
             g.text(this.font, text, boxX + (boxW - this.font.width(text)) / 2, y + 6, 0xFFFFFFFF, false);
             if (hoverBox) {
-                g.text(this.font, "-", boxX + 3, y + 6, 0xFFC9B4F0, false);
-                g.text(this.font, "+", boxX + boxW - 3 - this.font.width("+"), y + 6, 0xFFC9B4F0, false);
+                g.text(this.font, "-", boxX + 3, y + 6, Theme.tint(0xFFC9B4F0), false);
+                g.text(this.font, "+", boxX + boxW - 3 - this.font.width("+"), y + 6, Theme.tint(0xFFC9B4F0), false);
             }
             hit(boxX, y + 2, boxW / 2, 16, true, () -> {
                 sl.set.accept(Math.max(sl.min, sl.get.getAsInt() - 1));

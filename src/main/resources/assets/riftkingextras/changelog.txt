@@ -1,3 +1,6 @@
+## 3.87.1
+- Settings: the < > and - + arrows of module options use the theme color (green in Melon) instead of the old purple
+
 ## 3.87.0
 - Settings redesigned as tiles: name and a favourite heart on top, a big icon in the middle, settings gear and an Enabled / Disabled button at the bottom; disabled modules are dimmed
 - Favourite modules (heart) are shown first in their category
