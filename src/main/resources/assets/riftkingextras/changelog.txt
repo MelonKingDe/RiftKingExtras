@@ -1,3 +1,6 @@
+## 3.86.2
+- Nametag icon: on Hypixel's text display nametags the MelonClient icon is now drawn as part of the nametag itself, so it moves exactly with it (F5, head movement)
+
 ## 3.86.1
 - Much smaller download: the Windows music helper (~27 MB) is no longer packed into the jar; on Windows it is downloaded once from the release when music is used
 - Item list: the calculator no longer sorts every item each frame

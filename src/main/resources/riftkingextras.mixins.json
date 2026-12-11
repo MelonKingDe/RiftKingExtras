@@ -62,7 +62,8 @@
     "WeatherMixin",
     "ScreenTooltipLayerMixin",
     "SoundBlockMixin",
-    "ScrollLockMixin"
+    "ScrollLockMixin",
+    "TextDisplayIconMixin"
   ],
   "injectors": {
     "defaultRequire": 1
