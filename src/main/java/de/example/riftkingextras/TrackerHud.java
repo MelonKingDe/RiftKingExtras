@@ -72,12 +72,17 @@ public final class TrackerHud {
     /** The brand with the melon in front, as in every HUD header: MELON CLIENT (or RIFTKING EXTRAS in the Rift theme). */
     static void brand(GuiGraphicsExtractor g, Font font, int x, int y) {
         int textX = Logo.crystal(g, x - 1, y - 1, 9);
+        if (Theme.rind()) {
+            g.text(font, "MelonClient", textX, y, Theme.TEXT, false);
+            return;
+        }
         String first = Theme.melon() ? "MELON" : "RIFTKING", second = Theme.melon() ? "CLIENT" : "EXTRAS";
         g.text(font, first, textX, y, 0xFFFFFFFF, false);
         g.text(font, second, textX + font.width(first + " "), y, Theme.accent(), false);
     }
 
     static void rrect(GuiGraphicsExtractor g, int x1, int y1, int x2, int y2, int color) {
+        color = Theme.fill(color);
         rect(g, x1 + 2, y1, x2 - 2, y1 + 1, color);
         rect(g, x1 + 1, y1 + 1, x2 - 1, y1 + 2, color);
         rect(g, x1, y1 + 2, x2, y2 - 2, color);
@@ -87,6 +92,7 @@ public final class TrackerHud {
 
     /** 1px outline following the rounded shape. */
     static void border(GuiGraphicsExtractor g, int x1, int y1, int x2, int y2, int color) {
+        color = Theme.line(color);
         rect(g, x1 + 2, y1, x2 - 2, y1 + 1, color);
         rect(g, x1 + 2, y2 - 1, x2 - 2, y2, color);
         rect(g, x1, y1 + 2, x1 + 1, y2 - 2, color);
@@ -300,9 +306,9 @@ public final class TrackerHud {
 
         rect(g, 6, top, w - 6, top + 1, 0x22FFFFFF);
         int hy = top + 6;
-        g.text(font, "PLAYER", 8, hy, MUTED, false);
-        g.text(font, "COLLECTION", t.collX(), hy, MUTED, false);
-        right(g, font, "AMOUNT", t.amountRight(), hy, MUTED);
+        g.text(font, Theme.label("PLAYER"), 8, hy, MUTED, false);
+        g.text(font, Theme.label("COLLECTION"), t.collX(), hy, MUTED, false);
+        right(g, font, Theme.label("AMOUNT"), t.amountRight(), hy, MUTED);
         right(g, font, "RANK", t.rankRight(), hy, MUTED);
         right(g, font, "YOU +/-", diffRight, hy, MUTED);
 

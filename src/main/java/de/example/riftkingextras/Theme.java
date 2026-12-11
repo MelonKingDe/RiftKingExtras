@@ -4,11 +4,60 @@ package de.example.riftkingextras;
 public final class Theme {
     private Theme() {}
 
-    static final String[] NAMES = {"Melon", "Rift"};
+    static final String[] NAMES = {"Melon", "Rift", "Rind"};
     static final int MELON_GREEN = 0xFF2BD67B, RIFT_PURPLE = 0xFFB060FF;
 
     public static boolean melon() {
-        return MiscConfig.theme == 0;
+        return MiscConfig.theme != 1;
+    }
+
+    /** The quiet Melon look: neutral surfaces and hairlines, the accent only as a small mark on what is selected. */
+    public static boolean rind() {
+        return MiscConfig.theme == 2;
+    }
+
+    /** Text roles and surfaces of the Rind look (graphite with a hint of green). */
+    public static final int TEXT = 0xFFE8ECE9, TEXT2 = 0xFF98A29C, TEXT3 = 0xFF5C6560;
+    public static final int HAIRLINE = 0x1AE8F0EA, HAIRLINE_HOVER = 0x30E8F0EA, STEP = 0x14E8F0EA;
+
+    /** True for a clearly colored green, cyan or violet (the accent family), not for grays, reds, golds. */
+    private static boolean accentish(int argb) {
+        int r = (argb >> 16) & 255, g = (argb >> 8) & 255, b = argb & 255;
+        int max = Math.max(r, Math.max(g, b)), min = Math.min(r, Math.min(g, b));
+        if (max - min < 40) return false;
+        if (max == r) return false; // reds, oranges, golds, pinks keep their meaning
+        return true;
+    }
+
+    /** Color for a 1px outline: in the Rind look colored outlines become a quiet hairline. */
+    public static int line(int argb) {
+        if (rind() && accentish(argb)) return ((argb >>> 24) >= 0xF0 ? HAIRLINE_HOVER : HAIRLINE);
+        return tint(argb);
+    }
+
+    /** Color for a filled shape: in the Rind look see-through accent washes become a neutral surface step. */
+    public static int fill(int argb) {
+        if (rind() && (argb >>> 24) < 0x90 && accentish(argb)) return STEP;
+        return tint(argb);
+    }
+
+    /** A label as written in the Rind look: sentence case instead of SHOUTING CAPS. */
+    public static String label(String s) {
+        if (!rind() || s == null || s.isEmpty() || !s.equals(s.toUpperCase(java.util.Locale.ROOT))) return s;
+        String low = s.toLowerCase(java.util.Locale.ROOT);
+        return Character.toUpperCase(low.charAt(0)) + low.substring(1);
+    }
+
+    /** The Rind mark: a short 2px accent bar on the left edge of a selected element. */
+    public static void markLeft(net.minecraft.client.gui.GuiGraphicsExtractor g, int x, int y0, int y1) {
+        int inset = Math.max(2, (y1 - y0) / 5);
+        g.fill(x, y0 + inset, x + 2, y1 - inset, accent());
+    }
+
+    /** The Rind mark on the top edge (for tabs along the top). */
+    public static void markTop(net.minecraft.client.gui.GuiGraphicsExtractor g, int x0, int x1, int y) {
+        int inset = Math.max(2, (x1 - x0) / 5);
+        g.fill(x0 + inset, y, x1 - inset, y + 2, accent());
     }
 
     /** The accent color of the current theme (ARGB). */

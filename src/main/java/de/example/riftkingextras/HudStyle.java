@@ -35,6 +35,10 @@ final class HudStyle {
     static void draw(GuiGraphicsExtractor g, int x, int y, int w, int h, String feature) {
         int style = MiscConfig.hudStyle;
         if (w < 10 || h < 10 || !applies(feature)) return;
+        if (Theme.rind()) {
+            rindStyle(g, x, y, w, h);
+            return;
+        }
         if (style <= 0) {
             if (Theme.melon()) melonStyle(g, x, y, w, h);
             return;
@@ -66,6 +70,12 @@ final class HudStyle {
     // ------------------------------------------------------------------ Melon (the normal look of the Melon theme)
 
     /** Glass: a bit darker inside, soft green light from the top, a thin green outline with a bright tab on top. */
+    /** Rind: a hairline frame and a short accent mark on the left edge, nothing glows or moves. */
+    private static void rindStyle(GuiGraphicsExtractor g, int x, int y, int w, int h) {
+        TrackerHud.border(g, x, y, x + w, y + h, Theme.HAIRLINE);
+        Theme.markLeft(g, x, y, y + Math.min(h, 22));
+    }
+
     private static void melonStyle(GuiGraphicsExtractor g, int x, int y, int w, int h) {
         TrackerHud.rect(g, x + 1, y + 1, x + w - 1, y + h - 1, 0x2A000000);
         int glow = Math.min(8, h / 3);

@@ -145,7 +145,7 @@ abstract class ClientPage extends Screen {
 
     /** A small grey heading above a group of rows. */
     protected int heading(GuiGraphicsExtractor g, String text, int x, int y) {
-        g.text(this.font, text.toUpperCase(java.util.Locale.ROOT), x + 2, y + 4, TrackerHud.MUTED, false);
+        g.text(this.font, Theme.rind() ? text : text.toUpperCase(java.util.Locale.ROOT), x + 2, y + 4, TrackerHud.MUTED, false);
         return 16;
     }
 

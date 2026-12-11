@@ -47,7 +47,7 @@ public final class MiscConfig {
     public static volatile boolean doomscrollEnabled = true; // the whole Doomscroll / browser feature
     public static volatile boolean lookFilter = true, lookStrong = false, lookOutline = false; // RKE Look screen filter
     public static volatile boolean lookTextures = false; // Rift textures (recolored while loading)
-    public static volatile int theme = 0; // 0 = Melon, 1 = Rift
+    public static volatile int theme = 0; // 0 = Melon, 1 = Rift, 2 = Rind (quiet Melon)
     public static volatile boolean windowIcon = true; // MelonClient logo in the taskbar
     public static volatile boolean melonScreens = true; // server list and connecting screens in the melon look
     public static volatile boolean melonMenuItem = true; // MelonClient logo instead of the SkyBlock Menu nether star
@@ -253,7 +253,7 @@ public final class MiscConfig {
                     fourthWall = d.fourthWall; riftPhone = d.riftPhone;
                     browserMode = d.browserMode; browserHud = d.browserHud; doomscrollEnabled = d.doomscrollEnabled;
                     lookFilter = d.lookFilter; lookStrong = d.lookStrong; lookOutline = d.lookOutline; lookTextures = d.lookTextures;
-                    theme = d.theme == 1 ? 1 : 0;
+                    theme = d.theme == 1 || d.theme == 2 ? d.theme : 0;
                     windowIcon = d.windowIcon;
                     melonScreens = d.melonScreens;
                     melonButtons = d.melonButtons;

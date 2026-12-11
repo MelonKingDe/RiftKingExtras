@@ -607,8 +607,9 @@ public class ProfileViewerScreen extends Screen {
 
         void head(String t) {
             y += 4;
+            t = Theme.label(t);
             if (visible(12)) {
-                g.text(font, t, x, y, Theme.accent(), false);
+                g.text(font, t, x, y, Theme.rind() ? Theme.TEXT2 : Theme.accent(), false);
                 g.fill(x + font.width(t) + 5, y + 4, x + w, y + 5, 0x30FFFFFF);
             }
             y += 14;
@@ -737,6 +738,7 @@ public class ProfileViewerScreen extends Screen {
             if (sel) {
                 ClientSettingsScreen.fillRound(g, tx, py, tx + sz, y0 + 4, 3, bg);
                 ClientSettingsScreen.outlineRound(g, tx, py, tx + sz, y0 + 4, 3, RkeColors.withAlpha(accent, 0xC0));
+                if (Theme.rind()) Theme.markTop(g, tx, tx + sz, py);
             } else {
                 ClientSettingsScreen.fillRound(g, tx, py + 2, tx + sz, y0 - 1, 3, hv ? 0xD0202A30 : 0xC0101519);
                 ClientSettingsScreen.outlineRound(g, tx, py + 2, tx + sz, y0 - 1, 3, hv ? RkeColors.withAlpha(accent, 0x80) : 0x30FFFFFF);
@@ -766,6 +768,7 @@ public class ProfileViewerScreen extends Screen {
                 ClientSettingsScreen.fillRound(g, px, ly, sel ? x0 + 2 : px + 21, ly + 21, 3, sel ? bg : hv ? 0xD0202A30 : 0xC0101519);
                 ClientSettingsScreen.outlineRound(g, px, ly, px + 21, ly + 21, 3, sel ? RkeColors.withAlpha(accent, 0xC0) : 0x30FFFFFF);
                 g.item(stack(icons[i]), px + 3, ly + 3);
+                if (sel && Theme.rind()) Theme.markLeft(g, px, ly, ly + 21);
                 if (hv) tip(names[i]);
                 final int idx = 7 + i;
                 click(px, ly, 21, 21, () -> tab = idx);
@@ -776,6 +779,7 @@ public class ProfileViewerScreen extends Screen {
                 ClientSettingsScreen.fillRound(g, px, ly, sel ? x0 + 2 : px + 21, ly + 21, 3, sel ? bg : hv ? 0xD0202A30 : 0xC0101519);
                 ClientSettingsScreen.outlineRound(g, px, ly, px + 21, ly + 21, 3, sel ? RkeColors.withAlpha(accent, 0xC0) : 0x30FFFFFF);
                 g.item(stack(INV_ICONS[i]), px + 3, ly + 3);
+                if (sel && Theme.rind()) Theme.markLeft(g, px, ly, ly + 21);
                 if (hv) tip(INV[i]);
                 final int idx = i;
                 click(px, ly, 21, 21, () -> invTab = idx);
@@ -818,7 +822,7 @@ public class ProfileViewerScreen extends Screen {
         });
         String title = name + (prof == null ? "" : "  \u00b7  " + cute);
         int midL = lx + font.width(ll) + 10, midR = x1 - (inv ? 250 : 124);
-        if (midR - midL > font.width(title)) g.text(font, title, (midL + midR) / 2 - font.width(title) / 2, by, accent, false);
+        if (midR - midL > font.width(title)) g.text(font, title, (midL + midR) / 2 - font.width(title) / 2, by, Theme.rind() ? Theme.TEXT2 : accent, false);
         // ---- content
         int cx = x0 + 8, top = y0 + 8, bottom = y1 - 6, cw = x1 - x0 - 16;
         if (!status.isEmpty()) {
@@ -1040,7 +1044,26 @@ public class ProfileViewerScreen extends Screen {
     }
 
     /** "Label: value" centred, label in green like the classic profile viewers, value in gold. */
+    /** Left and right edge for the stat rows of the Rind look (set by the overview). */
+    private int statL, statR;
+
     private int stat(GuiGraphicsExtractor g, int cx, int y, String label, String value, int mx, int my, String... tipLines) {
+        if (Theme.rind()) { // label left, value right; the networth is the big figure of the page
+            if (label.equals("Networth")) {
+                g.text(font, label, statL, y, Theme.TEXT2, false);
+                g.pose().pushMatrix();
+                g.pose().translate(statL, y + 11);
+                g.pose().scale(2f, 2f);
+                g.text(font, value, 0, 0, Theme.TEXT, false);
+                g.pose().popMatrix();
+                if (tipLines.length > 0 && in(mx, my, statL, y - 1, statR - statL, 28)) tip(tipLines);
+                return y + 32;
+            }
+            g.text(font, label, statL, y, Theme.TEXT2, false);
+            TrackerHud.right(g, font, font.plainSubstrByWidth(value, Math.max(10, statR - statL - font.width(label) - 6)), statR, y, Theme.TEXT);
+            if (tipLines.length > 0 && in(mx, my, statL, y - 1, statR - statL, 10)) tip(tipLines);
+            return y + 12;
+        }
         String l = label + ": ";
         int w = font.width(l) + font.width(value);
         int x = cx - w / 2;
@@ -1053,9 +1076,17 @@ public class ProfileViewerScreen extends Screen {
     /** One skill or slayer cell: name left, level right, progress bar underneath. */
     private void barCell(GuiGraphicsExtractor g, int x, int y, int w, String label, int labelColor, String right, double frac, boolean maxed,
                          int mx, int my, String... tipLines) {
-        g.text(font, label, x, y, labelColor, true);
-        TrackerHud.right(g, font, right, x + w, y, maxed ? TrackerHud.GOLD : 0xFFE0E0E0);
+        boolean rind = Theme.rind();
+        g.text(font, label, x, y, rind && labelColor == 0xFFFFFFFF ? Theme.TEXT : labelColor, !rind);
+        TrackerHud.right(g, font, right, x + w, y, maxed ? TrackerHud.GOLD : rind ? Theme.TEXT2 : 0xFFE0E0E0);
         int by = y + 11;
+        if (rind) { // a thin bar on a hairline track
+            g.fill(x, by + 1, x + w, by + 3, Theme.HAIRLINE);
+            int fw = (int) Math.round(w * Math.max(0, Math.min(1, frac)));
+            if (fw > 0) g.fill(x, by + 1, x + fw, by + 3, maxed ? TrackerHud.GOLD : Theme.accent());
+            if (tipLines.length > 0 && in(mx, my, x, y - 1, w, 18)) tip(tipLines);
+            return;
+        }
         ClientSettingsScreen.fillRound(g, x, by, x + w, by + 5, 2, 0x50FFFFFF);
         int fw = (int) Math.round(w * Math.max(0, Math.min(1, frac)));
         if (fw >= 3) ClientSettingsScreen.fillRound(g, x, by, x + fw, by + 5, 2, maxed ? TrackerHud.GOLD : Theme.accent());
@@ -1075,7 +1106,9 @@ public class ProfileViewerScreen extends Screen {
 
         // ============ left: money, weight, player
         box(g, lx0, T, lx0 + lw, T + H);
-        int lc = lx0 + lw / 2, y = T + 6;
+        int lc = lx0 + lw / 2, y = T + (Theme.rind() ? 8 : 6);
+        statL = lx0 + 8;
+        statR = lx0 + lw - 8;
         int idx = Math.min(selected, profiles.size() - 1);
         startNetworth(me, profile, idx);
         Map<String, Double> nw = worth.get(idx);
@@ -1095,7 +1128,7 @@ public class ProfileViewerScreen extends Screen {
         y = stat(g, lc, y, "Weight", String.format(Locale.ROOT, "%,.1f", Weight.senither(me)), mx, my,
                 "§bSenither weight", "§8An approximation, the Rankings tab has Elite farming weight");
         double sa = skillAverage(me), oa = overflowAverage(me);
-        y = stat(g, lc, y, "Skill Avg", String.format(Locale.ROOT, oa > sa + 0.005 ? "%.2f (%.2f)" : "%.2f", sa, oa), mx, my,
+        y = stat(g, lc, y, Theme.rind() ? "Skill avg" : "Skill Avg", String.format(Locale.ROOT, oa > sa + 0.005 ? "%.2f (%.2f)" : "%.2f", sa, oa), mx, my,
                 "\u00a7fSkill average: \u00a76" + String.format(Locale.ROOT, "%.2f", sa),
                 "\u00a7fWith overflow levels: \u00a76" + String.format(Locale.ROOT, "%.2f", oa),
                 "\u00a78All skills except Runecrafting and Social, with progress");
@@ -1104,7 +1137,8 @@ public class ProfileViewerScreen extends Screen {
         y += 4;
         String mode = str(profile, "game_mode");
         String shown = name + (mode.equals("ironman") ? " ♲" : mode.equals("bingo") ? " Ⓑ" : mode.equals("island") ? " ☀" : "");
-        g.text(font, shown, lc - font.width(shown) / 2, y, Theme.accent(), true);
+        if (Theme.rind()) g.text(font, shown, statL, y, Theme.TEXT, false);
+        else g.text(font, shown, lc - font.width(shown) / 2, y, Theme.accent(), true);
         y += 13;
         // player box: head, armour, equipment
         int pbTop = y, pbBot = T + H - 22;

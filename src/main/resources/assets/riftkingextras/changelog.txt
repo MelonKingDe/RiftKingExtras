@@ -1,3 +1,7 @@
+## 3.88.0
+- New theme "Rind" (Settings, Look, Theme): quiet gray surfaces and thin lines, no glow or animated HUD frames, labels in normal case, and the green only as a short mark on the selected tab, category or HUD
+- Settings and Profile Viewer in Rind: calm tiles with an on/off dot, the networth as the big figure, thin skill bars
+
 ## 3.87.1
 - Settings: the < > and - + arrows of module options use the theme color (green in Melon) instead of the old purple
 

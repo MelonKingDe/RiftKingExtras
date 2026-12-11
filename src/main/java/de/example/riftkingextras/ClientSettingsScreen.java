@@ -267,9 +267,9 @@ public class ClientSettingsScreen extends Screen {
                 intCycle("Page", new int[]{-1, 0, 1, 2, 3, 4, 5, 6, 7, 8, 9}, () -> RaceConfig.graphPage, v -> { RaceConfig.graphPage = v; RaceConfig.save(); }, v -> v < 0 ? "Same as the graph screen" : "Page " + (v + 1)),
                 intCycle("Flip through all pages", new int[]{0, 5, 10, 20, 30, 60}, () -> RaceConfig.graphCycle, v -> { RaceConfig.graphCycle = v; RaceConfig.save(); }, v -> v == 0 ? "Off" : "Every " + v + " s"),
                 openScreen("The graph, big, with pages and rivals", "History...", RaceGraphScreen::new)));
-        modules.add(new Module("theme", 3, "Theme", "The look of all HUDs, menus and the brand: Melon (green glass) or Rift (the purple RiftKingExtras look).",
+        modules.add(new Module("theme", 3, "Theme", "The look of all HUDs, menus and the brand: Melon (green glass), Rift (the purple RiftKingExtras look) or Rind (quiet: gray surfaces and thin lines, no glow, the green only as a small mark on what is selected).",
                 null, null).with(
-                intCycle("Theme", new int[]{0, 1}, () -> MiscConfig.theme, v -> { MiscConfig.theme = v; MiscConfig.save(); }, v -> Theme.NAMES[v]),
+                intCycle("Theme", new int[]{0, 1, 2}, () -> MiscConfig.theme, v -> { MiscConfig.theme = v; MiscConfig.save(); }, v -> Theme.NAMES[v]),
                 toggle("Chroma accent (the accent colour slowly cycles through the rainbow)", () -> MiscConfig.chromaAccent, v -> { MiscConfig.chromaAccent = v; MiscConfig.save(); }),
                 toggle("Server list, connecting and loading screens in the melon look", () -> MiscConfig.melonScreens, v -> { MiscConfig.melonScreens = v; MiscConfig.save(); }),
                 toggle("MelonClient logo instead of the SkyBlock Menu star (hotbar slot 9)", () -> MiscConfig.melonMenuItem, v -> { MiscConfig.melonMenuItem = v; MiscConfig.save(); }),
@@ -1125,7 +1125,7 @@ public class ClientSettingsScreen extends Screen {
         search = new EditBox(this.font, f.px() + f.pw() - 12 - 116, f.py() + 15, 116, 10, Component.literal("Search"));
         search.setMaxLength(24);
         search.setBordered(false);
-        search.setHint(Component.literal("Search..."));
+        search.setHint(Component.literal(Theme.rind() ? "Search" : "Search..."));
         search.setValue(lastSearch);
         this.addRenderableWidget(search);
     }
@@ -1167,6 +1167,7 @@ public class ClientSettingsScreen extends Screen {
 
     /** A filled rectangle with round corners of radius r. */
     static void fillRound(GuiGraphicsExtractor g, int x0, int y0, int x1, int y1, int r, int color) {
+        color = Theme.fill(color);
         r = Math.max(0, Math.min(r, Math.min(x1 - x0, y1 - y0) / 2));
         for (int i = 0; i < r; i++) {
             int in = inset(r, i);
@@ -1178,6 +1179,7 @@ public class ClientSettingsScreen extends Screen {
 
     /** A 1 pixel outline with round corners of radius r. */
     static void outlineRound(GuiGraphicsExtractor g, int x0, int y0, int x1, int y1, int r, int color) {
+        color = Theme.line(color);
         r = Math.max(1, Math.min(r, Math.min(x1 - x0, y1 - y0) / 2));
         int r1 = r - 1;
         for (int i = 0; i < r; i++) {
@@ -1309,8 +1311,12 @@ public class ClientSettingsScreen extends Screen {
             boolean hover = ClientPage.inside(mouseX, mouseY, x + 7, by, RAIL_W - 14, 22);
             float t = animate("cat" + i, i == category ? 1f : hover ? 0.45f : 0f);
             if (t > 0) fillRound(g, x + 7, by, x + RAIL_W - 7, by + 22, 6, RkeColors.withAlpha(ACCENT, (int) (0x40 * t)));
-            if (i == category) outlineRound(g, x + 7, by, x + RAIL_W - 7, by + 22, 6, ACCENT);
-            ButtonIcons.draw(g, CATEGORY_ICONS[i], cx - 5, by + 6, i == category ? ACCENT : hover ? 0xFFFFFFFF : 0xFFC8CDD2);
+            if (i == category) {
+                if (Theme.rind()) Theme.markLeft(g, x + 7, by, by + 22);
+                else outlineRound(g, x + 7, by, x + RAIL_W - 7, by + 22, 6, ACCENT);
+            }
+            ButtonIcons.draw(g, CATEGORY_ICONS[i], cx - 5, by + 6, Theme.rind() ? (i == category || hover ? Theme.TEXT : Theme.TEXT2)
+                    : i == category ? ACCENT : hover ? 0xFFFFFFFF : 0xFFC8CDD2);
             if (hover) tip(CATEGORIES[i], x + RAIL_W + 4, by + 4);
             final int index = i;
             hit(x + 7, by, RAIL_W - 14, 22, false, () -> {
@@ -1353,13 +1359,18 @@ public class ClientSettingsScreen extends Screen {
         boolean searching = search != null && !search.getValue().isBlank();
         String title = searching ? "Search" : CATEGORIES[category];
         Matrix3x2fStack pose = g.pose();
-        pose.pushMatrix();
-        pose.translate(cx0, f.py() + 13);
-        pose.scale(1.4f, 1.4f);
-        g.text(this.font, title, 0, 0, 0xFFFFFFFF, true);
-        pose.popMatrix();
-        String version = "MelonClient v" + RiftKingExtrasClient.version();
-        g.text(this.font, version, cx0 + Math.round(this.font.width(title) * 1.4f) + 8, f.py() + 15, 0xFF6F787F, false);
+        if (Theme.rind()) {
+            g.text(this.font, title, cx0, f.py() + 15, Theme.TEXT, false);
+            g.text(this.font, "v" + RiftKingExtrasClient.version(), cx0 + this.font.width(title) + 8, f.py() + 15, Theme.TEXT3, false);
+        } else {
+            pose.pushMatrix();
+            pose.translate(cx0, f.py() + 13);
+            pose.scale(1.4f, 1.4f);
+            g.text(this.font, title, 0, 0, 0xFFFFFFFF, true);
+            pose.popMatrix();
+            String version = "MelonClient v" + RiftKingExtrasClient.version();
+            g.text(this.font, version, cx0 + Math.round(this.font.width(title) * 1.4f) + 8, f.py() + 15, 0xFF6F787F, false);
+        }
 
         List<Module> list = visibleModules();
         int gapX = 8, gapY = 8, cardH = 84;
@@ -1386,24 +1397,26 @@ public class ClientSettingsScreen extends Screen {
             if (hover) hoverText = m.description;
 
             // card
-            fillRound(g, x, y, x + cardW, y + cardH, 5, hover ? 0xF0181D21 : 0xE8111518);
-            outlineRound(g, x, y, x + cardW, y + cardH, 5, RkeColors.argb(active ? 0xFF262D32 : 0xFF1D2226, RkeColors.withAlpha(ACCENT, 0xB0), lift));
+            boolean rind = Theme.rind();
+            fillRound(g, x, y, x + cardW, y + cardH, rind ? 6 : 5, hover ? (rind ? 0xF01C211E : 0xF0181D21) : (rind ? 0xE8151917 : 0xE8111518));
+            if (rind) outlineRound(g, x, y, x + cardW, y + cardH, 6, hover ? Theme.HAIRLINE_HOVER : Theme.HAIRLINE);
+            else outlineRound(g, x, y, x + cardW, y + cardH, 5, RkeColors.argb(active ? 0xFF262D32 : 0xFF1D2226, RkeColors.withAlpha(ACCENT, 0xB0), lift));
 
             // title and heart
-            g.text(this.font, ellipsize(m.name, cardW - 24), x + 6, y + 6, active ? 0xFFFFFFFF : 0xFF7A8288, false);
+            g.text(this.font, ellipsize(m.name, cardW - 24), x + 6, y + 6, rind ? (active ? Theme.TEXT : Theme.TEXT2) : active ? 0xFFFFFFFF : 0xFF7A8288, false);
             int hx = x + cardW - 13, hy = y + 5;
             boolean hoverHeart = ClientPage.inside(mouseX, mouseY, hx - 2, hy - 2, 12, 12) && inView;
-            g.text(this.font, fav ? "\u2764" : "\u2661", hx, hy, fav ? ACCENT : hoverHeart ? 0xFFFFFFFF : 0xFF5E676E, false);
+            g.text(this.font, fav ? "\u2764" : "\u2661", hx, hy, rind ? (fav || hoverHeart ? Theme.TEXT2 : Theme.TEXT3) : fav ? ACCENT : hoverHeart ? 0xFFFFFFFF : 0xFF5E676E, false);
 
             // big icon
-            int iconColor = on ? ACCENT : toggle ? 0xFF4C5459 : 0xFFE4E8EC;
+            int iconColor = on ? ACCENT : toggle ? (rind ? Theme.TEXT3 : 0xFF4C5459) : (rind ? Theme.TEXT : 0xFFE4E8EC);
             int ix = x + cardW / 2 - 15, iy = y + 21;
             Matrix3x2fStack p = g.pose();
             p.pushMatrix();
             p.translate(ix, iy);
             p.scale(3f, 3f);
             if (ModuleIcons.has(m.id)) {
-                if (on) ModuleIcons.draw(g, m.id, 0, 0, RkeColors.withAlpha(ACCENT, 0x30)); // soft glow behind
+                if (on && !rind) ModuleIcons.draw(g, m.id, 0, 0, RkeColors.withAlpha(ACCENT, 0x30)); // soft glow behind
                 ModuleIcons.draw(g, m.id, 0, 0, iconColor);
             } else {
                 String ini = initials(m.name);
@@ -1449,8 +1462,18 @@ public class ClientSettingsScreen extends Screen {
                 barFill = hoverBar ? 0xFF2A3136 : 0xFF1C2125;
                 textCol = 0xFFE4E8EC;
             }
-            fillRound(g, bx0, by, bx1, by + bh, 2, barFill);
-            g.text(this.font, label, (bx0 + bx1) / 2 - this.font.width(label) / 2, by + 3, textCol, false);
+            if (rind) { // a quiet button, a small dot says on or off
+                fillRound(g, bx0, by, bx1, by + bh, 4, hoverBar ? 0xFF242A27 : 0xFF1C211E);
+                int tx = (bx0 + bx1) / 2 - (this.font.width(label) + (toggle ? 7 : 0)) / 2;
+                if (toggle) {
+                    g.fill(tx, by + 5, tx + 4, by + 9, on ? ACCENT : Theme.TEXT3);
+                    tx += 7;
+                }
+                g.text(this.font, label, tx, by + 3, toggle ? (on ? Theme.TEXT : Theme.TEXT3) : Theme.TEXT2, false);
+            } else {
+                fillRound(g, bx0, by, bx1, by + bh, 2, barFill);
+                g.text(this.font, label, (bx0 + bx1) / 2 - this.font.width(label) / 2, by + 3, textCol, false);
+            }
             hit(bx0, by, bx1 - bx0, bh, true, () -> {
                 if (m.enabled != null) {
                     m.setEnabled.accept(!m.enabled.getAsBoolean());

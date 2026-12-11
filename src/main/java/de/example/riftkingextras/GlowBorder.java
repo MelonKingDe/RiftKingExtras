@@ -37,6 +37,7 @@ final class GlowBorder {
     /** Draws the glow for a panel at (x, y) of the size w x h, if it is switched on for this feature. */
     static void decorate(GuiGraphicsExtractor g, int x, int y, int w, int h, String feature) {
         HudStyle.draw(g, x, y, w, h, feature); // the animated HUD style (if not "Original")
+        if (Theme.rind()) return; // the Rind look has no glow
         if (!active(feature) || w < 12 || h < 12) return;
         int rgb = rgb();
         double seconds = Math.max(2, RkeConfig.glowSeconds);

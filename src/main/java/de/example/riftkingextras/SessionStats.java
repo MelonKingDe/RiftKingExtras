@@ -91,7 +91,7 @@ public final class SessionStats {
             pose.pushMatrix();
             pose.translate(px + 14, py + 12);
             pose.scale(1.5f, 1.5f);
-            g.text(font, "THIS SESSION", 0, 0, 0xFFFFFFFF, true);
+            g.text(font, Theme.label("THIS SESSION"), 0, 0, 0xFFFFFFFF, !Theme.rind());
             pose.popMatrix();
             long total = System.currentTimeMillis() - GAME_START;
             g.text(font, "game open " + TrackerHud.fmtHms(total), px + pw - 14 - font.width("game open " + TrackerHud.fmtHms(total)), py + 15, 0xFF8A949B, false);
