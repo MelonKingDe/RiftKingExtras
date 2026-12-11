@@ -1,3 +1,12 @@
+## 3.84.0
+- Profile viewer: Inventory page now shows inventory, armor and equipment side by side
+- Profile viewer: new Storage page with every ender chest page and backpack, several next to each other when there is room
+- Profile viewer: Wardrobe works with the new loadout data (worn set marked), new Equipment Wardrobe page
+- Profile viewer: Golden, Rose and Jade Dragon go up to level 200
+- Profile viewer: Bestiary fixed and rebuilt: every family per island with tier, kills and progress to the next tier, bestiary level
+- Server resource pack textures: the full look of every item you see (item, model, model data, head, colour) is remembered and saved,
+  so items in the profile viewer and item list use the server textures
+
 ## 3.83.2
 - Fix: on "Invalid session" / login errors the vanilla disconnect screen stays again, so NoRisk's "Renew session" button is there (the login error was not detected before)
 

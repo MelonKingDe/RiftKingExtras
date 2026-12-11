@@ -37,15 +37,15 @@ import java.util.concurrent.ConcurrentHashMap;
 public class ProfileViewerScreen extends Screen {
     static final String[] TABS = {"Overview", "Inventory", "Accessories", "Pets", "Skills", "Slayers", "Dungeons", "Collections", "Minions",
             "Garden", "Mining", "Fishing", "Crimson Isle", "Rift", "Museum", "Bestiary", "Chocolate", "Bingo", "Auctions", "Rankings"};
-    static final String[] INV = {"Inventory", "Armor", "Equipment", "Ender Chest", "Backpacks", "Wardrobe", "Vault", "Accessory Bag",
-            "Fishing Bag", "Quiver", "Potion Bag", "Sacks"};
+    static final String[] INV = {"Inventory", "Storage", "Wardrobe", "Equipment Wardrobe", "Vault", "Accessory Bag", "Fishing Bag",
+            "Quiver", "Potion Bag", "Sacks"};
 
     static final net.minecraft.world.item.Item[] TAB_ICONS = {Items.PAPER, Items.CHEST, Items.EMERALD, Items.BONE, Items.EXPERIENCE_BOTTLE,
             Items.ROTTEN_FLESH, Items.WITHER_SKELETON_SKULL, Items.PAINTING, Items.COBBLESTONE, Items.WHEAT, Items.IRON_PICKAXE,
             Items.FISHING_ROD, Items.NETHER_WART_BLOCK, Items.ENDER_EYE, Items.GOLD_BLOCK, Items.SPIDER_EYE, Items.COCOA_BEANS,
             Items.TARGET, Items.GOLD_INGOT, Items.GOLDEN_HOE};
-    static final net.minecraft.world.item.Item[] INV_ICONS = {Items.CHEST, Items.DIAMOND_CHESTPLATE, Items.LEAD, Items.ENDER_CHEST,
-            Items.BUNDLE, Items.LEATHER_CHESTPLATE, Items.BARREL, Items.EMERALD, Items.FISHING_ROD, Items.ARROW, Items.POTION, Items.LEATHER};
+    static final net.minecraft.world.item.Item[] INV_ICONS = {Items.CHEST, Items.ENDER_CHEST, Items.LEATHER_CHESTPLATE, Items.LEAD,
+            Items.BARREL, Items.EMERALD, Items.FISHING_ROD, Items.ARROW, Items.POTION, Items.LEATHER};
     private static final Map<net.minecraft.world.item.Item, ItemStack> STACKS = new HashMap<>();
     private boolean profilesOpen = false, linksOpen = false;
     private ItemStack headStack = null;
@@ -586,7 +586,8 @@ public class ProfileViewerScreen extends Screen {
     /** Running layout inside the content area. */
     private final class Ctx {
         final GuiGraphicsExtractor g;
-        final int x, w, mx, my, top, bottom;
+        int x;
+        final int w, mx, my, top, bottom;
         int y;
 
         Ctx(GuiGraphicsExtractor g, int x, int y, int w, int mx, int my, int top, int bottom) {
@@ -638,6 +639,18 @@ public class ProfileViewerScreen extends Screen {
                 int bx = x + 4, bw = w - 6;
                 g.fill(bx, y + 9, bx + bw, y + 11, 0x30FFFFFF);
                 g.fill(bx, y + 9, bx + (int) Math.round(bw * Math.min(1, lv / cap)), y + 11, lv >= cap ? TrackerHud.GOLD : Theme.accent());
+            }
+            y += 15;
+        }
+
+        /** Label, right text and a thin bar filled by frac (0..1). */
+        void progress(String label, double frac, String right, boolean done) {
+            if (visible(14)) {
+                g.text(font, label, x + 4, y, TrackerHud.LIGHT, false);
+                TrackerHud.right(g, font, right, x + w - 2, y, done ? TrackerHud.GOLD : 0xFFFFFFFF);
+                int bx = x + 4, bw = w - 6;
+                g.fill(bx, y + 9, bx + bw, y + 11, 0x30FFFFFF);
+                g.fill(bx, y + 9, bx + (int) Math.round(bw * Math.max(0, Math.min(1, frac))), y + 11, done ? TrackerHud.GOLD : Theme.accent());
             }
             y += 15;
         }
@@ -1304,6 +1317,114 @@ public class ProfileViewerScreen extends Screen {
         return o == null ? null : str(o, "data");
     }
 
+    /** Several item grids next to each other when there is room (wrapping into new rows), each with a title. */
+    private void pages(Ctx c, List<String> titles, List<List<PvItems.Item>> lists, List<Integer> cols, String q) {
+        int x0 = c.x, gap = 14;
+        int i = 0;
+        while (i < lists.size()) {
+            int y0 = c.y, maxY = c.y, used = 0;
+            int start = i;
+            while (i < lists.size()) {
+                int pw = Math.max(cols.get(i) * 18, font.width(titles.get(i)) + 2);
+                if (i > start && used + pw > c.w) break;
+                c.x = x0 + used;
+                c.y = y0;
+                if (c.visible(12)) c.g.text(font, titles.get(i), c.x, c.y + 2, Theme.accent(), false);
+                c.y += 13;
+                c.grid(lists.get(i), cols.get(i), q);
+                maxY = Math.max(maxY, c.y);
+                used += pw + gap;
+                i++;
+            }
+            c.x = x0;
+            c.y = maxY + 4;
+        }
+    }
+
+    /** One item out of a loadout slot ({"type":0,"data":"..."} or a plain base64 string). */
+    private PvItems.Item slotItem(JsonObject page, String slot, String key) {
+        if (page == null || !page.has(slot)) return null;
+        JsonElement el = page.get(slot);
+        String b64 = el.isJsonObject() ? str(el.getAsJsonObject(), "data") : el.isJsonPrimitive() ? el.getAsString() : null;
+        List<PvItems.Item> l = items(key, b64);
+        return l.isEmpty() ? null : l.get(0);
+    }
+
+    /** Armour wardrobe or equipment wardrobe: the new loadout data, or the old wardrobe_contents. */
+    private void wardrobe(Ctx c, JsonObject inv, boolean equipment, String q) {
+        JsonObject layouts = obj(obj(me(), "loadout"), equipment ? "equipment" : "armor");
+        String[] slots = equipment ? new String[]{"EQUIPMENT_SLOT_1", "EQUIPMENT_SLOT_2", "EQUIPMENT_SLOT_3", "EQUIPMENT_SLOT_4"}
+                : new String[]{"HELMET", "CHESTPLATE", "LEGGINGS", "BOOTS"};
+        java.util.TreeMap<Integer, List<PvItems.Item>> sets = new java.util.TreeMap<>();
+        int equipped = layouts != null && layouts.has("equipped_set") && layouts.get("equipped_set").isJsonPrimitive() ? layouts.get("equipped_set").getAsInt() : -1;
+        if (layouts != null) {
+            for (Map.Entry<String, JsonElement> e : layouts.entrySet()) {
+                if (e.getKey().equals("equipped_set") || !e.getValue().isJsonObject()) continue;
+                JsonObject page = e.getValue().getAsJsonObject();
+                int id;
+                try {
+                    id = page.has("id") && page.get("id").isJsonPrimitive() ? page.get("id").getAsInt() : Integer.parseInt(e.getKey());
+                } catch (RuntimeException ex) {
+                    continue;
+                }
+                List<PvItems.Item> set = new ArrayList<>();
+                boolean any = false;
+                for (String sl : slots) {
+                    PvItems.Item it = slotItem(page, sl, (equipment ? "ew" : "aw") + e.getKey() + sl);
+                    set.add(it);
+                    any |= it != null;
+                }
+                if (!any && id == equipped) {
+                    set.clear();
+                    if (equipment) {
+                        List<PvItems.Item> live = items("equip", data(inv, "equipment_contents"));
+                        for (int k = 0; k < 4; k++) set.add(k < live.size() ? live.get(k) : null);
+                    } else {
+                        List<PvItems.Item> live = new ArrayList<>(items("armor", data(inv, "inv_armor")));
+                        java.util.Collections.reverse(live);
+                        for (int k = 0; k < 4; k++) set.add(k < live.size() ? live.get(k) : null);
+                    }
+                }
+                sets.put(id, set);
+            }
+        }
+        List<String> titles = new ArrayList<>();
+        List<List<PvItems.Item>> lists = new ArrayList<>();
+        List<Integer> cols = new ArrayList<>();
+        if (!sets.isEmpty()) {
+            int maxId = sets.lastKey();
+            int pagesN = Math.max(1, (maxId + 8) / 9);
+            for (int p = 0; p < pagesN; p++) {
+                List<PvItems.Item> grid = new ArrayList<>(java.util.Collections.nCopies(36, (PvItems.Item) null));
+                boolean any = false;
+                String eq = "";
+                for (int col = 0; col < 9; col++) {
+                    int id = p * 9 + col + 1;
+                    List<PvItems.Item> set = sets.get(id);
+                    if (set == null) continue;
+                    if (id == equipped) eq = "  (set " + (col + 1) + " worn)";
+                    for (int r = 0; r < 4; r++) {
+                        grid.set(r * 9 + col, set.get(r));
+                        any |= set.get(r) != null;
+                    }
+                }
+                if (!any) continue;
+                titles.add("Page " + (p + 1) + eq);
+                lists.add(grid);
+                cols.add(9);
+            }
+        } else if (!equipment) {
+            List<PvItems.Item> w = items("wardrobe", data(inv, "wardrobe_contents"));
+            for (int p = 0; p * 36 < w.size(); p++) {
+                titles.add("Page " + (p + 1));
+                lists.add(w.subList(p * 36, Math.min(w.size(), p * 36 + 36)));
+                cols.add(9);
+            }
+        }
+        if (lists.isEmpty()) c.text((equipment ? "Equipment wardrobe" : "Wardrobe") + " is empty or the API is off.", TrackerHud.MUTED);
+        else pages(c, titles, lists, cols, q);
+    }
+
     private void inventory(Ctx c) {
         JsonObject inv = obj(me(), "inventory");
         if (inv == null) {
@@ -1316,50 +1437,53 @@ public class ProfileViewerScreen extends Screen {
         switch (invTab) {
             case 0 -> {
                 List<PvItems.Item> all = items("inv", data(inv, "inv_contents"));
+                List<PvItems.Item> main = new ArrayList<>();
                 if (all.size() >= 36) {
-                    List<PvItems.Item> grid = new ArrayList<>(all.subList(9, 36));
-                    c.grid(grid, 9, q);
-                    c.y += 2;
-                    c.grid(new ArrayList<>(all.subList(0, 9)), 9, q);
-                } else c.grid(all, 9, q);
+                    main.addAll(all.subList(9, 36));
+                    main.addAll(all.subList(0, 9));
+                } else main.addAll(all);
+                List<PvItems.Item> armor = new ArrayList<>(items("armor", data(inv, "inv_armor")));
+                java.util.Collections.reverse(armor);
+                List<PvItems.Item> equip = items("equip", data(inv, "equipment_contents"));
+                pages(c, List.of("Inventory", "Armor", "Equipment"), List.of(main, armor, equip), List.of(9, 1, 1), q);
             }
             case 1 -> {
-                List<PvItems.Item> a = new ArrayList<>(items("armor", data(inv, "inv_armor")));
-                java.util.Collections.reverse(a);
-                c.grid(a, 1, q);
-            }
-            case 2 -> c.grid(items("equip", data(inv, "equipment_contents")), 1, q);
-            case 3 -> {
+                List<String> titles = new ArrayList<>();
+                List<List<PvItems.Item>> lists = new ArrayList<>();
+                List<Integer> cols = new ArrayList<>();
                 List<PvItems.Item> ec = items("ender", data(inv, "ender_chest_contents"));
                 for (int p = 0; p * 45 < ec.size(); p++) {
-                    c.head("PAGE " + (p + 1));
-                    c.grid(ec.subList(p * 45, Math.min(ec.size(), p * 45 + 45)), 9, q);
+                    titles.add("Ender Chest " + (p + 1));
+                    lists.add(ec.subList(p * 45, Math.min(ec.size(), p * 45 + 45)));
+                    cols.add(9);
                 }
-            }
-            case 4 -> {
                 JsonObject bp = obj(inv, "backpack_contents");
-                if (bp == null || bp.isEmpty()) c.text("No backpacks.", TrackerHud.MUTED);
-                else {
+                if (bp != null) {
                     List<String> keys = new ArrayList<>(bp.keySet());
-                    keys.sort(Comparator.comparingInt(Integer::parseInt));
+                    keys.sort(Comparator.comparingInt(k -> {
+                        try {
+                            return Integer.parseInt(k);
+                        } catch (NumberFormatException e) {
+                            return 999;
+                        }
+                    }));
                     for (String k : keys) {
-                        c.head("BACKPACK " + (Integer.parseInt(k) + 1));
-                        c.grid(items("bp" + k, data(bp, k)), 9, q);
+                        List<PvItems.Item> b = items("bp" + k, data(bp, k));
+                        if (b.isEmpty()) continue;
+                        titles.add("Backpack " + (k.matches("\\d+") ? Integer.parseInt(k) + 1 : k));
+                        lists.add(b);
+                        cols.add(9);
                     }
                 }
+                if (lists.isEmpty()) c.text("Storage is empty or the API is off.", TrackerHud.MUTED);
+                else pages(c, titles, lists, cols, q);
             }
-            case 5 -> {
-                List<PvItems.Item> w = items("wardrobe", data(inv, "wardrobe_contents"));
-                for (int p = 0; p * 36 < w.size(); p++) {
-                    c.head("PAGE " + (p + 1));
-                    c.grid(w.subList(p * 36, Math.min(w.size(), p * 36 + 36)), 9, q);
-                }
-            }
-            case 6 -> c.grid(items("vault", data(inv, "personal_vault_contents")), 9, q);
-            case 7 -> c.grid(items("talis", data(bags, "talisman_bag")), 9, q);
-            case 8 -> c.grid(items("fish", data(bags, "fishing_bag")), 9, q);
-            case 9 -> c.grid(items("quiver", data(bags, "quiver")), 9, q);
-            case 10 -> c.grid(items("potion", data(bags, "potion_bag")), 9, q);
+            case 2, 3 -> wardrobe(c, inv, invTab == 3, q);
+            case 4 -> c.grid(items("vault", data(inv, "personal_vault_contents")), 9, q);
+            case 5 -> c.grid(items("talis", data(bags, "talisman_bag")), 9, q);
+            case 6 -> c.grid(items("fish", data(bags, "fishing_bag")), 9, q);
+            case 7 -> c.grid(items("quiver", data(bags, "quiver")), 9, q);
+            case 8 -> c.grid(items("potion", data(bags, "potion_bag")), 9, q);
             default -> {
                 JsonObject sacks = obj(inv, "sacks_counts");
                 if (sacks == null || sacks.isEmpty()) c.text("Sacks are empty or the API is off.", TrackerHud.MUTED);
@@ -1384,7 +1508,7 @@ public class ProfileViewerScreen extends Screen {
             }
         }
         // value of the shown container
-        if (invTab < 11) {
+        if (invTab < 9) {
             c.text("Hover an item for its tooltip and value. Type in the box at the top right to highlight items.", TrackerHud.MUTED);
         }
     }
@@ -1498,6 +1622,8 @@ public class ProfileViewerScreen extends Screen {
 
     // ---------------------------------------------------------------- pets
 
+    static final java.util.Set<String> LVL200_PETS = java.util.Set.of("GOLDEN_DRAGON", "ROSE_DRAGON", "JADE_DRAGON");
+
     static double petLevel(String tier, double exp, String type) {
         int offset = switch (tier) {
             case "UNCOMMON" -> 6;
@@ -1506,12 +1632,14 @@ public class ProfileViewerScreen extends Screen {
             case "LEGENDARY", "MYTHIC" -> 20;
             default -> 0;
         };
-        int max = type.equals("GOLDEN_DRAGON") ? 200 : 100;
+        int max = LVL200_PETS.contains(type) ? 200 : 100;
         int lvl = 1;
         double rest = exp;
-        for (int i = offset; i < PET_XP.length && lvl < max; i++) {
-            if (rest < PET_XP[i]) return lvl + rest / PET_XP[i];
-            rest -= PET_XP[i];
+        for (int i = offset; lvl < max; i++) {
+            double need = i < PET_XP.length && lvl < 100 ? PET_XP[i] : 1_886_700; // levels 101-200 cost the same each
+            if (lvl < 100 && i >= PET_XP.length) break;
+            if (rest < need) return lvl + rest / need;
+            rest -= need;
             lvl++;
         }
         return Math.min(lvl, max);
@@ -1552,7 +1680,7 @@ public class ProfileViewerScreen extends Screen {
                     + (num(p, "candyUsed") > 0 ? "  candy " + (int) num(p, "candyUsed") : "");
             if (c.visible(10)) {
                 c.g.text(font, (active ? "▶ " : "") + title(type), c.x + 4, c.y, tierColor(tier), false);
-                TrackerHud.right(c.g, font, right, c.x + c.w - 2, c.y, lv >= 100 ? TrackerHud.GOLD : TrackerHud.LIGHT);
+                TrackerHud.right(c.g, font, right, c.x + c.w - 2, c.y, lv >= (LVL200_PETS.contains(type) ? 200 : 100) ? TrackerHud.GOLD : TrackerHud.LIGHT);
             }
             c.y += 11;
         }
@@ -1910,25 +2038,83 @@ public class ProfileViewerScreen extends Screen {
 
     private void bestiary(Ctx c) {
         JsonObject b = obj(me(), "bestiary");
-        JsonObject kills = obj(b, "kills");
-        if (kills == null) {
+        JsonObject killsObj = obj(b, "kills");
+        if (killsObj == null) {
             c.text("No bestiary data.", TrackerHud.MUTED);
             return;
         }
-        List<Map.Entry<String, Double>> list = new ArrayList<>();
+        Map<String, Double> kills = new HashMap<>();
         double total = 0;
-        for (Map.Entry<String, JsonElement> e : kills.entrySet()) {
-            if (!e.getValue().isJsonPrimitive()) continue;
+        for (Map.Entry<String, JsonElement> e : killsObj.entrySet()) {
+            if (!e.getValue().isJsonPrimitive() || !e.getValue().getAsJsonPrimitive().isNumber()) continue; // e.g. last_killed_mob
             double n = e.getValue().getAsDouble();
             total += n;
-            list.add(Map.entry(e.getKey(), n));
+            kills.put(e.getKey(), n);
         }
-        list.sort((a, x) -> Double.compare(x.getValue(), a.getValue()));
+        Object data = fetch("bestiaryjson", () -> Stalker.get(
+                "https://raw.githubusercontent.com/NotEnoughUpdates/NotEnoughUpdates-REPO/master/constants/bestiary.json", false));
         c.head("BESTIARY");
         c.row("Total kills", TrackerHud.fmt(Math.round(total)), TrackerHud.GOLD);
-        c.row("Different mobs", String.valueOf(list.size()));
         c.row("Milestone", String.valueOf((long) num(obj(b, "milestone"), "last_claimed_milestone")));
-        String q = "";
+        if (!(data instanceof JsonObject root)) {
+            c.text(data == null ? "Loading bestiary families..." : "Could not load the bestiary list, showing raw kills.", TrackerHud.MUTED);
+            if (data != null) rawBestiary(c, kills);
+            return;
+        }
+        JsonObject brackets = obj(root, "brackets");
+        int allTiers = 0, allMax = 0;
+        List<Object[]> islands = new ArrayList<>(); // {name, families list of Object[]{name, kills, tier, max, into, next}, tiers, max}
+        for (Map.Entry<String, JsonElement> isl : root.entrySet()) {
+            if (isl.getKey().equals("brackets") || !isl.getValue().isJsonObject()) continue;
+            JsonObject io = isl.getValue().getAsJsonObject();
+            List<JsonObject> fams = new ArrayList<>();
+            if (io.has("mobs") && io.get("mobs").isJsonArray()) {
+                for (JsonElement m : io.getAsJsonArray("mobs")) if (m.isJsonObject()) fams.add(m.getAsJsonObject());
+            } else {
+                for (Map.Entry<String, JsonElement> sub : io.entrySet())
+                    if (sub.getValue().isJsonObject() && sub.getValue().getAsJsonObject().has("mobs"))
+                        for (JsonElement m : sub.getValue().getAsJsonObject().getAsJsonArray("mobs")) if (m.isJsonObject()) fams.add(m.getAsJsonObject());
+            }
+            if (fams.isEmpty()) continue;
+            List<Object[]> rows = new ArrayList<>();
+            int tiers = 0, maxT = 0;
+            for (JsonObject f : fams) {
+                double k = 0;
+                for (JsonElement id : arr(f, "mobs")) k += kills.getOrDefault(id.getAsString(), 0.0);
+                JsonArray ladder = arr(brackets, String.valueOf((int) Math.max(1, num(f, "bracket"))));
+                double cap = num(f, "cap");
+                int tMax = 0;
+                for (int t = 0; t < ladder.size(); t++) if (cap <= 0 || ladder.get(t).getAsDouble() <= cap) tMax = t + 1;
+                double tk = cap > 0 ? Math.min(k, cap) : k;
+                int tier = 0;
+                for (int t = 0; t < tMax; t++) if (tk >= ladder.get(t).getAsDouble()) tier = t + 1; else break;
+                double prev = tier > 0 ? ladder.get(tier - 1).getAsDouble() : 0;
+                double next = tier < tMax ? ladder.get(tier).getAsDouble() : 0;
+                rows.add(new Object[]{str(f, "name").replaceAll("\u00a7.", ""), k, tier, tMax, tk - prev, next - prev});
+                tiers += tier;
+                maxT += tMax;
+            }
+            allTiers += tiers;
+            allMax += maxT;
+            islands.add(new Object[]{str(io, "name").replaceAll("\u00a7.", ""), rows, tiers, maxT});
+        }
+        c.row("Bestiary level", String.format(Locale.ROOT, "%.1f", allTiers / 10.0) + "  (" + allTiers + " / " + allMax + " tiers)", Theme.accent());
+        for (Object[] isl : islands) {
+            c.head(((String) isl[0]).toUpperCase(Locale.ROOT) + "  (" + isl[2] + " / " + isl[3] + ")");
+            @SuppressWarnings("unchecked") List<Object[]> rows = (List<Object[]>) isl[1];
+            for (Object[] r : rows) {
+                int tier = (int) r[2], tMax = (int) r[3];
+                double into = (double) r[4], need = (double) r[5];
+                boolean maxed = tMax > 0 && tier >= tMax;
+                String right = TrackerHud.fmt(Math.round((double) r[1])) + " kills" + (maxed ? "" : "  \u00b7  " + big(into) + "/" + big(need));
+                c.progress((String) r[0] + "  " + (maxed ? "\u00a76" : "\u00a77") + "Tier " + tier + "/" + tMax, maxed ? 1 : need > 0 ? into / need : 0, right, maxed);
+            }
+        }
+    }
+
+    private void rawBestiary(Ctx c, Map<String, Double> kills) {
+        List<Map.Entry<String, Double>> list = new ArrayList<>(kills.entrySet());
+        list.sort((a, x) -> Double.compare(x.getValue(), a.getValue()));
         c.head("KILLS PER MOB");
         for (Map.Entry<String, Double> e : list) {
             String k = e.getKey();

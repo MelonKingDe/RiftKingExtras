@@ -98,7 +98,7 @@ final class PvItems {
             } catch (Throwable ignored) {
             }
         }
-        ItemTextures.dress(stack, id, extra, name);
+        stack = ItemTextures.dress(stack, id, extra, name);
         if (!tag.getListOrEmpty("ench").isEmpty()) stack.set(DataComponents.ENCHANTMENT_GLINT_OVERRIDE, true);
         double value = value(id, extra) * count;
         List<Component> tip = new ArrayList<>();
