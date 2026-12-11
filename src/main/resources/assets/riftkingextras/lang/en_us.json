@@ -16,5 +16,7 @@
   "key.riftkingextras.freelook": "Freelook (hold)",
   "key.riftkingextras.hide_huds": "Hide / show all MelonClient HUDs",
   "key.riftkingextras.quick_warp": "Quick warp wheel",
-  "key.riftkingextras.pv_look": "Profile of the player you look at"
+  "key.riftkingextras.pv_look": "Profile of the player you look at",
+  "key.riftkingextras.protect_item": "Protect / unprotect item",
+  "key.riftkingextras.recipe_lookup": "Recipe of the hovered item"
 }

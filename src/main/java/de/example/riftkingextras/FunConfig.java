@@ -37,6 +37,19 @@ public final class FunConfig {
         public boolean splash = true, sessionCheck = true, pvLinks = true, itemList = true, itemListTab = true, itemListSlots = true;
         public int itemListCols = 0;
         public java.util.List<String> pvHistory = new java.util.ArrayList<>();
+        // QoL pack
+        public boolean qFullbright = false, qAutoSprint = false, qNoFront = false, qScrollLock = false, qSoundBlock = true, qBlockList = true,
+                qChatRules = true, qShortcuts = true, qProtect = true, qNoDamage = false, qCmdTooltip = true, qGuiKeys = true, qWardrobeKeys = true,
+                qPetHighlight = true, qKeyAlert = true, qSecretChime = false, qQuickClose = true, qDungeonMini = true, qSecretBats = true,
+                qDupeClass = true, qSpiritBow = true, qMaskTimers = true, qKuudraBox = true, qFreshTimer = true, qSpawnTimer = true,
+                qPillar = true, qAttune = true, qSlayerMini = true, qChalice = true, qRareSea = true, qHuntHighlight = true, qShards = true,
+                qHuntaxeLock = false, qPlotBorders = false, qRecipeKey = true;
+        public int qTimersCorner = 1;
+        public java.util.List<String> qSounds = new java.util.ArrayList<>();
+        public java.util.List<String> qBlocked = new java.util.ArrayList<>();
+        public java.util.List<String> qRules = new java.util.ArrayList<>();
+        public java.util.Map<String, String> qShortcutMap = new java.util.LinkedHashMap<>();
+        public java.util.List<String> qProtected = new java.util.ArrayList<>();
         public int pvW = 0, pvH = 0;
         public String sessionClientId = "";
         public boolean goalDone = false, screenRain = false, screenBubbles = false, shootingStars = false, aurora = false, screensaver = false, spotlight = false;
@@ -79,6 +92,11 @@ public final class FunConfig {
         if (c.lastGreeting == null) c.lastGreeting = "";
         if (c.petName == null) c.petName = "";
         if (c.pvHistory == null) c.pvHistory = new java.util.ArrayList<>();
+        if (c.qSounds == null) c.qSounds = new java.util.ArrayList<>();
+        if (c.qBlocked == null) c.qBlocked = new java.util.ArrayList<>();
+        if (c.qRules == null) c.qRules = new java.util.ArrayList<>();
+        if (c.qShortcutMap == null) c.qShortcutMap = new java.util.LinkedHashMap<>();
+        if (c.qProtected == null) c.qProtected = new java.util.ArrayList<>();
         if (c.todos == null) c.todos = new java.util.ArrayList<>();
         if (c.notes == null) c.notes = new java.util.ArrayList<>();
     }

@@ -28,6 +28,10 @@ public final class CrimsonHelpers {
 
     private static Phase phase = Phase.OTHER;
     private static boolean inKuudra = false;
+
+    static boolean inKuudra() {
+        return inKuudra;
+    }
     private static String dojo = "";
     private static final List<int[]> SUPPLIES = new ArrayList<>();
     private static final List<int[]> BUILD = new ArrayList<>();

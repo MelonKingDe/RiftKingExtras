@@ -60,7 +60,9 @@
     "ItemRenameMixin",
     "CapeMixin",
     "WeatherMixin",
-    "ScreenTooltipLayerMixin"
+    "ScreenTooltipLayerMixin",
+    "SoundBlockMixin",
+    "ScrollLockMixin"
   ],
   "injectors": {
     "defaultRequire": 1

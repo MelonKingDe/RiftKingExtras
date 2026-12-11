@@ -505,6 +505,49 @@ public class ClientSettingsScreen extends Screen {
                 intCycle("Goal", new int[]{0, 30, 60, 90, 120, 180, 240}, () -> FunConfig.c.playGoal, v -> { FunConfig.c.playGoal = v; FunConfig.save(); }, v -> v == 0 ? "Off" : v + " min")));
         modules.add(new Module("pvlinks", 3, "Profile viewer links", "A green [PV] after party joins, Party Finder joins and friend list lines - click it to open the profile viewer (/pv). Press O while looking at a player to open theirs.",
                 () -> FunConfig.c.pvLinks, v -> { FunConfig.c.pvLinks = v; FunConfig.save(); }));
+        modules.add(new Module("qol_general", 5, "Quality of life", "Fullbright, auto sprint, no front camera (F5 skips it), hotbar scroll lock (no jump from the last to the first slot), hidden damage numbers, \"Runs: /command\" in the hover text of clickable chat, arrow keys for Next / Previous Page in SkyBlock menus, 1-9 to pick a set in the Wardrobe, a recipe key (set it under Controls) and your active pet marked in the Pets menu.", null, null).with(
+                toggle("Fullbright", () -> FunConfig.c.qFullbright, v -> { FunConfig.c.qFullbright = v; FunConfig.save(); }),
+                toggle("Auto sprint", () -> FunConfig.c.qAutoSprint, v -> { FunConfig.c.qAutoSprint = v; FunConfig.save(); }),
+                toggle("No front camera", () -> FunConfig.c.qNoFront, v -> { FunConfig.c.qNoFront = v; FunConfig.save(); }),
+                toggle("Hotbar scroll lock", () -> FunConfig.c.qScrollLock, v -> { FunConfig.c.qScrollLock = v; FunConfig.save(); }),
+                toggle("Hide damage numbers", () -> FunConfig.c.qNoDamage, v -> { FunConfig.c.qNoDamage = v; FunConfig.save(); }),
+                toggle("Command tooltips in chat", () -> FunConfig.c.qCmdTooltip, v -> { FunConfig.c.qCmdTooltip = v; FunConfig.save(); }),
+                toggle("Arrow keys turn pages", () -> FunConfig.c.qGuiKeys, v -> { FunConfig.c.qGuiKeys = v; FunConfig.save(); }),
+                toggle("Wardrobe number keys", () -> FunConfig.c.qWardrobeKeys, v -> { FunConfig.c.qWardrobeKeys = v; FunConfig.save(); }),
+                toggle("Recipe lookup key", () -> FunConfig.c.qRecipeKey, v -> { FunConfig.c.qRecipeKey = v; FunConfig.save(); }),
+                toggle("Active pet highlight", () -> FunConfig.c.qPetHighlight, v -> { FunConfig.c.qPetHighlight = v; FunConfig.save(); })));
+        modules.add(new Module("qol_chat", 4, "Chat rules, shortcuts and block list", "Chat rules: /mc chatrule add <hide|title|sound|highlight> <text>, /mc chatrule list / remove <n>. Command shortcuts: /mc shortcut add <alias> <command> (then /alias runs the command). Block list: /mc block add <player> hides that player's chat messages, client-side only.", null, null).with(
+                toggle("Chat rules", () -> FunConfig.c.qChatRules, v -> { FunConfig.c.qChatRules = v; FunConfig.save(); }),
+                toggle("Command shortcuts", () -> FunConfig.c.qShortcuts, v -> { FunConfig.c.qShortcuts = v; FunConfig.save(); }),
+                toggle("Block list", () -> FunConfig.c.qBlockList, v -> { FunConfig.c.qBlockList = v; FunConfig.save(); })));
+        modules.add(new Module("qol_protect", 1, "Item protection", "Press the protect key (set it under Controls) while hovering an item or holding it: protected items can't be dropped, sold to an NPC or salvaged by accident. They get a small orange mark in inventories.",
+                () -> FunConfig.c.qProtect, v -> { FunConfig.c.qProtect = v; FunConfig.save(); }));
+        modules.add(new Module("qol_sounds", 5, "Sound blocker", "Blocks sounds you don't want: /mc sound add <part of the sound id> (e.g. explode, enderman, anvil), /mc sound list / remove. /mc sound recent shows the last sounds that played, to find their ids.",
+                () -> FunConfig.c.qSoundBlock, v -> { FunConfig.c.qSoundBlock = v; FunConfig.save(); }));
+        modules.add(new Module("qol_dungeons", 2, "More dungeon helpers", "Alerts when a Wither or Blood key drops or is picked up, a chime for every secret, chests close with your movement keys, minibosses, secret bats and the Spirit Bow highlighted, and a warning when two players picked the same class.", null, null).with(
+                toggle("Key alerts", () -> FunConfig.c.qKeyAlert, v -> { FunConfig.c.qKeyAlert = v; FunConfig.save(); }),
+                toggle("Secret chime", () -> FunConfig.c.qSecretChime, v -> { FunConfig.c.qSecretChime = v; FunConfig.save(); }),
+                toggle("Quick close chests", () -> FunConfig.c.qQuickClose, v -> { FunConfig.c.qQuickClose = v; FunConfig.save(); }),
+                toggle("Miniboss highlight", () -> FunConfig.c.qDungeonMini, v -> { FunConfig.c.qDungeonMini = v; FunConfig.save(); }),
+                toggle("Secret bat highlight", () -> FunConfig.c.qSecretBats, v -> { FunConfig.c.qSecretBats = v; FunConfig.save(); }),
+                toggle("Spirit Bow highlight", () -> FunConfig.c.qSpiritBow, v -> { FunConfig.c.qSpiritBow = v; FunConfig.save(); }),
+                toggle("Duplicate class alert", () -> FunConfig.c.qDupeClass, v -> { FunConfig.c.qDupeClass = v; FunConfig.save(); })));
+        modules.add(new Module("qol_timers", 0, "Mask and perk timers", "Cooldowns of Bonzo's Mask, Spirit Mask and the Phoenix pet after they saved you, the Fresh Tools perk in Kuudra, and the shards you caught this session (/mc shards).", null, null).with(
+                toggle("Mask and pet timers", () -> FunConfig.c.qMaskTimers, v -> { FunConfig.c.qMaskTimers = v; FunConfig.save(); }),
+                toggle("Fresh Tools timer", () -> FunConfig.c.qFreshTimer, v -> { FunConfig.c.qFreshTimer = v; FunConfig.save(); }),
+                toggle("Shard tracker", () -> FunConfig.c.qShards, v -> { FunConfig.c.qShards = v; FunConfig.save(); }),
+                intCycle("Corner", new int[]{0, 1, 2, 3}, () -> FunConfig.c.qTimersCorner, v -> { FunConfig.c.qTimersCorner = v; FunConfig.save(); }, v -> new String[]{"Top left", "Top right", "Bottom left", "Bottom right"}[v])));
+        modules.add(new Module("qol_combat", 2, "Slayer, Kuudra, fishing and hunting", "Kuudra's hitbox, how long your slayer boss took to spawn, Blaze fire pillar seconds and hits, the attunement spam hidden, slayer minibosses and Blood Ichor chalices highlighted, rare sea creatures highlighted, Cinderbats and Invisibugs highlighted, a double right click needed to open the Huntaxe, and the borders of the Garden plot you stand in.", null, null).with(
+                toggle("Kuudra hitbox", () -> FunConfig.c.qKuudraBox, v -> { FunConfig.c.qKuudraBox = v; FunConfig.save(); }),
+                toggle("Slayer spawn timer", () -> FunConfig.c.qSpawnTimer, v -> { FunConfig.c.qSpawnTimer = v; FunConfig.save(); }),
+                toggle("Fire pillar alert", () -> FunConfig.c.qPillar, v -> { FunConfig.c.qPillar = v; FunConfig.save(); }),
+                toggle("Hide attunement spam", () -> FunConfig.c.qAttune, v -> { FunConfig.c.qAttune = v; FunConfig.save(); }),
+                toggle("Slayer miniboss highlight", () -> FunConfig.c.qSlayerMini, v -> { FunConfig.c.qSlayerMini = v; FunConfig.save(); }),
+                toggle("Chalice highlight", () -> FunConfig.c.qChalice, v -> { FunConfig.c.qChalice = v; FunConfig.save(); }),
+                toggle("Rare sea creature highlight", () -> FunConfig.c.qRareSea, v -> { FunConfig.c.qRareSea = v; FunConfig.save(); }),
+                toggle("Cinderbat / Invisibug highlight", () -> FunConfig.c.qHuntHighlight, v -> { FunConfig.c.qHuntHighlight = v; FunConfig.save(); }),
+                toggle("Huntaxe lock", () -> FunConfig.c.qHuntaxeLock, v -> { FunConfig.c.qHuntaxeLock = v; FunConfig.save(); }),
+                toggle("Garden plot borders", () -> FunConfig.c.qPlotBorders, v -> { FunConfig.c.qPlotBorders = v; FunConfig.save(); })));
         modules.add(new Module("itemlistoverlay", 3, "Item list in inventories", "Every SkyBlock item on the right side of open inventories with a search bar at the bottom. Hover for prices, click for recipe and price history, scroll for more pages. Tab jumps into the search bar, right click clears it.",
                 () -> FunConfig.c.itemList, v -> { FunConfig.c.itemList = v; FunConfig.save(); }).with(
                 toggle("Tab focuses the search", () -> FunConfig.c.itemListTab, v -> { FunConfig.c.itemListTab = v; FunConfig.save(); }),

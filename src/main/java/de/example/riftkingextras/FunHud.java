@@ -73,6 +73,10 @@ public final class FunHud {
         if (FunConfig.c.speedometer) used[FunConfig.c.speedCorner] += speed(g, mc, used[FunConfig.c.speedCorner]) + 4;
         if (FunConfig.c.compass) compass(g, mc);
         Utilities.render(g, mc, used);
+        try {
+            QolPack.render(g, mc, used);
+        } catch (RuntimeException ignored) {
+        }
         MoreFun.render(g, mc, used);
         Toolbox.render(g, mc);
     }

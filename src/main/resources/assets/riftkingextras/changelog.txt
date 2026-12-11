@@ -1,3 +1,12 @@
+## 3.86.0
+- New: Quality of life: fullbright, auto sprint, no front camera, hotbar scroll lock, hide damage numbers, command tooltips in chat, arrow keys for menu pages, number keys in the Wardrobe, recipe lookup key, active pet highlight
+- New: chat rules (/mc chatrule), command shortcuts (/mc shortcut), client-side player block list (/mc block)
+- New: item protection (no dropping, selling or salvaging protected items)
+- New: sound blocker (/mc sound add, /mc sound recent)
+- New: dungeon key alerts, secret chime, quick close chests, miniboss / secret bat / Spirit Bow highlights, duplicate class alert
+- New: Bonzo / Spirit Mask / Phoenix and Fresh Tools timers, shard tracker (/mc shards)
+- New: Kuudra hitbox, slayer spawn timer, fire pillar alert, attunement spam filter, slayer miniboss and chalice highlights, rare sea creature highlight, Cinderbat / Invisibug highlight, Huntaxe lock, Garden plot borders
+
 ## 3.85.0
 - Profile viewer: Collections rebuilt as an icon grid per category (tier under each item, gold when maxed); hover shows the co-op total, every member's amount and share, and progress to the next tier
 - Profile viewer: Minions moved into Collections as a side tab: every minion type with its highest crafted tier, hover shows which tiers are crafted; unique crafts counted once per co-op
