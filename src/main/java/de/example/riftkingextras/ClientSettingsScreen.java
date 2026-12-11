@@ -1246,6 +1246,8 @@ public class ClientSettingsScreen extends Screen {
         for (Module m : modules) {
             if (q.isEmpty() ? m.category == category : (m.name + " " + m.description).toLowerCase(Locale.ROOT).contains(q)) out.add(m);
         }
+        // favourites first, otherwise the usual order
+        out.sort(java.util.Comparator.comparingInt(m -> FunConfig.c.favModules.contains(m.id) ? 0 : 1));
         return out;
     }
 
@@ -1360,8 +1362,8 @@ public class ClientSettingsScreen extends Screen {
         g.text(this.font, version, cx0 + Math.round(this.font.width(title) * 1.4f) + 8, f.py() + 15, 0xFF6F787F, false);
 
         List<Module> list = visibleModules();
-        int gapX = 10, gapY = 10, cardH = 24;
-        int cols = Math.max(1, Math.min(3, (cx1 - cx0 + gapX) / 150));
+        int gapX = 8, gapY = 8, cardH = 84;
+        int cols = Math.max(1, (cx1 - cx0 + gapX) / 112);
         int cardW = (cx1 - cx0 - (cols - 1) * gapX) / cols;
         int rows = (list.size() + cols - 1) / cols;
         contentHeight = rows * (cardH + gapY);
@@ -1376,53 +1378,94 @@ public class ClientSettingsScreen extends Screen {
 
             boolean inView = mouseY >= viewTop && mouseY < viewBottom;
             boolean hover = ClientPage.inside(mouseX, mouseY, x, y, cardW, cardH) && inView;
-            boolean on = m.enabled != null && m.enabled.getAsBoolean();
+            boolean toggle = m.enabled != null;
+            boolean on = toggle && m.enabled.getAsBoolean();
+            boolean active = on || !toggle; // modules without a switch always look active
+            boolean fav = FunConfig.c.favModules.contains(m.id);
             float lift = animate("card" + m.id, hover ? 1f : 0f);
-            float onT = animate("sw" + m.id, on ? 1f : 0f);
             if (hover) hoverText = m.description;
 
-            int fill = on ? CARD_ON : hover ? CARD_HOVER : CARD;
-            int line = onT > 0.5f ? (hover ? 0xFF7CFFB4 : ACCENT) : RkeColors.argb(OUTLINE, OUTLINE_HOVER, lift);
-            fillRound(g, x, y, x + cardW, y + cardH, 7, fill);
-            outlineRound(g, x, y, x + cardW, y + cardH, 7, line);
-            if (on) outlineRound(g, x - 1, y - 1, x + cardW + 1, y + cardH + 1, 8, RkeColors.withAlpha(ACCENT, 0x50)); // soft glow
+            // card
+            fillRound(g, x, y, x + cardW, y + cardH, 5, hover ? 0xF0181D21 : 0xE8111518);
+            outlineRound(g, x, y, x + cardW, y + cardH, 5, RkeColors.argb(active ? 0xFF262D32 : 0xFF1D2226, RkeColors.withAlpha(ACCENT, 0xB0), lift));
 
-            // icon | divider | name
-            int iconColor = on ? ACCENT : 0xFFE4E8EC;
+            // title and heart
+            g.text(this.font, ellipsize(m.name, cardW - 24), x + 6, y + 6, active ? 0xFFFFFFFF : 0xFF7A8288, false);
+            int hx = x + cardW - 13, hy = y + 5;
+            boolean hoverHeart = ClientPage.inside(mouseX, mouseY, hx - 2, hy - 2, 12, 12) && inView;
+            g.text(this.font, fav ? "\u2764" : "\u2661", hx, hy, fav ? ACCENT : hoverHeart ? 0xFFFFFFFF : 0xFF5E676E, false);
+
+            // big icon
+            int iconColor = on ? ACCENT : toggle ? 0xFF4C5459 : 0xFFE4E8EC;
+            int ix = x + cardW / 2 - 15, iy = y + 21;
+            Matrix3x2fStack p = g.pose();
+            p.pushMatrix();
+            p.translate(ix, iy);
+            p.scale(3f, 3f);
             if (ModuleIcons.has(m.id)) {
-                ModuleIcons.draw(g, m.id, x + 10, y + 7, iconColor);
+                if (on) ModuleIcons.draw(g, m.id, 0, 0, RkeColors.withAlpha(ACCENT, 0x30)); // soft glow behind
+                ModuleIcons.draw(g, m.id, 0, 0, iconColor);
             } else {
                 String ini = initials(m.name);
-                g.text(this.font, ini, x + 15 - this.font.width(ini) / 2, y + 8, iconColor, false);
+                g.text(this.font, ini, 5 - this.font.width(ini) / 2, 1, iconColor, false);
             }
-            g.fill(x + 29, y + 5, x + 30, y + cardH - 5, on ? ACCENT : OUTLINE);
-            g.text(this.font, ellipsize(m.name, cardW - 36 - 12), x + 35, y + 8, on ? 0xFFFFFFFF : 0xFFD0D5DA, false);
+            p.popMatrix();
 
+            // whole card: settings if it has some, otherwise switch
             hit(x, y, cardW, cardH, true, () -> {
+                if (!m.options.isEmpty()) {
+                    open = m;
+                    scroll = 0;
+                } else if (m.enabled != null) {
+                    m.setEnabled.accept(!m.enabled.getAsBoolean());
+                    saveAll();
+                }
+            });
+
+            // bottom row: gear + Enabled / Disabled bar
+            int by = y + cardH - 19, bh = 14;
+            int bx0 = x + 6;
+            if (!m.options.isEmpty()) {
+                boolean hoverGear = ClientPage.inside(mouseX, mouseY, bx0, by, bh, bh) && inView;
+                fillRound(g, bx0, by, bx0 + bh, by + bh, 2, hoverGear ? 0xFF2A3136 : 0xFF1C2125);
+                g.text(this.font, "\u2699", bx0 + 3, by + 3, hoverGear ? 0xFFFFFFFF : 0xFF9AA3AB, false);
+                if (hoverGear) hoverText = "Settings of " + m.name;
+                hit(bx0, by, bh, bh, true, () -> {
+                    open = m;
+                    scroll = 0;
+                });
+                bx0 += bh + 4;
+            }
+            int bx1 = x + cardW - 6;
+            boolean hoverBar = ClientPage.inside(mouseX, mouseY, bx0, by, bx1 - bx0, bh) && inView;
+            String label;
+            int barFill, textCol;
+            if (toggle) {
+                label = on ? "Enabled" : "Disabled";
+                barFill = on ? (hoverBar ? RkeColors.argb(ACCENT, 0xFFFFFFFF, 0.15f) : ACCENT) : hoverBar ? 0xFF262C31 : 0xFF1A1F23;
+                textCol = on ? 0xFF0B1A12 : 0xFF8A939B;
+            } else {
+                label = "Open";
+                barFill = hoverBar ? 0xFF2A3136 : 0xFF1C2125;
+                textCol = 0xFFE4E8EC;
+            }
+            fillRound(g, bx0, by, bx1, by + bh, 2, barFill);
+            g.text(this.font, label, (bx0 + bx1) / 2 - this.font.width(label) / 2, by + 3, textCol, false);
+            hit(bx0, by, bx1 - bx0, bh, true, () -> {
                 if (m.enabled != null) {
                     m.setEnabled.accept(!m.enabled.getAsBoolean());
                     saveAll();
-                } else if (!m.options.isEmpty()) {
+                } else {
                     open = m;
                     scroll = 0;
                 }
             });
-            if (!m.options.isEmpty()) {
-                // the gear opens the settings (added after the card, so it gets the click first)
-                int gx = x + cardW - 11, gy = y + cardH - 11;
-                boolean hoverGear = ClientPage.inside(mouseX, mouseY, gx - 2, gy - 2, 11, 11) && inView;
-                Matrix3x2fStack p2 = g.pose();
-                p2.pushMatrix();
-                p2.translate(gx, gy);
-                p2.scale(0.75f, 0.75f);
-                g.text(this.font, "\u2699", 0, 0, hoverGear ? 0xFFFFFFFF : on ? ACCENT : 0xFF8A939B, false);
-                p2.popMatrix();
-                if (hoverGear) hoverText = "Settings of " + m.name;
-                hit(gx - 3, gy - 3, 13, 13, true, () -> {
-                    open = m;
-                    scroll = 0;
-                });
-            }
+            // heart last, so it gets the click first
+            if (hoverHeart) hoverText = fav ? "Remove from favourites" : "Add to favourites (shown first)";
+            hit(hx - 2, hy - 2, 12, 12, true, () -> {
+                if (!FunConfig.c.favModules.remove(m.id)) FunConfig.c.favModules.add(m.id);
+                FunConfig.save();
+            });
         }
         g.disableScissor();
         if (list.isEmpty()) {
