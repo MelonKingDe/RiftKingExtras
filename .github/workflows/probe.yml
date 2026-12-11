@@ -18,7 +18,7 @@ jobs:
           set +e
           MC=/home/runner/.gradle/caches/fabric-loom/26.2/minecraft-client.jar
           echo "#####START"
-          unzip -l "$MC" | grep -i "DisplayRenderer\|TextDisplay\|DisplayEntityRenderState" | awk '{print $4}'
-          for c in 'net.minecraft.client.renderer.entity.DisplayRenderer$TextDisplayRenderer' net.minecraft.client.renderer.entity.DisplayRenderer net.minecraft.client.renderer.entity.state.TextDisplayEntityRenderState net.minecraft.client.renderer.entity.state.DisplayEntityRenderState 'net.minecraft.world.entity.Display$TextDisplay$CachedInfo' 'net.minecraft.world.entity.Display$TextDisplay$CachedLine' 'net.minecraft.world.entity.Display$TextRenderState'; do echo "== $c"; javap -p -cp "$MC" "$c" | grep -v lambda | head -30; done
-          javap -c -p -cp "$MC" 'net.minecraft.client.renderer.entity.DisplayRenderer$TextDisplayRenderer' | grep -A80 "void submitInner" | grep -i "invoke\|getfield" | head -40
+          unzip -l "$MC" | grep -i "nametag\|NameTag" | awk '{print $4}'
+          for c in $(unzip -l "$MC" | grep -i "nametag" | awk '{print $4}' | grep -v '\$' | sed 's/\.class//; s|/|.|g'); do echo "== $c"; javap -c -p -cp "$MC" $c | grep -i "invoke\|Method\|ldc\|fconst\|bipush\|getfield" | head -70; done
+          javap -c -p -cp "$MC" net.minecraft.client.renderer.SubmitNodeStorage | grep -A40 "public void submitNameTag" | head -45
           echo "#####END"
