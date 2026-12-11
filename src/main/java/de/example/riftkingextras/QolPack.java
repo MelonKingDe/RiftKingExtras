@@ -370,7 +370,7 @@ public final class QolPack {
         }
         if (c().qKuudraBox && CrimsonHelpers.inKuudra()) {
             for (LivingEntity m : mc.level.getEntitiesOfClass(LivingEntity.class, mc.player.getBoundingBox().inflate(80),
-                    x -> x.isAlive() && x.getType() == net.minecraft.world.entity.EntityType.MAGMA_CUBE && x.getBbWidth() >= 8)) box(m, 0x40FF5050);
+                    x -> x.isAlive() && net.minecraft.world.entity.EntityType.getKey(x.getType()).getPath().equals("magma_cube") && x.getBbWidth() >= 8)) box(m, 0x40FF5050);
         }
         if (!dungeon) SEEN_KEYS.clear();
     }
