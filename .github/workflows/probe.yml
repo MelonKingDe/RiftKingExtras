@@ -18,7 +18,6 @@ jobs:
           set +e
           MC=/home/runner/.gradle/caches/fabric-loom/26.2/minecraft-client.jar
           echo "#####START"
-          unzip -l "$MC" | grep -i "nametag\|NameTag" | awk '{print $4}'
-          for c in $(unzip -l "$MC" | grep -i "nametag" | awk '{print $4}' | grep -v '\$' | sed 's/\.class//; s|/|.|g'); do echo "== $c"; javap -c -p -cp "$MC" $c | grep -i "invoke\|Method\|ldc\|fconst\|bipush\|getfield" | head -70; done
-          javap -c -p -cp "$MC" net.minecraft.client.renderer.SubmitNodeStorage | grep -A40 "public void submitNameTag" | head -45
+          javap -c -p -cp "$MC" net.minecraft.client.renderer.SubmitNodeCollection | grep -A70 "public void submitNameTag" | head -75
+          javap -c -p -cp "$MC" net.minecraft.client.renderer.entity.EntityRenderer | grep -B5 -A60 "submitNameDisplay" | grep -i "invoke\|ldc\|getfield\|fconst\|bipush\|ifnull\|fmul\|fadd\|fneg" | head -60
           echo "#####END"
