@@ -1,3 +1,6 @@
+## 3.86.3
+- Nametag icon rebuilt: the MelonClient icon is now a sprite inside the name text itself, so it sits and moves exactly with the nametag in every direction (looking up and down too)
+
 ## 3.86.2
 - Nametag icon: on Hypixel's text display nametags the MelonClient icon is now drawn as part of the nametag itself, so it moves exactly with it (F5, head movement)
 

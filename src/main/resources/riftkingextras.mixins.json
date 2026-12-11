@@ -20,7 +20,6 @@
     "TooltipRenderUtilMixin",
     "SkyRendererMixin",
     "FogRendererMixin",
-    "EntityRendererNametagMixin",
     "LivingEntityRendererMixin",
     "LevelLoadingScreenMixin",
     "ScreenQuoteMixin",
@@ -63,7 +62,7 @@
     "ScreenTooltipLayerMixin",
     "SoundBlockMixin",
     "ScrollLockMixin",
-    "TextDisplayIconMixin"
+    "PlayerDisplayNameMixin"
   ],
   "injectors": {
     "defaultRequire": 1
