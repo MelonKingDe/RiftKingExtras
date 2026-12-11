@@ -281,6 +281,17 @@ final class AutoRejoin {
 
     /** True if a vanilla disconnect screen is about a login problem (any text field of it). */
     static boolean authProblem(DisconnectedScreen screen) {
+        try {
+            Component reason = RkeDisconnectScreen.reasonOf(screen);
+            if (isAuthReason(reason.getString())) return true;
+            if (reason.getContents() instanceof net.minecraft.network.chat.contents.TranslatableContents tc
+                    && tc.getKey().toLowerCase(Locale.ROOT).contains("loginfailed")) return true;
+        } catch (RuntimeException ignored) {
+        }
+        try {
+            if (isAuthReason(screen.getTitle().getString())) return true;
+        } catch (RuntimeException ignored) {
+        }
         for (Class<?> c = screen.getClass(); c != null && c != Object.class; c = c.getSuperclass()) {
             for (Field f : c.getDeclaredFields()) {
                 if (Modifier.isStatic(f.getModifiers())) continue;
@@ -288,7 +299,7 @@ final class AutoRejoin {
                     f.setAccessible(true);
                     Object value = f.get(screen);
                     String text = value instanceof Component comp ? comp.getString() : value == null ? "" : value.toString();
-                    if (isAuthReason(text)) return true;
+                    if (isAuthReason(text) || text.toLowerCase(Locale.ROOT).contains("loginfailed")) return true;
                 } catch (ReflectiveOperationException | RuntimeException ignored) {
                     // next field
                 }

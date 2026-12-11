@@ -1,3 +1,6 @@
+## 3.83.2
+- Fix: on "Invalid session" / login errors the vanilla disconnect screen stays again, so NoRisk's "Renew session" button is there (the login error was not detected before)
+
 ## 3.83.1
 - Item list: calculator in the search bar: type 3.5m*4, (2b-750m)/3 or 15%*8m and the result shows above the bar (k, m, b, t, %, + - * / ^, brackets); Enter puts the result into the bar
 

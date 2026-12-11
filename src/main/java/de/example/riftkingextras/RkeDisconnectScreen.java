@@ -36,7 +36,7 @@ public class RkeDisconnectScreen extends Screen {
     }
 
     /** The reason from the vanilla screen (field "details" with reason(), or the first text field). */
-    private static Component reasonOf(DisconnectedScreen screen) {
+    static Component reasonOf(DisconnectedScreen screen) {
         try {
             for (Field f : DisconnectedScreen.class.getDeclaredFields()) {
                 if (Modifier.isStatic(f.getModifiers())) continue;
