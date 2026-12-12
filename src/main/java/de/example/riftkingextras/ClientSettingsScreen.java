@@ -424,7 +424,7 @@ public class ClientSettingsScreen extends Screen {
                 openScreen("Wardrobe", "Open wardrobe", p -> WardrobeScreen.tab(p, 1)),
                 intCycle("Wings", range(Wearables.WINGS.length), () -> FunConfig.c.wings, v -> { FunConfig.c.wings = v; FunConfig.save(); }, v -> Wearables.WINGS[v])));
         modules.add(new Module("pet", 3, "Pet", "A little HD buddy floats next to your shoulder and follows you around: ghosts, slimes, cats, bunnies, dragons, owls, bees, saucers, a melon and many more. Only you see it.", null, null).with(
-                openScreen("Wardrobe", "Open wardrobe", p -> WardrobeScreen.tab(p, 7)),
+                openScreen("Wardrobe", "Open wardrobe", p -> WardrobeScreen.tab(p, 8)),
                 intCycle("Pet", range(Wearables.PETS.length), () -> FunConfig.c.pet, v -> { FunConfig.c.pet = v; FunConfig.save(); }, v -> Wearables.PETS[v])));
         modules.add(new Module("balloon", 3, "Balloon", "A balloon on a string floats next to you: 8 classic ones plus 52 HD ones.", null, null).with(
                 openScreen("Wardrobe", "Open wardrobe", p -> WardrobeScreen.tab(p, 5)),
@@ -562,7 +562,8 @@ public class ClientSettingsScreen extends Screen {
                 toggle("Tab focuses the search", () -> FunConfig.c.itemListTab, v -> { FunConfig.c.itemListTab = v; FunConfig.save(); }),
                 toggle("Slot backgrounds", () -> FunConfig.c.itemListSlots, v -> { FunConfig.c.itemListSlots = v; FunConfig.save(); }),
                 intCycle("Width", new int[]{0, 3, 4, 5, 6, 7, 8, 9, 10, 12, 14, 16}, () -> FunConfig.c.itemListCols, v -> { FunConfig.c.itemListCols = v; FunConfig.save(); }, v -> v == 0 ? "All free space" : v + " columns")));
-        modules.add(new Module("killfx", 3, "Kill effects", "A small burst of particles and a sound when a mob you hit dies: melon burst, hearts, fireworks, souls, sparks or notes. Only you see it.", null, null).with(
+        modules.add(new Module("killfx", 3, "Kill effects", "A burst and a sound when a mob you hit dies: 12 classic particle bursts and 76 HD ones where little pictures (stars, hearts, gems, coins, planets and more) fly out with a flash. Only you see it.", null, null).with(
+                openScreen("Wardrobe", "Open wardrobe", p -> WardrobeScreen.tab(p, 7)),
                 intCycle("Effect", range(KillEffects.NAMES.length), () -> MiscConfig.killEffect, v -> { MiscConfig.killEffect = v; MiscConfig.save(); }, v -> KillEffects.NAMES[v]),
                 toggle("Sound", () -> MiscConfig.killEffectSound, v -> { MiscConfig.killEffectSound = v; MiscConfig.save(); })));
         modules.add(new Module("cape", 3, "Cape", "A MelonClient cape on your player: 14 classic ones and 250 high resolution ones (also on your elytra). Open the wardrobe (or /mc capes) to see them all. Only you see it (client-side). The \"Cape\" skin part has to be on (Options, Skin Customization).", null, null).with(

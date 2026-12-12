@@ -20,12 +20,48 @@ import java.util.Random;
 public final class KillEffects {
     private KillEffects() {}
 
-    static final String[] NAMES = {"Off", "Melon burst", "Hearts", "Fireworks", "Souls", "Sparks", "Notes", "Totem", "Poof", "Witch magic", "Explosion", "Smoke", "Squid ink"};
+    static final String[] CLASSIC = {"Off", "Melon burst", "Hearts", "Fireworks", "Souls", "Sparks", "Notes", "Totem", "Poof", "Witch magic", "Explosion", "Smoke", "Squid ink"};
+    /** After the classic particle effects: an HD burst for every orbiting sprite. */
+    static final String[] NAMES = names();
+    private static final java.util.List<double[]> BURSTS = new java.util.ArrayList<>(); // x, y, z, start time, design
+
+    private static String[] names() {
+        String[] n = new String[CLASSIC.length + CosmeticArt.ORBITS.length];
+        System.arraycopy(CLASSIC, 0, n, 0, CLASSIC.length);
+        for (int i = 0; i < CosmeticArt.ORBITS.length; i++) n[CLASSIC.length + i] = CosmeticArt.ORBITS[i].name() + " burst (HD)";
+        return n;
+    }
+
+    /** Draws the HD bursts: a flash in the middle and little pictures flying out and falling. */
+    private static void drawBursts(WorldDraw.Frame f) {
+        if (BURSTS.isEmpty()) return;
+        long now = System.currentTimeMillis();
+        BURSTS.removeIf(b -> now - b[3] > 1100);
+        for (double[] b : BURSTS) {
+            CosmeticArt.Design d = CosmeticArt.ORBITS[(int) b[4]];
+            net.minecraft.resources.Identifier tex = CosmeticTextures.get(d);
+            if (tex == null) continue;
+            double age = (now - b[3]) / 1000.0;
+            if (age < 0.35) { // the flash
+                double k = age / 0.35;
+                f.spriteFacing(tex, b[0], b[1], b[2], 0.3 + k * 1.1, 0.3 + k * 1.1, ((int) ((1 - k) * 200) << 24) | 0xFFFFFF);
+            }
+            java.util.Random r = new java.util.Random((long) b[3]);
+            for (int i = 0; i < 10; i++) {
+                double ang = i * Math.PI * 2 / 10 + r.nextDouble() * 0.5, sp = 1.4 + r.nextDouble() * 1.2, up = 1.6 + r.nextDouble() * 1.6;
+                double px = b[0] + Math.cos(ang) * sp * age, pz = b[2] + Math.sin(ang) * sp * age, py = b[1] + up * age - 4.5 * age * age;
+                double s = 0.22 * (1 - age * 0.6);
+                int a = (int) (255 * Math.max(0, Math.min(1, (1.1 - age) / 0.4)));
+                f.spriteFacing(tex, px, py, pz, s, s, (a << 24) | 0xFFFFFF);
+            }
+        }
+    }
     private static final Map<Integer, double[]> HIT = new HashMap<>(); // id -> x, y, z, height, time
     private static final Random RNG = new Random();
     static int kills = 0;
 
     static void init() {
+        WorldDraw.register(KillEffects::drawBursts);
         AttackEntityCallback.EVENT.register((player, level, hand, entity, hit) -> {
             if (level.isClientSide() && MiscConfig.killEffect > 0 && player == Minecraft.getInstance().player && entity instanceof LivingEntity)
                 HIT.put(entity.getId(), new double[]{entity.getX(), entity.getY(), entity.getZ(), entity.getBbHeight(), System.currentTimeMillis()});
@@ -63,6 +99,15 @@ public final class KillEffects {
         int style = MiscConfig.killEffect;
         kills++;
         FunEffects.onKill();
+        if (style >= CLASSIC.length && style < NAMES.length) {
+            BURSTS.add(new double[]{x, y, z, System.currentTimeMillis(), style - CLASSIC.length});
+            if (BURSTS.size() > 20) BURSTS.remove(0);
+            if (MiscConfig.killEffectSound) try {
+                mc.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.AMETHYST_BLOCK_CHIME, 0.9f + RNG.nextFloat() * 0.3f, 0.4f));
+            } catch (Throwable ignored) {
+            }
+            return;
+        }
         ParticleOptions p = switch (style) {
             case 1 -> ParticleTypes.HAPPY_VILLAGER;
             case 2 -> ParticleTypes.HEART;
