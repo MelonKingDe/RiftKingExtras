@@ -492,15 +492,20 @@ public final class Wearables {
         double[] up = {bx * 0.22, 1, bz * 0.22};
         double ul = Math.sqrt(up[0] * up[0] + 1 + up[2] * up[2]);
         up = new double[]{up[0] / ul, 1 / ul, up[2] / ul};
+        // each wing has two parts: the inner half and the outer half bent a little further back, so it looks less flat
+        double bend = Math.toRadians(16 + Math.sin(t * (air ? 6.5 : 2.2) - 0.6) * (air ? 14 : 6));
         for (int side = -1; side <= 1; side += 2) {
             double ox = rx * side * Math.cos(flap) + bx * Math.sin(flap), oz = rz * side * Math.cos(flap) + bz * Math.sin(flap);
-            double[] out = {ox, 0, oz};
+            double a2 = flap + bend;
+            double ox2 = rx * side * Math.cos(a2) + bx * Math.sin(a2), oz2 = rz * side * Math.cos(a2) + bz * Math.sin(a2);
+            double[] out = {ox, 0, oz}, out2 = {ox2, 0, oz2};
             double[] base = add(root, out, 0.04);
             double[] tl = add(base, up, size * 0.3);
-            double[] tr = add(tl, out, size);
-            double[] br = add(tr, up, -size);
-            double[] bl = add(tl, up, -size);
-            f.sprite(tex, tl, tr, br, bl, 0f, 0f, 1f, 1f, 0xFFFFFFFF);
+            double[] tm = add(tl, out, size * 0.5);
+            double[] tr = add(tm, out2, size * 0.5);
+            double[] bl = add(tl, up, -size), bm = add(tm, up, -size), br = add(tr, up, -size);
+            f.sprite(tex, tl, tm, bm, bl, 0f, 0f, 0.5f, 1f, 0xFFFFFFFF);
+            f.sprite(tex, tm, tr, br, bm, 0.5f, 0f, 1f, 1f, 0xFFFFFFFF);
         }
     }
 

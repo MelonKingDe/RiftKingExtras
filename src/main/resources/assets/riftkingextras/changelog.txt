@@ -1,3 +1,7 @@
+## 3.95.1
+- HD wings bend in the middle while they flap, so they look less flat
+- Wardrobe: the tabs wrap into a second row on small screens instead of running off the side
+
 ## 3.95.0
 - 76 HD trails: little pictures (stars, hearts, gems, leaves, notes and more) float up and fade behind you while you walk
 - Trails have their own tab in the wardrobe

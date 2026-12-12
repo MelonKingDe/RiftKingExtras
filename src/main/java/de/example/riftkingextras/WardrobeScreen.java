@@ -292,6 +292,10 @@ public class WardrobeScreen extends Screen {
         int cx = gx, cy = y0;
         for (int t = 0; t < TABS.length; t++) {
             int w = this.font.width(TABS[t].name) + 12;
+            if (cx + w > gx + gw) {
+                cx = gx;
+                cy += 16;
+            }
             out.add(new int[]{cx, cy, w, 1000 + t});
             cx += w + 4;
         }
