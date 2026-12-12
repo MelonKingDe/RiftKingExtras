@@ -1,3 +1,7 @@
+## 3.92.0
+- Wardrobe: search box, favorites (right-click a cosmetic, then the Favorites chip), a random button for the open tab and a Random outfit button
+- Outfits: five slots under the preview; shift-click a number to save everything you wear, click it to wear it again; also /mc outfit <1-5>
+
 ## 3.91.0
 - 500 more HD cosmetics: 150 capes, 80 wings, 80 auras, 60 hats, 60 orbiting things, 40 balloons and 30 footprints
 - 10 new cape styles: storm, tiger, leopard, camo, plaid, paint splatter, glitch, kintsugi, spiral and rain on glass

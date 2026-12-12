@@ -3,6 +3,7 @@ package de.example.riftkingextras;
 import com.mojang.blaze3d.platform.NativeImage;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.renderer.RenderPipelines;
@@ -24,6 +25,9 @@ public class WardrobeScreen extends Screen {
     private int capeFilter = -1; // capes: -1 all, -2 classic, else a style
     private int hover = -1, hoverWas = -1;
     private long hoverSince = 0;
+    private boolean favOnly = false;
+    private EditBox search;
+    private static final int OUTFITS = 5;
 
     /** One tab: its name, all entries (classic first), the HD designs, how to read and set the worn one. */
     private record Tab(String name, String[] names, int classic, CosmeticArt.Design[] hd, IntSupplier get, IntConsumer set, int tw, int th) {}
@@ -57,6 +61,86 @@ public class WardrobeScreen extends Screen {
         this.tab = tab;
         if (Capes.hd(MiscConfig.cape)) Capes.request(MiscConfig.cape);
         buildAtlas(tab);
+    }
+
+    @Override
+    protected void init() {
+        int[] L = layout();
+        search = new EditBox(this.font, L[0] + 12, L[1] + L[3] - 20, L[4] - 24, 14, Component.literal("Search"));
+        search.setHint(Component.literal("Search"));
+        search.setMaxLength(32);
+        search.setResponder(s -> scroll = 0);
+        addRenderableWidget(search);
+    }
+
+    private static String favKey(int tab, int i) {
+        return TABS[tab].name + ":" + TABS[tab].names[i];
+    }
+
+    private static boolean fav(int tab, int i) {
+        return FunConfig.c.wardrobeFavs.contains(favKey(tab, i));
+    }
+
+    /** All worn cosmetics as one line: cape, wings, aura, hat, orbit, balloon, footprints. */
+    private static String outfitNow() {
+        StringBuilder b = new StringBuilder();
+        for (int t = 0; t < TABS.length; t++) b.append(t == 0 ? "" : ",").append(TABS[t].names[Math.max(0, Math.min(TABS[t].names.length - 1, TABS[t].get.getAsInt()))]);
+        return b.toString();
+    }
+
+    static void wearOutfit(String line) {
+        String[] parts = line.split(",", -1);
+        for (int t = 0; t < TABS.length && t < parts.length; t++) {
+            int idx = java.util.Arrays.asList(TABS[t].names).indexOf(parts[t]); // saved by name, so new cosmetics never shift it
+            if (idx >= 0) {
+                TABS[t].set.accept(idx);
+                if (t == 0 && Capes.hd(idx)) Capes.request(idx);
+            }
+        }
+    }
+
+    /** /mc outfit <n>: wear a saved outfit; returns the chat answer. */
+    static String wearSlot(int n) {
+        if (n < 1 || n > OUTFITS) return "Outfits are numbered 1 to " + OUTFITS;
+        String o = outfit(n - 1);
+        if (o.isEmpty()) return "Outfit " + n + " is empty: open /mc wardrobe and shift-click " + n + " to save what you wear";
+        wearOutfit(o);
+        return "Wearing outfit " + n;
+    }
+
+    static String outfit(int slot) {
+        java.util.List<String> o = FunConfig.c.outfits;
+        return slot < o.size() ? o.get(slot) : "";
+    }
+
+    private static void saveOutfit(int slot, String line) {
+        java.util.List<String> o = FunConfig.c.outfits;
+        while (o.size() <= slot) o.add("");
+        o.set(slot, line);
+        FunConfig.save();
+    }
+
+    private static boolean shiftDown() {
+        try {
+            long win = Minecraft.getInstance().getWindow().handle();
+            return org.lwjgl.glfw.GLFW.glfwGetKey(win, org.lwjgl.glfw.GLFW.GLFW_KEY_LEFT_SHIFT) == org.lwjgl.glfw.GLFW.GLFW_PRESS
+                    || org.lwjgl.glfw.GLFW.glfwGetKey(win, org.lwjgl.glfw.GLFW.GLFW_KEY_RIGHT_SHIFT) == org.lwjgl.glfw.GLFW.GLFW_PRESS;
+        } catch (Throwable e) {
+            return false;
+        }
+    }
+
+    /** The outfit buttons and the random buttons under the preview: {x, y, w, slot} (slot -1 = random, -2 = random outfit). */
+    private int[][] outfitButtons() {
+        int[] L = layout();
+        int x0 = L[0] + 12, w = L[4] - 24, y = L[1] + L[3] - 40;
+        int bw = (w - 4 * (OUTFITS + 1)) / (OUTFITS + 2);
+        int[][] out = new int[OUTFITS + 2][];
+        for (int i = 0; i < OUTFITS; i++) out[i] = new int[]{x0 + i * (bw + 4), y, bw, i};
+        int rx = x0 + OUTFITS * (bw + 4);
+        out[OUTFITS] = new int[]{rx, y, x0 + w - rx, -1};
+        out[OUTFITS + 1] = new int[]{x0, y - 17, w, -2};
+        return out;
     }
 
     static WardrobeScreen tab(Screen parent, int tab) {
@@ -149,6 +233,9 @@ public class WardrobeScreen extends Screen {
                 if (capeFilter == -2 && Capes.hd(i)) continue;
                 if (capeFilter >= 0 && (!Capes.hd(i) || CapeArt.ALL[i - Capes.HD].style() != capeFilter)) continue;
             }
+            if (favOnly && !fav(tab, i)) continue;
+            String q = search == null ? "" : search.getValue().trim().toLowerCase(java.util.Locale.ROOT);
+            if (!q.isEmpty() && !tb.names[i].toLowerCase(java.util.Locale.ROOT).contains(q)) continue;
             out[k++] = i;
         }
         return java.util.Arrays.copyOf(out, k);
@@ -205,6 +292,12 @@ public class WardrobeScreen extends Screen {
             out.add(new int[]{cx, cy, w, 1000 + t});
             cx += w + 4;
         }
+        int fw = this.font.width("\u2764 Favorites") + 12;
+        if (cx + fw > gx + gw) {
+            cx = gx;
+            cy += 17;
+        }
+        out.add(new int[]{cx, cy, fw, 2000});
         if (tab == 0) {
             cx = gx;
             cy += 17;
@@ -225,6 +318,7 @@ public class WardrobeScreen extends Screen {
     }
 
     private static String chipLabel(int v) {
+        if (v == 2000) return "\u2764 Favorites";
         if (v >= 1000) return TABS[v - 1000].name;
         return v == -1 ? "All" : v == -2 ? "Classic" : CapeArt.STYLE_NAMES[v];
     }
@@ -245,8 +339,8 @@ public class WardrobeScreen extends Screen {
         if (show >= tb.names.length) show = 0;
         if (tab == 0 && hover >= 0 && Capes.hd(hover) && System.currentTimeMillis() - hoverSince > 250) Capes.request(hover);
         int bw = left - 24, bh = bw * tb.th / tb.tw;
-        if (bh > ph - 70) {
-            bh = ph - 70;
+        if (bh > ph - 130) {
+            bh = ph - 130;
             bw = bh * tb.tw / tb.th;
         }
         int bx = px + 12 + (left - 24 - bw) / 2, by = py + 14;
@@ -265,12 +359,28 @@ public class WardrobeScreen extends Screen {
             g.text(this.font, this.font.plainSubstrByWidth(hint, left - 16), mid - Math.min(left - 16, this.font.width(hint)) / 2, by + bh + 48, 0xFF5E676E, false);
         }
 
+        // outfits: click to wear, shift-click to save what you wear now
+        for (int[] b : outfitButtons()) {
+            boolean hov = mx >= b[0] && mx < b[0] + b[2] && my >= b[1] && my < b[1] + 13;
+            String label = b[3] == -1 ? "?" : b[3] == -2 ? "Random outfit" : String.valueOf(b[3] + 1);
+            boolean saved = b[3] >= 0 && !outfit(b[3]).isEmpty();
+            boolean current = saved && outfit(b[3]).equals(outfitNow());
+            ClientSettingsScreen.fillRound(g, b[0], b[1], b[0] + b[2], b[1] + 13, 4, current ? RkeColors.withAlpha(accent, 0x70) : hov ? 0x30FFFFFF : 0x18FFFFFF);
+            g.text(this.font, label, b[0] + b[2] / 2 - this.font.width(label) / 2, b[1] + 3, saved || b[3] < 0 ? 0xFFFFFFFF : 0xFF5E676E, false);
+            if (hov) {
+                String tip = b[3] == -1 ? "Wear a random one of this tab"
+                        : b[3] == -2 ? "Wear a random HD cosmetic of every kind"
+                        : saved ? "Outfit " + (b[3] + 1) + ": click to wear, shift-click to save over it" : "Outfit " + (b[3] + 1) + ": shift-click to save what you wear";
+                g.setTooltipForNextFrame(this.font, Component.literal(tip), mx, my);
+            }
+        }
+
         // tabs and filters
         int gx = px + left, gw = pw - left - 12;
         int top = py + 10;
         for (int[] c : chips(gx, gw, py + 10)) {
             String label = chipLabel(c[3]);
-            boolean on = c[3] >= 1000 ? tab == c[3] - 1000 : capeFilter == c[3];
+            boolean on = c[3] == 2000 ? favOnly : c[3] >= 1000 ? tab == c[3] - 1000 : capeFilter == c[3];
             boolean hov = mx >= c[0] && mx < c[0] + c[2] && my >= c[1] && my < c[1] + 13;
             int fill = on ? RkeColors.withAlpha(accent, c[3] >= 1000 ? 0x70 : 0x50) : hov ? 0x30FFFFFF : 0x18FFFFFF;
             ClientSettingsScreen.fillRound(g, c[0], c[1], c[0] + c[2], c[1] + 13, 4, fill);
@@ -298,8 +408,13 @@ public class WardrobeScreen extends Screen {
             }
             g.fill(x - 1, y - 1, x + tw + 1, y + th + 1, i == worn ? accent : hov ? 0xA0FFFFFF : 0x30FFFFFF);
             picture(g, i, x, y, tw, th, false);
+            if (i > 0 && fav(tab, i)) g.text(this.font, "\u2764", x + tw - 7, y + 1, 0xFFFF5A6E, true);
         }
         g.disableScissor();
+        if (list.length == 0) {
+            String none = favOnly ? "No favorites here yet: right-click a cosmetic to add it" : "Nothing found";
+            g.text(this.font, none, gx + gw / 2 - this.font.width(none) / 2, top + 20, 0xFF8A949B, false);
+        }
         hoverWas = hover;
         int rows = (list.length + cols - 1) / cols;
         scroll = Math.max(0, Math.min(scroll, Math.max(0, rows * (th + gap) - (bottom - top))));
@@ -315,9 +430,31 @@ public class WardrobeScreen extends Screen {
         int[] L = layout();
         int px = L[0], py = L[1], pw = L[2], left = L[4];
         int gx = px + left, gw = pw - left - 12;
+        for (int[] b : outfitButtons()) {
+            if (mx >= b[0] && mx < b[0] + b[2] && my >= b[1] && my < b[1] + 13) {
+                java.util.Random rnd = new java.util.Random();
+                if (b[3] == -1) {
+                    Tab tb = TABS[tab];
+                    int i = tb.classic + rnd.nextInt(tb.names.length - tb.classic);
+                    tb.set.accept(i);
+                    if (tab == 0) Capes.request(i);
+                } else if (b[3] == -2) {
+                    for (int t = 0; t < TABS.length; t++) {
+                        if (t == 6) continue; // footprints stay as they are
+                        Tab tb = TABS[t];
+                        int i = tb.classic + rnd.nextInt(tb.names.length - tb.classic);
+                        tb.set.accept(i);
+                        if (t == 0) Capes.request(i);
+                    }
+                } else if (shiftDown()) saveOutfit(b[3], outfitNow());
+                else if (!outfit(b[3]).isEmpty()) wearOutfit(outfit(b[3]));
+                return true;
+            }
+        }
         for (int[] c : chips(gx, gw, py + 10)) {
             if (mx >= c[0] && mx < c[0] + c[2] && my >= c[1] && my < c[1] + 13) {
-                if (c[3] >= 1000) {
+                if (c[3] == 2000) favOnly = !favOnly;
+                else if (c[3] >= 1000) {
                     tab = c[3] - 1000;
                     buildAtlas(tab);
                 } else capeFilter = c[3];
@@ -325,6 +462,14 @@ public class WardrobeScreen extends Screen {
                 hover = -1;
                 return true;
             }
+        }
+        if (hover >= 0 && event.button() == 1) { // right click: favorite
+            if (hover > 0) {
+                String k = favKey(tab, hover);
+                if (!FunConfig.c.wardrobeFavs.remove(k)) FunConfig.c.wardrobeFavs.add(k);
+                FunConfig.save();
+            }
+            return true;
         }
         if (hover >= 0) {
             TABS[tab].set.accept(hover);
