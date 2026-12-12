@@ -59,7 +59,7 @@ public final class CosmeticArt {
         return new Design(n, Kind.PRINT, style, pal, 0);
     }
 
-    public static final Design[] WINGS = {
+    private static final Design[] BASE_WINGS = {
             w("Angel", FEATHER, 0xFFFFFF, 0xF2F0EA, 0xD8D4CC, 0xFFFFFF),
             w("Archangel", FEATHER, 0xFFFFFF, 0xFFF4D8, 0xE8C060, 0xFFE080),
             w("Fallen Angel", FEATHER, 0x2A2A30, 0x1A1A20, 0x0A0A0E, 0x50505A),
@@ -93,9 +93,9 @@ public final class CosmeticArt {
     // aura styles
     static final int RUNES = 0, FIRE_RING = 1, FROST = 2, PETALS = 3, GALAXY_DISC = 4, VORTEX = 5, LIGHTNING = 6, HEXES = 7,
             SUNRAYS = 8, MOONS = 9, GEARS = 10, RIPPLES = 11, BUBBLES = 12, RAINBOW = 13, COINS = 14, STARS = 15, SMOKE = 16,
-            LEAVES_RING = 17, MELON_RING = 18, COMPASS = 19;
+            LEAVES_RING = 17, MELON_RING = 18, COMPASS = 19, CRYSTAL_RING = 20, MANDALA = 21;
 
-    public static final Design[] AURAS = {
+    private static final Design[] BASE_AURAS = {
             a("Golden Circle", RUNES, 0xFFE080, 0xE8B030, 0xFFF4C0, 0x6A4A10),
             a("Arcane Circle", RUNES, 0x7AE0FF, 0x2F7AFF, 0xE8FFFF, 0x0A2A6A),
             a("Blood Circle", RUNES, 0xFF5A4A, 0xB01020, 0xFFD0C0, 0x3A0408),
@@ -127,7 +127,7 @@ public final class CosmeticArt {
     static final int O_STAR = 0, O_HEART = 1, O_MELON = 2, O_SHARD = 3, O_MOON = 4, O_WISP = 5, O_FLAKE = 6, O_BUTTERFLY = 7,
             O_NOTE = 8, O_COIN = 9, O_ORB = 10, O_LEAF = 11, O_BUBBLE = 12, O_GEM = 13, O_PLANET = 14, O_EYE = 15;
 
-    public static final Design[] ORBITS = {
+    private static final Design[] BASE_ORBITS = {
             o("Glowing Stars", O_STAR, 0xFFF4B0, 0xFFC030, 0xFFFFFF, 0xFFE070),
             o("Hearts", O_HEART, 0xFF6A8A, 0xD0204A, 0xFFFFFF, 0xFF9AB0),
             o("Melon Slices", O_MELON, 0x2BD67B, 0x0E7A3A, 0xFF5A6E, 0x1A0A0A),
@@ -149,7 +149,7 @@ public final class CosmeticArt {
     // balloon styles
     static final int B_ROUND = 0, B_HEART = 1, B_STAR = 2, B_MELON = 3, B_STRIPES = 4, B_GALAXY = 5, B_FOIL = 6;
 
-    public static final Design[] BALLOONS = {
+    private static final Design[] BASE_BALLOONS = {
             b("Red", B_ROUND, 0xFF4A4A, 0xC01020, 0x600810, 0xFFFFFF),
             b("Blue", B_ROUND, 0x5AA8FF, 0x1A5AE0, 0x0A2A6A, 0xFFFFFF),
             b("Green", B_ROUND, 0x6AE08A, 0x1AA040, 0x0A5020, 0xFFFFFF),
@@ -168,7 +168,7 @@ public final class CosmeticArt {
     static final int H_RING = 0, H_THORN = 1, H_CROWN = 2, H_FLOWERS = 3, H_LAUREL = 4, H_ICE = 5, H_MELONCROWN = 6,
             H_CAT = 7, H_FOX = 8, H_BUNNY = 9, H_HORNS = 10, H_ANTLERS = 11, H_NEONRING = 12;
 
-    public static final Design[] HATS = {
+    private static final Design[] BASE_HATS = {
             h("Golden Halo", HALO, H_RING, 0xFFF4C0, 0xE8B030, 0x8A5A10, 0xFFE080),
             h("Angel Halo", HALO, H_RING, 0xFFFFFF, 0xE8F0FF, 0xA0B0D0, 0xFFFFFF),
             h("Neon Halo", HALO, H_NEONRING, 0x2BD67B, 0x7DFFB0, 0x2BD67B, 0xFFFFFF),
@@ -188,7 +188,7 @@ public final class CosmeticArt {
 
     static final int P_PAW = 0, P_BOOT = 1, P_MELON = 2, P_HEART = 3, P_FLAME = 4, P_STAR = 5;
 
-    public static final Design[] PRINTS = {
+    private static final Design[] BASE_PRINTS = {
             p("Paws", P_PAW, 0x2A1E14, 0x2A1E14, 0x2A1E14, 0x2A1E14),
             p("Boots", P_BOOT, 0x2A1E14, 0x3A2A1A, 0x2A1E14, 0x2A1E14),
             p("Melon Steps", P_MELON, 0x2BD67B, 0x0E7A3A, 0xFF5A6E, 0x1A0A0A),
@@ -196,6 +196,132 @@ public final class CosmeticArt {
             p("Flames", P_FLAME, 0xFFF0A0, 0xFF9A00, 0xD02000, 0xFFFFFF),
             p("Stars", P_STAR, 0xFFF4B0, 0xFFC030, 0xFFFFFF, 0xFFE070),
     };
+
+    // ------------------------------------------------------------------ generated designs (the base ones first, so saved choices stay)
+
+    public static final Design[] WINGS = gen(BASE_WINGS, Kind.WINGS, 80,
+            new int[]{FEATHER, FLAME, MEMBRANE, BUTTERFLY, MORPHO, FAIRY, CRYSTAL, NEON, MECH, LEAF, GALAXY, SKELETON, OWL, PEACOCK, MOTH},
+            new String[]{"Wings", "Phoenix", "Dragon", "Butterfly", "Morpho", "Fairy", "Crystal Wings", "Neon Wings", "Mech Wings", "Leaf Wings",
+                    "Cosmic Wings", "Bone Wings", "Owl", "Peacock", "Moth"});
+    public static final Design[] AURAS = gen(BASE_AURAS, Kind.AURA, 80,
+            new int[]{RUNES, FIRE_RING, FROST, PETALS, GALAXY_DISC, VORTEX, LIGHTNING, HEXES, SUNRAYS, MOONS, GEARS, RIPPLES, BUBBLES, COINS,
+                    STARS, SMOKE, LEAVES_RING, COMPASS, CRYSTAL_RING, MANDALA},
+            new String[]{"Circle", "Flame Ring", "Frost", "Petals", "Galaxy", "Vortex", "Thunder", "Hex Shield", "Sun", "Moons", "Clockwork",
+                    "Ripples", "Bubbles", "Treasure", "Starfall", "Shadow", "Wreath", "Compass", "Crystal Ring", "Mandala"});
+    public static final Design[] HATS = gen(BASE_HATS, Kind.HAT, 60,
+            new int[]{H_RING, H_NEONRING, H_THORN, H_CROWN, H_ICE, H_FLOWERS, H_LAUREL, H_CAT, H_FOX, H_BUNNY, H_HORNS, H_ANTLERS},
+            new String[]{"Halo", "Neon Halo", "Thorn Halo", "Crown", "Frost Crown", "Flower Crown", "Wreath", "Cat Ears", "Fox Ears",
+                    "Bunny Ears", "Horns", "Antlers"});
+    public static final Design[] ORBITS = gen(BASE_ORBITS, Kind.ORBIT, 60,
+            new int[]{O_STAR, O_HEART, O_SHARD, O_MOON, O_WISP, O_FLAKE, O_BUTTERFLY, O_NOTE, O_COIN, O_ORB, O_LEAF, O_BUBBLE, O_GEM, O_PLANET, O_EYE},
+            new String[]{"Stars", "Hearts", "Shards", "Moons", "Wisps", "Snowflakes", "Butterflies", "Notes", "Coins", "Orbs", "Leaves",
+                    "Bubbles", "Gems", "Planets", "Eyes"});
+    public static final Design[] BALLOONS = gen(BASE_BALLOONS, Kind.BALLOON, 40,
+            new int[]{B_ROUND, B_ROUND, B_ROUND, B_HEART, B_STAR, B_ROUND, B_STRIPES, B_GALAXY, B_FOIL, B_MELON},
+            new String[]{"Balloon", "Balloon", "Balloon", "Heart", "Star", "Balloon", "Stripes", "Galaxy Balloon", "Foil", "Melon Balloon"});
+    public static final Design[] PRINTS = gen(BASE_PRINTS, Kind.PRINT, 30,
+            new int[]{P_PAW, P_BOOT, P_MELON, P_HEART, P_FLAME, P_STAR},
+            new String[]{"Paws", "Boots", "Melon Steps", "Heart Steps", "Flame Steps", "Star Steps"});
+
+    private static Design[] gen(Design[] base, Kind kind, int n, int[] styles, String[] nouns) {
+        java.util.List<Design> out = new java.util.ArrayList<>(java.util.Arrays.asList(base));
+        java.util.Set<String> names = new java.util.HashSet<>();
+        for (Design b : base) names.add(b.name);
+        int made = 0;
+        for (int k = 0; made < n && k < n * 4; k++) {
+            int si = k % styles.length, round = k / styles.length;
+            int st = styles[si];
+            int pi = Math.floorMod(si * 7 + round * 11 + kind.ordinal() * 5, CapeArt.PALS.length);
+            String name = CapeArt.PAL_NAMES[pi] + " " + nouns[si];
+            if (names.contains(name)) continue;
+            names.add(name);
+            int[] g = CapeArt.PALS[pi], g2 = CapeArt.PALS[(pi + 13) % CapeArt.PALS.length];
+            int mount = kind != Kind.HAT ? 0 : st == H_RING || st == H_NEONRING || st == H_THORN ? HALO
+                    : st == H_CROWN || st == H_ICE || st == H_FLOWERS || st == H_LAUREL || st == H_MELONCROWN ? BAND : EARS;
+            out.add(new Design(name, kind, st, pal(kind, st, g, g2), mount));
+            made++;
+        }
+        return out.toArray(new Design[0]);
+    }
+
+    /** A colour set (darkest, dark, bright, light) put in the order a style expects; g2 is a second set for accents. */
+    private static int[] pal(Kind kind, int st, int[] g, int[] g2) {
+        int d = g[0], m = g[1], b = g[2], l = g[3], W = 0xFFFFFF;
+        switch (kind) {
+            case WINGS -> {
+                return switch (st) {
+                    case FEATHER -> new int[]{l, mix(l, b, 0.5), b, l};
+                    case FLAME, MOTH, OWL -> new int[]{l, b, m, d};
+                    case MEMBRANE -> new int[]{b, m, d, l};
+                    case BUTTERFLY -> new int[]{b, m, d, W};
+                    case MORPHO -> new int[]{l, b, d, W};
+                    case FAIRY -> new int[]{l, mix(l, g2[3], 0.6), W, b};
+                    case CRYSTAL, MECH, SKELETON -> new int[]{l, b, m, W};
+                    case NEON -> new int[]{b, l, b, W};
+                    case LEAF -> new int[]{l, b, m, l};
+                    case GALAXY -> new int[]{d, m, b, l};
+                    case PEACOCK -> new int[]{m, b, d, g2[2]};
+                    default -> new int[]{l, b, m, d};
+                };
+            }
+            case AURA -> {
+                return switch (st) {
+                    case RUNES -> new int[]{l, b, mix(l, W, 0.5), m};
+                    case FIRE_RING -> new int[]{l, b, m, d};
+                    case FROST, LIGHTNING, STARS -> new int[]{W, l, b, W};
+                    case SMOKE -> new int[]{0, mix(d, m, 0.5), b, 0};
+                    case VORTEX, HEXES -> new int[]{b, m, l, 0};
+                    case GALAXY_DISC -> new int[]{b, l, W, d};
+                    case GEARS -> new int[]{b, m, d, l};
+                    case COMPASS -> new int[]{l, b, m, g2[2]};
+                    case BUBBLES -> new int[]{l, b, d, W};
+                    case LEAVES_RING -> new int[]{l, b, m, l};
+                    default -> new int[]{l, b, m, W};
+                };
+            }
+            case HAT -> {
+                return switch (st) {
+                    case H_NEONRING -> new int[]{b, l, b, W};
+                    case H_THORN -> new int[]{m, d, shade(d, 0.5), b};
+                    case H_CROWN -> new int[]{l, b, m, g2[2]};
+                    case H_ICE -> new int[]{W, l, b, W};
+                    case H_FLOWERS -> new int[]{b, l, 0x4AA040, W};
+                    case H_CAT -> new int[]{m, d, l, W};
+                    case H_FOX -> new int[]{b, m, l, d};
+                    case H_BUNNY -> new int[]{l, mix(l, b, 0.3), b, W};
+                    case H_HORNS -> new int[]{b, m, d, l};
+                    default -> new int[]{l, b, m, l};
+                };
+            }
+            case ORBIT -> {
+                return switch (st) {
+                    case O_HEART -> new int[]{b, m, W, l};
+                    case O_FLAKE, O_NOTE -> new int[]{W, l, b, W};
+                    case O_BUTTERFLY -> new int[]{l, b, d, W};
+                    case O_BUBBLE -> new int[]{l, b, W, g2[2]};
+                    case O_PLANET -> new int[]{l, b, g2[3], W};
+                    case O_EYE -> new int[]{0xF4F4F0, b, d, W};
+                    case O_STAR -> new int[]{l, b, W, l};
+                    default -> new int[]{l, b, m, W};
+                };
+            }
+            case BALLOON -> {
+                return switch (st) {
+                    case B_STRIPES -> new int[]{b, l, m, g2[2]};
+                    case B_GALAXY -> new int[]{m, b, d, l};
+                    default -> new int[]{l, b, m, W};
+                };
+            }
+            default -> {
+                return switch (st) {
+                    case P_PAW, P_BOOT -> new int[]{m, b, m, m};
+                    case P_MELON -> new int[]{b, m, l, d};
+                    case P_HEART, P_STAR -> new int[]{l, b, W, l};
+                    default -> new int[]{l, b, m, W};
+                };
+            }
+        }
+    }
 
     // ------------------------------------------------------------------ images
 
@@ -922,6 +1048,41 @@ public final class CosmeticArt {
                 } else {
                     c = 0;
                 }
+                yield argb(a * fade, c);
+            }
+            case CRYSTAL_RING -> {
+                double a = ring(r, 0.55, 0.006, px) * 0.7;
+                int c = p[1];
+                for (int i = 0; i < 12; i++) {
+                    double ang = i * Math.PI * 2 / 12;
+                    double lx = x * Math.cos(ang) + y * Math.sin(ang), ly = -x * Math.sin(ang) + y * Math.cos(ang);
+                    double len = i % 2 == 0 ? 0.36 : 0.24;
+                    double t = (lx - 0.6) / len;
+                    if (t > 0 && t < 1) {
+                        double half = 0.07 * (t < 0.3 ? t / 0.3 : (1 - t) / 0.7);
+                        if (Math.abs(ly) < half) {
+                            a = smooth(half, half - px, Math.abs(ly));
+                            c = ly > 0 ? p[0] : p[2];
+                            if (Math.abs(ly) < 0.006) c = p[3];
+                        }
+                    }
+                }
+                yield argb(a * fade, c);
+            }
+            case MANDALA -> {
+                double a = 0;
+                int c = p[1];
+                double outer = 0.62 + 0.28 * Math.pow(Math.abs(Math.cos(th * 6)), 0.7);
+                double petals = smooth(0.012 + px, 0.012 - px, Math.abs(r - outer)) ;
+                double inner = 0.3 + 0.16 * Math.pow(Math.abs(Math.cos(th * 4 + 0.4)), 0.7);
+                double petals2 = smooth(0.01 + px, 0.01 - px, Math.abs(r - inner));
+                double fill = r < outer && r > 0.5 ? 0.18 : 0;
+                a = Math.max(Math.max(petals, petals2), fill);
+                a = Math.max(a, ring(r, 0.5, 0.005, px));
+                a = Math.max(a, ring(r, 0.15, 0.006, px));
+                double k = th / (Math.PI * 2) * 24;
+                if (Math.abs(r - 0.42) < 0.015 && Math.abs(k - Math.round(k)) < 0.2) a = 1;
+                c = mix(p[1], p[0], a);
                 yield argb(a * fade, c);
             }
             default -> { // compass rose

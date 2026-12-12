@@ -13,17 +13,56 @@ public final class CapeArt {
 
     static final int NIGHT = 0, AURORA = 1, NEBULA = 2, MOUNTAINS = 3, SYNTH = 4, OCEAN = 5, FLAMES = 6, LAVA = 7, CRYSTAL = 8,
             GLASS = 9, MARBLE = 10, CIRCUIT = 11, HEX = 12, TOPO = 13, FOREST = 14, BLOSSOM = 15, SCALES = 16, CREST = 17,
-            PLASMA = 18, MELON = 19;
+            PLASMA = 18, MELON = 19, STORM = 20, TIGER = 21, LEOPARD = 22, CAMO = 23, PLAID = 24, SPLATTER = 25, GLITCH = 26,
+            KINTSUGI = 27, SPIRAL = 28, RAIN = 29;
 
     static final String[] STYLE_NAMES = {"Night sky", "Aurora", "Nebula", "Mountains", "Synthwave", "Ocean", "Flames", "Lava",
-            "Crystal", "Stained glass", "Marble", "Circuit", "Hex", "Topography", "Forest", "Blossom", "Scales", "Crest", "Plasma", "Melon"};
+            "Crystal", "Stained glass", "Marble", "Circuit", "Hex", "Topography", "Forest", "Blossom", "Scales", "Crest", "Plasma", "Melon",
+            "Storm", "Tiger", "Leopard", "Camo", "Plaid", "Splatter", "Glitch", "Kintsugi", "Spiral", "Rain"};
+
+    /** Shared colour sets for the generated designs: darkest, dark, bright, light. */
+    static final String[] PAL_NAMES = {"Crimson", "Azure", "Emerald", "Amethyst", "Sunset", "Ocean", "Toxic", "Gold", "Frost", "Rose",
+            "Midnight", "Coral", "Mint", "Lava", "Royal", "Cyber", "Candy", "Forest", "Desert", "Storm", "Sakura", "Void", "Copper",
+            "Jade", "Lemon", "Peach", "Ice", "Blood", "Lime", "Pastel"};
+    static final int[][] PALS = {
+            {0x1A0408, 0x6A0A14, 0xE0203A, 0xFFB0B8}, {0x040A1A, 0x0A2A6A, 0x2F7AFF, 0xBFE0FF}, {0x03140A, 0x0A4A2A, 0x2BD67B, 0xC8FFD8},
+            {0x0C0418, 0x3A1A6A, 0x9A5CE0, 0xE6C8FF}, {0x1A0A20, 0x8A2A5A, 0xFF7A3A, 0xFFE0A0}, {0x02101A, 0x0A3A5A, 0x18B4C8, 0xC8F4FF},
+            {0x081004, 0x2A5A0A, 0x9AFF2B, 0xEAFFB0}, {0x1A1004, 0x6A4A10, 0xE8B030, 0xFFF0B0}, {0x0A1A2A, 0x3A6A8A, 0x8FE3FF, 0xFFFFFF},
+            {0x1A0810, 0x7A2A4A, 0xFF7AA8, 0xFFE0EC}, {0x02030A, 0x0B1440, 0x3A4A9A, 0xD8E0FF}, {0x1A0806, 0x8A3A2A, 0xFF7A5A, 0xFFD8C8},
+            {0x041410, 0x1A5A4A, 0x5AE0B0, 0xE0FFF4}, {0x0A0200, 0x6A1000, 0xFF5A00, 0xFFE070}, {0x0A0420, 0x2A1060, 0x6A3AE0, 0xFFD860},
+            {0x05000F, 0x3A0A6A, 0xFF2BD6, 0x00E5FF}, {0x2A0A2A, 0xC04A9A, 0xFF9AD8, 0xFFF0FA}, {0x040C06, 0x1A3A1A, 0x4A8A3A, 0xC8E8A0},
+            {0x2A1408, 0x8A5A2A, 0xE0A860, 0xFFF0C8}, {0x0A0C10, 0x2A3440, 0x6A7A8A, 0xE8F0F8}, {0x2A1018, 0xA05A7A, 0xFFA8C8, 0xFFF0F4},
+            {0x000000, 0x14081E, 0x5A2A8A, 0xC08AFF}, {0x140804, 0x6A3014, 0xD0783A, 0xFFD0A0}, {0x041410, 0x0A5A40, 0x3AB088, 0xC8FFE8},
+            {0x1A1604, 0x7A6A0A, 0xF0D830, 0xFFFCC8}, {0x2A140A, 0xC0704A, 0xFFB088, 0xFFF0E4}, {0x0A1420, 0x5A8AB0, 0xB8E8FF, 0xFFFFFF},
+            {0x0A0000, 0x3A0004, 0x8A0010, 0xFF4A4A}, {0x020A02, 0x0A3A0A, 0x7DFF2B, 0xF0FFD0}, {0x3A3A5A, 0xA0A8E0, 0xFFC8E8, 0xFFFFF0},
+    };
+
+    /** A generic colour set put in the order a cape style expects. */
+    static int[] capePal(int style, int[] g) {
+        int d = g[0], m = g[1], b = g[2], l = g[3];
+        return switch (style) {
+            case MOUNTAINS -> new int[]{l, b, m, d};
+            case SYNTH -> new int[]{d, b, l, mix(b, l, 0.5)};
+            case OCEAN -> new int[]{l, b, m, mix(l, 0xFFFFFF, 0.5)};
+            case LAVA -> new int[]{shade(d, 1.6), b, l, shade(m, 0.5)};
+            case CRYSTAL -> new int[]{l, b, m, 0xFFFFFF};
+            case MARBLE -> new int[]{l, mix(l, b, 0.4), m, b};
+            case CIRCUIT -> new int[]{d, shade(m, 0.6), b, l};
+            case FOREST -> new int[]{mix(d, m, 0.6), b, shade(d, 0.6), l};
+            case BLOSSOM -> new int[]{mix(l, 0xFFFFFF, 0.6), l, d, b};
+            case CREST -> new int[]{m, d, 0xE8C060, l};
+            case MELON -> new int[]{m, mix(m, b, 0.5), b, d};
+            case TOPO -> new int[]{d, m, b, l};
+            default -> new int[]{d, m, b, l};
+        };
+    }
 
     private static Design d(String name, int style, int variant, int... pal) {
         return new Design(name, style, variant, pal);
     }
 
     /** All 100 designs, five per style. */
-    public static final Design[] ALL = {
+    private static final Design[] BASE = {
             d("Midnight Moon", NIGHT, 0, 0x05071A, 0x101A45, 0x2B3A7A, 0xF4EED0),
             d("Twilight", NIGHT, 1, 0x120A2A, 0x3A1F5C, 0xC0587A, 0xFFE3B0),
             d("Blood Moon", NIGHT, 2, 0x0A0306, 0x2A0812, 0x6A1426, 0xFF5A4A),
@@ -145,6 +184,36 @@ public final class CapeArt {
             d("Melon Rind", MELON, 4, 0x0A3A1A, 0x1A7A3A, 0xA8E8A0, 0xF4FFE8),
     };
 
+    /** The base designs, then generated ones: every new style in five colour sets, every old style in five more. */
+    public static final Design[] ALL = build();
+
+    private static Design[] build() {
+        java.util.List<Design> out = new java.util.ArrayList<>(java.util.Arrays.asList(BASE));
+        java.util.Set<String> names = new java.util.HashSet<>();
+        for (Design b : BASE) names.add(b.name());
+        String[] nouns = {"Night", "Aurora", "Nebula", "Peaks", "Synthwave", "Sea", "Flames", "Magma", "Crystal", "Glass", "Marble",
+                "Circuit", "Hex", "Contours", "Woods", "Blossom", "Scales", "Crest", "Plasma", "Melon",
+                "Storm", "Tiger", "Leopard", "Camo", "Plaid", "Splatter", "Glitch", "Kintsugi", "Spiral", "Rain"};
+        for (int st = STORM; st <= RAIN; st++)
+            for (int k = 0; k < 5; k++) {
+                int pi = Math.floorMod(st * 7 + k * 6, PALS.length);
+                add(out, names, PAL_NAMES[pi] + " " + nouns[st], st, k, capePal(st, PALS[pi]));
+            }
+        for (int st = 0; st < STORM; st++)
+            for (int k = 0; k < 5; k++) {
+                int pi = Math.floorMod(st * 11 + k * 7 + 3, PALS.length);
+                add(out, names, PAL_NAMES[pi] + " " + nouns[st], st, k, capePal(st, PALS[pi]));
+            }
+        return out.toArray(new Design[0]);
+    }
+
+    private static void add(java.util.List<Design> out, java.util.Set<String> names, String name, int style, int variant, int[] pal) {
+        String n = name;
+        for (int i = 2; names.contains(n); i++) n = name + " " + i;
+        names.add(n);
+        out.add(new Design(n, style, variant, pal));
+    }
+
     // ------------------------------------------------------------------ texture
 
     /** The full cape texture: 64x32 times scale, ARGB, laid out like a vanilla cape (front, inside, edges, elytra). */
@@ -233,7 +302,17 @@ public final class CapeArt {
             case SCALES -> scales(p, v, seed, x, y, px);
             case CREST -> crest(p, v, seed, x, y, px);
             case PLASMA -> plasma(p, v, seed, x, y);
-            default -> melon(p, v, seed, x, y, px);
+            case MELON -> melon(p, v, seed, x, y, px);
+            case STORM -> storm(p, v, seed, x, y, px);
+            case TIGER -> tiger(p, v, seed, x, y);
+            case LEOPARD -> leopard(p, v, seed, x, y, px);
+            case CAMO -> camo(p, v, seed, x, y);
+            case PLAID -> plaid(p, v, seed, x, y);
+            case SPLATTER -> splatter(p, v, seed, x, y, px);
+            case GLITCH -> glitch(p, v, seed, x, y);
+            case KINTSUGI -> kintsugi(p, v, seed, x, y, px);
+            case SPIRAL -> spiral(p, v, seed, x, y);
+            default -> rain(p, v, seed, x, y, px);
         };
     }
 
@@ -794,6 +873,166 @@ public final class CapeArt {
             c = screen(c, 0xFFF0A0, smooth(0.6, 0.9, fbm(x * 20, y * 20, seed + 4, 3)) * 0.5);
             double sp = hash((int) (x * 160), (int) (y * 160), seed + 6);
             if (sp < 0.01) c = 0xFFFFFF;
+        }
+        return c;
+    }
+
+    private static int storm(int[] p, int v, long seed, double x, double y, double px) {
+        double cl = fbm(x * 3, y * 4, seed, 6);
+        int c = mix(p[0], p[1], smooth(0.3, 0.75, cl) * (1 - y * 0.4));
+        c = mix(c, shade(p[1], 1.4), smooth(0.6, 0.8, cl) * 0.5);
+        // a bolt: a jagged line from the top down, with a branch
+        double bx = 0.3 + 0.12 * (fbm(y * 6, 1, seed, 4) - 0.5) * 3;
+        double w = 0.006 + 0.004 * (1 - y);
+        double bolt = smooth(w * 3, 0, Math.abs(x - bx)) * smooth(0.95, 0.75, y);
+        double br = 0.3 + (y - 0.35) * 0.5 + 0.1 * (fbm(y * 7, 4, seed, 3) - 0.5) * 3;
+        double branch = y > 0.35 && y < 0.7 ? smooth(w * 2, 0, Math.abs(x - br)) : 0;
+        double glow = Math.exp(-Math.abs(x - bx) * 18) * 0.5 * smooth(0.95, 0.6, y);
+        c = screen(c, p[2], glow);
+        c = mix(c, p[3], Math.max(bolt, branch * 0.8));
+        // rain
+        double r = Math.abs(Math.sin((x * 80 + y * 25)) * Math.sin(y * 9 + x * 3));
+        if (hash((long) (x * 120 + y * 40), (long) (y * 30), seed) < 0.06) c = mix(c, p[3], 0.25 * r);
+        return c;
+    }
+
+    private static int tiger(int[] p, int v, long seed, double x, double y) {
+        double warp = fbm(x * 4, y * 4, seed, 4);
+        double stripe = Math.sin(y * 34 + warp * 7 + Math.sin(x * 9 + v) * 1.2);
+        double taper = Math.abs(x - 0.3125) / 0.3125; // stripes thin out towards the middle
+        double thick = 0.35 + 0.35 * fbm(x * 6, y * 12, seed + 3, 3) - taper * 0.25;
+        int c = grad(0.5 + 0.4 * Math.sin(x * 5) + y * 0.2, p[2], mix(p[2], p[3], 0.45));
+        c = shade(c, 0.9 + 0.2 * fbm(x * 40, y * 40, seed, 2));
+        double t = smooth(1 - thick, 1 - thick + 0.08, stripe);
+        return mix(c, p[0], t);
+    }
+
+    private static int leopard(int[] p, int v, long seed, double x, double y, double px) {
+        double[] vo = voronoi(x * 9, y * 9, seed);
+        double d1 = vo[0];
+        int c = shade(mix(p[2], p[3], 0.3 + 0.3 * fbm(x * 3, y * 3, seed, 3)), 0.92 + 0.15 * fbm(x * 50, y * 50, seed, 2));
+        double size = 0.2 + 0.1 * hash((long) vo[2], (long) vo[3], seed + 7);
+        double ring = Math.abs(d1 - size) - 0.06;
+        double breaks = fbm(x * 45, y * 45, seed + 2, 2);
+        if (ring < 0 && breaks > 0.42) c = p[0];
+        else if (d1 < size - 0.05) c = mix(c, p[1], 0.55);
+        return c;
+    }
+
+    private static int camo(int[] p, int v, long seed, double x, double y) {
+        double n1 = fbm(x * 4, y * 4, seed, 4), n2 = fbm(x * 4 + 9, y * 4, seed + 5, 4), n3 = fbm(x * 6, y * 6, seed + 9, 3);
+        if (v == 4) { // digital: pixel blocks
+            double q = 48;
+            double gx = Math.floor(x * q) / q, gy = Math.floor(y * q) / q;
+            n1 = fbm(gx * 4, gy * 4, seed, 4);
+            n2 = fbm(gx * 4 + 9, gy * 4, seed + 5, 4);
+            n3 = fbm(gx * 6, gy * 6, seed + 9, 3);
+        }
+        int c = p[1];
+        if (n1 > 0.52) c = p[2];
+        if (n2 > 0.56) c = p[0];
+        if (n3 > 0.6) c = p[3];
+        return shade(c, 0.95 + 0.08 * fbm(x * 60, y * 60, seed, 2));
+    }
+
+    private static int plaid(int[] p, int v, long seed, double x, double y) {
+        double s = 10;
+        double gx = (x * s) % 1, gy = (y * s / 1.6) % 1;
+        int cx = gx < 0.4 ? p[1] : gx < 0.5 ? p[3] : gx < 0.8 ? p[0] : p[2];
+        int cy = gy < 0.4 ? p[1] : gy < 0.5 ? p[3] : gy < 0.8 ? p[0] : p[2];
+        boolean twill = ((int) Math.floor((x + y) * 320) & 1) == 0;
+        int c = twill ? mix(cx, cy, 0.35) : mix(cy, cx, 0.35);
+        return shade(c, 0.95 + 0.07 * Math.sin((x - y) * 900));
+    }
+
+    private static int splatter(int[] p, int v, long seed, double x, double y, double px) {
+        int c = mix(p[3], 0xFFFFFF, 0.3);
+        if (v % 2 == 1) c = p[0];
+        for (int i = 0; i < 4; i++) {
+            int col = p[i];
+            if (col == c) col = p[(i + 2) % 4];
+            for (int k = 0; k < 6; k++) {
+                double cx = hash(i, k, seed) * 0.625, cy = hash(i, k + 9, seed);
+                double r = 0.04 + 0.08 * hash(i, k + 20, seed);
+                double dx = x - cx, dy = y - cy;
+                double ang = Math.atan2(dy, dx), dd = Math.hypot(dx, dy);
+                double edge = r * (1 + 0.35 * fbm(ang * 2 + k, i, seed, 3) + 0.25 * Math.pow(Math.max(0, Math.sin(ang * (5 + k))), 8) * 3);
+                if (dd < edge) c = col;
+                // drips downwards
+                if (dy > 0 && Math.abs(dx) < r * 0.12 * hash(i, k + 40, seed) && dy < r * (2 + 4 * hash(i, k + 50, seed))) c = col;
+                // little drops around
+                double gx = x * 60, gy = y * 60;
+                if (dd < edge * 2.2 && hash((long) gx, (long) gy, seed + i * 7 + k) < 0.05 && Math.hypot(gx % 1 - 0.5, gy % 1 - 0.5) < 0.35) c = col;
+            }
+        }
+        return c;
+    }
+
+    private static int glitch(int[] p, int v, long seed, double x, double y) {
+        double row = Math.floor(y * 64);
+        double shift = hash((long) row, 1, seed) < 0.18 ? (hash((long) row, 2, seed) - 0.5) * 0.15 : 0;
+        double gx = x + shift;
+        double base = fbm(gx * 3, y * 3, seed, 4);
+        int c = grad(base, p[0], p[1], p[2]);
+        // blocks
+        double bx = Math.floor(gx * 18), by = Math.floor(y * 30);
+        if (hash((long) bx, (long) by, seed + 5) < 0.08) c = hash((long) bx, (long) by, seed + 6) < 0.5 ? p[3] : p[2];
+        // colour split
+        double r2 = fbm((gx + 0.01) * 3, y * 3, seed, 4), b2 = fbm((gx - 0.01) * 3, y * 3, seed, 4);
+        int r = (int) Math.min(255, ((c >> 16) & 255) * (0.8 + r2 * 0.5)), b = (int) Math.min(255, (c & 255) * (0.8 + b2 * 0.5));
+        c = (r << 16) | (c & 0x00FF00) | b;
+        // scanlines
+        if (((int) Math.floor(y * 256)) % 3 == 0) c = shade(c, 0.8);
+        return c;
+    }
+
+    private static int kintsugi(int[] p, int v, long seed, double x, double y, double px) {
+        double wx = x + 0.03 * fbm(x * 9, y * 9, seed, 3), wy = y + 0.03 * fbm(x * 9 + 3, y * 9, seed, 3);
+        double[] vo = voronoi(wx * 3.5, wy * 3.5, seed);
+        double crack = vo[1] - vo[0];
+        int c = shade(mix(p[0], p[1], 0.3 + 0.4 * hash((long) vo[2], (long) vo[3], seed)), 0.85 + 0.25 * fbm(x * 30, y * 30, seed, 3));
+        c = screen(c, 0xFFFFFF, Math.exp(-Math.pow((x - 0.2) * 3, 2) - Math.pow((y - 0.25) * 2, 2)) * 0.12);
+        double w = 0.03 + 0.02 * fbm(x * 12, y * 12, seed + 4, 2);
+        double gold = smooth(w, w * 0.5, crack);
+        int g = grad(0.5 + 0.5 * Math.sin((x + y) * 50), shade(p[2], 0.8), p[2], p[3]);
+        return mix(c, g, gold);
+    }
+
+    private static int spiral(int[] p, int v, long seed, double x, double y) {
+        double cx = 0.3125, cy = 0.42;
+        double dx = x - cx, dy = y - cy;
+        double r = Math.hypot(dx, dy), a = Math.atan2(dy, dx);
+        double arms = v % 2 == 0 ? 2 : 3;
+        double t = Math.sin(a * arms + Math.log(r + 0.01) * (6 + v) * (v == 4 ? -1 : 1));
+        int c = grad(0.5 + 0.5 * t, p[0], p[1], p[2]);
+        c = screen(c, p[3], Math.exp(-r * 9) * 0.9);
+        c = mix(c, p[0], smooth(0.35, 0.8, r) * 0.6);
+        return c;
+    }
+
+    private static int rain(int[] p, int v, long seed, double x, double y, double px) {
+        // a blurred city at night behind wet glass
+        int c = grad(y, p[0], p[1], mix(p[1], p[0], 0.5));
+        for (int i = 0; i < 18; i++) { // bokeh lights
+            double bx = hash(i, 1, seed) * 0.625, by = 0.2 + hash(i, 2, seed) * 0.7, br = 0.03 + 0.05 * hash(i, 3, seed);
+            double dd = Math.hypot(x - bx, y - by);
+            c = screen(c, i % 3 == 0 ? p[3] : p[2], smooth(br, br * 0.8, dd) * 0.45);
+        }
+        // drops: a few round ones and their trails
+        double gx = x * 22, gy = y * 14;
+        int ix = (int) Math.floor(gx), iy = (int) Math.floor(gy);
+        for (int oy = -1; oy <= 0; oy++) {
+            int cy = iy + oy;
+            if (hash(ix, cy, seed) < 0.3) {
+                double dx = gx - (ix + 0.5 + (hash(ix, cy, seed + 1) - 0.5) * 0.4), dy = gy - (cy + 0.5);
+                double rr = 0.18 + 0.12 * hash(ix, cy, seed + 2);
+                double dd = Math.hypot(dx, dy * 1.2);
+                if (dd < rr) {
+                    c = mix(c, mix(p[3], 0xFFFFFF, 0.4), 0.25 + 0.5 * smooth(rr * 0.4, 0, Math.hypot(dx + rr * 0.3, dy + rr * 0.3)));
+                    c = mix(c, p[0], smooth(rr * 0.75, rr, dd) * 0.5);
+                }
+                if (dy < -rr && dy > -2.5 && Math.abs(dx) < 0.03) c = mix(c, p[3], 0.2);
+            }
         }
         return c;
     }

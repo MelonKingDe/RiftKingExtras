@@ -1,3 +1,9 @@
+## 3.91.0
+- 500 more HD cosmetics: 150 capes, 80 wings, 80 auras, 60 hats, 60 orbiting things, 40 balloons and 30 footprints
+- 10 new cape styles: storm, tiger, leopard, camo, plaid, paint splatter, glitch, kintsugi, spiral and rain on glass
+- 2 new aura styles: crystal ring and mandala
+- All of them in the wardrobe (/mc wardrobe); the cosmetics you already wear stay the same
+
 ## 3.90.0
 - 101 new HD cosmetics, painted in code like the HD capes: 28 wings, 25 auras, 15 hats (halos, crowns, wreaths, ears, horns), 16 orbiting things, 12 balloons and 6 footprints
 - HD wings are real pictures on your back that flap (faster in the air): feathers, phoenix, dragons, bats, butterflies, fairies, crystals, neon, steel, leaves and more
