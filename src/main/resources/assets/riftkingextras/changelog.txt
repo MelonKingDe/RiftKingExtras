@@ -1,3 +1,7 @@
+## 3.95.0
+- 76 HD trails: little pictures (stars, hearts, gems, leaves, notes and more) float up and fade behind you while you walk
+- Trails have their own tab in the wardrobe
+
 ## 3.94.0
 - 76 HD kill effects: when a mob you hit dies, a flash and little pictures (stars, hearts, gems, coins, planets, snowflakes and more) fly out and fall
 - Kill effects have their own tab in the wardrobe

@@ -372,7 +372,8 @@ public class ClientSettingsScreen extends Screen {
                 () -> MiscConfig.itemRename, v -> { MiscConfig.itemRename = v; MiscConfig.save(); }));
         modules.add(new Module("weather", 3, "Weather", "Decide the weather you see: what the server sends, always clear, always rain (snow in cold places) or a thunderstorm. Only changes what you see.", null, null).with(
                 intCycle("Weather", new int[]{0, 1, 2, 3}, () -> MiscConfig.weather, v -> { MiscConfig.weather = v; MiscConfig.save(); }, v -> new String[]{"Server", "Clear", "Rain", "Thunder"}[v])));
-        modules.add(new Module("trail", 3, "Particle trail", "A trail of particles behind you while you walk: melon, hearts, flames, souls, end rods, notes, snow, bubbles or cherry petals. Only you see it.", null, null).with(
+        modules.add(new Module("trail", 3, "Particle trail", "A trail behind you while you walk: 16 classic particle trails and 76 HD ones made of little pictures (stars, hearts, gems, leaves, notes and more). Only you see it.", null, null).with(
+                openScreen("Wardrobe", "Open wardrobe", p -> WardrobeScreen.tab(p, 8)),
                 intCycle("Trail", range(Trails.NAMES.length), () -> MiscConfig.trail, v -> { MiscConfig.trail = v; MiscConfig.save(); }, v -> Trails.NAMES[v])));
         modules.add(new Module("screenfilter", 3, "Screen filter", "Tints the whole screen: warm, cool, sepia, night, retro green, candy or noir. Nice for screenshots.", null, null).with(
                 intCycle("Filter", range(FunHud.FILTERS.length), () -> FunConfig.c.screenFilter, v -> { FunConfig.c.screenFilter = v; FunConfig.save(); }, v -> FunHud.FILTERS[v])));
@@ -424,7 +425,7 @@ public class ClientSettingsScreen extends Screen {
                 openScreen("Wardrobe", "Open wardrobe", p -> WardrobeScreen.tab(p, 1)),
                 intCycle("Wings", range(Wearables.WINGS.length), () -> FunConfig.c.wings, v -> { FunConfig.c.wings = v; FunConfig.save(); }, v -> Wearables.WINGS[v])));
         modules.add(new Module("pet", 3, "Pet", "A little HD buddy floats next to your shoulder and follows you around: ghosts, slimes, cats, bunnies, dragons, owls, bees, saucers, a melon and many more. Only you see it.", null, null).with(
-                openScreen("Wardrobe", "Open wardrobe", p -> WardrobeScreen.tab(p, 8)),
+                openScreen("Wardrobe", "Open wardrobe", p -> WardrobeScreen.tab(p, 9)),
                 intCycle("Pet", range(Wearables.PETS.length), () -> FunConfig.c.pet, v -> { FunConfig.c.pet = v; FunConfig.save(); }, v -> Wearables.PETS[v])));
         modules.add(new Module("balloon", 3, "Balloon", "A balloon on a string floats next to you: 8 classic ones plus 52 HD ones.", null, null).with(
                 openScreen("Wardrobe", "Open wardrobe", p -> WardrobeScreen.tab(p, 5)),

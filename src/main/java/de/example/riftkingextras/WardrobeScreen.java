@@ -45,6 +45,7 @@ public class WardrobeScreen extends Screen {
                 FunConfig.save();
             }, 48, 96),
             new Tab("Kill effects", KillEffects.NAMES, KillEffects.CLASSIC.length, CosmeticArt.ORBITS, () -> MiscConfig.killEffect, v -> { MiscConfig.killEffect = v; MiscConfig.save(); }, 96, 96),
+            new Tab("Trails", Trails.NAMES, Trails.CLASSIC.length, CosmeticArt.ORBITS, () -> MiscConfig.trail, v -> { MiscConfig.trail = v; MiscConfig.save(); }, 96, 96),
             new Tab("Pets", Wearables.PETS, Wearables.PETS_CLASSIC.length, CosmeticArt.PETS, () -> FunConfig.c.pet, v -> { FunConfig.c.pet = v; FunConfig.save(); }, 96, 96),
     };
 
@@ -356,7 +357,7 @@ public class WardrobeScreen extends Screen {
         g.text(this.font, sub, mid - this.font.width(sub) / 2, by + bh + 20, 0xFF8A949B, false);
         String wornText = show == worn ? "Wearing" : "Click to wear";
         g.text(this.font, wornText, mid - this.font.width(wornText) / 2, by + bh + 34, show == worn ? accent : 0xFF5E676E, false);
-        if (tab == 1 || tab == 3 || tab == 4 || tab == 5 || tab == 8) {
+        if (tab == 1 || tab == 3 || tab == 4 || tab == 5 || tab == 9) {
             String hint = "Visible in third person (F5)";
             g.text(this.font, this.font.plainSubstrByWidth(hint, left - 16), mid - Math.min(left - 16, this.font.width(hint)) / 2, by + bh + 48, 0xFF5E676E, false);
         }
