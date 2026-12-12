@@ -423,6 +423,9 @@ public class ClientSettingsScreen extends Screen {
         modules.add(new Module("wings", 3, "Wings", "Flapping wings on your back in third person: 8 classic ones plus 108 HD ones (feathers, dragons, butterflies, crystals, neon and more). Open the wardrobe to see them all. Only you see them.", null, null).with(
                 openScreen("Wardrobe", "Open wardrobe", p -> WardrobeScreen.tab(p, 1)),
                 intCycle("Wings", range(Wearables.WINGS.length), () -> FunConfig.c.wings, v -> { FunConfig.c.wings = v; FunConfig.save(); }, v -> Wearables.WINGS[v])));
+        modules.add(new Module("pet", 3, "Pet", "A little HD buddy floats next to your shoulder and follows you around: ghosts, slimes, cats, bunnies, dragons, owls, bees, saucers, a melon and many more. Only you see it.", null, null).with(
+                openScreen("Wardrobe", "Open wardrobe", p -> WardrobeScreen.tab(p, 7)),
+                intCycle("Pet", range(Wearables.PETS.length), () -> FunConfig.c.pet, v -> { FunConfig.c.pet = v; FunConfig.save(); }, v -> Wearables.PETS[v])));
         modules.add(new Module("balloon", 3, "Balloon", "A balloon on a string floats next to you: 8 classic ones plus 52 HD ones.", null, null).with(
                 openScreen("Wardrobe", "Open wardrobe", p -> WardrobeScreen.tab(p, 5)),
                 intCycle("Balloon", range(Wearables.BALLOONS.length), () -> FunConfig.c.balloon, v -> { FunConfig.c.balloon = v; FunConfig.save(); }, v -> Wearables.BALLOONS[v])));

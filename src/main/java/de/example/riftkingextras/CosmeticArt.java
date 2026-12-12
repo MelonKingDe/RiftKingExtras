@@ -17,7 +17,7 @@ public final class CosmeticArt {
     private CosmeticArt() {}
 
     public enum Kind {
-        WINGS(512, 512), AURA(512, 512), ORBIT(256, 256), BALLOON(256, 384), HAT(512, 512), PRINT(128, 256);
+        WINGS(512, 512), AURA(512, 512), ORBIT(256, 256), BALLOON(256, 384), HAT(512, 512), PRINT(128, 256), PET(256, 256);
         final int w, h;
 
         Kind(int w, int h) {
@@ -186,6 +186,34 @@ public final class CosmeticArt {
             h("Antlers", EARS, H_ANTLERS, 0xC8A880, 0x8A6A4A, 0x4A3420, 0xFFF0D8),
     };
 
+    // pet styles (little floating buddies)
+    static final int PET_BLOB = 0, PET_GHOST = 1, PET_SLIME = 2, PET_BAT = 3, PET_DRONE = 4, PET_JELLY = 5, PET_CLOUD = 6, PET_STAR = 7,
+            PET_CAT = 8, PET_BUNNY = 9, PET_PENGUIN = 10, PET_DRAGON = 11, PET_OWL = 12, PET_MELON = 13, PET_BEE = 14, PET_UFO = 15, PET_FISH = 16;
+
+    private static Design pet(String n, int style, int... pal) {
+        return new Design(n, Kind.PET, style, pal, 0);
+    }
+
+    private static final Design[] BASE_PETS = {
+            pet("Melon Buddy", PET_MELON, 0x2BD67B, 0x0E7A3A, 0xFF5A6E, 0x1A1A1A),
+            pet("Ghosty", PET_GHOST, 0xF4F8FF, 0xB8C4E0, 0xFFB0C8, 0x1A1A2A),
+            pet("Slimey", PET_SLIME, 0x7AE07A, 0x3AA040, 0xC8FFC8, 0x0A2A0A),
+            pet("Batty", PET_BAT, 0x4A3A5A, 0x2A1E36, 0xFF8AC0, 0x101018),
+            pet("Drone", PET_DRONE, 0xD8E0E8, 0x7A8490, 0x2FC9FF, 0x101418),
+            pet("Jelly", PET_JELLY, 0xC8A8FF, 0x8A5AE0, 0xFFD8F8, 0x2A1A4A),
+            pet("Cloudy", PET_CLOUD, 0xFFFFFF, 0xC8D8E8, 0xFFC0D0, 0x2A3040),
+            pet("Starling", PET_STAR, 0xFFE070, 0xE0A020, 0xFFF8D0, 0x3A2A0A),
+            pet("Kitty", PET_CAT, 0xF0A050, 0xB06A2A, 0xFFE0C8, 0x2A1A0A),
+            pet("Bun", PET_BUNNY, 0xF8F4F0, 0xD0C8C0, 0xFFB0C8, 0x2A2020),
+            pet("Pingu", PET_PENGUIN, 0x2A3040, 0x141820, 0xF8F8F8, 0x0A0A0A),
+            pet("Drake", PET_DRAGON, 0x6AD06A, 0x2A8A3A, 0xFFE070, 0x0A1A0A),
+            pet("Hoot", PET_OWL, 0xA07850, 0x6A4A2A, 0xF0D8A8, 0x1A120A),
+            pet("Buzz", PET_BEE, 0xFFD030, 0x1A1A1A, 0xE8F8FF, 0x1A1A1A),
+            pet("Saucer", PET_UFO, 0xB8C0D0, 0x6A7484, 0x7AFFB0, 0x101418),
+            pet("Bubbles", PET_FISH, 0xFF9A40, 0xE05A10, 0xFFFFFF, 0x1A0A00),
+            pet("Blobby", PET_BLOB, 0x7AC8FF, 0x3A7AE0, 0xFFFFFF, 0x0A1A3A),
+    };
+
     static final int P_PAW = 0, P_BOOT = 1, P_MELON = 2, P_HEART = 3, P_FLAME = 4, P_STAR = 5;
 
     private static final Design[] BASE_PRINTS = {
@@ -219,6 +247,11 @@ public final class CosmeticArt {
     public static final Design[] BALLOONS = gen(BASE_BALLOONS, Kind.BALLOON, 40,
             new int[]{B_ROUND, B_ROUND, B_ROUND, B_HEART, B_STAR, B_ROUND, B_STRIPES, B_GALAXY, B_FOIL, B_MELON},
             new String[]{"Balloon", "Balloon", "Balloon", "Heart", "Star", "Balloon", "Stripes", "Galaxy Balloon", "Foil", "Melon Balloon"});
+    public static final Design[] PETS = gen(BASE_PETS, Kind.PET, 51,
+            new int[]{PET_BLOB, PET_GHOST, PET_SLIME, PET_BAT, PET_DRONE, PET_JELLY, PET_CLOUD, PET_STAR, PET_CAT, PET_BUNNY, PET_PENGUIN,
+                    PET_DRAGON, PET_OWL, PET_MELON, PET_BEE, PET_UFO, PET_FISH},
+            new String[]{"Blob", "Ghost", "Slime", "Bat", "Drone", "Jelly", "Cloud", "Star", "Cat", "Bunny", "Penguin", "Dragon", "Owl",
+                    "Melon", "Bee", "Saucer", "Fish"});
     public static final Design[] PRINTS = gen(BASE_PRINTS, Kind.PRINT, 30,
             new int[]{P_PAW, P_BOOT, P_MELON, P_HEART, P_FLAME, P_STAR},
             new String[]{"Paws", "Boots", "Melon Steps", "Heart Steps", "Flame Steps", "Star Steps"});
@@ -312,6 +345,14 @@ public final class CosmeticArt {
                     default -> new int[]{l, b, m, W};
                 };
             }
+            case PET -> {
+                return switch (st) {
+                    case PET_PENGUIN -> new int[]{m, d, l, 0x0A0A0A};
+                    case PET_GHOST, PET_CLOUD -> new int[]{mix(l, W, 0.5), l, b, d};
+                    case PET_BEE -> new int[]{b, d, mix(l, W, 0.6), 0x1A1A1A};
+                    default -> new int[]{b, m, l, mix(d, 0x000000, 0.4)};
+                };
+            }
             default -> {
                 return switch (st) {
                     case P_PAW, P_BOOT -> new int[]{m, b, m, m};
@@ -364,6 +405,7 @@ public final class CosmeticArt {
             case ORBIT -> (u, v, px) -> orbit(d, u, v, px);
             case BALLOON -> (u, v, px) -> balloon(d, u, v, px);
             case HAT -> (u, v, px) -> hat(d, u, v, px);
+            case PET -> (u, v, px) -> pet(d, u, v, px);
             default -> (u, v, px) -> print(d, u, v, px);
         };
     }
@@ -383,6 +425,7 @@ public final class CosmeticArt {
             case ORBIT -> p[1];
             case HAT -> d.mount == HALO && d.style != H_THORN ? p[1] : 0;
             case PRINT -> d.style == P_FLAME || d.style == P_STAR ? p[1] : 0;
+            case PET -> d.style == PET_STAR || d.style == PET_JELLY || d.style == PET_GHOST ? p[2] : 0;
             default -> 0;
         };
     }
@@ -1466,6 +1509,184 @@ public final class CosmeticArt {
         }
         double alpha = smooth(px * 2, -px * 2, e);
         return alpha <= 0 ? 0 : argb(alpha, c);
+    }
+
+    // ------------------------------------------------------------------ pets (-1..1, a cute face in the middle)
+
+    private static double circle(double x, double y, double cx, double cy, double r) {
+        return Math.hypot(x - cx, y - cy) - r;
+    }
+
+    private static double box(double x, double y, double cx, double cy, double hw, double hh, double r) {
+        double qx = Math.abs(x - cx) - hw + r, qy = Math.abs(y - cy) - hh + r;
+        return Math.hypot(Math.max(qx, 0), Math.max(qy, 0)) + Math.min(Math.max(qx, qy), 0) - r;
+    }
+
+    private static int pet(Design d, double u, double v, double px) {
+        int[] p = d.pal;
+        double x = (u - 0.5) * 2, y = (v - 0.5) * 2;
+        px *= 2;
+        double ax = Math.abs(x);
+        double body; // the main shape
+        double extra = 9; // ears, wings and other parts drawn in the second colour
+        double faceY = 0.08;
+        switch (d.style) {
+            case PET_GHOST -> {
+                body = Math.min(circle(x, y, 0, -0.1, 0.55), box(x, y, 0, 0.25, 0.55, 0.35, 0.05));
+                double wave = 0.62 + 0.07 * Math.sin(x * 14);
+                if (y > wave) body = Math.max(body, y - wave);
+            }
+            case PET_SLIME -> {
+                body = box(x, y, 0, 0.1, 0.6, 0.5, 0.18);
+                faceY = 0.12;
+            }
+            case PET_BAT -> {
+                body = circle(x, y, 0, 0.05, 0.42);
+                double wx = ax - 0.4, wy = y + 0.05;
+                double wing = wx > 0 && wx < 0.55 && wy > -0.3 + wx * 0.3 && wy < 0.15 - 0.25 * Math.abs(Math.sin(wx * 9)) ? -0.01 : 0.02;
+                double ear = CapeArt.polySdf(ax, y, new double[][]{{0.12, -0.3}, {0.32, -0.62}, {0.36, -0.22}});
+                extra = Math.min(wing, ear);
+            }
+            case PET_DRONE -> {
+                body = circle(x, y, 0, 0.05, 0.42);
+                double arm = box(ax, y, 0.55, -0.15, 0.2, 0.03, 0.02);
+                double rotor = Math.hypot((ax - 0.72) / 0.22, (y + 0.24) / 0.05) - 1;
+                extra = Math.min(arm, rotor * 0.05);
+            }
+            case PET_JELLY -> {
+                body = Math.max(circle(x, y, 0, 0.05, 0.55), y - 0.15);
+                double tent = 9;
+                for (int i = -2; i <= 2; i++) {
+                    double tx = i * 0.18 + 0.04 * Math.sin(y * 12 + i);
+                    if (y > 0.1 && y < 0.85 - Math.abs(i) * 0.08) tent = Math.min(tent, Math.abs(x - tx) - 0.035);
+                }
+                extra = tent;
+                faceY = -0.12;
+            }
+            case PET_CLOUD -> {
+                body = Math.min(Math.min(circle(x, y, -0.3, 0.12, 0.33), circle(x, y, 0.3, 0.12, 0.33)), Math.min(circle(x, y, 0, -0.08, 0.42), box(x, y, 0, 0.25, 0.6, 0.2, 0.18)));
+                faceY = 0.12;
+            }
+            case PET_STAR -> body = CapeArt.starSdf(x, y + 0.04, 0.85, 0.42, 5);
+            case PET_CAT -> {
+                body = circle(x, y, 0, 0.1, 0.55);
+                extra = CapeArt.polySdf(ax, y, new double[][]{{0.18, -0.3}, {0.45, -0.72}, {0.55, -0.15}});
+            }
+            case PET_BUNNY -> {
+                body = circle(x, y, 0, 0.22, 0.5);
+                extra = Math.hypot((ax - 0.2) / 0.12, (y + 0.45) / 0.38) - 1;
+                extra *= 0.12;
+                faceY = 0.25;
+            }
+            case PET_PENGUIN -> {
+                body = Math.hypot(x / 0.5, (y - 0.05) / 0.72) - 1;
+                body *= 0.5;
+                extra = Math.hypot((ax - 0.5) / 0.1, (y - 0.15) / 0.3) - 1;
+                extra *= 0.1;
+            }
+            case PET_DRAGON -> {
+                body = circle(x, y, 0, 0.1, 0.5);
+                double horn = CapeArt.polySdf(ax, y, new double[][]{{0.2, -0.3}, {0.38, -0.75}, {0.4, -0.28}});
+                double wing = CapeArt.polySdf(ax, y, new double[][]{{0.4, 0.0}, {0.85, -0.35}, {0.78, 0.05}, {0.88, 0.2}, {0.45, 0.25}});
+                extra = Math.min(horn, wing);
+            }
+            case PET_OWL -> {
+                body = Math.hypot(x / 0.55, (y - 0.08) / 0.62) - 1;
+                body *= 0.5;
+                extra = CapeArt.polySdf(ax, y, new double[][]{{0.2, -0.38}, {0.45, -0.7}, {0.48, -0.25}});
+                faceY = -0.02;
+            }
+            case PET_BEE -> {
+                body = Math.hypot(x / 0.55, (y - 0.1) / 0.45) - 1;
+                body *= 0.45;
+                extra = Math.hypot((ax - 0.25) / 0.22, (y + 0.42) / 0.16) - 1;
+                extra *= 0.15;
+            }
+            case PET_UFO -> {
+                double dome = Math.max(circle(x, y, 0, 0.0, 0.38), y - 0.05);
+                double disc = Math.hypot(x / 0.8, (y - 0.12) / 0.18) - 1;
+                body = dome;
+                extra = disc * 0.15;
+                faceY = -0.12;
+            }
+            case PET_FISH -> {
+                body = Math.hypot((x + 0.1) / 0.55, y / 0.42) - 1;
+                body *= 0.42;
+                extra = CapeArt.polySdf(x, y, new double[][]{{0.4, 0.0}, {0.85, -0.35}, {0.85, 0.35}});
+            }
+            default -> body = Math.min(circle(x, y, 0, 0.1, 0.58), circle(x, y, 0, 0.35, 0.5)); // blob and melon
+        }
+        int result = 0;
+        // second colour parts behind the body
+        if (extra < px * 2) {
+            int ec = d.style == PET_DRONE || d.style == PET_UFO ? p[1] : d.style == PET_BEE ? argbRgb(0xE8F8FF) : d.style == PET_JELLY ? p[2] : p[1];
+            if (d.style == PET_BUNNY || d.style == PET_CAT) {
+                double inner = d.style == PET_BUNNY ? Math.hypot((ax - 0.2) / 0.06, (y + 0.45) / 0.28) : CapeArt.polySdf(ax, y, new double[][]{{0.24, -0.3}, {0.43, -0.6}, {0.48, -0.22}}) < 0 ? 0 : 2;
+                ec = inner < 1 ? p[2] : p[0];
+            }
+            if (d.style == PET_UFO) ec = mix(p[0], p[1], 0.5 + y);
+            double a = smooth(px * 1.5, -px * 1.5, extra) * (d.style == PET_BEE ? 0.75 : 1);
+            result = argb(a, shade(ec, 0.95));
+            if (d.style == PET_UFO && Math.abs(y - 0.16) < 0.03 && Math.abs(Math.sin(x * 18)) > 0.8 && extra < 0) result = argb(1, p[2]);
+        }
+        if (body > px * 2) return result;
+        double light = 1 - smooth(0, 1.4, Math.hypot(x + 0.3, y + 0.35));
+        int c = mix(p[1], p[0], 0.35 + 0.65 * light);
+        switch (d.style) {
+            case PET_MELON -> {
+                if (Math.sin(x * 11 / Math.max(0.35, Math.sqrt(Math.max(0.05, 1 - y * y)))) > 0.35) c = shade(p[1], 0.9 + 0.2 * light);
+            }
+            case PET_BEE -> {
+                if (Math.sin((x + 0.1) * 12) > 0.3 && ax > 0.15) c = p[1];
+            }
+            case PET_PENGUIN -> {
+                if (Math.hypot(x / 0.34, (y - 0.15) / 0.55) < 1) c = mix(p[2], 0xE0E0E0, 1 - light);
+            }
+            case PET_OWL -> {
+                if (Math.hypot(x / 0.32, (y - 0.3) / 0.3) < 1 && Math.sin(y * 40) > 0) c = shade(p[2], 0.9);
+            }
+            case PET_FISH -> {
+                if (Math.abs(Math.sin((x + 0.1) * 9)) < 0.25 && Math.abs(x + 0.1) > 0.1) c = p[2];
+            }
+            case PET_UFO -> c = mix(p[2], 0xFFFFFF, 0.3 * light);
+            default -> {
+            }
+        }
+        double edge = smooth(-px * 6, 0, body); // a soft darker outline
+        c = mix(c, shade(p[1], 0.6), edge * 0.8);
+        c = mix(c, 0xFFFFFF, smooth(0.16, 0.02, Math.hypot(x + 0.28, y + 0.22 + (faceY - 0.08))) * 0.55);
+        // the face
+        double ey = faceY - 0.02, ex = 0.2, er = 0.1;
+        if (d.style == PET_OWL) {
+            ex = 0.22;
+            er = 0.15;
+        }
+        for (int side = -1; side <= 1; side += 2) {
+            double dx = x - side * ex, dy = y - ey;
+            double eye = Math.hypot(dx, dy * 0.85);
+            if (d.style == PET_OWL && eye < er + 0.05) c = mix(c, 0xFFF4D8, smooth(er + 0.05, er + 0.04, eye));
+            if (eye < er + px) {
+                double ea = smooth(er + px, er - px, eye);
+                int ecol = p[3];
+                if (Math.hypot(dx + 0.035, dy + 0.04) < er * 0.38) ecol = 0xFFFFFF;
+                if (d.style == PET_DRONE || d.style == PET_UFO) ecol = mix(p[2], 0xFFFFFF, Math.hypot(dx + 0.035, dy + 0.04) < er * 0.38 ? 0.8 : 0);
+                c = mix(c, ecol, ea);
+            }
+            // blush
+            double blush = Math.hypot((x - side * (ex + 0.14)) / 0.09, (y - ey - 0.13) / 0.05);
+            if (blush < 1 && d.style != PET_DRONE && d.style != PET_UFO) c = mix(c, 0xFF7A9A, 0.45 * (1 - blush));
+        }
+        // a small smile
+        double my = ey + 0.13;
+        double mr = Math.hypot(x, (y - my + 0.06) * 1.2);
+        if (y > my - 0.04 && Math.abs(mr - 0.08) < 0.018 && Math.abs(x) < 0.07 && d.style != PET_DRONE) c = mix(c, p[3], 0.85);
+        double alpha = smooth(px * 1.5, -px * 1.5, body);
+        if (d.style == PET_GHOST || d.style == PET_JELLY) alpha *= 0.9;
+        return over(result, argb(alpha, c));
+    }
+
+    private static int argbRgb(int rgb) {
+        return rgb;
     }
 
     // ------------------------------------------------------------------ footprints (v from the toes to the heel)

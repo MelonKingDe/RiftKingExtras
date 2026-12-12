@@ -22,7 +22,7 @@ public final class FunConfig {
         // effects
         public boolean seasonal = true, typingSounds = false, dropFlash = true, killStreaks = true;
         public int touchGrassHours = 0, partyTimerMinutes = 0;
-        public int wings = 0, balloon = 0;
+        public int wings = 0, balloon = 0, pet = 0;
         public boolean coordsHud = false, ramHud = false, activityHud = false, todoHud = true, hotbarNumbers = false, heldCount = false,
                 invFull = false, shutter = true, heartbeat = false;
         public boolean deathQuotes = true, greeting = true, achievementFireworks = true, landing = false, speedLines = false, hitFlash = false,

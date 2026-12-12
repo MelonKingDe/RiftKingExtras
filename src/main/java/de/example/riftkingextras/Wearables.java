@@ -23,6 +23,10 @@ public final class Wearables {
     static final String[] BALLOONS = withHd(BALLOONS_CLASSIC, CosmeticArt.BALLOONS);
     static final String[] ORBITS = withHd(ORBITS_CLASSIC, CosmeticArt.ORBITS);
     static final String[] PRINTS = withHd(PRINTS_CLASSIC, CosmeticArt.PRINTS);
+    static final String[] PETS_CLASSIC = {"Off"};
+    static final String[] PETS = withHd(PETS_CLASSIC, CosmeticArt.PETS);
+    private static double petX, petY, petZ;
+    private static boolean petPlaced = false;
 
     private static String[] withHd(String[] classic, CosmeticArt.Design[] hd) {
         String[] out = new String[classic.length + hd.length];
@@ -400,6 +404,11 @@ public final class Wearables {
                 }
         }
 
+        // pet: a little buddy that floats next to your shoulder and follows you
+        CosmeticArt.Design petHd = hd(FunConfig.c.pet, PETS_CLASSIC, CosmeticArt.PETS);
+        if (petHd != null) drawPet(f, petHd, p, x, y, z, t);
+        else petPlaced = false;
+
         // balloon
         int balloon = FunConfig.c.balloon;
         CosmeticArt.Design balloonHd = hd(balloon, BALLOONS_CLASSIC, CosmeticArt.BALLOONS);
@@ -532,5 +541,28 @@ public final class Wearables {
                 }
             }
         }
+    }
+
+    private static long petAt = 0;
+
+    private static void drawPet(WorldDraw.Frame f, CosmeticArt.Design d, LocalPlayer p, double x, double y, double z, double t) {
+        net.minecraft.resources.Identifier tex = CosmeticTextures.get(d);
+        double yaw = Math.toRadians(p.yBodyRot);
+        double rx = -Math.cos(yaw), rz = -Math.sin(yaw), bx = Math.sin(yaw), bz = -Math.cos(yaw);
+        double tx = x - rx * 0.75 + bx * 0.25, ty = y + height + 0.15 + Math.sin(t * 2.4) * 0.08, tz = z - rz * 0.75 + bz * 0.25;
+        long now = System.currentTimeMillis();
+        double dt = Math.min(0.1, (now - petAt) / 1000.0);
+        petAt = now;
+        if (!petPlaced || Math.abs(tx - petX) + Math.abs(ty - petY) + Math.abs(tz - petZ) > 12) {
+            petX = tx;
+            petY = ty;
+            petZ = tz;
+            petPlaced = true;
+        }
+        double k = 1 - Math.exp(-dt * 4); // smooth following
+        petX += (tx - petX) * k;
+        petY += (ty - petY) * k;
+        petZ += (tz - petZ) * k;
+        if (tex != null) f.spriteFacing(tex, petX, petY, petZ, 0.5, 0.5, 0xFFFFFFFF);
     }
 }

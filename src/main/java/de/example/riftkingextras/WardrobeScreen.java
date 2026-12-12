@@ -44,6 +44,7 @@ public class WardrobeScreen extends Screen {
                 FunConfig.c.footprints = true;
                 FunConfig.save();
             }, 48, 96),
+            new Tab("Pets", Wearables.PETS, Wearables.PETS_CLASSIC.length, CosmeticArt.PETS, () -> FunConfig.c.pet, v -> { FunConfig.c.pet = v; FunConfig.save(); }, 96, 96),
     };
 
     private static final Identifier[] ATLAS = new Identifier[TABS.length];

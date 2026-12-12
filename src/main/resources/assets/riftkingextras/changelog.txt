@@ -1,3 +1,7 @@
+## 3.93.0
+- New cosmetic: Pets. 68 little HD buddies (ghosts, slimes, bats, drones, jellyfish, clouds, stars, cats, bunnies, penguins, dragons, owls, bees, saucers, fish, melons) float next to your shoulder and follow you smoothly (third person, only you see them)
+- Pets have their own tab in the wardrobe and are part of outfits
+
 ## 3.92.0
 - Wardrobe: search box, favorites (right-click a cosmetic, then the Favorites chip), a random button for the open tab and a Random outfit button
 - Outfits: five slots under the preview; shift-click a number to save everything you wear, click it to wear it again; also /mc outfit <1-5>
