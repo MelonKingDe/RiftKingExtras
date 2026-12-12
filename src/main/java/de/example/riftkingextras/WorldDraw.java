@@ -55,6 +55,36 @@ public final class WorldDraw {
                     cx + rx * b, y1, cz + rz * b, cx + rx * a, y1, cz + rz * a, argb));
         }
 
+        /** A textured quad through four world points (p0 top left, p1 top right, p2 bottom right, p3 bottom left). */
+        public void sprite(Identifier tex, double[] p0, double[] p1, double[] p2, double[] p3, float u0, float v0, float u1, float v1, int argb) {
+            float[] q = new float[12];
+            double[][] pts = {p0, p1, p2, p3};
+            for (int i = 0; i < 4; i++) {
+                q[i * 3] = (float) (pts[i][0] - cam.x);
+                q[i * 3 + 1] = (float) (pts[i][1] - cam.y);
+                q[i * 3 + 2] = (float) (pts[i][2] - cam.z);
+            }
+            out.submitCustomGeometry(pose, RenderTypes.text(tex), (p, v) -> {
+                v.addVertex(p, q[0], q[1], q[2]).setColor(argb).setUv(u0, v0).setLight(LIGHT);
+                v.addVertex(p, q[9], q[10], q[11]).setColor(argb).setUv(u0, v1).setLight(LIGHT);
+                v.addVertex(p, q[6], q[7], q[8]).setColor(argb).setUv(u1, v1).setLight(LIGHT);
+                v.addVertex(p, q[3], q[4], q[5]).setColor(argb).setUv(u1, v0).setLight(LIGHT);
+                // and the back side
+                v.addVertex(p, q[3], q[4], q[5]).setColor(argb).setUv(u1, v0).setLight(LIGHT);
+                v.addVertex(p, q[6], q[7], q[8]).setColor(argb).setUv(u1, v1).setLight(LIGHT);
+                v.addVertex(p, q[9], q[10], q[11]).setColor(argb).setUv(u0, v1).setLight(LIGHT);
+                v.addVertex(p, q[0], q[1], q[2]).setColor(argb).setUv(u0, v0).setLight(LIGHT);
+            });
+        }
+
+        /** A textured rectangle that turns to face the camera (around the vertical axis), centred on (x, y, z). */
+        public void spriteFacing(Identifier tex, double x, double y, double z, double w, double h, int argb) {
+            double rad = Math.toRadians(yaw);
+            double rx = -Math.cos(rad) * w / 2, rz = -Math.sin(rad) * w / 2;
+            sprite(tex, new double[]{x - rx, y + h / 2, z - rz}, new double[]{x + rx, y + h / 2, z + rz},
+                    new double[]{x + rx, y - h / 2, z + rz}, new double[]{x - rx, y - h / 2, z - rz}, 0f, 0f, 1f, 1f, argb);
+        }
+
         public Vec3 camera() {
             return cam;
         }

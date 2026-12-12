@@ -800,7 +800,7 @@ public final class CapeArt {
 
     // ------------------------------------------------------------------ shapes (signed distance: < 0 inside)
 
-    private static double starSdf(double x, double y, double r, double ri, int n) {
+    static double starSdf(double x, double y, double r, double ri, int n) {
         double[][] pts = new double[n * 2][];
         for (int i = 0; i < n * 2; i++) {
             double ang = Math.PI * i / n, rr = i % 2 == 0 ? r : ri;
@@ -833,7 +833,7 @@ public final class CapeArt {
     }
 
     /** Signed distance to a closed polygon. */
-    private static double polySdf(double x, double y, double[][] v) {
+    static double polySdf(double x, double y, double[][] v) {
         double d = 1e9;
         boolean inside = false;
         for (int i = 0, j = v.length - 1; i < v.length; j = i++) {
@@ -878,7 +878,7 @@ public final class CapeArt {
     }
 
     /** Voronoi: distance to the nearest and second nearest cell point, and the nearest cell. */
-    private static double[] voronoi(double x, double y, long seed) {
+    static double[] voronoi(double x, double y, long seed) {
         int ix = (int) Math.floor(x), iy = (int) Math.floor(y);
         double d1 = 9, d2 = 9, cx = 0, cy = 0;
         for (int j = -1; j <= 1; j++)

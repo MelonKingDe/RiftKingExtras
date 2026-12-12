@@ -390,15 +390,19 @@ public class ClientSettingsScreen extends Screen {
                 intCycle("Corner", new int[]{0, 1, 2, 3}, () -> FunConfig.c.speedCorner, v -> { FunConfig.c.speedCorner = v; FunConfig.save(); }, v -> FunHud.CORNERS[v])));
         modules.add(new Module("compass", 3, "Compass bar", "A compass strip at the top of the screen (N, NE, E ...) with your heading in degrees.",
                 () -> FunConfig.c.compass, v -> { FunConfig.c.compass = v; FunConfig.save(); }));
-        modules.add(new Module("hats", 3, "Hats", "A hat on your own head in third person (F5): halo, crown, melon hat, top hat, party hat or rift horns. Only you see it.", null, null).with(
+        modules.add(new Module("hats", 3, "Hats", "A hat on your own head in third person (F5): 19 classic ones plus 15 HD ones (halos, crowns, wreaths, ears and horns). Open the wardrobe to see them all. Only you see it.", null, null).with(
+                openScreen("Wardrobe", "Open wardrobe", p -> WardrobeScreen.tab(p, 3)),
                 intCycle("Hat", range(Wearables.HATS.length), () -> FunConfig.c.hat, v -> { FunConfig.c.hat = v; FunConfig.save(); }, v -> Wearables.HATS[v])));
-        modules.add(new Module("aura", 3, "Aura", "A glowing ring that circles around your feet: rainbow, melon, fire, ice or void. Only you see it.", null, null).with(
+        modules.add(new Module("aura", 3, "Aura", "A glowing ring that circles around your feet: 13 classic ones plus 25 HD ones (magic circles, flame rings, frost, galaxies, vortexes and more). Open the wardrobe to see them all. Only you see it.", null, null).with(
+                openScreen("Wardrobe", "Open wardrobe", p -> WardrobeScreen.tab(p, 2)),
                 intCycle("Aura", range(Wearables.AURAS.length), () -> FunConfig.c.aura, v -> { FunConfig.c.aura = v; FunConfig.save(); }, v -> Wearables.AURAS[v])));
-        modules.add(new Module("orbit", 3, "Orbiting buddies", "Three little melons, stars or rift shards circle around your head (third person).", null, null).with(
+        modules.add(new Module("orbit", 3, "Orbiting buddies", "Three little things circle around your head (third person): 9 classic ones plus 16 HD ones (stars, hearts, crystals, planets and more).", null, null).with(
+                openScreen("Wardrobe", "Open wardrobe", p -> WardrobeScreen.tab(p, 4)),
                 intCycle("Orbit", range(Wearables.ORBITS.length), () -> FunConfig.c.orbit, v -> { FunConfig.c.orbit = v; FunConfig.save(); }, v -> Wearables.ORBITS[v])));
         modules.add(new Module("footprints", 3, "Footprints", "You leave footprints on the ground that slowly fade away.",
                 () -> FunConfig.c.footprints, v -> { FunConfig.c.footprints = v; FunConfig.save(); }).with(
-                intCycle("Color", new int[]{0, 1, 2, 3}, () -> FunConfig.c.footprintColor, v -> { FunConfig.c.footprintColor = v; FunConfig.save(); }, v -> new String[]{"Dirt", "Snow", "Accent", "Rainbow"}[v])));
+                intCycle("Style", range(Wearables.PRINTS.length), () -> FunConfig.c.footprintColor, v -> { FunConfig.c.footprintColor = v; FunConfig.save(); }, v -> Wearables.PRINTS[v]),
+                openScreen("Wardrobe", "Open wardrobe", p -> WardrobeScreen.tab(p, 6))));
         modules.add(new Module("seasonal", 3, "Seasonal effects", "Autumn leaves in October and November, bats around Halloween, hearts on Valentine's Day and sparkles at New Year (the snow in December has its own switch).",
                 () -> FunConfig.c.seasonal, v -> { FunConfig.c.seasonal = v; FunConfig.save(); }));
         modules.add(new Module("typingsounds", 3, "Typing sounds", "Soft keyboard clicks while you type in chat.",
@@ -416,9 +420,11 @@ public class ClientSettingsScreen extends Screen {
                 () -> false, v -> { if (v) net.minecraft.client.Minecraft.getInstance().execute(() -> net.minecraft.client.Minecraft.getInstance().gui.setScreen(new Arcade.Menu(net.minecraft.client.Minecraft.getInstance().gui.screen()))); }));
         modules.add(new Module("partytimer", 3, "Party timer", "While your stopwatch (/mc stopwatch) or countdown (/mc countdown) runs, MelonClient writes the time into party chat every few minutes. Also: /mc partytimer <minutes>.", null, null).with(
                 intCycle("Every", new int[]{0, 1, 2, 3, 5, 10, 15, 20, 30, 60}, () -> FunConfig.c.partyTimerMinutes, v -> { FunConfig.c.partyTimerMinutes = v; FunConfig.save(); }, v -> v == 0 ? "Off" : v + " min")));
-        modules.add(new Module("wings", 3, "Wings", "Flapping wings on your back in third person: angel, demon, butterfly, melon or rift. Only you see them.", null, null).with(
+        modules.add(new Module("wings", 3, "Wings", "Flapping wings on your back in third person: 8 classic ones plus 28 HD ones (feathers, dragons, butterflies, crystals, neon and more). Open the wardrobe to see them all. Only you see them.", null, null).with(
+                openScreen("Wardrobe", "Open wardrobe", p -> WardrobeScreen.tab(p, 1)),
                 intCycle("Wings", range(Wearables.WINGS.length), () -> FunConfig.c.wings, v -> { FunConfig.c.wings = v; FunConfig.save(); }, v -> Wearables.WINGS[v])));
-        modules.add(new Module("balloon", 3, "Balloon", "A balloon on a string floats next to you.", null, null).with(
+        modules.add(new Module("balloon", 3, "Balloon", "A balloon on a string floats next to you: 8 classic ones plus 12 HD ones.", null, null).with(
+                openScreen("Wardrobe", "Open wardrobe", p -> WardrobeScreen.tab(p, 5)),
                 intCycle("Balloon", range(Wearables.BALLOONS.length), () -> FunConfig.c.balloon, v -> { FunConfig.c.balloon = v; FunConfig.save(); }, v -> Wearables.BALLOONS[v])));
         modules.add(new Module("coordshud", 3, "Coordinates", "Your X / Y / Z, which way you face and the biome.",
                 () -> FunConfig.c.coordsHud, v -> { FunConfig.c.coordsHud = v; FunConfig.save(); }).with(
@@ -557,7 +563,7 @@ public class ClientSettingsScreen extends Screen {
                 intCycle("Effect", range(KillEffects.NAMES.length), () -> MiscConfig.killEffect, v -> { MiscConfig.killEffect = v; MiscConfig.save(); }, v -> KillEffects.NAMES[v]),
                 toggle("Sound", () -> MiscConfig.killEffectSound, v -> { MiscConfig.killEffectSound = v; MiscConfig.save(); })));
         modules.add(new Module("cape", 3, "Cape", "A MelonClient cape on your player: 14 classic ones and 100 high resolution ones (also on your elytra). Open the wardrobe (or /mc capes) to see them all. Only you see it (client-side). The \"Cape\" skin part has to be on (Options, Skin Customization).", null, null).with(
-                openScreen("Wardrobe", "Open wardrobe", CapeScreen::new),
+                openScreen("Wardrobe", "Open wardrobe", p -> WardrobeScreen.tab(p, 0)),
                 intCycle("Cape", range(Capes.NAMES.length), () -> MiscConfig.cape, v -> { MiscConfig.cape = v; MiscConfig.save(); }, v -> Capes.NAMES[v]),
                 toggle("Also over a real cape", () -> MiscConfig.capeOverride, v -> { MiscConfig.capeOverride = v; MiscConfig.save(); })));
         modules.add(new Module("itemglow", 3, "Glowing drops", "Items lying on the ground glow in their rarity colour; epic and better ones also get a small beam, so you never miss a drop.",

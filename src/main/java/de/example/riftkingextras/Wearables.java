@@ -10,15 +10,36 @@ import java.util.List;
 public final class Wearables {
     private Wearables() {}
 
-    static final String[] HATS = {"Off", "Halo", "Crown", "Melon hat", "Top hat", "Party hat", "Rift horns", "Witch hat", "Santa hat", "Cowboy hat", "Headphones", "Cat ears", "Propeller cap", "Antenna", "Viking helmet", "Chef hat", "Graduation cap", "Beanie", "Wizard hat", "Pirate hat"};
-    static final String[] AURAS = {"Off", "Rainbow", "Melon", "Fire", "Ice", "Void", "Galaxy", "Sakura", "Gold", "Toxic", "Ocean", "Lava", "Double rainbow", "Snow"};
-    static final String[] WINGS = {"Off", "Angel", "Demon", "Butterfly", "Melon", "Rift", "Dragon", "Bat", "Phoenix"};
-    static final String[] BALLOONS = {"Off", "Red", "Blue", "Green", "Melon", "Rainbow", "Purple", "Gold", "Pink"};
-    static final String[] ORBITS = {"Off", "Melons", "Stars", "Rift shards", "Hearts", "Fireflies", "Moons", "Diamonds", "Leaves", "Snowflakes"};
+    static final String[] HATS_CLASSIC = {"Off", "Halo", "Crown", "Melon hat", "Top hat", "Party hat", "Rift horns", "Witch hat", "Santa hat", "Cowboy hat", "Headphones", "Cat ears", "Propeller cap", "Antenna", "Viking helmet", "Chef hat", "Graduation cap", "Beanie", "Wizard hat", "Pirate hat"};
+    static final String[] AURAS_CLASSIC = {"Off", "Rainbow", "Melon", "Fire", "Ice", "Void", "Galaxy", "Sakura", "Gold", "Toxic", "Ocean", "Lava", "Double rainbow", "Snow"};
+    static final String[] WINGS_CLASSIC = {"Off", "Angel", "Demon", "Butterfly", "Melon", "Rift", "Dragon", "Bat", "Phoenix"};
+    static final String[] BALLOONS_CLASSIC = {"Off", "Red", "Blue", "Green", "Melon", "Rainbow", "Purple", "Gold", "Pink"};
+    static final String[] ORBITS_CLASSIC = {"Off", "Melons", "Stars", "Rift shards", "Hearts", "Fireflies", "Moons", "Diamonds", "Leaves", "Snowflakes"};
+
+    static final String[] PRINTS_CLASSIC = {"Dirt", "Snow", "Accent", "Rainbow"};
+    static final String[] HATS = withHd(HATS_CLASSIC, CosmeticArt.HATS);
+    static final String[] AURAS = withHd(AURAS_CLASSIC, CosmeticArt.AURAS);
+    static final String[] WINGS = withHd(WINGS_CLASSIC, CosmeticArt.WINGS);
+    static final String[] BALLOONS = withHd(BALLOONS_CLASSIC, CosmeticArt.BALLOONS);
+    static final String[] ORBITS = withHd(ORBITS_CLASSIC, CosmeticArt.ORBITS);
+    static final String[] PRINTS = withHd(PRINTS_CLASSIC, CosmeticArt.PRINTS);
+
+    private static String[] withHd(String[] classic, CosmeticArt.Design[] hd) {
+        String[] out = new String[classic.length + hd.length];
+        System.arraycopy(classic, 0, out, 0, classic.length);
+        for (int i = 0; i < hd.length; i++) out[classic.length + i] = hd[i].name() + " (HD)";
+        return out;
+    }
+
+    /** The HD design for a config value, or null for a classic one. */
+    static CosmeticArt.Design hd(int value, String[] classic, CosmeticArt.Design[] hd) {
+        int i = value - classic.length;
+        return i >= 0 && i < hd.length ? hd[i] : null;
+    }
 
     private static double px, py, pz, cx, cy, cz, height = 1.8;
     private static long tickAt = 0;
-    private static final List<double[]> PRINTS = new ArrayList<>(); // x, y, z, angle, time
+    private static final List<double[]> STEPS = new ArrayList<>(); // x, y, z, angle, time
     private static double lastPrintX, lastPrintZ;
     private static boolean leftFoot = false;
 
@@ -39,15 +60,15 @@ public final class Wearables {
         height = p.getBbHeight();
         tickAt = System.currentTimeMillis();
         long now = tickAt;
-        PRINTS.removeIf(f -> now - f[4] > 8000);
+        STEPS.removeIf(f -> now - f[4] > 8000);
         if (FunConfig.c.footprints && p.onGround() && !p.isInWater()) {
             double dx = cx - lastPrintX, dz = cz - lastPrintZ;
             if (dx * dx + dz * dz > 0.36) {
                 double len = Math.sqrt(dx * dx + dz * dz);
                 double side = (leftFoot ? 1 : -1) * 0.13;
                 leftFoot = !leftFoot;
-                PRINTS.add(new double[]{cx - dz / len * side, cy + 0.01, cz + dx / len * side, Math.atan2(dz, dx), now});
-                if (PRINTS.size() > 80) PRINTS.remove(0);
+                STEPS.add(new double[]{cx - dz / len * side, cy + 0.01, cz + dx / len * side, Math.atan2(dz, dx), now});
+                if (STEPS.size() > 80) STEPS.remove(0);
                 lastPrintX = cx;
                 lastPrintZ = cz;
             }
@@ -77,8 +98,22 @@ public final class Wearables {
 
         // footprints
         long now = System.currentTimeMillis();
-        for (double[] fp : PRINTS) {
+        CosmeticArt.Design printHd = hd(FunConfig.c.footprintColor, PRINTS_CLASSIC, CosmeticArt.PRINTS);
+        net.minecraft.resources.Identifier printTex = printHd == null ? null : CosmeticTextures.get(printHd);
+        for (double[] fp : STEPS) {
             int a = (int) (0x70 * Math.min(1, (8000 - (now - fp[4])) / 2500.0));
+            if (printHd != null) {
+                if (printTex == null) continue;
+                double fa = Math.min(1, (8000 - (now - fp[4])) / 2500.0);
+                double ca = Math.cos(fp[3]), sa = Math.sin(fp[3]);
+                double hl = 0.2, hw = 0.1; // half length along the walk, half width
+                double fy = fp[1] + 0.003;
+                // the toes point the way we walk: v 0 is the toes
+                double[] toeL = {fp[0] + ca * hl - sa * hw, fy, fp[2] + sa * hl + ca * hw}, toeR = {fp[0] + ca * hl + sa * hw, fy, fp[2] + sa * hl - ca * hw};
+                double[] heelR = {fp[0] - ca * hl + sa * hw, fy, fp[2] - sa * hl - ca * hw}, heelL = {fp[0] - ca * hl - sa * hw, fy, fp[2] - sa * hl + ca * hw};
+                f.sprite(printTex, toeL, toeR, heelR, heelL, 0f, 0f, 1f, 1f, ((int) (fa * 230) << 24) | 0xFFFFFF);
+                continue;
+            }
             double ca = Math.cos(fp[3]) * 0.11, sa = Math.sin(fp[3]) * 0.11;
             f.box(fp[0] - Math.abs(ca) - 0.04, fp[1], fp[2] - Math.abs(sa) - 0.04, fp[0] + Math.abs(ca) + 0.04, fp[1] + 0.005, fp[2] + Math.abs(sa) + 0.04, (a << 24) | switch (FunConfig.c.footprintColor) { case 1 -> 0xF0F8FF; case 2 -> Theme.accent() & 0xFFFFFF; case 3 -> rainbow(fp[4] / 4000.0); default -> 0x2A1E14; }, false);
         }
@@ -93,7 +128,9 @@ public final class Wearables {
 
         // aura ring at the feet
         int aura = FunConfig.c.aura;
-        if (aura > 0) {
+        CosmeticArt.Design auraHd = hd(aura, AURAS_CLASSIC, CosmeticArt.AURAS);
+        if (auraHd != null) drawAura(f, auraHd, x, y, z, t);
+        if (aura > 0 && aura < AURAS_CLASSIC.length) {
             int n = 18;
             for (int i = 0; i < n; i++) {
                 double ang = t * 1.4 + i * Math.PI * 2 / n;
@@ -128,7 +165,9 @@ public final class Wearables {
 
         // orbiting things around the head
         int orbit = FunConfig.c.orbit;
-        if (orbit > 0) {
+        CosmeticArt.Design orbitHd = hd(orbit, ORBITS_CLASSIC, CosmeticArt.ORBITS);
+        if (orbitHd != null) drawOrbit(f, orbitHd, x, head, z, t);
+        if (orbit > 0 && orbit < ORBITS_CLASSIC.length) {
             for (int i = 0; i < 3; i++) {
                 double ang = t * 1.8 + i * Math.PI * 2 / 3;
                 double ox = x + Math.cos(ang) * 0.6, oz = z + Math.sin(ang) * 0.6, oy = head - 0.2 + Math.sin(t * 2 + i) * 0.1;
@@ -169,6 +208,8 @@ public final class Wearables {
         }
 
         // hats
+        CosmeticArt.Design hatHd = hd(FunConfig.c.hat, HATS_CLASSIC, CosmeticArt.HATS);
+        if (hatHd != null) drawHat(f, hatHd, p, x, head, z, t);
         switch (FunConfig.c.hat) {
             case 1 -> { // halo
                 double hy = head + 0.28 + Math.sin(t * 2) * 0.03;
@@ -337,7 +378,9 @@ public final class Wearables {
 
         // wings on the back
         int wings = FunConfig.c.wings;
-        if (wings > 0) {
+        CosmeticArt.Design wingsHd = hd(wings, WINGS_CLASSIC, CosmeticArt.WINGS);
+        if (wingsHd != null) drawWings(f, wingsHd, p, x, y, z, t);
+        if (wings > 0 && wings < WINGS_CLASSIC.length) {
             double yaw = Math.toRadians(p.yBodyRot);
             double bx = Math.sin(yaw), bz = -Math.cos(yaw);  // backwards
             double rx = -Math.cos(yaw), rz = -Math.sin(yaw); // right
@@ -359,6 +402,7 @@ public final class Wearables {
 
         // balloon
         int balloon = FunConfig.c.balloon;
+        CosmeticArt.Design balloonHd = hd(balloon, BALLOONS_CLASSIC, CosmeticArt.BALLOONS);
         if (balloon > 0) {
             double yaw = Math.toRadians(p.yBodyRot);
             double rx = -Math.cos(yaw), rz = -Math.sin(yaw);
@@ -368,6 +412,12 @@ public final class Wearables {
                 double k2 = i / 14.0;
                 double sx = hx + (ballX - hx) * k2, sy = hy + (ballY - hy) * k2, sz = hz + (ballZ - hz) * k2;
                 f.box(sx - 0.008, sy, sz - 0.008, sx + 0.008, sy + 0.08, sz + 0.008, 0xFFE0E0E0, false);
+            }
+            if (balloonHd != null) {
+                net.minecraft.resources.Identifier bt = CosmeticTextures.get(balloonHd);
+                // the picture: 1 wide, 1.5 tall; the balloon's knot sits at about 0.83 of its height
+                if (bt != null) f.spriteFacing(bt, ballX, ballY + 0.37, ballZ, 0.75, 1.125, 0xFFFFFFFF);
+                return;
             }
             int c = switch (balloon) {
                 case 1 -> 0xFFE03040;
@@ -385,6 +435,102 @@ public final class Wearables {
             }
             if (balloon == 4) f.box(ballX - 0.2, ballY + 0.2, ballZ - 0.2, ballX + 0.2, ballY + 0.36, ballZ + 0.2, 0xFFFF5F73, false);
             f.box(ballX - 0.03, ballY - 0.04, ballZ - 0.03, ballX + 0.03, ballY, ballZ + 0.03, c, false);
+        }
+    }
+
+    // ------------------------------------------------------------------ HD cosmetics (textured quads)
+
+    private static double[] pt(double x, double y, double z) {
+        return new double[]{x, y, z};
+    }
+
+    private static double[] add(double[] a, double[] d, double k) {
+        return new double[]{a[0] + d[0] * k, a[1] + d[1] * k, a[2] + d[2] * k};
+    }
+
+    private static void drawAura(WorldDraw.Frame f, CosmeticArt.Design d, double x, double y, double z, double t) {
+        net.minecraft.resources.Identifier tex = CosmeticTextures.get(d);
+        if (tex == null) return;
+        double size = 1.1, ang = t * 0.45;
+        double ca = Math.cos(ang) * size, sa = Math.sin(ang) * size;
+        double fy = y + 0.04;
+        int alpha = (int) (215 + 40 * Math.sin(t * 2.2));
+        f.sprite(tex, pt(x - ca + sa, fy, z - sa - ca), pt(x + ca + sa, fy, z + sa - ca), pt(x + ca - sa, fy, z + sa + ca), pt(x - ca - sa, fy, z - sa + ca),
+                0f, 0f, 1f, 1f, (alpha << 24) | 0xFFFFFF);
+    }
+
+    private static void drawOrbit(WorldDraw.Frame f, CosmeticArt.Design d, double x, double head, double z, double t) {
+        net.minecraft.resources.Identifier tex = CosmeticTextures.get(d);
+        if (tex == null) return;
+        for (int i = 0; i < 3; i++) {
+            double ang = t * 1.6 + i * Math.PI * 2 / 3;
+            double ox = x + Math.cos(ang) * 0.62, oz = z + Math.sin(ang) * 0.62, oy = head - 0.15 + Math.sin(t * 2 + i) * 0.1;
+            f.spriteFacing(tex, ox, oy, oz, 0.3, 0.3, 0xFFFFFFFF);
+        }
+    }
+
+    private static void drawWings(WorldDraw.Frame f, CosmeticArt.Design d, LocalPlayer p, double x, double y, double z, double t) {
+        net.minecraft.resources.Identifier tex = CosmeticTextures.get(d);
+        if (tex == null) return;
+        double yaw = Math.toRadians(p.yBodyRot);
+        double bx = Math.sin(yaw), bz = -Math.cos(yaw); // backwards
+        double rx = -Math.cos(yaw), rz = -Math.sin(yaw); // to the right
+        boolean air = !p.onGround();
+        double flap = Math.toRadians(28 + Math.sin(t * (air ? 6.5 : 2.2)) * (air ? 26 : 10));
+        double size = 1.3;
+        double shoulder = y + height * (p.isCrouching() ? 0.62 : 0.76);
+        double[] root = pt(x + bx * 0.2, shoulder, z + bz * 0.2);
+        double[] up = {bx * 0.22, 1, bz * 0.22};
+        double ul = Math.sqrt(up[0] * up[0] + 1 + up[2] * up[2]);
+        up = new double[]{up[0] / ul, 1 / ul, up[2] / ul};
+        for (int side = -1; side <= 1; side += 2) {
+            double ox = rx * side * Math.cos(flap) + bx * Math.sin(flap), oz = rz * side * Math.cos(flap) + bz * Math.sin(flap);
+            double[] out = {ox, 0, oz};
+            double[] base = add(root, out, 0.04);
+            double[] tl = add(base, up, size * 0.3);
+            double[] tr = add(tl, out, size);
+            double[] br = add(tr, up, -size);
+            double[] bl = add(tl, up, -size);
+            f.sprite(tex, tl, tr, br, bl, 0f, 0f, 1f, 1f, 0xFFFFFFFF);
+        }
+    }
+
+    private static void drawHat(WorldDraw.Frame f, CosmeticArt.Design d, LocalPlayer p, double x, double head, double z, double t) {
+        net.minecraft.resources.Identifier tex = CosmeticTextures.get(d);
+        if (tex == null) return;
+        double yaw = Math.toRadians(p.getYHeadRot());
+        double fx = -Math.sin(yaw), fz = Math.cos(yaw); // forwards
+        double rx = -Math.cos(yaw), rz = -Math.sin(yaw); // to the right
+        switch (d.mount()) {
+            case CosmeticArt.HALO -> {
+                double hy = head + 0.3 + Math.sin(t * 2) * 0.03, s = 0.34;
+                double ang = t * 0.3;
+                double ca = Math.cos(ang) * s, sa = Math.sin(ang) * s;
+                f.sprite(tex, pt(x - ca + sa, hy, z - sa - ca), pt(x + ca + sa, hy, z + sa - ca), pt(x + ca - sa, hy, z + sa + ca), pt(x - ca - sa, hy, z - sa + ca),
+                        0f, 0f, 1f, 1f, 0xFFFFFFFF);
+            }
+            case CosmeticArt.BAND -> { // eight sides around the head
+                double r = 0.3, top = head + 0.2, bottom = head - 0.02;
+                for (int k = 0; k < 8; k++) {
+                    double a0 = yaw + k * Math.PI / 4, a1 = yaw + (k + 1) * Math.PI / 4;
+                    double x0 = x + Math.cos(a0) * r, z0 = z + Math.sin(a0) * r, x1 = x + Math.cos(a1) * r, z1 = z + Math.sin(a1) * r;
+                    f.sprite(tex, pt(x0, top, z0), pt(x1, top, z1), pt(x1, bottom, z1), pt(x0, bottom, z0), k / 8f, 0f, (k + 1) / 8f, 1f, 0xFFFFFFFF);
+                }
+            }
+            default -> { // ears or horns, one on each side, facing forwards
+                double s = 0.3;
+                for (int side = -1; side <= 1; side += 2) {
+                    double cx = x + rx * side * 0.17, cz = z + rz * side * 0.17;
+                    double tilt = side * 0.25; // lean out a little
+                    double hx = rx * side * Math.cos(tilt) * s / 2, hz = rz * side * Math.cos(tilt) * s / 2;
+                    double lean = Math.sin(tilt) * s;
+                    double[] bl = pt(cx - hx, head - 0.03, cz - hz), br = pt(cx + hx, head - 0.03, cz + hz);
+                    double[] tl = pt(cx - hx + rx * lean, head - 0.03 + s, cz - hz + rz * lean), tr = pt(cx + hx + rx * lean, head - 0.03 + s, cz + hz + rz * lean);
+                    // the picture is the right ear; the left one is mirrored
+                    float u0 = side > 0 ? 0f : 1f, u1 = side > 0 ? 1f : 0f;
+                    f.sprite(tex, side > 0 ? tl : tr, side > 0 ? tr : tl, side > 0 ? br : bl, side > 0 ? bl : br, u0, 0f, u1, 1f, 0xFFFFFFFF);
+                }
+            }
         }
     }
 }

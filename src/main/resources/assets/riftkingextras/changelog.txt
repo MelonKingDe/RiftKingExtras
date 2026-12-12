@@ -1,3 +1,9 @@
+## 3.90.0
+- 101 new HD cosmetics, painted in code like the HD capes: 28 wings, 25 auras, 15 hats (halos, crowns, wreaths, ears, horns), 16 orbiting things, 12 balloons and 6 footprints
+- HD wings are real pictures on your back that flap (faster in the air): feathers, phoenix, dragons, bats, butterflies, fairies, crystals, neon, steel, leaves and more
+- The wardrobe has tabs now: capes, wings, auras, hats, orbit, balloons and footprints (/mc wardrobe, or the Open wardrobe button of each cosmetic)
+- The classic cosmetics are all still there
+
 ## 3.89.0
 - 100 new high resolution capes (1024x512, also on your elytra): night skies, auroras, nebulas, mountains, synthwave, oceans, flames, lava, crystals, stained glass, marble, circuits, hex, maps, forests, blossoms, dragon scales, crests, plasma and melons
 - The capes are painted in code on first use, so the mod did not get bigger
