@@ -128,8 +128,8 @@ public class CapeScreen extends Screen {
         g.text(this.font, name, px + 12 + (left - 24) / 2 - this.font.width(name) / 2, by + bh + 8, 0xFFFFFFFF, false);
         String sub = show <= 0 ? "No cape" : Capes.hd(show) ? CapeArt.STYLE_NAMES[CapeArt.ALL[show - Capes.HD].style()] + "  ·  HD" : "Classic";
         g.text(this.font, sub, px + 12 + (left - 24) / 2 - this.font.width(sub) / 2, by + bh + 20, 0xFF8A949B, false);
-        String worn = show == MiscConfig.cape ? "Wearing" : "Click to wear";
-        g.text(this.font, worn, px + 12 + (left - 24) / 2 - this.font.width(worn) / 2, by + bh + 34, show == MiscConfig.cape ? accent : 0xFF5E676E, false);
+        String wornText = show == MiscConfig.cape ? "Wearing" : "Click to wear";
+        g.text(this.font, wornText, px + 12 + (left - 24) / 2 - this.font.width(wornText) / 2, by + bh + 34, show == MiscConfig.cape ? accent : 0xFF5E676E, false);
 
         // filter chips
         int gx = px + left, gw = pw - left - 12;
