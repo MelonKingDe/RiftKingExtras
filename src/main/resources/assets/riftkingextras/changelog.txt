@@ -1,3 +1,8 @@
+## 3.89.0
+- 100 new high resolution capes (1024x512, also on your elytra): night skies, auroras, nebulas, mountains, synthwave, oceans, flames, lava, crystals, stained glass, marble, circuits, hex, maps, forests, blossoms, dragon scales, crests, plasma and melons
+- The capes are painted in code on first use, so the mod did not get bigger
+- New cape wardrobe (/mc capes or Settings, Cape, Open wardrobe): all capes as pictures, filter by style, big preview, click to wear
+
 ## 3.88.0
 - New theme "Rind" (Settings, Look, Theme): quiet gray surfaces and thin lines, no glow or animated HUD frames, labels in normal case, and the green only as a short mark on the selected tab, category or HUD
 - Settings and Profile Viewer in Rind: calm tiles with an on/off dot, the networth as the big figure, thin skill bars
