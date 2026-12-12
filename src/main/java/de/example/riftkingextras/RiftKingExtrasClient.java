@@ -738,7 +738,7 @@ public class RiftKingExtrasClient implements ClientModInitializer {
                         .then(ClientCommands.literal("screenshots").executes(ctx -> openScreen(ScreenshotGallery::new)))
                         .then(ClientCommands.literal("capes").executes(ctx -> openScreen(WardrobeScreen::new)))
                         .then(ClientCommands.literal("wardrobe").executes(ctx -> openScreen(WardrobeScreen::new)))
-                        .then(ClientCommands.literal("outfit").then(ClientCommands.argument("number", com.mojang.brigadier.arguments.IntegerArgumentType.integer(1, 5))
+                        .then(ClientCommands.literal("outfit").then(ClientCommands.literal("share").executes(ctx -> { ChatOut.send(Component.literal("\u00A7a[Melon] \u00A77" + WardrobeScreen.share())); return 1; })).then(ClientCommands.argument("number", com.mojang.brigadier.arguments.IntegerArgumentType.integer(1, 5))
                                 .executes(ctx -> { ChatOut.send(Component.literal("\u00A7a[Melon] \u00A77" + WardrobeScreen.wearSlot(com.mojang.brigadier.arguments.IntegerArgumentType.getInteger(ctx, "number")))); return 1; })))
                         .then(ClientCommands.literal("changelog").executes(ctx -> openScreen(ChangelogScreen::new)))
                         .then(ClientCommands.literal("rename").then(ClientCommands.argument("name", com.mojang.brigadier.arguments.StringArgumentType.greedyString())

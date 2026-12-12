@@ -84,6 +84,7 @@ public final class Wearables {
 
     static void init() {
         WorldDraw.register(Wearables::draw);
+        WorldDraw.register(Wearables::drawOthers);
     }
 
     private static int rainbow(double t) {
@@ -478,7 +479,7 @@ public final class Wearables {
         }
     }
 
-    private static void drawWings(WorldDraw.Frame f, CosmeticArt.Design d, LocalPlayer p, double x, double y, double z, double t) {
+    private static void drawWings(WorldDraw.Frame f, CosmeticArt.Design d, net.minecraft.world.entity.player.Player p, double x, double y, double z, double t) {
         net.minecraft.resources.Identifier tex = CosmeticTextures.get(d);
         if (tex == null) return;
         double yaw = Math.toRadians(p.yBodyRot);
@@ -487,7 +488,7 @@ public final class Wearables {
         boolean air = !p.onGround();
         double flap = Math.toRadians(28 + Math.sin(t * (air ? 6.5 : 2.2)) * (air ? 26 : 10));
         double size = 1.3;
-        double shoulder = y + height * (p.isCrouching() ? 0.62 : 0.76);
+        double shoulder = y + p.getBbHeight() * (p.isCrouching() ? 0.62 : 0.76);
         double[] root = pt(x + bx * 0.2, shoulder, z + bz * 0.2);
         double[] up = {bx * 0.22, 1, bz * 0.22};
         double ul = Math.sqrt(up[0] * up[0] + 1 + up[2] * up[2]);
@@ -509,7 +510,7 @@ public final class Wearables {
         }
     }
 
-    private static void drawHat(WorldDraw.Frame f, CosmeticArt.Design d, LocalPlayer p, double x, double head, double z, double t) {
+    private static void drawHat(WorldDraw.Frame f, CosmeticArt.Design d, net.minecraft.world.entity.player.Player p, double x, double head, double z, double t) {
         net.minecraft.resources.Identifier tex = CosmeticTextures.get(d);
         if (tex == null) return;
         double yaw = Math.toRadians(p.getYHeadRot());
@@ -569,5 +570,44 @@ public final class Wearables {
         petY += (ty - petY) * k;
         petZ += (tz - petZ) * k;
         if (tex != null) f.spriteFacing(tex, petX, petY, petZ, 0.5, 0.5, 0xFFFFFFFF);
+    }
+
+    // ------------------------------------------------------------------ other MelonClient players
+
+    private static final java.util.Map<String, int[]> PARSED = new java.util.HashMap<>();
+
+    /** An outfit line (names in wardrobe order) as indices: cape, wings, aura, hat, orbit. */
+    static int[] parse(String line) {
+        return PARSED.computeIfAbsent(line, l -> {
+            String[] parts = l.split(",", -1);
+            String[][] lists = {Capes.NAMES, WINGS, AURAS, HATS, ORBITS};
+            int[] out = new int[lists.length];
+            for (int i = 0; i < lists.length && i < parts.length; i++) out[i] = Math.max(0, java.util.Arrays.asList(lists[i]).indexOf(parts[i].trim()));
+            return out;
+        });
+    }
+
+    /** The HD cosmetics of other players who shared their outfit in users.txt (only on your screen). */
+    private static void drawOthers(WorldDraw.Frame f) {
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.level == null || mc.player == null || !FunConfig.c.showOthersCosmetics) return;
+        double t = System.currentTimeMillis() / 1000.0;
+        double k = Math.min(1, (System.currentTimeMillis() - tickAt) / 50.0);
+        for (net.minecraft.client.player.AbstractClientPlayer o : mc.level.players()) {
+            if (o == mc.player || o.isInvisible() || o.distanceToSqr(mc.player) > 64 * 64) continue;
+            String line = RkeUsers.outfit(o.getName().getString());
+            if (line == null) continue;
+            int[] sel = parse(line);
+            double x = o.xo + (o.getX() - o.xo) * k, y = o.yo + (o.getY() - o.yo) * k, z = o.zo + (o.getZ() - o.zo) * k;
+            CosmeticArt.Design aura = hd(sel[2], AURAS_CLASSIC, CosmeticArt.AURAS);
+            if (aura != null) drawAura(f, aura, x, y, z, t);
+            double head = y + o.getBbHeight() + 0.02 + (o.isCrouching() ? -0.05 : 0);
+            CosmeticArt.Design orbit = hd(sel[4], ORBITS_CLASSIC, CosmeticArt.ORBITS);
+            if (orbit != null) drawOrbit(f, orbit, x, head, z, t);
+            CosmeticArt.Design hat = hd(sel[3], HATS_CLASSIC, CosmeticArt.HATS);
+            if (hat != null) drawHat(f, hat, o, x, head, z, t);
+            CosmeticArt.Design wings = hd(sel[1], WINGS_CLASSIC, CosmeticArt.WINGS);
+            if (wings != null) drawWings(f, wings, o, x, y, z, t);
+        }
     }
 }

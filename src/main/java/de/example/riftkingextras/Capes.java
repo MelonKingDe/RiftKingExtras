@@ -32,7 +32,7 @@ public final class Capes {
     private static final Map<Integer, Boolean> READY = new ConcurrentHashMap<>();
     private static final Map<Integer, Boolean> WORKING = new ConcurrentHashMap<>();
     private static final Deque<Integer> LOADED = new ArrayDeque<>();
-    private static final int KEEP = 6; // painted capes kept in memory (2 MB each)
+    private static final int KEEP = 10; // painted capes kept in memory (2 MB each)
 
     private static String[] names() {
         String[] n = new String[CLASSIC.length + CapeArt.ALL.length];
@@ -112,8 +112,15 @@ public final class Capes {
 
     public static PlayerSkin apply(AbstractClientPlayer player, PlayerSkin skin) {
         int c = MiscConfig.cape;
-        if (c <= 0 || c >= NAMES.length || skin == null || player != Minecraft.getInstance().player) return null;
-        if (skin.cape() != null && !MiscConfig.capeOverride) return null; // keep a real cape unless asked
+        if (skin == null) return null;
+        if (player != Minecraft.getInstance().player) { // another MelonClient player who shared an outfit
+            if (skin.cape() != null || !FunConfig.c.showOthersCosmetics) return null;
+            String line = RkeUsers.outfit(player.getName().getString());
+            if (line == null) return null;
+            c = Wearables.parse(line)[0];
+        }
+        if (c <= 0 || c >= NAMES.length) return null;
+        if (player == Minecraft.getInstance().player && skin.cape() != null && !MiscConfig.capeOverride) return null; // keep a real cape unless asked
         if (hd(c) && !ready(c)) { // painted in the background, worn as soon as it is done
             request(c);
             return null;

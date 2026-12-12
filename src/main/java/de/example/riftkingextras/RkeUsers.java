@@ -20,6 +20,13 @@ public final class RkeUsers {
             .followRedirects(HttpClient.Redirect.NORMAL).build();
 
     private static volatile Set<String> names = Set.of();
+    private static volatile java.util.Map<String, String> outfits = java.util.Map.of();
+
+    /** The shared outfit of a player ("Name | cape,wings,aura,hat,orbit,..." in users.txt), or null. */
+    public static String outfit(String name) {
+        refreshIfDue();
+        return name == null ? null : outfits.get(name.toLowerCase(Locale.ROOT));
+    }
     private static volatile long lastLoad = 0;
     private static volatile boolean loading = false;
 
@@ -42,12 +49,17 @@ public final class RkeUsers {
                 HttpResponse<String> res = HTTP.send(req, HttpResponse.BodyHandlers.ofString());
                 if (res.statusCode() == 200) {
                     Set<String> out = new HashSet<>();
+                    java.util.Map<String, String> fits = new java.util.HashMap<>();
                     for (String line : res.body().split("\\R")) {
                         String s = line.trim();
                         if (s.isEmpty() || s.startsWith("#")) continue;
-                        out.add(s.toLowerCase(Locale.ROOT));
+                        int bar = s.indexOf('|');
+                        String name = (bar >= 0 ? s.substring(0, bar) : s).trim().toLowerCase(Locale.ROOT);
+                        out.add(name);
+                        if (bar >= 0) fits.put(name, s.substring(bar + 1).trim());
                     }
                     names = out;
+                    outfits = fits;
                 } else {
                     lastLoad = now - REFRESH_MS + 60_000; // try again in a minute
                 }

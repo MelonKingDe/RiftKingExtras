@@ -111,6 +111,18 @@ public class WardrobeScreen extends Screen {
         return "Wearing outfit " + n;
     }
 
+    /** /mc outfit share: the line for users.txt, copied to the clipboard, so other MelonClient players can see your HD cosmetics. */
+    static String share() {
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.player == null) return "Join a world first";
+        String line = mc.player.getName().getString() + " | " + outfitNow();
+        try {
+            mc.keyboardHandler.setClipboard(line);
+        } catch (Throwable ignored) {
+        }
+        return "Copied your outfit line. Send it to MelonKingDe to add it to users.txt; then other MelonClient players see your cape, wings, aura, hat and orbit";
+    }
+
     static String outfit(int slot) {
         java.util.List<String> o = FunConfig.c.outfits;
         return slot < o.size() ? o.get(slot) : "";

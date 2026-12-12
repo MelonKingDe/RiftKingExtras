@@ -570,7 +570,8 @@ public class ClientSettingsScreen extends Screen {
         modules.add(new Module("cape", 3, "Cape", "A MelonClient cape on your player: 14 classic ones and 250 high resolution ones (also on your elytra). Open the wardrobe (or /mc capes) to see them all. Only you see it (client-side). The \"Cape\" skin part has to be on (Options, Skin Customization).", null, null).with(
                 openScreen("Wardrobe", "Open wardrobe", p -> WardrobeScreen.tab(p, 0)),
                 intCycle("Cape", range(Capes.NAMES.length), () -> MiscConfig.cape, v -> { MiscConfig.cape = v; MiscConfig.save(); }, v -> Capes.NAMES[v]),
-                toggle("Also over a real cape", () -> MiscConfig.capeOverride, v -> { MiscConfig.capeOverride = v; MiscConfig.save(); })));
+                toggle("Also over a real cape", () -> MiscConfig.capeOverride, v -> { MiscConfig.capeOverride = v; MiscConfig.save(); }),
+                toggle("Other players' cosmetics", () -> FunConfig.c.showOthersCosmetics, v -> { FunConfig.c.showOthersCosmetics = v; FunConfig.save(); })));
         modules.add(new Module("itemglow", 3, "Glowing drops", "Items lying on the ground glow in their rarity colour; epic and better ones also get a small beam, so you never miss a drop.",
                 () -> MiscConfig.itemGlow, v -> { MiscConfig.itemGlow = v; MiscConfig.save(); }));
         modules.add(new Module("snow", 3, "Snowfall", "Gentle snow falls over the screen - automatically in December, always, or never.", null, null).with(

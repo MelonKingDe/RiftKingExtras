@@ -1,3 +1,5 @@
 # Spieler, die RiftKingExtras benutzen: sie bekommen das RKE-Icon links im Nametag.
 # Ein Minecraft-Name pro Zeile. Zeilen mit # werden ignoriert.
+# Optional mit Outfit: Name | <Zeile von /mc outfit share>. Dann sehen andere MelonClient-Spieler
+# dessen HD-Cape, Flügel, Aura, Hut und kreisende Dinge (nur auf ihrem Bildschirm).
 MelonKingDe
