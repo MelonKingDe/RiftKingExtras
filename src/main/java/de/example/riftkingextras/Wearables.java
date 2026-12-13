@@ -555,27 +555,34 @@ public final class Wearables {
         }
     }
 
-    private static long petAt = 0;
+    private static final double[] MY_PET = new double[4]; // x, y, z, last time
+    private static final java.util.Map<java.util.UUID, double[]> OTHER_PETS = new java.util.HashMap<>();
 
     private static void drawPet(WorldDraw.Frame f, CosmeticArt.Design d, LocalPlayer p, double x, double y, double z, double t) {
+        if (!petPlaced) MY_PET[3] = 0;
+        petPlaced = true;
+        followPet(f, d, p, x, y, z, t, MY_PET);
+    }
+
+    /** Moves a pet smoothly towards its place next to the player's shoulder and draws it. */
+    private static void followPet(WorldDraw.Frame f, CosmeticArt.Design d, net.minecraft.world.entity.player.Player p, double x, double y, double z, double t, double[] st) {
         net.minecraft.resources.Identifier tex = CosmeticTextures.get(d);
         double yaw = Math.toRadians(p.yBodyRot);
         double rx = -Math.cos(yaw), rz = -Math.sin(yaw), bx = Math.sin(yaw), bz = -Math.cos(yaw);
-        double tx = x - rx * 0.75 + bx * 0.25, ty = y + height + 0.15 + Math.sin(t * 2.4) * 0.08, tz = z - rz * 0.75 + bz * 0.25;
+        double tx = x - rx * 0.75 + bx * 0.25, ty = y + p.getBbHeight() + 0.15 + Math.sin(t * 2.4) * 0.08, tz = z - rz * 0.75 + bz * 0.25;
         long now = System.currentTimeMillis();
-        double dt = Math.min(0.1, (now - petAt) / 1000.0);
-        petAt = now;
-        if (!petPlaced || Math.abs(tx - petX) + Math.abs(ty - petY) + Math.abs(tz - petZ) > 12) {
-            petX = tx;
-            petY = ty;
-            petZ = tz;
-            petPlaced = true;
+        double dt = st[3] == 0 ? 0 : Math.min(0.1, (now - st[3]) / 1000.0);
+        if (st[3] == 0 || Math.abs(tx - st[0]) + Math.abs(ty - st[1]) + Math.abs(tz - st[2]) > 12) {
+            st[0] = tx;
+            st[1] = ty;
+            st[2] = tz;
         }
+        st[3] = now;
         double k = 1 - Math.exp(-dt * 4); // smooth following
-        petX += (tx - petX) * k;
-        petY += (ty - petY) * k;
-        petZ += (tz - petZ) * k;
-        if (tex != null) f.spriteFacing(tex, petX, petY, petZ, 0.5, 0.5, 0xFFFFFFFF);
+        st[0] += (tx - st[0]) * k;
+        st[1] += (ty - st[1]) * k;
+        st[2] += (tz - st[2]) * k;
+        if (tex != null) f.spriteFacing(tex, st[0], st[1], st[2], 0.5, 0.5, 0xFFFFFFFF);
     }
 
     // ------------------------------------------------------------------ other MelonClient players
@@ -586,8 +593,8 @@ public final class Wearables {
     static int[] parse(String line) {
         return PARSED.computeIfAbsent(line, l -> {
             String[] parts = l.split(",", -1);
-            String[][] lists = {Capes.NAMES, WINGS, AURAS, HATS, ORBITS, BACKS};
-            int[] at = {0, 1, 2, 3, 4, 10}; // where each sits in the outfit line (wardrobe tab order)
+            String[][] lists = {Capes.NAMES, WINGS, AURAS, HATS, ORBITS, BACKS, PETS};
+            int[] at = {0, 1, 2, 3, 4, 10, 9}; // where each sits in the outfit line (wardrobe tab order)
             int[] out = new int[lists.length];
             for (int i = 0; i < lists.length; i++)
                 if (at[i] < parts.length) out[i] = Math.max(0, java.util.Arrays.asList(lists[i]).indexOf(parts[at[i]].trim()));
@@ -618,7 +625,13 @@ public final class Wearables {
             if (wings != null) drawWings(f, wings, o, x, y, z, t);
             CosmeticArt.Design back = hd(sel[5], BACKS_CLASSIC, CosmeticArt.BACKS);
             if (back != null) drawBack(f, back, o, x, y, z);
+            CosmeticArt.Design pet = hd(sel[6], PETS_CLASSIC, CosmeticArt.PETS);
+            if (pet != null) {
+                double[] st = OTHER_PETS.computeIfAbsent(o.getUUID(), u -> new double[]{x, y + 2, z, 0});
+                followPet(f, pet, o, x, y, z, t, st);
+            }
         }
+        if (OTHER_PETS.size() > 40) OTHER_PETS.clear();
     }
 
     private static void drawBack(WorldDraw.Frame f, CosmeticArt.Design d, net.minecraft.world.entity.player.Player p, double x, double y, double z) {

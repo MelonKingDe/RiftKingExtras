@@ -121,7 +121,7 @@ public class WardrobeScreen extends Screen {
             mc.keyboardHandler.setClipboard(line);
         } catch (Throwable ignored) {
         }
-        return "Copied your outfit line. Send it to MelonKingDe to add it to users.txt; then other MelonClient players see your cape, wings, aura, hat, orbit and back item";
+        return "Copied your outfit line. Send it to MelonKingDe to add it to users.txt; then other MelonClient players see your cape, wings, aura, hat, orbit, back item and pet";
     }
 
     static String outfit(int slot) {

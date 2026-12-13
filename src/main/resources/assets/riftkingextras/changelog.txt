@@ -1,3 +1,6 @@
+## 3.97.1
+- Shared outfits now also show the pet of other MelonClient players, following them smoothly
+
 ## 3.97.0
 - New cosmetic: Back items. 65 HD items on your back (third person): swords, katanas, greatswords, bows, shields, wizard staffs, scythes, guitars, backpacks, jetpacks, spears, axes and round shields
 - Back items have their own wardrobe tab, are part of outfits and are shared with other MelonClient players
