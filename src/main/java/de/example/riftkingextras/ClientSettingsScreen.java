@@ -424,6 +424,9 @@ public class ClientSettingsScreen extends Screen {
         modules.add(new Module("wings", 3, "Wings", "Flapping wings on your back in third person: 8 classic ones plus 108 HD ones (feathers, dragons, butterflies, crystals, neon and more). Open the wardrobe to see them all. Only you see them.", null, null).with(
                 openScreen("Wardrobe", "Open wardrobe", p -> WardrobeScreen.tab(p, 1)),
                 intCycle("Wings", range(Wearables.WINGS.length), () -> FunConfig.c.wings, v -> { FunConfig.c.wings = v; FunConfig.save(); }, v -> Wearables.WINGS[v])));
+        modules.add(new Module("backitem", 3, "Back item", "An HD item on your back in third person: swords, katanas, greatswords, bows, shields, staffs, scythes, guitars, backpacks, jetpacks, spears and axes. Only you see it.", null, null).with(
+                openScreen("Wardrobe", "Open wardrobe", p -> WardrobeScreen.tab(p, 10)),
+                intCycle("Item", range(Wearables.BACKS.length), () -> FunConfig.c.back, v -> { FunConfig.c.back = v; FunConfig.save(); }, v -> Wearables.BACKS[v])));
         modules.add(new Module("pet", 3, "Pet", "A little HD buddy floats next to your shoulder and follows you around: ghosts, slimes, cats, bunnies, dragons, owls, bees, saucers, a melon and many more. Only you see it.", null, null).with(
                 openScreen("Wardrobe", "Open wardrobe", p -> WardrobeScreen.tab(p, 9)),
                 intCycle("Pet", range(Wearables.PETS.length), () -> FunConfig.c.pet, v -> { FunConfig.c.pet = v; FunConfig.save(); }, v -> Wearables.PETS[v])));

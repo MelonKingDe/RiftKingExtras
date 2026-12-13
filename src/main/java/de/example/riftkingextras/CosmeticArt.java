@@ -17,7 +17,7 @@ public final class CosmeticArt {
     private CosmeticArt() {}
 
     public enum Kind {
-        WINGS(512, 512), AURA(512, 512), ORBIT(256, 256), BALLOON(256, 384), HAT(512, 512), PRINT(128, 256), PET(256, 256);
+        WINGS(512, 512), AURA(512, 512), ORBIT(256, 256), BALLOON(256, 384), HAT(512, 512), PRINT(128, 256), PET(256, 256), BACK(256, 512);
         final int w, h;
 
         Kind(int w, int h) {
@@ -214,6 +214,30 @@ public final class CosmeticArt {
             pet("Blobby", PET_BLOB, 0x7AC8FF, 0x3A7AE0, 0xFFFFFF, 0x0A1A3A),
     };
 
+    // back items
+    static final int K_SWORD = 0, K_KATANA = 1, K_GREATSWORD = 2, K_BOW = 3, K_SHIELD = 4, K_STAFF = 5, K_SCYTHE = 6, K_GUITAR = 7,
+            K_BACKPACK = 8, K_JETPACK = 9, K_SPEAR = 10, K_AXE = 11, K_ROUNDSHIELD = 12;
+
+    private static Design k(String n, int style, int... pal) {
+        return new Design(n, Kind.BACK, style, pal, 0);
+    }
+
+    private static final Design[] BASE_BACKS = {
+            k("Knight Sword", K_SWORD, 0xE8EEF4, 0x9AA4B0, 0x5A3A20, 0xE8C060),
+            k("Katana", K_KATANA, 0xF4F8FC, 0xB0BAC4, 0x1A1A1E, 0xC02030),
+            k("Greatsword", K_GREATSWORD, 0xD8E0E8, 0x7A8490, 0x3A2414, 0x9A5CE0),
+            k("Hunter Bow", K_BOW, 0xC8925A, 0x8A5A2A, 0x3A2414, 0xF0F0F0),
+            k("Knight Shield", K_SHIELD, 0x2A5AC0, 0xD8DEE6, 0xE8C060, 0xFFFFFF),
+            k("Wizard Staff", K_STAFF, 0x8A5A2A, 0x5A3A1A, 0x7AE0FF, 0xFFFFFF),
+            k("Reaper Scythe", K_SCYTHE, 0xD0D8E0, 0x6A7480, 0x2A1E16, 0x8A4FD8),
+            k("Guitar", K_GUITAR, 0xE07A30, 0x8A3A10, 0x2A1A10, 0xF4E8D0),
+            k("Backpack", K_BACKPACK, 0x4A8A3A, 0x2A5A20, 0x6A4A2A, 0xE8C060),
+            k("Jetpack", K_JETPACK, 0xD8DEE6, 0x7A8490, 0x2A3038, 0xFF8A20),
+            k("Spear", K_SPEAR, 0xE8EEF4, 0x9AA4B0, 0x6A4A2A, 0xC02030),
+            k("Battle Axe", K_AXE, 0xD8E0E8, 0x7A8490, 0x4A3018, 0xE8C060),
+            k("Melon Shield", K_ROUNDSHIELD, 0x2BD67B, 0x0E7A3A, 0x6A4A2A, 0xFF5A6E),
+    };
+
     static final int P_PAW = 0, P_BOOT = 1, P_MELON = 2, P_HEART = 3, P_FLAME = 4, P_STAR = 5;
 
     private static final Design[] BASE_PRINTS = {
@@ -252,6 +276,10 @@ public final class CosmeticArt {
                     PET_DRAGON, PET_OWL, PET_MELON, PET_BEE, PET_UFO, PET_FISH},
             new String[]{"Blob", "Ghost", "Slime", "Bat", "Drone", "Jelly", "Cloud", "Star", "Cat", "Bunny", "Penguin", "Dragon", "Owl",
                     "Melon", "Bee", "Saucer", "Fish"});
+    public static final Design[] BACKS = gen(BASE_BACKS, Kind.BACK, 52,
+            new int[]{K_SWORD, K_KATANA, K_GREATSWORD, K_BOW, K_SHIELD, K_STAFF, K_SCYTHE, K_GUITAR, K_BACKPACK, K_JETPACK, K_SPEAR, K_AXE, K_ROUNDSHIELD},
+            new String[]{"Sword", "Katana", "Greatsword", "Bow", "Shield", "Staff", "Scythe", "Guitar", "Backpack", "Jetpack", "Spear", "Axe",
+                    "Round Shield"});
     public static final Design[] PRINTS = gen(BASE_PRINTS, Kind.PRINT, 30,
             new int[]{P_PAW, P_BOOT, P_MELON, P_HEART, P_FLAME, P_STAR},
             new String[]{"Paws", "Boots", "Melon Steps", "Heart Steps", "Flame Steps", "Star Steps"});
@@ -345,6 +373,14 @@ public final class CosmeticArt {
                     default -> new int[]{l, b, m, W};
                 };
             }
+            case BACK -> {
+                return switch (st) {
+                    case K_SHIELD, K_ROUNDSHIELD, K_GUITAR, K_BACKPACK -> new int[]{b, m, d == 0 ? 0x2A1A10 : shade(d, 1.6), g2[2]};
+                    case K_BOW -> new int[]{l, b, m, W};
+                    case K_STAFF -> new int[]{0x8A5A2A, 0x5A3A1A, b, l};
+                    default -> new int[]{l, b, shade(m, 0.8), g2[2]};
+                };
+            }
             case PET -> {
                 return switch (st) {
                     case PET_PENGUIN -> new int[]{m, d, l, 0x0A0A0A};
@@ -406,6 +442,7 @@ public final class CosmeticArt {
             case BALLOON -> (u, v, px) -> balloon(d, u, v, px);
             case HAT -> (u, v, px) -> hat(d, u, v, px);
             case PET -> (u, v, px) -> pet(d, u, v, px);
+            case BACK -> (u, v, px) -> back(d, u, v, px);
             default -> (u, v, px) -> print(d, u, v, px);
         };
     }
@@ -425,6 +462,7 @@ public final class CosmeticArt {
             case ORBIT -> p[1];
             case HAT -> d.mount == HALO && d.style != H_THORN ? p[1] : 0;
             case PRINT -> d.style == P_FLAME || d.style == P_STAR ? p[1] : 0;
+            case BACK -> d.style == K_STAFF || d.style == K_JETPACK ? p[3] : 0;
             case PET -> d.style == PET_STAR || d.style == PET_JELLY || d.style == PET_GHOST ? p[2] : 0;
             default -> 0;
         };
@@ -1687,6 +1725,154 @@ public final class CosmeticArt {
 
     private static int argbRgb(int rgb) {
         return rgb;
+    }
+
+    // ------------------------------------------------------------------ back items (x -0.5..0.5, y -1 top .. 1 bottom)
+
+    private static int back(Design d, double u, double v, double px) {
+        int[] p = d.pal;
+        double x = u - 0.5, y = (v - 0.5) * 2;
+        px *= 2;
+        long seed = d.name.hashCode();
+        int result = 0;
+        switch (d.style) {
+            case K_SWORD, K_GREATSWORD, K_KATANA, K_SPEAR, K_AXE, K_SCYTHE, K_STAFF -> {
+                boolean katana = d.style == K_KATANA;
+                double bladeW = d.style == K_GREATSWORD ? 0.16 : katana ? 0.06 : 0.1;
+                double curve = katana ? 0.08 * (y + 1) * (y + 1) * 0.5 : 0;
+                // the grip (and the long shaft of spear, axe, scythe and staff)
+                boolean pole = d.style == K_SPEAR || d.style == K_AXE || d.style == K_SCYTHE || d.style == K_STAFF;
+                double gripTop = pole ? -0.75 : 0.45, gripBottom = pole ? 0.98 : 0.88;
+                double gw = pole ? 0.035 : 0.045;
+                if (Math.abs(x) < gw && y > gripTop && y < gripBottom) {
+                    int c = shade(p[2], 0.85 + 0.3 * (1 - Math.abs(x) / gw));
+                    if (!pole && Math.sin(y * 70) > 0.5) c = shade(c, 0.75);
+                    result = argb(1, c);
+                }
+                if (!pole) {
+                    // guard and pommel
+                    if (Math.abs(y - 0.42) < 0.035 && Math.abs(x) < (katana ? 0.1 : 0.24)) result = argb(1, shade(p[3], 0.9 + 0.2 * (0.42 - y) * 10));
+                    if (Math.hypot(x, y - 0.92) < 0.065) result = argb(1, mix(p[3], 0xFFFFFF, smooth(0.04, 0, Math.hypot(x + 0.02, y - 0.9)) * 0.6));
+                    // the blade
+                    double bx = x - curve;
+                    double tipY = -0.95;
+                    double half = bladeW * (y < tipY + 0.2 ? Math.max(0, (y - tipY) / 0.2) : 1);
+                    if (y > tipY && y < 0.4 && Math.abs(bx) < half + px) {
+                        double edge = Math.abs(bx) / Math.max(half, 1e-4);
+                        int c = grad(edge, p[0], p[1]);
+                        if (Math.abs(bx) < 0.008 && !katana) c = shade(p[1], 0.85);
+                        if (katana && bx > half * 0.5) c = mix(p[0], 0xFFFFFF, 0.4);
+                        c = mix(c, 0xFFFFFF, smooth(0.12, 0, Math.abs(bx + half * 0.4)) * 0.25);
+                        result = argb(smooth(half + px, half - px, Math.abs(bx)), c);
+                    }
+                } else if (d.style == K_SPEAR) {
+                    double t = (y + 1) / 0.35;
+                    double half = 0.09 * Math.sin(Math.PI * Math.max(0, Math.min(1, t)));
+                    if (t > 0 && t < 1 && Math.abs(x) < half) result = argb(1, grad(Math.abs(x) / half, p[0], p[1]));
+                    if (Math.abs(y + 0.62) < 0.05 && Math.abs(x) < 0.05 + 0.04 * Math.sin((y + 0.67) * 30)) result = argb(1, p[3]);
+                } else if (d.style == K_AXE) {
+                    double hx = x - 0.04, hy = y + 0.62;
+                    double r = Math.hypot(hx * 1.2, hy);
+                    if (hx > 0 && r < 0.3 && Math.abs(hy) < 0.28 - hx * 0.3 + 0.12 * hx / 0.3) {
+                        int c = grad(Math.min(1, r / 0.3), p[1], p[0]);
+                        if (r > 0.27) c = mix(p[0], 0xFFFFFF, 0.5);
+                        result = argb(1, c);
+                    }
+                    if (hx < 0 && hx > -0.18 && Math.abs(hy) < 0.08 + hx * 0.2) result = argb(1, p[1]);
+                    if (Math.abs(y + 0.62) < 0.1 && Math.abs(x) < 0.05) result = argb(1, p[3]);
+                } else if (d.style == K_SCYTHE) {
+                    double cx = 0.15, cy = -0.55;
+                    double rr = Math.hypot(x - cx, (y - cy) * 0.9), ang = Math.atan2(y - cy, x - cx);
+                    double thick = 0.09 * Math.max(0, (ang + 3.1) / 1.6);
+                    if (ang < -1.4 && ang > -3.1 && rr > 0.38 - thick && rr < 0.38) {
+                        int c = grad((0.38 - rr) / Math.max(thick, 1e-3), mix(p[0], 0xFFFFFF, 0.4), p[1]);
+                        result = argb(1, c);
+                    }
+                    if (Math.abs(y + 0.72) < 0.03 && Math.abs(x) < 0.07) result = argb(1, p[3]);
+                } else { // staff: a twisted top holding a glowing orb
+                    double orb = Math.hypot(x, y + 0.82);
+                    if (Math.abs(x + 0.05 * Math.sin(y * 20)) < 0.04 && y > -0.75 && y < -0.6) result = argb(1, p[1]);
+                    if (orb < 0.13) {
+                        int c = grad(orb / 0.13, mix(p[3], 0xFFFFFF, 0.6), p[2]);
+                        result = argb(smooth(0.13, 0.12, orb), c);
+                    }
+                }
+            }
+            case K_BOW -> {
+                double r = Math.hypot((x + 0.55) * 1.0, y * 0.5);
+                double arc = Math.abs(r - 0.82);
+                if (arc < 0.035 && x > -0.15) {
+                    int c = grad(arc / 0.035, p[0], p[1]);
+                    if (Math.abs(y) < 0.12) c = p[2];
+                    result = argb(smooth(0.035, 0.03, arc), c);
+                }
+                double sx = -0.18 + 0.0;
+                if (Math.abs(x - sx) < 0.006 && Math.abs(y) < 0.9) result = argb(0.9, p[3]);
+            }
+            case K_SHIELD -> {
+                double half = 0.42 * (y < 0.1 ? 1 : Math.sqrt(Math.max(0, 1 - Math.pow((y - 0.1) / 0.62, 2))));
+                if (y > -0.62 && y < 0.72 && Math.abs(x) < half) {
+                    double edge = half - Math.abs(x);
+                    double top = y + 0.62;
+                    boolean rim = edge < 0.04 || top < 0.04 || (y > 0.1 && Math.hypot(x / 0.42, (y - 0.1) / 0.62) > 0.9);
+                    int c = rim ? shade(p[2], 0.9 + 0.2 * Math.sin(y * 20)) : (x < 0 ^ y > 0.05) ? p[0] : p[1];
+                    double e = CapeArt.starSdf(x, y - 0.05, 0.16, 0.07, 5);
+                    if (!rim && e < 0) c = p[2];
+                    c = shade(c, 0.85 + 0.25 * (1 - (y + 0.62) / 1.34));
+                    result = argb(1, c);
+                }
+            }
+            case K_ROUNDSHIELD -> {
+                double r = Math.hypot(x, y * 0.5) / 0.45;
+                if (r < 1) {
+                    int c = r > 0.88 ? shade(p[2], 1.1) : (Math.sin(Math.atan2(y * 0.5, x) * 8) > 0.2 ? p[0] : p[1]);
+                    if (r < 0.2) c = mix(p[3], 0xFFFFFF, smooth(0.15, 0, r) * 0.6);
+                    c = shade(c, 0.85 + 0.3 * (1 - r));
+                    result = argb(smooth(1, 0.97, r), c);
+                }
+            }
+            case K_GUITAR -> {
+                double b1 = Math.hypot(x / 0.36, (y - 0.5) / 0.22), b2 = Math.hypot(x / 0.28, (y - 0.12) / 0.18);
+                boolean body = b1 < 1 || b2 < 1;
+                if (Math.abs(x) < 0.04 && y > -0.85 && y < 0.2) result = argb(1, shade(p[2], 1.3));
+                if (Math.abs(x) < 0.07 && y > -0.98 && y < -0.82) result = argb(1, p[2]);
+                if (body) {
+                    int c = grad(Math.min(1, Math.min(b1, b2)), p[0], p[1]);
+                    if (Math.hypot(x, (y - 0.3) / 1.0) < 0.08) c = 0x140C08;
+                    if (Math.abs(y - 0.55) < 0.02 && Math.abs(x) < 0.12) c = p[2];
+                    result = argb(1, c);
+                }
+                if (Math.abs(Math.abs(x) - 0.015) < 0.004 && y > -0.85 && y < 0.55) result = argb(1, p[3]);
+            }
+            case K_BACKPACK -> {
+                double e = box(x, y, 0, 0.1, 0.38, 0.62, 0.12);
+                if (e < 0) {
+                    int c = shade(p[0], 0.85 + 0.25 * (1 - (y + 0.5) / 1.3));
+                    if (box(x, y, 0, 0.42, 0.26, 0.2, 0.06) < 0) c = shade(p[1], 1.05);
+                    if (Math.abs(y + 0.25) < 0.035) c = p[2];
+                    if (Math.abs(Math.abs(x) - 0.22) < 0.03 && y < 0.72) c = shade(p[2], 0.9);
+                    if (Math.hypot(x, y - 0.3) < 0.03) c = p[3];
+                    result = argb(smooth(0, -px, e), c);
+                }
+            }
+            default -> { // jetpack: two tanks and flames
+                for (int side = -1; side <= 1; side += 2) {
+                    double e = box(x, y, side * 0.2, -0.05, 0.16, 0.6, 0.14);
+                    if (e < 0) {
+                        int c = grad(0.5 + 0.5 * Math.sin((x - side * 0.2) * 14), p[2], p[1], p[0]);
+                        if (Math.abs(y + 0.35) < 0.03) c = p[3];
+                        result = argb(1, c);
+                    }
+                    double fy = (y - 0.55) / 0.42, fx = (x - side * 0.2) / 0.11;
+                    if (fy > 0 && fy < 1 && Math.abs(fx) < 1 - fy) {
+                        double heat = 1 - fy - Math.abs(fx) * 0.5 + 0.2 * (fbm(x * 20, y * 10, seed, 2) - 0.5);
+                        result = argb(Math.min(1, heat * 1.5), grad(1 - Math.min(1, heat), 0xFFF4C0, p[3], 0xC02010));
+                    }
+                }
+                if (box(x, y, 0, -0.1, 0.08, 0.4, 0.03) < 0) result = argb(1, shade(p[1], 0.8));
+            }
+        }
+        return result;
     }
 
     // ------------------------------------------------------------------ footprints (v from the toes to the heel)

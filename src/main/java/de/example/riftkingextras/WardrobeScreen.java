@@ -47,6 +47,7 @@ public class WardrobeScreen extends Screen {
             new Tab("Kill effects", KillEffects.NAMES, KillEffects.CLASSIC.length, CosmeticArt.ORBITS, () -> MiscConfig.killEffect, v -> { MiscConfig.killEffect = v; MiscConfig.save(); }, 96, 96),
             new Tab("Trails", Trails.NAMES, Trails.CLASSIC.length, CosmeticArt.ORBITS, () -> MiscConfig.trail, v -> { MiscConfig.trail = v; MiscConfig.save(); }, 96, 96),
             new Tab("Pets", Wearables.PETS, Wearables.PETS_CLASSIC.length, CosmeticArt.PETS, () -> FunConfig.c.pet, v -> { FunConfig.c.pet = v; FunConfig.save(); }, 96, 96),
+            new Tab("Back", Wearables.BACKS, Wearables.BACKS_CLASSIC.length, CosmeticArt.BACKS, () -> FunConfig.c.back, v -> { FunConfig.c.back = v; FunConfig.save(); }, 48, 96),
     };
 
     private static final Identifier[] ATLAS = new Identifier[TABS.length];
@@ -120,7 +121,7 @@ public class WardrobeScreen extends Screen {
             mc.keyboardHandler.setClipboard(line);
         } catch (Throwable ignored) {
         }
-        return "Copied your outfit line. Send it to MelonKingDe to add it to users.txt; then other MelonClient players see your cape, wings, aura, hat and orbit";
+        return "Copied your outfit line. Send it to MelonKingDe to add it to users.txt; then other MelonClient players see your cape, wings, aura, hat, orbit and back item";
     }
 
     static String outfit(int slot) {
@@ -373,7 +374,7 @@ public class WardrobeScreen extends Screen {
         g.text(this.font, sub, mid - this.font.width(sub) / 2, by + bh + 20, 0xFF8A949B, false);
         String wornText = show == worn ? "Wearing" : "Click to wear";
         g.text(this.font, wornText, mid - this.font.width(wornText) / 2, by + bh + 34, show == worn ? accent : 0xFF5E676E, false);
-        if (tab == 1 || tab == 3 || tab == 4 || tab == 5 || tab == 9) {
+        if (tab == 1 || tab == 3 || tab == 4 || tab == 5 || tab == 9 || tab == 10) {
             String hint = "Visible in third person (F5)";
             g.text(this.font, this.font.plainSubstrByWidth(hint, left - 16), mid - Math.min(left - 16, this.font.width(hint)) / 2, by + bh + 48, 0xFF5E676E, false);
         }
@@ -410,7 +411,7 @@ public class WardrobeScreen extends Screen {
 
         // the grid
         int[] list = shown();
-        int tw = tab == 0 ? 30 : tab == 1 ? 72 : tab == 5 ? 32 : tab == 6 ? 24 : 44;
+        int tw = tab == 0 ? 30 : tab == 1 ? 72 : tab == 5 ? 32 : tab == 6 ? 24 : tab == 10 ? 30 : 44;
         int th = tw * tb.th / tb.tw;
         int gap = 6;
         int cols = Math.max(1, (gw + gap) / (tw + gap));

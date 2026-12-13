@@ -25,6 +25,8 @@ public final class Wearables {
     static final String[] PRINTS = withHd(PRINTS_CLASSIC, CosmeticArt.PRINTS);
     static final String[] PETS_CLASSIC = {"Off"};
     static final String[] PETS = withHd(PETS_CLASSIC, CosmeticArt.PETS);
+    static final String[] BACKS_CLASSIC = {"Off"};
+    static final String[] BACKS = withHd(BACKS_CLASSIC, CosmeticArt.BACKS);
     private static double petX, petY, petZ;
     private static boolean petPlaced = false;
 
@@ -405,6 +407,10 @@ public final class Wearables {
                 }
         }
 
+        // back item: a sword, bow, shield, staff, guitar, backpack or jetpack on your back
+        CosmeticArt.Design backHd = hd(FunConfig.c.back, BACKS_CLASSIC, CosmeticArt.BACKS);
+        if (backHd != null) drawBack(f, backHd, p, x, y, z);
+
         // pet: a little buddy that floats next to your shoulder and follows you
         CosmeticArt.Design petHd = hd(FunConfig.c.pet, PETS_CLASSIC, CosmeticArt.PETS);
         if (petHd != null) drawPet(f, petHd, p, x, y, z, t);
@@ -580,9 +586,11 @@ public final class Wearables {
     static int[] parse(String line) {
         return PARSED.computeIfAbsent(line, l -> {
             String[] parts = l.split(",", -1);
-            String[][] lists = {Capes.NAMES, WINGS, AURAS, HATS, ORBITS};
+            String[][] lists = {Capes.NAMES, WINGS, AURAS, HATS, ORBITS, BACKS};
+            int[] at = {0, 1, 2, 3, 4, 10}; // where each sits in the outfit line (wardrobe tab order)
             int[] out = new int[lists.length];
-            for (int i = 0; i < lists.length && i < parts.length; i++) out[i] = Math.max(0, java.util.Arrays.asList(lists[i]).indexOf(parts[i].trim()));
+            for (int i = 0; i < lists.length; i++)
+                if (at[i] < parts.length) out[i] = Math.max(0, java.util.Arrays.asList(lists[i]).indexOf(parts[at[i]].trim()));
             return out;
         });
     }
@@ -608,6 +616,32 @@ public final class Wearables {
             if (hat != null) drawHat(f, hat, o, x, head, z, t);
             CosmeticArt.Design wings = hd(sel[1], WINGS_CLASSIC, CosmeticArt.WINGS);
             if (wings != null) drawWings(f, wings, o, x, y, z, t);
+            CosmeticArt.Design back = hd(sel[5], BACKS_CLASSIC, CosmeticArt.BACKS);
+            if (back != null) drawBack(f, back, o, x, y, z);
         }
+    }
+
+    private static void drawBack(WorldDraw.Frame f, CosmeticArt.Design d, net.minecraft.world.entity.player.Player p, double x, double y, double z) {
+        net.minecraft.resources.Identifier tex = CosmeticTextures.get(d);
+        if (tex == null) return;
+        double yaw = Math.toRadians(p.yBodyRot);
+        double bx = Math.sin(yaw), bz = -Math.cos(yaw); // backwards
+        double rx = -Math.cos(yaw), rz = -Math.sin(yaw); // to the right
+        int st = d.style();
+        boolean flat = st == CosmeticArt.K_SHIELD || st == CosmeticArt.K_ROUNDSHIELD || st == CosmeticArt.K_BACKPACK || st == CosmeticArt.K_JETPACK;
+        double ang = flat ? 0 : Math.toRadians(35);
+        double h = flat ? 0.95 : 1.35, w = h / 2;
+        double hgt = p.getBbHeight();
+        double cy = y + hgt * (p.isCrouching() ? 0.5 : 0.56);
+        double off = flat ? 0.17 : 0.2;
+        double cx = x + bx * off, cz = z + bz * off;
+        // the item's up and right directions in the plane of the back
+        double ux = rx * Math.sin(ang), uy = Math.cos(ang), uz = rz * Math.sin(ang);
+        double qx = rx * Math.cos(ang), qy = -Math.sin(ang), qz = rz * Math.cos(ang);
+        double[] tl = {cx - qx * w / 2 + ux * h / 2, cy - qy * w / 2 + uy * h / 2, cz - qz * w / 2 + uz * h / 2};
+        double[] tr = {cx + qx * w / 2 + ux * h / 2, cy + qy * w / 2 + uy * h / 2, cz + qz * w / 2 + uz * h / 2};
+        double[] br = {cx + qx * w / 2 - ux * h / 2, cy + qy * w / 2 - uy * h / 2, cz + qz * w / 2 - uz * h / 2};
+        double[] bl = {cx - qx * w / 2 - ux * h / 2, cy - qy * w / 2 - uy * h / 2, cz - qz * w / 2 - uz * h / 2};
+        f.sprite(tex, tl, tr, br, bl, 0f, 0f, 1f, 1f, 0xFFFFFFFF);
     }
 }
