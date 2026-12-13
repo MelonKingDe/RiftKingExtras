@@ -427,6 +427,9 @@ public class ClientSettingsScreen extends Screen {
         modules.add(new Module("backitem", 3, "Back item", "An HD item on your back in third person: swords, katanas, greatswords, bows, shields, staffs, scythes, guitars, backpacks, jetpacks, spears and axes. Only you see it.", null, null).with(
                 openScreen("Wardrobe", "Open wardrobe", p -> WardrobeScreen.tab(p, 10)),
                 intCycle("Item", range(Wearables.BACKS.length), () -> FunConfig.c.back, v -> { FunConfig.c.back = v; FunConfig.save(); }, v -> Wearables.BACKS[v])));
+        modules.add(new Module("overhead", 3, "Above head", "Something floats above your head in third person: rain, snow and thunder clouds that really rain or snow, a little sun, a moon with stars, a rainbow, a love cloud or a thought bubble. Only you see it.", null, null).with(
+                openScreen("Wardrobe", "Open wardrobe", p -> WardrobeScreen.tab(p, 11)),
+                intCycle("Style", range(Wearables.OVERHEADS.length), () -> FunConfig.c.overhead, v -> { FunConfig.c.overhead = v; FunConfig.save(); }, v -> Wearables.OVERHEADS[v])));
         modules.add(new Module("pet", 3, "Pet", "A little HD buddy floats next to your shoulder and follows you around: ghosts, slimes, cats, bunnies, dragons, owls, bees, saucers, a melon and many more. Only you see it.", null, null).with(
                 openScreen("Wardrobe", "Open wardrobe", p -> WardrobeScreen.tab(p, 9)),
                 intCycle("Pet", range(Wearables.PETS.length), () -> FunConfig.c.pet, v -> { FunConfig.c.pet = v; FunConfig.save(); }, v -> Wearables.PETS[v])));

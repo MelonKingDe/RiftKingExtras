@@ -17,7 +17,7 @@ public final class CosmeticArt {
     private CosmeticArt() {}
 
     public enum Kind {
-        WINGS(512, 512), AURA(512, 512), ORBIT(256, 256), BALLOON(256, 384), HAT(512, 512), PRINT(128, 256), PET(256, 256), BACK(256, 512);
+        WINGS(512, 512), AURA(512, 512), ORBIT(256, 256), BALLOON(256, 384), HAT(512, 512), PRINT(128, 256), PET(256, 256), BACK(256, 512), OVERHEAD(256, 192);
         final int w, h;
 
         Kind(int w, int h) {
@@ -238,6 +238,24 @@ public final class CosmeticArt {
             k("Melon Shield", K_ROUNDSHIELD, 0x2BD67B, 0x0E7A3A, 0x6A4A2A, 0xFF5A6E),
     };
 
+    // things above your head
+    static final int OH_RAIN = 0, OH_SNOW = 1, OH_STORM = 2, OH_SUN = 3, OH_MOON = 4, OH_RAINBOW = 5, OH_HEART = 6, OH_THOUGHT = 7;
+
+    private static Design oh(String n, int style, int... pal) {
+        return new Design(n, Kind.OVERHEAD, style, pal, 0);
+    }
+
+    private static final Design[] BASE_OVERHEADS = {
+            oh("Rain Cloud", OH_RAIN, 0xD8DEE6, 0x8A94A0, 0x5AB0FF, 0x4A5260),
+            oh("Snow Cloud", OH_SNOW, 0xFFFFFF, 0xC8D8E8, 0xFFFFFF, 0x7A8A9A),
+            oh("Thunder Cloud", OH_STORM, 0x6A7280, 0x2A3038, 0xFFF07A, 0x14181C),
+            oh("Little Sun", OH_SUN, 0xFFF4B0, 0xFFC030, 0xFF8A00, 0xFFFFFF),
+            oh("Night Moon", OH_MOON, 0xF4F0D8, 0xB8B4A0, 0xFFFFFF, 0x6A6A70),
+            oh("Rainbow", OH_RAINBOW, 0xFFFFFF, 0xD8E4EE, 0xFFFFFF, 0xFFFFFF),
+            oh("Love Cloud", OH_HEART, 0xFFE0EA, 0xFFA8C0, 0xFF4A7A, 0xD02050),
+            oh("Thinking", OH_THOUGHT, 0xFFFFFF, 0xC8CCD4, 0x3A3A44, 0xFFFFFF),
+    };
+
     static final int P_PAW = 0, P_BOOT = 1, P_MELON = 2, P_HEART = 3, P_FLAME = 4, P_STAR = 5;
 
     private static final Design[] BASE_PRINTS = {
@@ -280,6 +298,9 @@ public final class CosmeticArt {
             new int[]{K_SWORD, K_KATANA, K_GREATSWORD, K_BOW, K_SHIELD, K_STAFF, K_SCYTHE, K_GUITAR, K_BACKPACK, K_JETPACK, K_SPEAR, K_AXE, K_ROUNDSHIELD},
             new String[]{"Sword", "Katana", "Greatsword", "Bow", "Shield", "Staff", "Scythe", "Guitar", "Backpack", "Jetpack", "Spear", "Axe",
                     "Round Shield"});
+    public static final Design[] OVERHEADS = gen(BASE_OVERHEADS, Kind.OVERHEAD, 24,
+            new int[]{OH_RAIN, OH_SNOW, OH_STORM, OH_SUN, OH_MOON, OH_HEART, OH_THOUGHT},
+            new String[]{"Rain Cloud", "Snow Cloud", "Storm", "Sun", "Moon", "Love Cloud", "Thought"});
     public static final Design[] PRINTS = gen(BASE_PRINTS, Kind.PRINT, 30,
             new int[]{P_PAW, P_BOOT, P_MELON, P_HEART, P_FLAME, P_STAR},
             new String[]{"Paws", "Boots", "Melon Steps", "Heart Steps", "Flame Steps", "Star Steps"});
@@ -373,6 +394,16 @@ public final class CosmeticArt {
                     default -> new int[]{l, b, m, W};
                 };
             }
+            case OVERHEAD -> {
+                return switch (st) {
+                    case OH_RAIN -> new int[]{mix(l, W, 0.5), mix(m, l, 0.5), b, m};
+                    case OH_SNOW -> new int[]{W, l, W, m};
+                    case OH_STORM -> new int[]{mix(m, l, 0.3), d, b, d};
+                    case OH_HEART -> new int[]{mix(l, W, 0.5), l, b, m};
+                    case OH_THOUGHT -> new int[]{W, l, b, W};
+                    default -> new int[]{l, b, m, W};
+                };
+            }
             case BACK -> {
                 return switch (st) {
                     case K_SHIELD, K_ROUNDSHIELD, K_GUITAR, K_BACKPACK -> new int[]{b, m, d == 0 ? 0x2A1A10 : shade(d, 1.6), g2[2]};
@@ -443,6 +474,7 @@ public final class CosmeticArt {
             case HAT -> (u, v, px) -> hat(d, u, v, px);
             case PET -> (u, v, px) -> pet(d, u, v, px);
             case BACK -> (u, v, px) -> back(d, u, v, px);
+            case OVERHEAD -> (u, v, px) -> overhead(d, u, v, px);
             default -> (u, v, px) -> print(d, u, v, px);
         };
     }
@@ -462,6 +494,7 @@ public final class CosmeticArt {
             case ORBIT -> p[1];
             case HAT -> d.mount == HALO && d.style != H_THORN ? p[1] : 0;
             case PRINT -> d.style == P_FLAME || d.style == P_STAR ? p[1] : 0;
+            case OVERHEAD -> d.style == OH_SUN || d.style == OH_MOON ? p[1] : 0;
             case BACK -> d.style == K_STAFF || d.style == K_JETPACK ? p[3] : 0;
             case PET -> d.style == PET_STAR || d.style == PET_JELLY || d.style == PET_GHOST ? p[2] : 0;
             default -> 0;
@@ -1873,6 +1906,82 @@ public final class CosmeticArt {
             }
         }
         return result;
+    }
+
+    // ------------------------------------------------------------------ above the head (x -1..1, y -0.75..0.75)
+
+    private static double cloudSdf(double x, double y) {
+        return Math.min(Math.min(Math.min(circle(x, y, -0.42, 0.05, 0.3), circle(x, y, 0.42, 0.08, 0.28)),
+                Math.min(circle(x, y, -0.05, -0.15, 0.42), circle(x, y, 0.25, -0.05, 0.32))), box(x, y, 0, 0.2, 0.7, 0.18, 0.18));
+    }
+
+    private static int overhead(Design d, double u, double v, double px) {
+        int[] p = d.pal;
+        double x = (u - 0.5) * 2, y = (v - 0.5) * 1.5;
+        px *= 2;
+        switch (d.style) {
+            case OH_SUN -> {
+                double r = Math.hypot(x, y);
+                double rays = r < 0.62 && r > 0.4 && Math.pow(Math.abs(Math.cos(Math.atan2(y, x) * 6)), 4) > 1 - (0.62 - r) / 0.22 ? 1 : 0;
+                if (r < 0.36) {
+                    int c = grad(r / 0.36, p[3], p[0], p[1]);
+                    return argb(smooth(0.36, 0.35, r), c);
+                }
+                return rays > 0 ? argb(0.95, p[1]) : 0;
+            }
+            case OH_MOON -> {
+                double e = Math.max(circle(x, y, 0, 0, 0.42), -circle(x, y, 0.2, -0.12, 0.36));
+                int result = 0;
+                for (double[] s : new double[][]{{0.55, -0.45, 0.07}, {0.7, 0.2, 0.05}, {-0.6, 0.45, 0.05}}) {
+                    double st = CapeArt.starSdf(x - s[0], y - s[1], s[2], s[2] * 0.42, 4);
+                    if (st < 0) result = argb(1, p[2]);
+                }
+                if (e < px) result = argb(smooth(px, -px, e), shade(p[0], 0.9 + 0.2 * fbm(x * 8, y * 8, 5, 3)));
+                return result;
+            }
+            case OH_RAINBOW -> {
+                double r = Math.hypot(x, (y - 0.55) * 1.1);
+                int result = 0;
+                if (r > 0.5 && r < 0.9 && y < 0.55) {
+                    int c = java.awt.Color.HSBtoRGB((float) ((0.9 - r) / 0.45), 0.7f, 1f) & 0xFFFFFF;
+                    result = argb(0.9, c);
+                }
+                for (int side = -1; side <= 1; side += 2) {
+                    double e = Math.min(Math.min(circle(x, y, side * 0.7, 0.5, 0.17), circle(x, y, side * 0.55, 0.55, 0.13)), circle(x, y, side * 0.85, 0.55, 0.13));
+                    if (e < px) result = argb(1, mix(p[1], p[0], 1 - (y - 0.35) * 2));
+                }
+                return result;
+            }
+            case OH_THOUGHT -> {
+                double e = Math.min(Math.min(circle(x, y, -0.35, -0.1, 0.32), circle(x, y, 0.3, -0.12, 0.35)), Math.min(circle(x, y, 0, -0.3, 0.35), box(x, y, 0, 0.0, 0.62, 0.22, 0.2)));
+                e = Math.min(e, Math.min(circle(x, y, -0.3, 0.45, 0.09), circle(x, y, -0.45, 0.62, 0.05)));
+                if (e > px) return 0;
+                int c = mix(p[1], p[0], 0.4 + 0.6 * (1 - (y + 0.5)));
+                c = mix(c, shade(p[1], 0.7), smooth(-px * 6, 0, e) * 0.8);
+                for (int i = -1; i <= 1; i++) if (Math.hypot(x - i * 0.22, y + 0.1) < 0.06) c = p[2];
+                return argb(smooth(px, -px, e), c);
+            }
+            default -> { // clouds: rain, snow, storm and the love cloud
+                double e = cloudSdf(x, y);
+                int result = 0;
+                if (e < px) {
+                    double light = 1 - smooth(-0.6, 0.4, y);
+                    int c = mix(p[1], p[0], light);
+                    c = shade(c, 0.92 + 0.12 * fbm(x * 6, y * 6, d.name.hashCode(), 3));
+                    c = mix(c, shade(p[1], 0.75), smooth(-px * 8, 0, e) * 0.7);
+                    result = argb(smooth(px, -px, e), c);
+                    if (d.style == OH_HEART) {
+                        double h = heartSdf((x) / 0.32, (y + 0.02) / 0.32) * 0.32;
+                        if (h < 0) result = argb(1, grad(0.5 + y, p[2], p[3]));
+                    }
+                }
+                if (d.style == OH_STORM) {
+                    double[][] bolt = {{0.08, 0.25}, {-0.1, 0.5}, {0.02, 0.5}, {-0.08, 0.75}, {0.14, 0.44}, {0.03, 0.44}, {0.15, 0.25}};
+                    if (CapeArt.polySdf(x, y, bolt) < 0 && y > 0.25) result = argb(1, p[2]);
+                }
+                return result;
+            }
+        }
     }
 
     // ------------------------------------------------------------------ footprints (v from the toes to the heel)

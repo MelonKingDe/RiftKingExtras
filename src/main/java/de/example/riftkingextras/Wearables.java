@@ -27,6 +27,8 @@ public final class Wearables {
     static final String[] PETS = withHd(PETS_CLASSIC, CosmeticArt.PETS);
     static final String[] BACKS_CLASSIC = {"Off"};
     static final String[] BACKS = withHd(BACKS_CLASSIC, CosmeticArt.BACKS);
+    static final String[] OVERHEADS_CLASSIC = {"Off"};
+    static final String[] OVERHEADS = withHd(OVERHEADS_CLASSIC, CosmeticArt.OVERHEADS);
     private static double petX, petY, petZ;
     private static boolean petPlaced = false;
 
@@ -411,6 +413,10 @@ public final class Wearables {
         CosmeticArt.Design backHd = hd(FunConfig.c.back, BACKS_CLASSIC, CosmeticArt.BACKS);
         if (backHd != null) drawBack(f, backHd, p, x, y, z);
 
+        // above the head: a little cloud, sun, moon, rainbow or thought bubble
+        CosmeticArt.Design ohHd = hd(FunConfig.c.overhead, OVERHEADS_CLASSIC, CosmeticArt.OVERHEADS);
+        if (ohHd != null) drawOverhead(f, ohHd, x, head, z, t);
+
         // pet: a little buddy that floats next to your shoulder and follows you
         CosmeticArt.Design petHd = hd(FunConfig.c.pet, PETS_CLASSIC, CosmeticArt.PETS);
         if (petHd != null) drawPet(f, petHd, p, x, y, z, t);
@@ -593,8 +599,8 @@ public final class Wearables {
     static int[] parse(String line) {
         return PARSED.computeIfAbsent(line, l -> {
             String[] parts = l.split(",", -1);
-            String[][] lists = {Capes.NAMES, WINGS, AURAS, HATS, ORBITS, BACKS, PETS};
-            int[] at = {0, 1, 2, 3, 4, 10, 9}; // where each sits in the outfit line (wardrobe tab order)
+            String[][] lists = {Capes.NAMES, WINGS, AURAS, HATS, ORBITS, BACKS, PETS, OVERHEADS};
+            int[] at = {0, 1, 2, 3, 4, 10, 9, 11}; // where each sits in the outfit line (wardrobe tab order)
             int[] out = new int[lists.length];
             for (int i = 0; i < lists.length; i++)
                 if (at[i] < parts.length) out[i] = Math.max(0, java.util.Arrays.asList(lists[i]).indexOf(parts[at[i]].trim()));
@@ -630,6 +636,8 @@ public final class Wearables {
                 double[] st = OTHER_PETS.computeIfAbsent(o.getUUID(), u -> new double[]{x, y + 2, z, 0});
                 followPet(f, pet, o, x, y, z, t, st);
             }
+            CosmeticArt.Design oh = hd(sel[7], OVERHEADS_CLASSIC, CosmeticArt.OVERHEADS);
+            if (oh != null) drawOverhead(f, oh, x, head, z, t);
         }
         if (OTHER_PETS.size() > 40) OTHER_PETS.clear();
     }
@@ -656,5 +664,35 @@ public final class Wearables {
         double[] br = {cx + qx * w / 2 - ux * h / 2, cy + qy * w / 2 - uy * h / 2, cz + qz * w / 2 - uz * h / 2};
         double[] bl = {cx - qx * w / 2 - ux * h / 2, cy - qy * w / 2 - uy * h / 2, cz - qz * w / 2 - uz * h / 2};
         f.sprite(tex, tl, tr, br, bl, 0f, 0f, 1f, 1f, 0xFFFFFFFF);
+    }
+
+    private static void drawOverhead(WorldDraw.Frame f, CosmeticArt.Design d, double x, double head, double z, double t) {
+        net.minecraft.resources.Identifier tex = CosmeticTextures.get(d);
+        if (tex == null) return;
+        double cy = head + 0.75 + Math.sin(t * 1.6) * 0.04;
+        f.spriteFacing(tex, x, cy, z, 0.9, 0.675, 0xFFFFFFFF);
+        int st = d.style();
+        boolean rain = st == CosmeticArt.OH_RAIN || st == CosmeticArt.OH_STORM, snow = st == CosmeticArt.OH_SNOW;
+        if (!rain && !snow) return;
+        int col = (rain ? d.pal()[st == CosmeticArt.OH_STORM ? 1 : 2] : 0xFFFFFF);
+        double bottom = cy - 0.12;
+        for (int i = 0; i < 14; i++) {
+            double h1 = CapeArt.hash(i, 1, 77), h2 = CapeArt.hash(i, 2, 77), h3 = CapeArt.hash(i, 3, 77);
+            double speed = rain ? 1.6 : 0.45;
+            double phase = (t * speed + h1) % 1.0;
+            double dx = (h2 - 0.5) * 0.6, dz = (h3 - 0.5) * 0.6;
+            if (snow) {
+                dx += Math.sin(t * 2 + i) * 0.05;
+                dz += Math.cos(t * 1.7 + i) * 0.05;
+            }
+            double py = bottom - phase * 0.9;
+            int a = (int) (200 * Math.min(1, (1 - phase) * 3));
+            int c = (a << 24) | (col & 0xFFFFFF);
+            if (rain) f.box(x + dx - 0.008, py - 0.09, z + dz - 0.008, x + dx + 0.008, py, z + dz + 0.008, c, false);
+            else f.box(x + dx - 0.02, py - 0.02, z + dz - 0.02, x + dx + 0.02, py + 0.02, z + dz + 0.02, c, false);
+        }
+        if (st == CosmeticArt.OH_STORM && (t % 3.0) < 0.12) { // a flash now and then
+            f.box(x - 0.01, bottom - 0.8, z - 0.01, x + 0.01, bottom, z + 0.01, 0xE0FFF4A0, false);
+        }
     }
 }
