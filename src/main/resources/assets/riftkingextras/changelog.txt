@@ -1,3 +1,6 @@
+## 3.99.1
+- Chocolate Factory helper: "Affordable in ..." on everything that costs chocolate, chocolate per +1/s on upgrades, and a green frame on the best value upgrade (it only reads the menu)
+
 ## 3.99.0
 - Forge timers: open The Forge once and a HUD counts down every slot; when an item is ready you get a title and a sound, wherever you are
 - Hoppity's Hunt HUD: shows which chocolate eggs are up and when the next of each kind comes (read from chat)

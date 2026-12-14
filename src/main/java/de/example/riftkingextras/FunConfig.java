@@ -42,7 +42,7 @@ public final class FunConfig {
         public java.util.List<String> wardrobeFavs = new java.util.ArrayList<>();
         public java.util.List<String> outfits = new java.util.ArrayList<>();
         public java.util.List<String> forgeTimers = new java.util.ArrayList<>();
-        public boolean forgeHud = true, forgeNotify = true, hoppityHud = true;
+        public boolean forgeHud = true, forgeNotify = true, hoppityHud = true, chocolateHelper = true;
         // QoL pack
         public boolean qFullbright = false, qAutoSprint = false, qNoFront = false, qScrollLock = false, qSoundBlock = true, qBlockList = true,
                 qChatRules = true, qShortcuts = true, qProtect = true, qNoDamage = false, qCmdTooltip = true, qGuiKeys = true, qWardrobeKeys = true,
