@@ -1,3 +1,7 @@
+## 4.6.0
+- /mc dashboard: your session and records on one page: playtime, coins and coins per hour, deaths, kills by type, the latest rare drops, best dungeon and Kuudra runs and the forge
+- The "Forge and Hoppity timers" settings are now called "Timers and trackers"
+
 ## 4.5.0
 - Purse graph: your purse over the last hour as a line, with what you made and coins per hour
 - Kill counter: mobs you killed this session by type, with kills per hour (/mc kills reset)

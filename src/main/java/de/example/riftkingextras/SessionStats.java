@@ -56,6 +56,10 @@ public final class SessionStats {
         }
     }
 
+    static long playMs() {
+        return playMs;
+    }
+
     /** The purse as last read from the scoreboard, -1 if unknown. */
     static long purse() {
         return purseNow;

@@ -87,6 +87,10 @@ public final class MarketAlerts {
         }
     }
 
+    static int deaths() {
+        return deaths;
+    }
+
     static void showDeaths() {
         ChatOut.send(Component.literal("§a[Melon] §7Deaths this session: §f" + deaths));
     }

@@ -31,6 +31,14 @@ public final class CoinGraph {
         if (firstKill == 0) firstKill = System.currentTimeMillis();
     }
 
+    static int total() {
+        return total;
+    }
+
+    static Map<String, Integer> kills() {
+        return KILLS;
+    }
+
     static void reset() {
         KILLS.clear();
         total = 0;
