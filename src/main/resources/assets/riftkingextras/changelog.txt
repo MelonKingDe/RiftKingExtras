@@ -1,3 +1,6 @@
+## 4.3.0
+- Valuable items (Settings, off by default): in chests and menus, items worth at least the set amount get a gold frame (ten times that: pink) and their value small in the corner
+
 ## 4.2.1
 - Kuudra splits: supplies, build and the whole run per tier, with your best time per tier
 
