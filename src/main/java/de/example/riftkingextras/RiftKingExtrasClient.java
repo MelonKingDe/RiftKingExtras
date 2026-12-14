@@ -843,6 +843,10 @@ public class RiftKingExtrasClient implements ClientModInitializer {
                                     return 1;
                                 })))
                         .then(ClientCommands.literal("glow").executes(ctx -> openScreen(p -> new ClientSettingsScreen(p, "glow"))))
+                        .then(ClientCommands.literal("profile")
+                                .executes(ctx -> PerfProfiler.start(30))
+                                .then(ClientCommands.argument("seconds", com.mojang.brigadier.arguments.IntegerArgumentType.integer(5, 120))
+                                        .executes(ctx -> PerfProfiler.start(com.mojang.brigadier.arguments.IntegerArgumentType.getInteger(ctx, "seconds")))))
                         .then(ClientCommands.literal("storage")
                                 .executes(ctx -> openScreen(p -> {
                                     LocalPlayer me = Minecraft.getInstance().player;
