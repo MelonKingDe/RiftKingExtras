@@ -241,7 +241,7 @@ class MainActivity : Activity() {
         status.text = when {
             busy -> "Checking..."
             problem.isNotEmpty() -> "⚠ $problem"
-            store.lastRunMs > 0 -> "Last check ${ago(store.lastRunMs)} · every ${maxOf(15, store.intervalMin)} min in the background" +
+            store.lastRunMs > 0 -> "Last check ${ago(store.lastRunMs)}" +
                     (if (store.lastSync.isNotEmpty()) "\n" + store.lastSync else "")
             else -> "Not checked yet"
         }
@@ -473,7 +473,6 @@ class MainActivity : Activity() {
             })
         }
         c2.addView(row)
-        c2.addView(text("Android allows background checks every 15 minutes at the most and may wait longer to save battery.", 12f, MUTED))
         content.addView(c2)
 
         val c3 = card()
@@ -508,7 +507,7 @@ class MainActivity : Activity() {
             gravity = Gravity.CENTER; textSize = 16f
             layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { setMargins(0, dp(10), 0, 0) }
         })
-        content.addView(text("MelonClient Companion 1.3 · not affiliated with Hypixel or Mojang", 11f, 0xFF55605A.toInt()).apply {
+        content.addView(text("MelonClient Companion 1.3.1 · not affiliated with Hypixel or Mojang", 11f, 0xFF55605A.toInt()).apply {
             gravity = Gravity.CENTER; setPadding(0, dp(18), 0, 0)
         })
     }
