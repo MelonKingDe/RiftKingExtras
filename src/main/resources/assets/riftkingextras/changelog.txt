@@ -1,3 +1,8 @@
+## 3.99.0
+- Forge timers: open The Forge once and a HUD counts down every slot; when an item is ready you get a title and a sound, wherever you are
+- Hoppity's Hunt HUD: shows which chocolate eggs are up and when the next of each kind comes (read from chat)
+- Settings: Forge and Hoppity timers
+
 ## 3.98.0
 - New cosmetic: Above head. 32 HD things float over your head (third person): rain, snow and thunder clouds that really rain or snow, suns, moons with stars, a rainbow, love clouds and thought bubbles
 - Its own wardrobe tab, part of outfits and shared with other MelonClient players
