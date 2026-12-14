@@ -8,6 +8,7 @@ import de.example.riftkingextras.dyes.gui.DyesScreen
 import de.example.riftkingextras.dyes.gui.overlay.AbstractOverlay
 import de.example.riftkingextras.dyes.gui.overlay.MoveOverlaysScreen
 import de.example.riftkingextras.dyes.gui.overlay.Overlay
+import de.example.riftkingextras.dyes.gui.overlay.TextOverlay
 import com.teamresourceful.resourcefulconfig.api.client.ResourcefulConfigScreen
 import net.minecraft.client.gui.GuiGraphicsExtractor
 import net.minecraft.client.gui.screens.Screen
@@ -44,7 +45,8 @@ object RkeDyes {
     @JvmStatic
     fun draw(g: GuiGraphicsExtractor, o: AbstractOverlay) {
         try {
-            o.extractRenderState(g, mc.deltaTracker)
+            if (o is TextOverlay && o.isEmpty()) o.drawSample(g)
+            else o.extractRenderState(g, mc.deltaTracker)
         } catch (e: Exception) {
             o.drawSample(g)
         }

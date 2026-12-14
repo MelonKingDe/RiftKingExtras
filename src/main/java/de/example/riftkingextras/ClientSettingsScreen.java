@@ -39,8 +39,9 @@ public class ClientSettingsScreen extends Screen {
     private static final String[] CATEGORY_ICONS = {"COL", "STO", "CFT", "SKL", "CHT", "QST"};
 
     private static int lastCategory = 0;
-    private String hoverText = null, railTip = null;
+    private String hoverText = null, railTip = null, railTipKey = null;
     private int railTipX, railTipY;
+    private long railTipSince = 0;
     private static String lastSearch = "";
 
     // ------------------------------------------------------------------ model
@@ -773,7 +774,7 @@ public class ClientSettingsScreen extends Screen {
                 })));
 
         // ---- Tools ----
-        modules.add(new Module("wrapped", 2, "RKE Wrapped", "Your year in SkyBlock as a story (like Spotify Wrapped): playtime, favorite places and warps, collections, music, drops. Ready from 31.12., or look at your year so far at any time. All data stays on your computer.",
+        modules.add(new Module("wrapped", 2, "Melon Wrapped", "Your year in SkyBlock as a story (like Spotify Wrapped): playtime, favorite places and warps, collections, music, drops. Ready from 31.12., or look at your year so far at any time. All data stays on your computer.",
                 () -> MiscConfig.wrappedCollect, v -> MiscConfig.wrappedCollect = v).with(
                 openScreen("Your year so far", "Open", WrappedScreen::new)));
         modules.add(new Module("motes", 2, "Motes prices", "The Motes Grubber price in the item tooltip (per item and for the stack). Prices from the Hypixel item list, refreshed every 6 hours.",
@@ -807,7 +808,7 @@ public class ClientSettingsScreen extends Screen {
         modules.add(new Module("chat_look", 4, "Window look", "Look of the main chat window. Each tab window has its own look: Chat tabs editor, tab, Window look. Move the main window by dragging the tab bar (also over the tabs), resize it with the corner above the top right (in the open chat).", null, null).with(
                 new SliderOpt("Background", 0, 100, () -> de.example.riftkingextras.chat.ChatSettings.d.main.background, v -> { de.example.riftkingextras.chat.ChatSettings.d.main.background = v; de.example.riftkingextras.chat.ChatSettings.save(); }, " %"),
                 new SliderOpt("Rounded corners", 0, 4, () -> de.example.riftkingextras.chat.ChatSettings.d.main.roundedCorners, v -> { de.example.riftkingextras.chat.ChatSettings.d.main.roundedCorners = v; de.example.riftkingextras.chat.ChatSettings.save(); }, " px"),
-                toggle("RKE style (dark purple window with accent border)", () -> de.example.riftkingextras.chat.ChatSettings.d.main.rkeStyle, v -> { de.example.riftkingextras.chat.ChatSettings.d.main.rkeStyle = v; de.example.riftkingextras.chat.ChatSettings.save(); }),
+                toggle("Melon style (dark window with accent border)", () -> de.example.riftkingextras.chat.ChatSettings.d.main.rkeStyle, v -> { de.example.riftkingextras.chat.ChatSettings.d.main.rkeStyle = v; de.example.riftkingextras.chat.ChatSettings.save(); }),
                 toggle("New messages on top (instead of the bottom)", () -> de.example.riftkingextras.chat.ChatSettings.d.main.newestOnTop, v -> { de.example.riftkingextras.chat.ChatSettings.d.main.newestOnTop = v; de.example.riftkingextras.chat.ChatSettings.save(); }),
                 toggle("Show window (background)", () -> de.example.riftkingextras.chat.ChatSettings.d.main.showWindow, v -> { de.example.riftkingextras.chat.ChatSettings.d.main.showWindow = v; de.example.riftkingextras.chat.ChatSettings.save(); }),
                 toggle("Show tabs while the chat is closed", () -> de.example.riftkingextras.chat.ChatSettings.d.showTabs, v -> { de.example.riftkingextras.chat.ChatSettings.d.showTabs = v; de.example.riftkingextras.chat.ChatSettings.save(); }),
@@ -839,16 +840,16 @@ public class ClientSettingsScreen extends Screen {
                 intCycle("Gap to the screen edge", new int[]{0, 1, 2, 3, 4, 6, 8, 10, 12, 16, 20}, () -> de.example.riftkingextras.chat.ChatSettings.d.bottomGap, v -> { de.example.riftkingextras.chat.ChatSettings.d.bottomGap = v; de.example.riftkingextras.chat.ChatSettings.save(); }, v -> v + " px")));
         modules.add(new Module("chat_peek", 4, "Peek Chat", "Hold a key to see the full chat while playing. Key: Z (change it in Controls, MelonClient Chat).",
                 () -> de.example.riftkingextras.chat.ChatSettings.d.peekChat, v -> { de.example.riftkingextras.chat.ChatSettings.d.peekChat = v; de.example.riftkingextras.chat.ChatSettings.save(); }));
-        modules.add(new Module("rkelook", 3, "RKE Look", "Minecraft in the RKE style. Every part has its own switch: the violet screen filter (Off, Soft or Strong, with outlines), RKE hotbar, hearts, XP bar, crosshair and block cracks, Rift textures, pixel font, glowing particles, camera feel and UI sounds.",
+        modules.add(new Module("rkelook", 3, "Melon Look", "Minecraft in the MelonClient style. Every part has its own switch: the screen filter (Off, Soft or Strong, with outlines), Melon hotbar, hearts, XP bar, crosshair and block cracks, Rift textures, pixel font, glowing particles, camera feel and UI sounds.",
                 null, null).with(
                 intCycle("Screen filter", new int[]{0, 1, 2}, () -> !MiscConfig.lookFilter ? 0 : MiscConfig.lookStrong ? 2 : 1,
                         v -> { MiscConfig.lookFilter = v > 0; if (v > 0) MiscConfig.lookStrong = v == 2; MiscConfig.save(); },
                         v -> v == 0 ? "Off" : v == 1 ? "Soft" : "Strong"),
                 toggle("Outlines around blocks and mobs (with the screen filter)", () -> MiscConfig.lookOutline, v -> { MiscConfig.lookOutline = v; MiscConfig.save(); }),
-                toggle("RKE hotbar, hearts, XP bar, crosshair and block cracks (reloads the textures)", RkeLook::uiPackOn, RkeLook::setUiPack),
+                toggle("Melon hotbar, hearts, XP bar, crosshair and block cracks (reloads the textures)", RkeLook::uiPackOn, RkeLook::setUiPack),
                 toggle("Rift textures: everything recolored like the Rift (reloads the textures)", () -> MiscConfig.lookTextures, RiftTextures::set),
-                toggle("RKE pixel font for all text (reloads the textures)", RkeLook::fontPackOn, RkeLook::setFontPack),
-                toggle("Hoppers, droppers, shulker boxes and vanilla chests as an RKE panel", () -> MiscConfig.lookChests, v -> { MiscConfig.lookChests = v; MiscConfig.save(); }),
+                toggle("Melon pixel font for all text (reloads the textures)", RkeLook::fontPackOn, RkeLook::setFontPack),
+                toggle("Hoppers, droppers, shulker boxes and vanilla chests as a Melon panel", () -> MiscConfig.lookChests, v -> { MiscConfig.lookChests = v; MiscConfig.save(); }),
                 toggle("Glowing particles", () -> MiscConfig.lookParticles, v -> { MiscConfig.lookParticles = v; MiscConfig.save(); }),
                 toggle("Violet hit flash on mobs (after a restart)", () -> MiscConfig.lookHitColor, v -> { MiscConfig.lookHitColor = v; MiscConfig.save(); }),
                 toggle("Camera leans when you strafe", () -> MiscConfig.camLean, v -> { MiscConfig.camLean = v; MiscConfig.save(); }),
@@ -960,11 +961,11 @@ public class ClientSettingsScreen extends Screen {
                 toggle("Text shadow", () -> F3Config.shadow, v -> F3Config.shadow = v),
                 toggle("Slide animation", () -> F3Config.animations, v -> F3Config.animations = v)));
 
-        modules.add(new Module("hudstyle", 3, "HUD style", "The look of all RKE HUDs: Original, Void (deep space with twinkling stars and a light running around the border), Rift Tear (a pulsing glowing crack with glitches) or Aurora (flowing northern lights).",
+        modules.add(new Module("hudstyle", 3, "HUD style", "The look of all MelonClient HUDs: Original, Void (deep space with twinkling stars and a light running around the border), Rift Tear (a pulsing glowing crack with glitches) or Aurora (flowing northern lights).",
                 null, null).with(
                 intCycle("Style", java.util.stream.IntStream.range(0, HudStyle.NAMES.length).toArray(), () -> MiscConfig.hudStyle, v -> MiscConfig.hudStyle = v, i -> HudStyle.NAMES[Math.max(0, Math.min(HudStyle.NAMES.length - 1, i))]),
                 toggle("Also on menus, storage and settings", () -> MiscConfig.hudStyleMenus, v -> MiscConfig.hudStyleMenus = v)));
-        modules.add(new Module("blockoutline", 3, "Block outline", "The outline of the block you look at in the RKE colors: purple, softly pulsing, with a glow behind it.",
+        modules.add(new Module("blockoutline", 3, "Block outline", "The outline of the block you look at in the MelonClient colors: accent color, softly pulsing, with a glow behind it.",
                 () -> MiscConfig.outlineEnabled, v -> MiscConfig.outlineEnabled = v).with(
                 new SliderOpt("Thickness", 1, 5, () -> MiscConfig.outlineThickness, v -> MiscConfig.outlineThickness = v, ""),
                 toggle("Pulse", () -> MiscConfig.outlinePulse, v -> MiscConfig.outlinePulse = v),
@@ -976,9 +977,9 @@ public class ClientSettingsScreen extends Screen {
         modules.add(new Module("watersparkle", 3, "Water reflections", "Little glints twinkle on the water surface around you, as if the sky shone in it.",
                 () -> MiscConfig.waterSparkle, v -> MiscConfig.waterSparkle = v).with(
                 toggle("Everywhere (not only in the Rift)", () -> MiscConfig.waterSparkleEverywhere, v -> MiscConfig.waterSparkleEverywhere = v)));
-        modules.add(new Module("rkeloading", 3, "Loading screen", "The loading screen at game start (and when resources reload) in the RKE style: crystal, pixel letters and a purple progress bar.",
+        modules.add(new Module("rkeloading", 3, "Loading screen", "The loading screen at game start (and when resources reload) in the MelonClient style: logo, pixel letters and a progress bar.",
                 () -> MiscConfig.rkeLoading, v -> MiscConfig.rkeLoading = v));
-        modules.add(new Module("rkedisconnect", 3, "Disconnect screen", "When you get disconnected: an RKE screen with the reason, the auto reconnect countdown and buttons for Rejoin, Cancel, Server list and Main menu.",
+        modules.add(new Module("rkedisconnect", 3, "Disconnect screen", "When you get disconnected: a MelonClient screen with the reason, the auto reconnect countdown and buttons for Rejoin, Cancel, Server list and Main menu.",
                 () -> MiscConfig.rkeDisconnect, v -> MiscConfig.rkeDisconnect = v));
         modules.add(new Module("settingsintro", 3, "Settings animation", "When the settings open, the crystal pops up in the middle and flies to its place while the menu builds up. A click skips it.",
                 () -> MiscConfig.settingsIntro, v -> MiscConfig.settingsIntro = v));
@@ -995,10 +996,10 @@ public class ClientSettingsScreen extends Screen {
                 () -> MiscConfig.pauseQuotes, v -> MiscConfig.pauseQuotes = v));
         modules.add(new Module("rifttransition", 3, "Rift transition", "After every warp the screen opens like a rift: a glowing crack tears the purple open until the world is visible again.",
                 () -> MiscConfig.funTransition, v -> MiscConfig.funTransition = v));
-        modules.add(new Module("rifttrail", 3, "Rift trail", "Purple rift splinters follow you (and other RKE users). Only on your screen, nobody else sees them.",
+        modules.add(new Module("rifttrail", 3, "Rift trail", "Purple rift splinters follow you (and other MelonClient users). Only on your screen, nobody else sees them.",
                 () -> MiscConfig.funTrail, v -> MiscConfig.funTrail = v).with(
                 new SliderOpt("Density", 1, 3, () -> MiscConfig.funTrailDensity, v -> MiscConfig.funTrailDensity = v, ""),
-                toggle("Also behind other RKE users", () -> MiscConfig.funTrailOthers, v -> MiscConfig.funTrailOthers = v)));
+                toggle("Also behind other MelonClient users", () -> MiscConfig.funTrailOthers, v -> MiscConfig.funTrailOthers = v)));
         modules.add(new Module("panic", 3, "Race panic mode", "When your rival in the Collection Race comes close, the race HUD turns red, shakes and plays dramatic music. Overtake him for fireworks.",
                 () -> MiscConfig.funPanic, v -> MiscConfig.funPanic = v).with(
                 new SliderOpt("Panic below this gap (% of the collection)", 1, 100, () -> MiscConfig.funPanicPercent, v -> MiscConfig.funPanicPercent = v, " %", 1),
@@ -1258,6 +1259,23 @@ public class ClientSettingsScreen extends Screen {
         return sb + "...";
     }
 
+    /** Splits a text into as many lines as it needs. */
+    private List<String> wrapAll(String text, int maxWidth) {
+        List<String> lines = new ArrayList<>();
+        StringBuilder line = new StringBuilder();
+        for (String word : text.split(" ")) {
+            String candidate = line.length() == 0 ? word : line + " " + word;
+            if (this.font.width(candidate) > maxWidth && line.length() > 0) {
+                lines.add(line.toString());
+                line = new StringBuilder(word);
+            } else {
+                line = new StringBuilder(candidate);
+            }
+        }
+        if (line.length() > 0) lines.add(line.toString());
+        return lines;
+    }
+
     /** Splits a description into at most two lines. */
     private List<String> wrap(String text, int maxWidth) {
         List<String> lines = new ArrayList<>();
@@ -1283,11 +1301,23 @@ public class ClientSettingsScreen extends Screen {
         String q = search == null ? "" : search.getValue().trim().toLowerCase(Locale.ROOT);
         List<Module> out = new ArrayList<>();
         for (Module m : modules) {
-            if (q.isEmpty() ? m.category == category : (m.name + " " + m.description).toLowerCase(Locale.ROOT).contains(q)) out.add(m);
+            if (q.isEmpty() ? m.category == category : searchRank(m, q) < 2) out.add(m);
         }
-        // favourites first, otherwise the usual order
-        out.sort(java.util.Comparator.comparingInt(m -> FunConfig.c.favModules.contains(m.id) ? 0 : 1));
+        // while searching: modules whose name matches first; then favourites first, otherwise the usual order
+        java.util.Comparator<Module> order = java.util.Comparator.comparingInt(m -> FunConfig.c.favModules.contains(m.id) ? 0 : 1);
+        if (!q.isEmpty()) order = java.util.Comparator.<Module>comparingInt(m -> searchRank(m, q)).thenComparing(order);
+        out.sort(order);
         return out;
+    }
+
+    /** 0 = the name matches, 1 = a word of the description starts with the search, 2 = no match. */
+    private static int searchRank(Module m, String q) {
+        if (m.name.toLowerCase(Locale.ROOT).contains(q)) return 0;
+        String d = m.description.toLowerCase(Locale.ROOT);
+        for (int i = d.indexOf(q); i >= 0; i = d.indexOf(q, i + 1)) {
+            if (i == 0 || !Character.isLetterOrDigit(d.charAt(i - 1))) return 1;
+        }
+        return 2;
     }
 
     // ------------------------------------------------------------------ drawing
@@ -1328,9 +1358,25 @@ public class ClientSettingsScreen extends Screen {
 
         // the description of the hovered card at the bottom, the name of the hovered rail button next to it
         if (hoverText != null) {
-            g.text(this.font, ellipsize(hoverText, f.pw() - SIDEBAR_W - 24), mx0 + 12, f.py() + f.ph() - 14, 0xFF9AA3AB, false);
+            int maxW = f.pw() - SIDEBAR_W - 24;
+            List<String> lines = wrapAll(hoverText, maxW);
+            if (lines.size() <= 1) {
+                g.text(this.font, hoverText, mx0 + 12, f.py() + f.ph() - 14, 0xFF9AA3AB, false);
+            } else {
+                // too long for one line: the whole text in a box at the bottom of the panel, nothing cut off
+                int lh = 10, bh = lines.size() * lh + 8;
+                int by1 = f.py() + f.ph() - 4, by0 = by1 - bh;
+                fillRound(g, mx0 + 6, by0, mx0 + 18 + maxW, by1, 6, 0xF0050809);
+                outlineRound(g, mx0 + 6, by0, mx0 + 18 + maxW, by1, 6, 0x50FFFFFF);
+                for (int i = 0; i < lines.size(); i++) g.text(this.font, lines.get(i), mx0 + 12, by0 + 5 + i * lh, 0xFFC8CDD2, false);
+            }
         }
-        if (railTip != null) {
+        // the name of a rail button only after a short hover, so it does not flash over the cards while the mouse passes by
+        if (railTip == null || !railTip.equals(railTipKey)) {
+            railTipKey = railTip;
+            railTipSince = System.currentTimeMillis();
+        }
+        if (railTip != null && System.currentTimeMillis() - railTipSince >= 350) {
             int tw = this.font.width(railTip) + 12;
             fillRound(g, railTipX, railTipY, railTipX + tw, railTipY + 14, 7, 0xE6050809);
             outlineRound(g, railTipX, railTipY, railTipX + tw, railTipY + 14, 7, ACCENT);
@@ -1755,6 +1801,7 @@ public class ClientSettingsScreen extends Screen {
 
     @Override
     public void onClose() {
+        lastSearch = ""; // the next time the settings open, the search starts empty
         this.minecraft.gui.setScreen(this.parent);
     }
 }

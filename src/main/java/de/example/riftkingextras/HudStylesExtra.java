@@ -574,14 +574,14 @@ final class HudStylesExtra {
 
     private static void bouncingLogo(int x, int y, int w, int h, float t) {
         Font font = Minecraft.getInstance().font;
-        int lw = font.width("RKE") + 4, lh = 10;
+        int lw = font.width("MELON") + 4, lh = 10;
         int rx = Math.max(1, w - 2 - lw), ry = Math.max(1, h - 2 - lh);
         float vx = t * 22, vy = t * 15;
         int bx = x + 1 + tri(vx, rx), by = y + 1 + tri(vy, ry);
         int bounces = (int) (vx / rx) + (int) (vy / ry);
         int c = PARTY[bounces % PARTY.length];
         r(bx, by, bx + lw, by + lh, argb(0.55f, c));
-        text("RKE", bx + 2, by + 1, 0xE0FFFFFF);
+        text("MELON", bx + 2, by + 1, 0xE0FFFFFF);
     }
 
     private static void rainOnGlass(int x, int y, int w, int h, float t, int seed) {

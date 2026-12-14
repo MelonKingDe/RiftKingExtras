@@ -214,7 +214,7 @@ public class ChatTabsScreen extends Screen {
                 () -> look.roundedCorners = Math.max(0, look.roundedCorners - 1), () -> look.roundedCorners = Math.min(4, look.roundedCorners + 1));
         y += 22;
         y = lookToggle(g, x, y, w, "Show window", look.showWindow, mx, my, () -> look.showWindow = !look.showWindow);
-        y = lookToggle(g, x, y, w, "RKE style", look.rkeStyle, mx, my, () -> look.rkeStyle = !look.rkeStyle);
+        y = lookToggle(g, x, y, w, "Melon style", look.rkeStyle, mx, my, () -> look.rkeStyle = !look.rkeStyle);
         y = lookToggle(g, x, y, w, "Lock window", look.lockWindow, mx, my, () -> look.lockWindow = !look.lockWindow);
         y = lookToggle(g, x, y, w, "Align text right", look.alignRight, mx, my, () -> look.alignRight = !look.alignRight);
         y = lookToggle(g, x, y, w, "Use font shadow", look.fontShadow, mx, my, () -> look.fontShadow = !look.fontShadow);

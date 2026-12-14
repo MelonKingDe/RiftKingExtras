@@ -175,15 +175,64 @@ public class GuiEditorScreen extends Screen {
             g.text(this.font, label, lx + 4, ly + 2, 0xFFFFFFFF, false);
         }
 
-        // help at the bottom
-        String help = list.isEmpty() ? "No HUD is switched on. Switch HUDs on in the settings."
-                : "Drag to move  |  Arrow keys: 1 px (Shift: 10)  |  Mouse wheel to resize  |  Right click to reset  |  Esc to finish";
-        int hw = this.font.width(help) + 12, hx = (this.width - hw) / 2, hy = this.height - 22;
-        TrackerHud.rrect(g, hx, hy, hx + hw, hy + 16, 0xD0141018);
-        TrackerHud.border(g, hx, hy, hx + hw, hy + 16, Theme.tint(0x55B060FF));
-        g.text(this.font, help, hx + 6, hy + 4, Theme.tint(0xFFD9C8FF), false);
+        // title and help in one bar, at a place where it covers no HUD (hidden while a HUD is dragged)
+        if (dragging == null) drawHelpBar(g, list);
+    }
+
+    /** The bar with the title and the controls: bottom, top or middle, whichever covers the fewest HUD pixels. */
+    private void drawHelpBar(GuiGraphicsExtractor g, List<Item> list) {
         String title = "GUI EDITOR";
-        g.text(this.font, title, (this.width - this.font.width(title)) / 2, 6, Theme.tint(ACCENT), true);
+        String[] parts = list.isEmpty() ? new String[]{"No HUD is switched on. Switch HUDs on in the settings."}
+                : new String[]{"Drag to move", "Arrow keys: 1 px (Shift: 10)", "Mouse wheel to resize", "Right click to reset", "Esc to finish"};
+        String sep = "  |  ";
+        int maxW = Math.max(60, this.width - 20);
+
+        // first line the title, then the controls, as many per line as fit (nothing gets cut off)
+        List<String> lines = new ArrayList<>();
+        lines.add(title);
+        StringBuilder line = new StringBuilder();
+        for (String p : parts) {
+            String candidate = line.length() == 0 ? p : line + sep + p;
+            if (line.length() > 0 && this.font.width(candidate) > maxW) {
+                lines.add(line.toString());
+                line = new StringBuilder(p);
+            } else {
+                line = new StringBuilder(candidate);
+            }
+        }
+        if (line.length() > 0) lines.add(line.toString());
+
+        int textW = 0;
+        for (String l : lines) textW = Math.max(textW, this.font.width(l));
+        int bw = textW + 12, bh = lines.size() * 11 + 5;
+        int bx = (this.width - bw) / 2;
+
+        int[] candidates = {this.height - bh - 6, 6, (this.height - bh) / 2};
+        int by = candidates[0];
+        long best = Long.MAX_VALUE;
+        for (int cy : candidates) {
+            long covered = 0;
+            for (Item e : list) {
+                int x = x(e), y = y(e);
+                int ox = Math.min(bx + bw, x + e.w() + 1) - Math.max(bx, x - 1);
+                int oy = Math.min(cy + bh, y + e.h() + 1) - Math.max(cy, y - 1);
+                if (ox > 0 && oy > 0) covered += (long) ox * oy;
+            }
+            if (covered < best) {
+                best = covered;
+                by = cy;
+            }
+            if (covered == 0) break;
+        }
+
+        TrackerHud.rrect(g, bx, by, bx + bw, by + bh, 0xD0141018);
+        TrackerHud.border(g, bx, by, bx + bw, by + bh, Theme.tint(0x55B060FF));
+        for (int i = 0; i < lines.size(); i++) {
+            String l = lines.get(i);
+            int lx = (this.width - this.font.width(l)) / 2, ly = by + 4 + i * 11;
+            if (i == 0) g.text(this.font, l, lx, ly, Theme.tint(ACCENT), true);
+            else g.text(this.font, l, lx, ly, Theme.tint(0xFFD9C8FF), false);
+        }
     }
 
     @Override

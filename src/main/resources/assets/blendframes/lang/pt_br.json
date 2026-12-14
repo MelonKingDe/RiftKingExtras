@@ -21,5 +21,5 @@
 	"blendframes.toast.auto_off": "sempre",
 	"blendframes.reprojection": "Reprojeção de Câmera",
 	"blendframes.reprojection.tooltip": "Gira o frame gerado para o ângulo da câmera no meio do caminho entre os dois frames reais. Ao virar a câmera, o cenário aparece uma vez só, sem imagem dupla. Andar, mobs, partículas e água continuam misturados.",
-	"key.category.riftkingextras.blendframes": "RKE Blend Frames"
+	"key.category.riftkingextras.blendframes": "Melon Blend Frames"
 }

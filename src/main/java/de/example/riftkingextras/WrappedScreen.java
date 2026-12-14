@@ -28,7 +28,7 @@ public class WrappedScreen extends Screen {
     private long slideStart = System.currentTimeMillis();
 
     public WrappedScreen(Screen parent) {
-        super(Component.literal("RKE Wrapped"));
+        super(Component.literal("Melon Wrapped"));
         this.parent = parent;
         Wrapped.save();
         this.y = Wrapped.load(Wrapped.storyYear());
@@ -111,7 +111,7 @@ public class WrappedScreen extends Screen {
                 List.of(y.deaths > y.rareDrops ? "More deaths than drops. Next year!" : "More drops than deaths. Lucky!"), R, O));
 
         if (!y.rkeUsersSeen.isEmpty()) {
-            slides.add(new Slide("RKE COMMUNITY", num(y.rkeUsersSeen.size()) + " players", "with MelonClient crossed your way",
+            slides.add(new Slide("MELONCLIENT COMMUNITY", num(y.rkeUsersSeen.size()) + " players", "with MelonClient crossed your way",
                     new ArrayList<>(y.rkeUsersSeen).subList(0, Math.min(5, y.rkeUsersSeen.size())), B, M));
         }
 
@@ -211,7 +211,7 @@ public class WrappedScreen extends Screen {
         TrackerHud.rrect(g, x, top, x + w, top + h, alpha(0xFF0E0A16, 0.9f * ease));
         TrackerHud.border(g, x, top, x + w, top + h, alpha(0xFFB060FF, ease));
         Logo.crystal(g, x + 10, top + 9, 14);
-        g.text(font, Component.literal("RKE WRAPPED " + y.year), x + 28, top + 12, alpha(0xFFFFFFFF, ease), true);
+        g.text(font, Component.literal("MELON WRAPPED " + y.year), x + 28, top + 12, alpha(0xFFFFFFFF, ease), true);
         String who = this.minecraft.player != null ? this.minecraft.player.getName().getString() : "";
         g.text(font, who, x + w - 10 - font.width(who), top + 12, alpha(0xFFC890FF, ease), false);
         int cols = 2, cw = (w - 30) / cols, ch = 38;

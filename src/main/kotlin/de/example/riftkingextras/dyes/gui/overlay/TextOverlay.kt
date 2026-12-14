@@ -6,6 +6,7 @@ import de.example.riftkingextras.dyes.utils.extensions.withScale
 import net.minecraft.client.DeltaTracker
 import net.minecraft.client.gui.GuiGraphicsExtractor
 import net.minecraft.network.chat.Component
+import java.awt.Color
 import kotlin.math.max
 
 class TextOverlay(
@@ -37,17 +38,45 @@ class TextOverlay(
         return name.removePrefix("Text:") + " Overlay"
     }
 
+    /** True while there is nothing to show (e.g. no announcement right now). */
+    fun isEmpty(): Boolean = provider.textOverlayData.title == null && provider.textOverlayData.lines.isEmpty()
+
+    /** Size on screen (before the overlay scale): the text is drawn with the provider's text scale, so the size includes it. */
+    private fun updateSize() {
+        val textRenderer = mc.font
+        val data = provider.textOverlayData
+        val lineCount = data.lines.size + if (data.title != null) 1 else 0
+        val textWidth = max(data.lines.maxOfOrNull { textRenderer.width(it) } ?: 0,
+            textRenderer.width(data.title ?: Component.literal("")))
+        height = (lineCount * textRenderer.lineHeight * provider.textScale).toInt()
+        width = (textWidth * provider.textScale).toInt()
+        if (height == 0) height = defaultHeight
+        if (width == 0) width = defaultWidth
+    }
+
+    /** Sample for the editors while it is empty: a box with the overlay's name, so you can see what you are moving. */
+    override fun drawSample(context: GuiGraphicsExtractor) {
+        if (!isEmpty()) {
+            super.drawSample(context)
+            return
+        }
+        updateSize()
+        val textRenderer = mc.font
+        val label = getDisplayName() + " (example)"
+        context.withScale(leftEdge, y, scale) {
+            context.fill(0, 0, width, height, Color(20, 16, 24, 170).rgb)
+            context.text(textRenderer, label, (width - textRenderer.width(label)) / 2,
+                (height - textRenderer.lineHeight) / 2 + 1, 0xFFC8CDD2.toInt(), false)
+        }
+    }
+
     override fun extractRenderState(context: GuiGraphicsExtractor, deltaTracker: DeltaTracker) {
         val textRenderer = mc.font
         val title = provider.textOverlayData.title
         val lines = provider.textOverlayData.lines
         val color = provider.textOverlayData.color
 
-        height = (provider.textOverlayData.lines.size + if (provider.textOverlayData.title != null) 1 else 0) * textRenderer.lineHeight
-        width = max(provider.textOverlayData.lines.maxOfOrNull { textRenderer.width(it)} ?: 0,
-            textRenderer.width(provider.textOverlayData.title ?: Component.literal("")))
-        if (height == 0) height = defaultHeight
-        if (width == 0) width = defaultWidth
+        updateSize()
 
         context.withScale(x, y, scale * provider.textScale) {
             var lineOffset = 0

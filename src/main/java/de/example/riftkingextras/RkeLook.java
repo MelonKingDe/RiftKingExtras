@@ -20,15 +20,15 @@ public final class RkeLook {
 
     private static boolean failed = false;
 
-    /** Registers the built-in "RKE Look" resource pack (on by default, switchable here or in the pack screen). */
+    /** Registers the built-in "Melon Look" resource pack (on by default, switchable here or in the pack screen). */
     static void init() {
         try {
             FabricLoader.getInstance().getModContainer(RiftKingExtrasClient.MOD_ID).ifPresent(mod ->
                     ResourceManagerHelper.registerBuiltinResourcePack(Identifier.fromNamespaceAndPath(RiftKingExtrasClient.MOD_ID, "rke_look"),
-                            mod, Component.literal("RKE Look"), ResourcePackActivationType.DEFAULT_ENABLED));
+                            mod, Component.literal("Melon Look"), ResourcePackActivationType.DEFAULT_ENABLED));
             FabricLoader.getInstance().getModContainer(RiftKingExtrasClient.MOD_ID).ifPresent(mod ->
                     ResourceManagerHelper.registerBuiltinResourcePack(Identifier.fromNamespaceAndPath(RiftKingExtrasClient.MOD_ID, "rke_font"),
-                            mod, Component.literal("RKE Font"), ResourcePackActivationType.NORMAL));
+                            mod, Component.literal("Melon Font"), ResourcePackActivationType.NORMAL));
         } catch (Throwable t) {
             System.err.println("[RiftKingExtras] RKE Look pack: " + t);
         }
