@@ -26,6 +26,20 @@ public final class DropPrices {
     private static volatile Map<String, Double> npc = Map.of();
     private static volatile Map<String, Double> bazaar = Map.of();
     private static volatile Map<String, Double> bazaarBuy = Map.of();
+    /** Items moved per week (the smaller of bought and sold), for flip lists. */
+    static volatile Map<String, Double> bazaarVolume = Map.of();
+
+    static Map<String, Double> bazaarSellMap() {
+        return bazaar;
+    }
+
+    static Map<String, Double> bazaarBuyMap() {
+        return bazaarBuy;
+    }
+
+    static Map<String, Double> npcMap() {
+        return npc;
+    }
     private static volatile long itemsLoaded = 0, bazaarLoaded = 0;
     private static volatile boolean loading = false;
 
@@ -89,12 +103,15 @@ public final class DropPrices {
 
     private static void loadBazaar() throws Exception {
         JsonObject root = get("https://api.hypixel.net/v2/skyblock/bazaar");
-        Map<String, Double> p = new HashMap<>(), buy = new HashMap<>();
+        Map<String, Double> p = new HashMap<>(), buy = new HashMap<>(), vol = new HashMap<>();
         for (Map.Entry<String, JsonElement> e : root.getAsJsonObject("products").entrySet()) {
             JsonObject q = e.getValue().getAsJsonObject().getAsJsonObject("quick_status");
             if (q != null && q.has("sellPrice")) p.put(e.getKey(), q.get("sellPrice").getAsDouble());
             if (q != null && q.has("buyPrice")) buy.put(e.getKey(), q.get("buyPrice").getAsDouble());
+            if (q != null && q.has("buyMovingWeek") && q.has("sellMovingWeek"))
+                vol.put(e.getKey(), Math.min(q.get("buyMovingWeek").getAsDouble(), q.get("sellMovingWeek").getAsDouble()));
         }
+        bazaarVolume = vol;
         bazaar = p;
         bazaarBuy = buy;
         bazaarLoaded = System.currentTimeMillis();
