@@ -57,21 +57,33 @@ public final class ItemExtras {
             String note = u.isEmpty() ? null : FunConfig.c.itemNotes.get(u);
             if (note != null) lines.add(Component.literal("✎ " + note).withStyle(ChatFormatting.AQUA));
         }
-        if (FunConfig.c.itemAge) {
-            long ms = t.getLongOr("timestamp", 0L);
-            LocalDateTime when = null;
-            if (ms > 1_000_000_000_000L) when = LocalDateTime.ofInstant(Instant.ofEpochMilli(ms), ZoneId.systemDefault());
-            else {
-                String s = t.getStringOr("timestamp", "");
-                if (!s.isEmpty()) try {
-                    when = LocalDateTime.parse(s.trim().toUpperCase(Locale.ROOT), IN);
-                } catch (RuntimeException ignored) {
-                }
+        currencyValue(stack, lines);
+    }
+
+    private static final java.util.regex.Pattern CURRENCY = java.util.regex.Pattern.compile("^([\\d,]+) (Bits|Copper)$");
+
+    /** In the Community Shop and SkyMart: what one bit / one copper is worth in coins for this item. */
+    private static void currencyValue(ItemStack stack, List<Component> lines) {
+        if (!FunConfig.c.itemAge) return;
+        net.minecraft.world.item.component.ItemLore lore = stack.get(DataComponents.LORE);
+        if (lore == null) return;
+        boolean costNext = false;
+        for (Component c : lore.lines()) {
+            String line = ScoreboardModel.plain(c).trim();
+            if (line.startsWith("Cost")) {
+                costNext = true;
+                continue;
             }
-            if (when != null) {
-                long days = java.time.Duration.between(when, LocalDateTime.now()).toDays();
-                String ago = days < 1 ? "today" : days < 60 ? days + " days ago" : days < 730 ? days / 30 + " months ago" : days / 365 + " years ago";
-                lines.add(Component.literal("Obtained " + when.format(OUT) + ", " + ago).withStyle(ChatFormatting.DARK_GRAY));
+            if (costNext) {
+                java.util.regex.Matcher m = CURRENCY.matcher(line);
+                if (m.matches()) {
+                    double cost = Double.parseDouble(m.group(1).replace(",", ""));
+                    double v = ItemPrices.value(stack);
+                    if (v > 0 && cost > 0) lines.add(Component.literal(String.format(Locale.ROOT, "%,.0f coins per %s", v * stack.getCount() / cost,
+                            m.group(2).equals("Bits") ? "bit" : "copper")).withStyle(ChatFormatting.GOLD));
+                    return;
+                }
+                costNext = false;
             }
         }
     }

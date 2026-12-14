@@ -85,7 +85,11 @@ public final class ItemPrices {
         List<String> parts = new java.util.ArrayList<>();
         try {
             long ts = tag.getLongOr("timestamp", 0);
-            if (ts > 0) parts.add("Obtained " + DATE.format(java.time.Instant.ofEpochMilli(ts)));
+            if (ts > 0) {
+                long days = (System.currentTimeMillis() - ts) / 86_400_000L;
+                String ago = days < 1 ? "today" : days < 60 ? days + " days ago" : days < 730 ? days / 30 + " months ago" : days / 365 + " years ago";
+                parts.add("Obtained " + DATE.format(java.time.Instant.ofEpochMilli(ts)) + " (" + ago + ")");
+            }
         } catch (RuntimeException ignored) {
         }
         int hpb = tag.getIntOr("hot_potato_count", 0);
