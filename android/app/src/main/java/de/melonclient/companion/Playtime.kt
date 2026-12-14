@@ -15,7 +15,7 @@ object Playtime {
         store.lastSelfCheckMs = now
         if (login > 0) {
             val list = store.sessions
-            val i = list.indexOfFirst { kotlin.math.abs(it[0] - login) < 60_000 }
+            val i = list.indexOfFirst { kotlin.math.abs(it[0] - login) < 300_000 }
             val s = when {
                 online -> longArrayOf(login, now, 1)                                   // running session
                 logout >= login -> longArrayOf(login, logout, 0)                       // finished session

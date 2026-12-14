@@ -86,7 +86,9 @@ final class Stalker {
         running = true;
         EXEC.execute(() -> {
             try {
-                for (Info info : infos()) check(info);
+                // fresh results from the Companion app: no need to ask Hypixel again
+                JsonObject app = SyncRelay.fromApp(StalkConfig.intervalSeconds * 1000L + 60_000L);
+                for (Info info : infos()) if (!fromApp(app, info)) check(info);
             } finally {
                 running = false;
             }
@@ -139,6 +141,24 @@ final class Stalker {
             if (info.state == State.UNKNOWN) info.state = State.ERROR;
         } finally {
             info.checkedMs = System.currentTimeMillis();
+        }
+    }
+
+    /** Takes a player's state from the app's last check (true) or does nothing (false). */
+    private static boolean fromApp(JsonObject app, Info info) {
+        try {
+            if (app == null || !app.has("players")) return false;
+            JsonObject ps = app.getAsJsonObject("players");
+            String k = info.name.toLowerCase(Locale.ROOT);
+            if (!ps.has(k)) return false;
+            JsonObject p = ps.getAsJsonObject(k);
+            boolean online = p.get("online").getAsBoolean();
+            update(info, online ? State.ONLINE : State.OFFLINE, online ? str(p, "where") : "");
+            info.error = "";
+            info.checkedMs = p.has("checked") ? p.get("checked").getAsLong() : app.get("t").getAsLong();
+            return true;
+        } catch (Exception e) {
+            return false;
         }
     }
 

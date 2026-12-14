@@ -241,7 +241,8 @@ class MainActivity : Activity() {
         status.text = when {
             busy -> "Checking..."
             problem.isNotEmpty() -> "⚠ $problem"
-            store.lastRunMs > 0 -> "Last check ${ago(store.lastRunMs)} · every ${maxOf(15, store.intervalMin)} min in the background"
+            store.lastRunMs > 0 -> "Last check ${ago(store.lastRunMs)} · every ${maxOf(15, store.intervalMin)} min in the background" +
+                    (if (store.lastSync.isNotEmpty()) "\n" + store.lastSync else "")
             else -> "Not checked yet"
         }
         status.setTextColor(if (problem.isNotEmpty()) RED else MUTED)
@@ -485,6 +486,7 @@ class MainActivity : Activity() {
         c3.addView(sw("Player goes offline", store.notifyOffline) { store.notifyOffline = it })
         c3.addView(sw("Player changes island or game", store.notifyMove) { store.notifyMove = it })
         c3.addView(sw("Streak reminder at 8 pm if you have not played yet", store.notifyStreak) { store.notifyStreak = it })
+        c3.addView(sw("Share checks with MelonClient on the PC (fewer API calls)", store.syncWithPc) { store.syncWithPc = it })
         c3.addView(pillButton("Send a test notification") {
             Notifier.player(this, "test", "MelonClient Companion", "Notifications work!")
         }.apply { layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { setMargins(0, dp(8), 0, 0) } })
@@ -506,7 +508,7 @@ class MainActivity : Activity() {
             gravity = Gravity.CENTER; textSize = 16f
             layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { setMargins(0, dp(10), 0, 0) }
         })
-        content.addView(text("MelonClient Companion 1.2.1 · not affiliated with Hypixel or Mojang", 11f, 0xFF55605A.toInt()).apply {
+        content.addView(text("MelonClient Companion 1.3 · not affiliated with Hypixel or Mojang", 11f, 0xFF55605A.toInt()).apply {
             gravity = Gravity.CENTER; setPadding(0, dp(18), 0, 0)
         })
     }

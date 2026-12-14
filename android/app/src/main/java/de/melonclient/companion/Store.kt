@@ -82,6 +82,12 @@ class Store(private val ctx: Context) {
     var lastReminderDay: String
         get() = p.getString("lastReminderDay", "") ?: ""
         set(v) = p.edit().putString("lastReminderDay", v).apply()
+    var syncWithPc: Boolean
+        get() = p.getBoolean("syncWithPc", true)
+        set(v) = p.edit().putBoolean("syncWithPc", v).apply()
+    var lastSync: String
+        get() = p.getString("lastSync", "") ?: ""
+        set(v) = p.edit().putString("lastSync", v).apply()
     var lastRunMs: Long
         get() = p.getLong("lastRunMs", 0)
         set(v) = p.edit().putLong("lastRunMs", v).apply()

@@ -11,15 +11,31 @@ object Poller {
         val now = System.currentTimeMillis()
         var problem = ""
 
+        // ---- results from MelonClient on the PC (posted at least every 5 minutes while the game runs)
+        val pc = if (store.syncWithPc) Sync.fromPc(store.apiKey)?.takeIf { now - it.optLong("t") < 7 * 60_000L } else null
+        val pcPlayers = pc?.optJSONObject("players")
+        var apiCalls = 0
+        val checked = org.json.JSONObject()
+
         // ---- players
         val players = store.players
         for (p in players) {
             try {
-                if (p.uuid.isEmpty()) {
-                    p.uuid = store.uuidFor(p.name).ifEmpty { Api.uuidOf(p.name) }
-                    store.rememberUuid(p.name, p.uuid)
+                val fromPc = pcPlayers?.optJSONObject(p.name.lowercase())
+                val online: Boolean
+                val where: String
+                if (fromPc != null) {
+                    online = fromPc.optBoolean("online"); where = if (online) fromPc.optString("where") else ""
+                } else {
+                    if (p.uuid.isEmpty()) {
+                        p.uuid = store.uuidFor(p.name).ifEmpty { Api.uuidOf(p.name) }
+                        store.rememberUuid(p.name, p.uuid)
+                    }
+                    val r = Api.status(p.uuid, store.apiKey)
+                    online = r.first; where = r.second
+                    apiCalls++
+                    checked.put(p.name.lowercase(), org.json.JSONObject().put("online", online).put("where", where).put("checked", now))
                 }
-                val (online, where) = Api.status(p.uuid, store.apiKey)
                 val changed = p.online != online || p.where != where
                 if (p.known && changed) {
                     p.sinceMs = now
@@ -73,8 +89,14 @@ object Poller {
         val currentCols = store.collections
         store.collections = currentCols.map { c -> cols.firstOrNull { it.query.equals(c.query, true) } ?: c }.toMutableList()
 
-        // ---- own play time (login streak)
-        if (store.myName.isNotEmpty() && store.apiKey.isNotEmpty()) {
+        // ---- own play time (login streak): while the game runs, MelonClient says so; no API call needed
+        val pcSelf = pc?.optJSONObject("self")
+        if (pcSelf != null && pcSelf.optBoolean("online") && pcSelf.optLong("since") > 0) {
+            Playtime.record(store, now, true, pcSelf.optLong("since"), 0)
+            store.selfOnline = true
+            store.selfWhere = pcSelf.optString("where")
+            store.selfError = ""
+        } else if (store.myName.isNotEmpty() && store.apiKey.isNotEmpty()) {
             try {
                 val me = store.myName
                 val uuid = store.uuidFor(me).ifEmpty { Api.uuidOf(me).also { store.rememberUuid(me, it) } }
@@ -97,6 +119,12 @@ object Poller {
                 store.selfError = e.message ?: e.javaClass.simpleName
             }
         }
+
+        // ---- tell MelonClient on the PC what was checked here
+        if (store.syncWithPc && checked.length() > 0) {
+            Sync.publish(store.apiKey, org.json.JSONObject().put("src", "app").put("t", now).put("players", checked))
+        }
+        store.lastSync = if (pc != null) "Using MelonClient's checks from the PC ($apiCalls own API calls)" else ""
 
         store.lastProblem = problem
         store.lastRunMs = now

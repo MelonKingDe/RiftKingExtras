@@ -694,6 +694,7 @@ public class ClientSettingsScreen extends Screen {
         }).with(
                 openScreen("Players and API key", "Stalking settings...", StalkPage::new),
                 toggle("Chat message when something changes", () -> StalkConfig.chatOnChange, v -> StalkConfig.chatOnChange = v),
+                toggle("Share checks with the Companion app (fewer API calls)", () -> StalkConfig.syncWithApp, v -> StalkConfig.syncWithApp = v),
                 move(HudKind.STALK),
                 new ActionOpt("Check all players now", "Update now", Stalker::refreshNow)));
 

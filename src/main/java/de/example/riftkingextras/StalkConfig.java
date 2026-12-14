@@ -19,6 +19,7 @@ public final class StalkConfig {
     public static final List<String> names = new CopyOnWriteArrayList<>();
     public static volatile boolean chatOnChange = true; // a chat line when someone comes online, goes offline or changes island
     public static volatile int intervalSeconds = 60;
+    public static volatile boolean syncWithApp = true; // share checks with the Companion app (ntfy.sh)
 
     public static int x = -1, y = 260;
     public static volatile float scale = 1.0f;
@@ -27,7 +28,7 @@ public final class StalkConfig {
     private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
 
     private static class Data {
-        boolean enabled = false, chatOnChange = true;
+        boolean enabled = false, chatOnChange = true, syncWithApp = true;
         String apiKey = "";
         List<String> names = new ArrayList<>();
         int intervalSeconds = 60, x = -1, y = 260;
@@ -43,6 +44,7 @@ public final class StalkConfig {
                 if (d != null) {
                     enabled = d.enabled;
                     chatOnChange = d.chatOnChange;
+                    syncWithApp = d.syncWithApp;
                     if (d.apiKey != null) apiKey = d.apiKey.trim();
                     names.clear();
                     if (d.names != null) {
@@ -59,7 +61,7 @@ public final class StalkConfig {
     public static synchronized void save() {
         try {
             Data d = new Data();
-            d.enabled = enabled; d.chatOnChange = chatOnChange; d.apiKey = apiKey; d.names = new ArrayList<>(names);
+            d.enabled = enabled; d.chatOnChange = chatOnChange; d.syncWithApp = syncWithApp; d.apiKey = apiKey; d.names = new ArrayList<>(names);
             d.intervalSeconds = intervalSeconds; d.x = x; d.y = y; d.scale = scale;
             Files.writeString(FILE, GSON.toJson(d));
         } catch (Exception ignored) {}
