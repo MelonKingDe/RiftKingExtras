@@ -103,7 +103,8 @@ public class RiftKingExtrasClient implements ClientModInitializer {
         // Rift transition after a warp (on top of everything else in the HUD)
         HudElementRegistry.addLast(Identifier.fromNamespaceAndPath(MOD_ID, "rift_transition"),
                 (graphics, tracker) -> safe("hud", () -> FunFeatures.renderTransition(graphics)));
-        HudElementRegistry.attachElementAfter(net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements.PLAYER_LIST,
+        // Browser window: a HUD like the others, so under the tab list
+        HudElementRegistry.attachElementBefore(VanillaHudElements.CHAT,
                 Identifier.fromNamespaceAndPath(MOD_ID, "browser"), (graphics, tracker) -> {
                     try {
                         RkeBrowser.renderHud(graphics);
@@ -166,10 +167,18 @@ public class RiftKingExtrasClient implements ClientModInitializer {
             boolean ours = false;
             try {
                 ours = TabHud.shouldReplace();
-                if (ours) TabHud.render(graphics);
+                if (ours) {
+                    // a new layer: the tab list (boxes and text) lies completely over every HUD drawn before it
+                    graphics.nextStratum();
+                    TabHud.render(graphics);
+                }
             } catch (RuntimeException ignored) {
             }
-            if (!ours) ScoreboardHud.callOriginal(original, graphics, tracker);
+            if (!ours) {
+                // the vanilla tab list over the HUDs as well (also off SkyBlock)
+                if (net.minecraft.client.Minecraft.getInstance().options.keyPlayerList.isDown()) graphics.nextStratum();
+                ScoreboardHud.callOriginal(original, graphics, tracker);
+            }
         });
 
         // Item pickups under the crosshair
