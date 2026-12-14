@@ -1,3 +1,8 @@
+## 4.0.0
+- Market alerts: a big title and a sound when a Bazaar buy order or sell offer is filled or someone buys your auction
+- Drop log: every RARE DROP!, PET DROP! and CRAZY RARE DROP! is saved with the time; /mc droplog shows the latest
+- /mc deaths: your deaths this session
+
 ## 3.99.2
 - Outfit of the day (Settings, Cape): the first time you play on a day you get a new random HD outfit, the same one all day
 
