@@ -79,6 +79,7 @@ public final class FunHud {
         }
         try {
             SkyTimers.render(g, mc, used);
+            DungeonSplits.render(g, mc, used);
         } catch (RuntimeException ignored) {
         }
         MoreFun.render(g, mc, used);

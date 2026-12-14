@@ -46,6 +46,10 @@ public final class DungeonScore {
     private static boolean said270, said300;
     private static int ticks = 0;
 
+    static String floor() {
+        return floor;
+    }
+
     static boolean inDungeon() {
         return !floor.isEmpty();
     }

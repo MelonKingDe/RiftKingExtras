@@ -1,3 +1,6 @@
+## 4.2.0
+- Dungeon splits: a small HUD with the times of blood door open, watcher done, boss and the whole run; your fastest run per floor is saved and a new personal best gets a title
+
 ## 4.1.1
 - Item age: the "Obtained" date in tooltips now also says how long ago it was
 - Community Shop and SkyMart: tooltips show how many coins one bit or one copper is worth for that item
