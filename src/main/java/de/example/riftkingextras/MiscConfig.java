@@ -32,6 +32,7 @@ public final class MiscConfig {
     public static volatile boolean joinHypixelButton = true;
     public static volatile boolean customTitleScreen = true; // the main menu in the client style
     public static volatile boolean keepServerPacks = true; // no reload of server packs that did not change
+    public static volatile boolean autoAcceptPacks = true; // server resource pack prompt: Proceed automatically
     public static volatile boolean solidTooltips = true;   // item tooltips without the see-through background
     public static volatile boolean outlineEnabled = true;  // block outline in the RKE colors
     public static volatile boolean outlinePulse = true;
@@ -156,7 +157,7 @@ public final class MiscConfig {
         boolean keepCursor = true, hideRecipeBook = true, hideShortbowCooldown = true, hideStatusEffects = false;
         boolean hideButtons = false, hideDeadEntities = false, hideGlitchMobs = false, hideBuggedNameplates = false;
         boolean noCropRotation = false, deathSound = false, centeredCrosshair = true, joinHypixelButton = true;
-        boolean keepServerPacks = true, customTitleScreen = true, solidTooltips = true;
+        boolean keepServerPacks = true, autoAcceptPacks = true, customTitleScreen = true, solidTooltips = true;
         boolean nametagIcon = true, motesTooltip = true, updateCheck = true, updateInstall = true;
         int motesBurgers = 0;
         boolean noLoadingScreen = true, wrappedCollect = true, hudStyleMenus = false;
@@ -242,7 +243,7 @@ public final class MiscConfig {
                     hideStatusEffects = d.hideStatusEffects; hideButtons = d.hideButtons; hideDeadEntities = d.hideDeadEntities;
                     hideGlitchMobs = d.hideGlitchMobs; hideBuggedNameplates = d.hideBuggedNameplates;
                     noCropRotation = d.noCropRotation; deathSound = d.deathSound; centeredCrosshair = d.centeredCrosshair;
-                    joinHypixelButton = d.joinHypixelButton; keepServerPacks = d.keepServerPacks; customTitleScreen = d.customTitleScreen;
+                    joinHypixelButton = d.joinHypixelButton; keepServerPacks = d.keepServerPacks; autoAcceptPacks = d.autoAcceptPacks; customTitleScreen = d.customTitleScreen;
                     solidTooltips = d.solidTooltips;
                     nametagIcon = d.nametagIcon; motesTooltip = d.motesTooltip; updateCheck = d.updateCheck; updateInstall = d.updateInstall;
                     motesBurgers = Math.max(0, Math.min(5, d.motesBurgers));
@@ -321,7 +322,7 @@ public final class MiscConfig {
             d.hideStatusEffects = hideStatusEffects; d.hideButtons = hideButtons; d.hideDeadEntities = hideDeadEntities;
             d.hideGlitchMobs = hideGlitchMobs; d.hideBuggedNameplates = hideBuggedNameplates;
             d.noCropRotation = noCropRotation; d.deathSound = deathSound; d.centeredCrosshair = centeredCrosshair;
-            d.joinHypixelButton = joinHypixelButton; d.keepServerPacks = keepServerPacks; d.customTitleScreen = customTitleScreen; d.solidTooltips = solidTooltips;
+            d.joinHypixelButton = joinHypixelButton; d.keepServerPacks = keepServerPacks; d.autoAcceptPacks = autoAcceptPacks; d.customTitleScreen = customTitleScreen; d.solidTooltips = solidTooltips;
             d.nametagIcon = nametagIcon; d.motesTooltip = motesTooltip; d.motesBurgers = motesBurgers;
             d.updateCheck = updateCheck; d.updateInstall = updateInstall;
             d.noLoadingScreen = noLoadingScreen; d.wrappedCollect = wrappedCollect;

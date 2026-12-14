@@ -339,6 +339,7 @@ public class RiftKingExtrasClient implements ClientModInitializer {
         KeyMapping openSettings = KeyMappingHelper.registerKeyMapping(new KeyMapping(
                 "key.riftkingextras.open_settings", InputConstants.Type.KEYSYM, InputConstants.KEY_H, category));
 
+        ClientTickEvents.END_CLIENT_TICK.register(client -> safe("packaccept", () -> AutoPackAccept.tick(client)));
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             while (openSettings.consumeClick()) {
                 client.gui.setScreen(new ClientSettingsScreen(client.gui.screen()));
