@@ -1,5 +1,14 @@
 # RiftKingExtras (Fabric, Minecraft 26.2, client-side)
 
+## Downloads
+
+| | Newest version | Download |
+|---|---|---|
+| **MelonClient** (mod) | ![mod](https://img.shields.io/github/v/release/MelonKingDe/RiftKingExtras?filter=v*&label=mod&color=2BD67B) | [Latest release](https://github.com/MelonKingDe/RiftKingExtras/releases/latest) |
+| **MelonClient Companion** (Android app) | ![app](https://img.shields.io/github/v/release/MelonKingDe/RiftKingExtras?filter=app-v*&label=app&color=2BD67B) | [MelonClient-Companion.apk](https://github.com/MelonKingDe/RiftKingExtras/releases/latest/download/MelonClient-Companion.apk) |
+
+The newest app APK is always attached to the latest mod release as well.
+
 Extras for Hypixel SkyBlock:
 
 - **Collection tracker HUD:** track up to **7 collections** at once. Each one shows amount, Elite rank, session gain and

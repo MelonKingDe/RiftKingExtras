@@ -59,3 +59,7 @@ jobs:
               --target "$GITHUB_SHA" \
               --latest=false
           fi
+          # also attach it to the newest mod release (stable name), so "Latest" has the mod and the app
+          MOD_TAG=$(gh api "repos/$GITHUB_REPOSITORY/releases/latest" -q .tag_name)
+          cp "MelonClient-Companion-$VERSION.apk" MelonClient-Companion.apk
+          gh release upload "$MOD_TAG" MelonClient-Companion.apk --clobber
