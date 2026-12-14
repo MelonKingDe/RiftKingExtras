@@ -88,6 +88,20 @@ class MainActivity : Activity() {
         scroll.addView(content)
         root.addView(scroll)
         setContentView(root)
+        // Android 15 draws apps edge to edge: keep the content clear of the status bar, camera cutout,
+        // navigation bar and keyboard
+        root.setOnApplyWindowInsetsListener { v, ins ->
+            if (Build.VERSION.SDK_INT >= 30) {
+                val bars = ins.getInsets(android.view.WindowInsets.Type.systemBars() or android.view.WindowInsets.Type.displayCutout())
+                val ime = ins.getInsets(android.view.WindowInsets.Type.ime())
+                v.setPadding(bars.left, bars.top, bars.right, maxOf(bars.bottom, ime.bottom))
+            } else {
+                @Suppress("DEPRECATION")
+                v.setPadding(ins.systemWindowInsetLeft, ins.systemWindowInsetTop, ins.systemWindowInsetRight, ins.systemWindowInsetBottom)
+            }
+            ins
+        }
+        root.requestApplyInsets()
         render()
         if (store.apiKey.isNotEmpty() && System.currentTimeMillis() - store.lastRunMs > 60_000) refreshNow()
     }
@@ -492,7 +506,7 @@ class MainActivity : Activity() {
             gravity = Gravity.CENTER; textSize = 16f
             layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { setMargins(0, dp(10), 0, 0) }
         })
-        content.addView(text("MelonClient Companion 1.2 · not affiliated with Hypixel or Mojang", 11f, 0xFF55605A.toInt()).apply {
+        content.addView(text("MelonClient Companion 1.2.1 · not affiliated with Hypixel or Mojang", 11f, 0xFF55605A.toInt()).apply {
             gravity = Gravity.CENTER; setPadding(0, dp(18), 0, 0)
         })
     }
