@@ -665,6 +665,7 @@ public class RiftKingExtrasClient implements ClientModInitializer {
                                         .executes(ctx -> { ChatOut.send(Component.literal("\u00A7a[Melon] \u00A77" + ItemExtras.note(com.mojang.brigadier.arguments.StringArgumentType.getString(ctx, "text")))); return 1; })))
                         .then(ClientCommands.literal("flips").executes(ctx -> { Minecraft.getInstance().execute(BazaarFlips::flips); return 1; }))
                         .then(ClientCommands.literal("npcflips").executes(ctx -> { Minecraft.getInstance().execute(BazaarFlips::npcFlips); return 1; }))
+                        .then(ClientCommands.literal("kills").then(ClientCommands.literal("reset").executes(ctx -> { Minecraft.getInstance().execute(CoinGraph::reset); ChatOut.send(Component.literal("\u00A7a[Melon] \u00A77Kill counter and purse graph reset")); return 1; })))
                         .then(ClientCommands.literal("droplog").executes(ctx -> { Minecraft.getInstance().execute(MarketAlerts::showLog); return 1; }))
                         .then(ClientCommands.literal("deaths").executes(ctx -> { Minecraft.getInstance().execute(MarketAlerts::showDeaths); return 1; }))
                         .then(ClientCommands.literal("stopwatch").executes(ctx -> { Minecraft.getInstance().execute(() -> FunCommands.stopwatch("")); return 1; })

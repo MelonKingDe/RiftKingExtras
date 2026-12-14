@@ -42,7 +42,7 @@ public final class FunConfig {
         public java.util.List<String> wardrobeFavs = new java.util.ArrayList<>();
         public java.util.List<String> outfits = new java.util.ArrayList<>();
         public java.util.List<String> forgeTimers = new java.util.ArrayList<>();
-        public boolean forgeHud = true, forgeNotify = true, hoppityHud = true, chocolateHelper = true, dailyOutfit = false, marketAlerts = true, dropLog = true, itemAge = true, itemNotesOn = true, dungeonSplits = true, valueHighlight = false, valueLabels = true;
+        public boolean forgeHud = true, forgeNotify = true, hoppityHud = true, chocolateHelper = true, dailyOutfit = false, marketAlerts = true, dropLog = true, itemAge = true, itemNotesOn = true, dungeonSplits = true, valueHighlight = false, valueLabels = true, purseGraph = false, killCounter = false;
         public int valueThreshold = 2;
         public java.util.Map<String, Long> dungeonPbs = new java.util.HashMap<>();
         public java.util.Map<String, String> itemNotes = new java.util.HashMap<>();

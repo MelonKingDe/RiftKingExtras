@@ -63,7 +63,7 @@ public final class KillEffects {
     static void init() {
         WorldDraw.register(KillEffects::drawBursts);
         AttackEntityCallback.EVENT.register((player, level, hand, entity, hit) -> {
-            if (level.isClientSide() && MiscConfig.killEffect > 0 && player == Minecraft.getInstance().player && entity instanceof LivingEntity)
+            if (level.isClientSide() && (MiscConfig.killEffect > 0 || FunConfig.c.killCounter) && player == Minecraft.getInstance().player && entity instanceof LivingEntity)
                 HIT.put(entity.getId(), new double[]{entity.getX(), entity.getY(), entity.getZ(), entity.getBbHeight(), System.currentTimeMillis()});
             return InteractionResult.PASS;
         });
@@ -71,7 +71,7 @@ public final class KillEffects {
 
     static void tick(Minecraft mc) {
         if (HIT.isEmpty()) return;
-        if (mc.level == null || MiscConfig.killEffect <= 0) {
+        if (mc.level == null || (MiscConfig.killEffect <= 0 && !FunConfig.c.killCounter)) {
             HIT.clear();
             return;
         }
@@ -90,7 +90,8 @@ public final class KillEffects {
             } else dead = now - d[4] < 1500; // vanished right after your hit
             if (dead) {
                 it.remove();
-                burst(mc, d[0], d[1] + d[3] * 0.6, d[2]);
+                if (FunConfig.c.killCounter) CoinGraph.kill(en == null ? "Mob" : en.getType().getDescription().getString());
+                if (MiscConfig.killEffect > 0) burst(mc, d[0], d[1] + d[3] * 0.6, d[2]);
             } else if (en == null || now - d[4] > 12000) it.remove();
         }
     }

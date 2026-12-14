@@ -1,3 +1,8 @@
+## 4.5.0
+- Purse graph: your purse over the last hour as a line, with what you made and coins per hour
+- Kill counter: mobs you killed this session by type, with kills per hour (/mc kills reset)
+- Both off by default: Settings, Forge and Hoppity timers
+
 ## 4.4.0
 - /mc flips: the best Bazaar flips right now (buy order to sell offer, after tax, weighted by how much is traded)
 - /mc npcflips: items that cost less on the Bazaar than an NPC pays
