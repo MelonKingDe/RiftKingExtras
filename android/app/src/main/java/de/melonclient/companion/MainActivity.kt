@@ -97,6 +97,60 @@ class MainActivity : Activity() {
         if (::content.isInitialized) render()
     }
 
+    // ---------------------------------------------------------------- setup code from the clipboard
+    // "melonclient-setup:" + Base64(JSON {name, key, players}) - made from the MelonClient config on the PC
+
+    override fun onWindowFocusChanged(hasFocus: Boolean) {
+        super.onWindowFocusChanged(hasFocus)
+        if (hasFocus) checkClipboard(false)  // clipboard can only be read while the app has the focus
+    }
+
+    private fun clipText(): String = try {
+        val cm = getSystemService(android.content.ClipboardManager::class.java)
+        cm.primaryClip?.takeIf { it.itemCount > 0 }?.getItemAt(0)?.coerceToText(this)?.toString()?.trim() ?: ""
+    } catch (_: Exception) { "" }
+
+    private fun checkClipboard(manual: Boolean) {
+        val t = clipText()
+        val i = t.indexOf("melonclient-setup:")
+        if (i < 0) {
+            if (manual) Toast.makeText(this, "No setup code in the clipboard", Toast.LENGTH_LONG).show()
+            return
+        }
+        val code = t.substring(i + "melonclient-setup:".length).trim().split(Regex("\\s"))[0]
+        if (!manual && getSharedPreferences("melon", MODE_PRIVATE).getString("lastSetup", "") == code) return
+        val o = try {
+            org.json.JSONObject(String(android.util.Base64.decode(code, android.util.Base64.DEFAULT), Charsets.UTF_8))
+        } catch (_: Exception) {
+            if (manual) Toast.makeText(this, "The setup code is damaged", Toast.LENGTH_LONG).show()
+            return
+        }
+        val name = o.optString("name"); val key = o.optString("key")
+        val names = o.optJSONArray("players")
+        val list = (0 until (names?.length() ?: 0)).map { names!!.getString(it) }
+        AlertDialog.Builder(this).setTitle("Import setup from MelonClient?")
+            .setMessage(buildString {
+                if (name.isNotEmpty()) append("Name: $name\n")
+                if (key.isNotEmpty()) append("Hypixel API key: ${key.take(4)}…${key.takeLast(4)}\n")
+                if (list.isNotEmpty()) append("Tracked players: ${list.joinToString(", ")}")
+            })
+            .setPositiveButton("Import") { _, _ ->
+                getSharedPreferences("melon", MODE_PRIVATE).edit().putString("lastSetup", code).apply()
+                if (name.isNotEmpty()) store.myName = name
+                if (key.isNotEmpty()) store.apiKey = key
+                val ps = store.players
+                for (n in list) if (ps.none { it.name.equals(n, true) }) ps.add(PlayerState(n))
+                store.players = ps
+                // the code holds the key: clear the clipboard
+                try { getSystemService(android.content.ClipboardManager::class.java).setPrimaryClip(android.content.ClipData.newPlainText("", "")) } catch (_: Exception) {}
+                Toast.makeText(this, "Imported", Toast.LENGTH_SHORT).show()
+                tab = 0; render(); refreshNow()
+            }
+            .setNegativeButton("Not now") { _, _ ->
+                getSharedPreferences("melon", MODE_PRIVATE).edit().putString("lastSetup", code).apply()
+            }.show()
+    }
+
     // ---------------------------------------------------------------- helpers
 
     private fun round(color: Int, radius: Int, stroke: Int = 0) = GradientDrawable().apply {
@@ -422,6 +476,11 @@ class MainActivity : Activity() {
         }.apply { layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { setMargins(0, dp(8), 0, 0) } })
         content.addView(c3)
 
+        content.addView(pillButton("Import setup code from the clipboard") { checkClipboard(true) }.apply {
+            gravity = Gravity.CENTER
+            setTextColor(TEXT); background = round(0xFF0F1513.toInt(), 20, 0xFF2BD67B.toInt())
+            layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { setMargins(0, dp(10), 0, 0) }
+        })
         content.addView(pillButton("Save") {
             val changedName = !name.text.toString().trim().equals(store.myName, true)
             store.myName = name.text.toString()
@@ -433,7 +492,7 @@ class MainActivity : Activity() {
             gravity = Gravity.CENTER; textSize = 16f
             layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { setMargins(0, dp(10), 0, 0) }
         })
-        content.addView(text("MelonClient Companion 1.1 · not affiliated with Hypixel or Mojang", 11f, 0xFF55605A.toInt()).apply {
+        content.addView(text("MelonClient Companion 1.2 · not affiliated with Hypixel or Mojang", 11f, 0xFF55605A.toInt()).apply {
             gravity = Gravity.CENTER; setPadding(0, dp(18), 0, 0)
         })
     }
