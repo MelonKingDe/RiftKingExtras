@@ -53,7 +53,7 @@ class MainActivity : Activity() {
         if (Build.VERSION.SDK_INT >= 33 && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
             requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS), 1)
         }
-        if (store.apiKey.isEmpty() || store.myName.isEmpty()) tab = 2
+        if (store.apiKey.isEmpty() || store.myName.isEmpty()) tab = 3
 
         val root = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL; setBackgroundColor(BG) }
         // header: logo, last check, refresh
@@ -72,7 +72,7 @@ class MainActivity : Activity() {
         root.addView(status)
 
         val tabs = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; setPadding(dp(12), dp(4), dp(12), dp(8)) }
-        listOf("Players", "Collections", "Settings").forEachIndexed { i, name ->
+        listOf("Players", "Collections", "Streak", "Settings").forEachIndexed { i, name ->
             val b = TextView(this).apply {
                 text = name; gravity = Gravity.CENTER; textSize = 14f; setTypeface(typeface, Typeface.BOLD)
                 setPadding(0, dp(10), 0, dp(10))
@@ -181,6 +181,7 @@ class MainActivity : Activity() {
         when (tab) {
             0 -> players()
             1 -> collections()
+            2 -> streak()
             else -> settings()
         }
     }
@@ -299,6 +300,75 @@ class MainActivity : Activity() {
         if (list.isNotEmpty()) content.addView(text("Hold a collection to set a rival or remove it. Data: eliteskyblock.com", 12f, MUTED).apply { setPadding(dp(4), dp(8), 0, 0) })
     }
 
+    private fun statBox(label: String, value: String, color: Int = TEXT) = LinearLayout(this).apply {
+        orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER
+        background = round(CARD, 14, 0xFF1F2A26.toInt()); setPadding(dp(6), dp(12), dp(6), dp(12))
+        layoutParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply { setMargins(dp(3), dp(6), dp(3), dp(6)) }
+        addView(text(value, 17f, color, true).apply { gravity = Gravity.CENTER })
+        addView(text(label, 11f, MUTED).apply { gravity = Gravity.CENTER })
+    }
+
+    private fun streak() {
+        if (store.myName.isEmpty() || store.apiKey.isEmpty()) {
+            content.addView(card().apply {
+                addView(text("Name or API key missing", 15f, RED, true))
+                addView(text("The streak uses your own Hypixel status. Set your Minecraft name and API key under Settings.", 13f, MUTED))
+            })
+            return
+        }
+        val now = System.currentTimeMillis()
+        val st = Playtime.streak(store, now)
+        val days = Playtime.lastDays(store, 30, now)
+
+        val big = card().apply { gravity = Gravity.CENTER_HORIZONTAL; setPadding(dp(14), dp(18), dp(14), dp(16)) }
+        big.addView(text("\uD83D\uDD25", 34f).apply { gravity = Gravity.CENTER })
+        big.addView(text("${st.current}", 54f, GREEN, true).apply { gravity = Gravity.CENTER })
+        big.addView(text(if (st.current == 1) "day login streak" else "day login streak", 14f, TEXT, true).apply { gravity = Gravity.CENTER })
+        big.addView(when {
+            st.playedToday -> text("Today counts ✓", 13f, GREEN)
+            st.current > 0 -> text("Join Hypixel today to keep it!", 13f, 0xFFFFB347.toInt())
+            else -> text("Join Hypixel today to start a streak", 13f, MUTED)
+        }.apply { gravity = Gravity.CENTER; setPadding(0, dp(4), 0, 0) })
+        if (store.selfOnline) big.addView(text("● Online now · ${store.selfWhere}", 13f, GREEN).apply { gravity = Gravity.CENTER; setPadding(0, dp(6), 0, 0) })
+        content.addView(big)
+
+        val week = days.takeLast(7).sumOf { it.second }
+        val row = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+        row.addView(statBox("today", Playtime.format(days.last().second), GREEN))
+        row.addView(statBox("last 7 days", Playtime.format(week)))
+        row.addView(statBox("longest streak", "${st.longest} d"))
+        content.addView(row)
+
+        val chart = card()
+        val playedDays = days.count { it.second > 0 }
+        chart.addView(text("Last 30 days", 15f, TEXT, true))
+        chart.addView(text(if (playedDays > 0) "$playedDays days played · ${Playtime.format(days.sumOf { it.second } / playedDays)} on an average day" else "No play time recorded yet", 12f, MUTED))
+        chart.addView(BarView(this).apply {
+            this.days = days
+            layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { setMargins(0, dp(10), 0, 0) }
+        })
+        content.addView(chart)
+
+        val sess = store.sessions.takeLast(8).reversed()
+        val sc = card()
+        sc.addView(text("Recent sessions", 15f, TEXT, true))
+        val df = java.text.SimpleDateFormat("dd.MM  HH:mm", Locale.getDefault())
+        val tf = java.text.SimpleDateFormat("HH:mm", Locale.getDefault())
+        if (sess.isEmpty()) sc.addView(text(if (store.sampled.length() > 0) "Hypixel hides your login times, so the time is counted from the checks while you are online." else "None yet. Sessions show up after the next checks.", 12f, MUTED))
+        for (s in sess) {
+            val open = s[2] == 1L
+            val r = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL; setPadding(0, dp(6), 0, 0) }
+            r.addView(text(df.format(java.util.Date(s[0])) + " – " + (if (open) "now" else tf.format(java.util.Date(s[1]))), 14f, TEXT)
+                .apply { layoutParams = LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f) })
+            r.addView(text(Playtime.format(s[1] - s[0]), 14f, if (open) GREEN else MUTED, open))
+            sc.addView(r)
+        }
+        content.addView(sc)
+        if (store.selfError.isNotEmpty()) content.addView(text(store.selfError, 12f, RED).apply { setPadding(dp(4), dp(6), 0, 0) })
+        val since = if (store.firstSelfCheckMs > 0) java.text.SimpleDateFormat("dd.MM.yyyy", Locale.getDefault()).format(java.util.Date(store.firstSelfCheckMs)) else "now"
+        content.addView(text("Counted since $since: Hypixel only tells the last login, so older days cannot be loaded.", 11f, 0xFF55605A.toInt()).apply { setPadding(dp(4), dp(10), dp(4), 0) })
+    }
+
     private fun askRival(c: CollectionCfg) {
         val e = input("Rival name (empty = none)", c.rival)
         val wrap = FrameLayout(this).apply { setPadding(dp(20), dp(8), dp(20), 0); addView(e) }
@@ -346,6 +416,7 @@ class MainActivity : Activity() {
         c3.addView(sw("Player comes online", store.notifyOnline) { store.notifyOnline = it })
         c3.addView(sw("Player goes offline", store.notifyOffline) { store.notifyOffline = it })
         c3.addView(sw("Player changes island or game", store.notifyMove) { store.notifyMove = it })
+        c3.addView(sw("Streak reminder at 8 pm if you have not played yet", store.notifyStreak) { store.notifyStreak = it })
         c3.addView(pillButton("Send a test notification") {
             Notifier.player(this, "test", "MelonClient Companion", "Notifications work!")
         }.apply { layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { setMargins(0, dp(8), 0, 0) } })
@@ -362,7 +433,7 @@ class MainActivity : Activity() {
             gravity = Gravity.CENTER; textSize = 16f
             layoutParams = LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT).apply { setMargins(0, dp(10), 0, 0) }
         })
-        content.addView(text("MelonClient Companion 1.0 · not affiliated with Hypixel or Mojang", 11f, 0xFF55605A.toInt()).apply {
+        content.addView(text("MelonClient Companion 1.1 · not affiliated with Hypixel or Mojang", 11f, 0xFF55605A.toInt()).apply {
             gravity = Gravity.CENTER; setPadding(0, dp(18), 0, 0)
         })
     }

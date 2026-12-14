@@ -76,6 +76,12 @@ class Store(private val ctx: Context) {
     var notifyMove: Boolean
         get() = p.getBoolean("notifyMove", true)
         set(v) = p.edit().putBoolean("notifyMove", v).apply()
+    var notifyStreak: Boolean
+        get() = p.getBoolean("notifyStreak", true)
+        set(v) = p.edit().putBoolean("notifyStreak", v).apply()
+    var lastReminderDay: String
+        get() = p.getString("lastReminderDay", "") ?: ""
+        set(v) = p.edit().putString("lastReminderDay", v).apply()
     var lastRunMs: Long
         get() = p.getLong("lastRunMs", 0)
         set(v) = p.edit().putLong("lastRunMs", v).apply()
@@ -102,6 +108,34 @@ class Store(private val ctx: Context) {
 
     fun uuidFor(name: String): String = p.getString("uuid_" + name.lowercase(), "") ?: ""
     fun rememberUuid(name: String, uuid: String) = p.edit().putString("uuid_" + name.lowercase(), uuid).apply()
+
+    // ---------------------------------------------------------------- own play time: sessions [start, end, open]
+    var sessions: MutableList<LongArray>
+        get() {
+            val a = JSONArray(p.getString("sessions", "[]"))
+            return MutableList(a.length()) { i -> a.getJSONArray(i).let { longArrayOf(it.getLong(0), it.getLong(1), it.optLong(2, 0)) } }
+        }
+        set(v) = p.edit().putString("sessions", JSONArray().apply { v.forEach { put(JSONArray().put(it[0]).put(it[1]).put(it[2])) } }.toString()).apply()
+
+    /** Minutes counted from checks while online (only used when Hypixel hides the login times). */
+    var sampled: JSONObject
+        get() = JSONObject(p.getString("sampled", "{}") ?: "{}")
+        set(v) = p.edit().putString("sampled", v.toString()).apply()
+    var lastSelfCheckMs: Long
+        get() = p.getLong("lastSelfCheckMs", 0)
+        set(v) = p.edit().putLong("lastSelfCheckMs", v).apply()
+    var selfOnline: Boolean
+        get() = p.getBoolean("selfOnline", false)
+        set(v) = p.edit().putBoolean("selfOnline", v).apply()
+    var selfWhere: String
+        get() = p.getString("selfWhere", "") ?: ""
+        set(v) = p.edit().putString("selfWhere", v).apply()
+    var selfError: String
+        get() = p.getString("selfError", "") ?: ""
+        set(v) = p.edit().putString("selfError", v).apply()
+    var firstSelfCheckMs: Long
+        get() = p.getLong("firstSelfCheckMs", 0)
+        set(v) = p.edit().putLong("firstSelfCheckMs", v).apply()
 
     // ---------------------------------------------------------------- history: "board|player" -> [[time, amount], ...]
     private val historyFile = File(ctx.filesDir, "history.json")

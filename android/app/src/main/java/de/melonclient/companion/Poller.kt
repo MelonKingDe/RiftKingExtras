@@ -73,6 +73,31 @@ object Poller {
         val currentCols = store.collections
         store.collections = currentCols.map { c -> cols.firstOrNull { it.query.equals(c.query, true) } ?: c }.toMutableList()
 
+        // ---- own play time (login streak)
+        if (store.myName.isNotEmpty() && store.apiKey.isNotEmpty()) {
+            try {
+                val me = store.myName
+                val uuid = store.uuidFor(me).ifEmpty { Api.uuidOf(me).also { store.rememberUuid(me, it) } }
+                val (online, where) = Api.status(uuid, store.apiKey)
+                val (login, logout) = Api.loginTimes(uuid, store.apiKey)
+                Playtime.record(store, now, online, login, logout)
+                store.selfOnline = online
+                store.selfWhere = where
+                store.selfError = ""
+                // evening reminder when the streak would break today
+                val st = Playtime.streak(store, now)
+                val hour = java.util.Calendar.getInstance().apply { timeInMillis = now }.get(java.util.Calendar.HOUR_OF_DAY)
+                val today = Playtime.dayKey(now)
+                if (store.notifyStreak && hour >= 20 && !st.playedToday && st.current > 0 && store.lastReminderDay != today) {
+                    store.lastReminderDay = today
+                    Notifier.player(ctx, "streak", "Your ${st.current} day streak ends today",
+                        "Join Hypixel before midnight to keep it")
+                }
+            } catch (e: Exception) {
+                store.selfError = e.message ?: e.javaClass.simpleName
+            }
+        }
+
         store.lastProblem = problem
         store.lastRunMs = now
     }

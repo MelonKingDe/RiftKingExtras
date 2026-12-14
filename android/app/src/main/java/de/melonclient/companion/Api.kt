@@ -63,6 +63,16 @@ object Api {
         return true to Places.describe(session.optString("gameType"), session.optString("mode"), session.optString("map"))
     }
 
+    /** lastLogin and lastLogout of a player (0 when hidden by his Hypixel API settings). */
+    fun loginTimes(uuid: String, key: String): Pair<Long, Long> {
+        if (key.isBlank()) throw ApiException("No Hypixel API key set")
+        val (code, body) = get("https://api.hypixel.net/v2/player?uuid=$uuid", mapOf("API-Key" to key))
+        if (code == 403) throw ApiException("Hypixel API key is invalid or expired")
+        if (code != 200) throw ApiException("Hypixel: HTTP $code")
+        val p = JSONObject(body).optJSONObject("player") ?: return 0L to 0L
+        return p.optLong("lastLogin", 0L) to p.optLong("lastLogout", 0L)
+    }
+
     // ---------------------------------------------------------------- Elite collection leaderboards
 
     data class Board(val id: String, val title: String, val collection: String, val itemId: String, val short: String,
