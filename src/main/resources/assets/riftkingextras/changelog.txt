@@ -1,3 +1,7 @@
+## 4.1.0
+- Item age: tooltips show when an item was made ("Obtained 12.03.2024, 2 years ago")
+- Item notes: /mc note <text> while holding an item puts your own note into its tooltip; /mc note clear removes it
+
 ## 4.0.0
 - Market alerts: a big title and a sound when a Bazaar buy order or sell offer is filled or someone buys your auction
 - Drop log: every RARE DROP!, PET DROP! and CRAZY RARE DROP! is saved with the time; /mc droplog shows the latest

@@ -42,7 +42,8 @@ public final class FunConfig {
         public java.util.List<String> wardrobeFavs = new java.util.ArrayList<>();
         public java.util.List<String> outfits = new java.util.ArrayList<>();
         public java.util.List<String> forgeTimers = new java.util.ArrayList<>();
-        public boolean forgeHud = true, forgeNotify = true, hoppityHud = true, chocolateHelper = true, dailyOutfit = false, marketAlerts = true, dropLog = true;
+        public boolean forgeHud = true, forgeNotify = true, hoppityHud = true, chocolateHelper = true, dailyOutfit = false, marketAlerts = true, dropLog = true, itemAge = true, itemNotesOn = true;
+        public java.util.Map<String, String> itemNotes = new java.util.HashMap<>();
         public java.util.List<String> drops = new java.util.ArrayList<>();
         public String dailyOutfitDay = "";
         // QoL pack
@@ -106,6 +107,7 @@ public final class FunConfig {
         if (c.forgeTimers == null) c.forgeTimers = new java.util.ArrayList<>();
         if (c.dailyOutfitDay == null) c.dailyOutfitDay = "";
         if (c.drops == null) c.drops = new java.util.ArrayList<>();
+        if (c.itemNotes == null) c.itemNotes = new java.util.HashMap<>();
         if (c.qSounds == null) c.qSounds = new java.util.ArrayList<>();
         if (c.qBlocked == null) c.qBlocked = new java.util.ArrayList<>();
         if (c.qRules == null) c.qRules = new java.util.ArrayList<>();

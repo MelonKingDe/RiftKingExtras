@@ -309,6 +309,7 @@ public class RiftKingExtrasClient implements ClientModInitializer {
         SkyTimers.init();
         ChocolateHelper.init();
         MarketAlerts.init();
+        ItemExtras.init();
         FunEffects.init();
         Utilities.init();
         MoreFun.init();
@@ -656,6 +657,9 @@ public class RiftKingExtrasClient implements ClientModInitializer {
                         .then(ClientCommands.literal("shout").then(ClientCommands.argument("text", com.mojang.brigadier.arguments.StringArgumentType.greedyString()).executes(ctx -> { String t = com.mojang.brigadier.arguments.StringArgumentType.getString(ctx, "text"); Minecraft.getInstance().execute(() -> FunCommands.shout(t)); return 1; })))
                         .then(ClientCommands.literal("partytimer").executes(ctx -> { ChatOut.send(Component.literal("\u00A7a[Melon] \u00A77Party timer: " + (FunConfig.c.partyTimerMinutes == 0 ? "off" : "every " + FunConfig.c.partyTimerMinutes + " min") + " \u00A78(/mc partytimer <minutes>, 0 = off)")); return 1; })
                                 .then(ClientCommands.argument("minutes", com.mojang.brigadier.arguments.IntegerArgumentType.integer(0, 120)).executes(ctx -> { ChatOut.send(Component.literal("\u00A7a[Melon] \u00A77" + FunCommands.partyEvery(com.mojang.brigadier.arguments.IntegerArgumentType.getInteger(ctx, "minutes")))); return 1; })))
+                        .then(ClientCommands.literal("note").executes(ctx -> { ChatOut.send(Component.literal("\u00A7a[Melon] \u00A77" + ItemExtras.note(""))); return 1; })
+                                .then(ClientCommands.argument("text", com.mojang.brigadier.arguments.StringArgumentType.greedyString())
+                                        .executes(ctx -> { ChatOut.send(Component.literal("\u00A7a[Melon] \u00A77" + ItemExtras.note(com.mojang.brigadier.arguments.StringArgumentType.getString(ctx, "text")))); return 1; })))
                         .then(ClientCommands.literal("droplog").executes(ctx -> { Minecraft.getInstance().execute(MarketAlerts::showLog); return 1; }))
                         .then(ClientCommands.literal("deaths").executes(ctx -> { Minecraft.getInstance().execute(MarketAlerts::showDeaths); return 1; }))
                         .then(ClientCommands.literal("stopwatch").executes(ctx -> { Minecraft.getInstance().execute(() -> FunCommands.stopwatch("")); return 1; })

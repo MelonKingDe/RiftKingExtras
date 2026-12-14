@@ -430,9 +430,11 @@ public class ClientSettingsScreen extends Screen {
                 toggle("Hoppity eggs HUD", () -> FunConfig.c.hoppityHud, v -> { FunConfig.c.hoppityHud = v; FunConfig.save(); }),
                 toggle("Chocolate Factory helper", () -> FunConfig.c.chocolateHelper, v -> { FunConfig.c.chocolateHelper = v; FunConfig.save(); }),
                 intCycle("Corner", new int[]{0, 1, 2, 3}, () -> FunConfig.c.qTimersCorner, v -> { FunConfig.c.qTimersCorner = v; FunConfig.save(); }, v -> FunHud.CORNERS[v])));
-        modules.add(new Module("alerts", 0, "Market alerts and drop log", "A big title and a sound when a Bazaar buy order or sell offer is filled or someone buys your auction. Rare drops (RARE DROP!, PET DROP!, CRAZY RARE DROP! ...) are written into a log: /mc droplog shows the latest. /mc deaths counts your deaths this session.", null, null).with(
+        modules.add(new Module("alerts", 0, "Market alerts and drop log", "A big title and a sound when a Bazaar buy order or sell offer is filled or someone buys your auction. Rare drops (RARE DROP!, PET DROP!, CRAZY RARE DROP! ...) are written into a log: /mc droplog shows the latest. /mc deaths counts your deaths this session. Tooltips also show when an item was made, and /mc note <text> while holding an item puts your own note into its tooltip.", null, null).with(
                 toggle("Bazaar and auction alerts", () -> FunConfig.c.marketAlerts, v -> { FunConfig.c.marketAlerts = v; FunConfig.save(); }),
-                toggle("Drop log", () -> FunConfig.c.dropLog, v -> { FunConfig.c.dropLog = v; FunConfig.save(); })));
+                toggle("Drop log", () -> FunConfig.c.dropLog, v -> { FunConfig.c.dropLog = v; FunConfig.save(); }),
+                toggle("Item age in tooltips", () -> FunConfig.c.itemAge, v -> { FunConfig.c.itemAge = v; FunConfig.save(); }),
+                toggle("Item notes (/mc note)", () -> FunConfig.c.itemNotesOn, v -> { FunConfig.c.itemNotesOn = v; FunConfig.save(); })));
         modules.add(new Module("backitem", 3, "Back item", "An HD item on your back in third person: swords, katanas, greatswords, bows, shields, staffs, scythes, guitars, backpacks, jetpacks, spears and axes. Only you see it.", null, null).with(
                 openScreen("Wardrobe", "Open wardrobe", p -> WardrobeScreen.tab(p, 10)),
                 intCycle("Item", range(Wearables.BACKS.length), () -> FunConfig.c.back, v -> { FunConfig.c.back = v; FunConfig.save(); }, v -> Wearables.BACKS[v])));
