@@ -311,6 +311,7 @@ public class RiftKingExtrasClient implements ClientModInitializer {
         MarketAlerts.init();
         ItemExtras.init();
         DungeonSplits.init();
+        KuudraSplits.init();
         FunEffects.init();
         Utilities.init();
         MoreFun.init();
