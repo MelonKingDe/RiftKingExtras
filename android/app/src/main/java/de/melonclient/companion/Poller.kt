@@ -1,0 +1,79 @@
+package de.melonclient.companion
+
+import android.content.Context
+
+/** One round: checks every tracked player and collection, stores the results and notifies about changes. */
+object Poller {
+    private val lock = Any()
+
+    fun runOnce(ctx: Context) = synchronized(lock) {
+        val store = Store(ctx)
+        val now = System.currentTimeMillis()
+        var problem = ""
+
+        // ---- players
+        val players = store.players
+        for (p in players) {
+            try {
+                if (p.uuid.isEmpty()) {
+                    p.uuid = store.uuidFor(p.name).ifEmpty { Api.uuidOf(p.name) }
+                    store.rememberUuid(p.name, p.uuid)
+                }
+                val (online, where) = Api.status(p.uuid, store.apiKey)
+                val changed = p.online != online || p.where != where
+                if (p.known && changed) {
+                    p.sinceMs = now
+                    when {
+                        online && !p.online -> if (store.notifyOnline) Notifier.player(ctx, p.name, "${p.name} is online", where)
+                        !online && p.online -> if (store.notifyOffline) Notifier.player(ctx, p.name, "${p.name} went offline", "Last seen: ${p.where}")
+                        online -> if (store.notifyMove) Notifier.player(ctx, p.name, "${p.name} moved", "Now in $where")
+                    }
+                }
+                p.known = true
+                p.online = online
+                p.where = where
+                p.error = ""
+            } catch (e: Exception) {
+                p.error = e.message ?: e.javaClass.simpleName
+                if (e is ApiException && (e.message ?: "").contains("key", true)) problem = e.message ?: ""
+            }
+            p.checkedMs = now
+        }
+        // save without losing players that were added or removed meanwhile
+        val current = store.players
+        store.players = current.map { c -> players.firstOrNull { it.name.equals(c.name, true) } ?: c }.toMutableList()
+
+        // ---- collections (you and an optional rival)
+        val cols = store.collections
+        val me = store.myName
+        for (c in cols) {
+            try {
+                if (c.board.isEmpty()) {
+                    val b = Api.findCollection(c.query)
+                    c.board = b.id
+                    c.title = b.title.ifEmpty { c.query }
+                }
+                if (me.isNotEmpty()) {
+                    val uuid = store.uuidFor(me).ifEmpty { Api.uuidOf(me).also { store.rememberUuid(me, it) } }
+                    val (rank, amount) = Api.rank(c.board, uuid)
+                    c.myRank = rank; c.myAmount = amount
+                    if (amount >= 0) store.addPoint(c.board, me, now, amount)
+                }
+                if (c.rival.isNotEmpty()) {
+                    val uuid = store.uuidFor(c.rival).ifEmpty { Api.uuidOf(c.rival).also { store.rememberUuid(c.rival, it) } }
+                    val (rank, amount) = Api.rank(c.board, uuid)
+                    c.rivalRank = rank; c.rivalAmount = amount
+                    if (amount >= 0) store.addPoint(c.board, c.rival, now, amount)
+                }
+                c.error = ""
+            } catch (e: Exception) {
+                c.error = e.message ?: e.javaClass.simpleName
+            }
+        }
+        val currentCols = store.collections
+        store.collections = currentCols.map { c -> cols.firstOrNull { it.query.equals(c.query, true) } ?: c }.toMutableList()
+
+        store.lastProblem = problem
+        store.lastRunMs = now
+    }
+}
