@@ -4,6 +4,7 @@ import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElement;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.gui.screens.ChatScreen;
 import net.minecraft.network.chat.Component;
 import org.joml.Matrix3x2fStack;
@@ -141,7 +142,32 @@ public final class ScoreboardHud {
     /** Draws the HUD with its top-left corner at (x, y), scaled by the scoreboard scale. */
     /** The melon logo in front of the title: always with the MelonClient title, otherwise when switched on. */
     static boolean logoShown() {
-        return ScoreboardConfig.melonTitle || ScoreboardConfig.showLogo;
+        return !logoTitle() && (ScoreboardConfig.melonTitle || ScoreboardConfig.showLogo);
+    }
+
+    /** The MelonClient title as the pixel logo picture (instead of text): MelonClient title in the Melon theme. */
+    private static final net.minecraft.resources.Identifier TITLE_LOGO =
+            net.minecraft.resources.Identifier.fromNamespaceAndPath(RiftKingExtrasClient.MOD_ID, "textures/gui/scoreboard_logo.png");
+    private static final int TITLE_LOGO_W = 512, TITLE_LOGO_H = 111;
+    /** Space between the logo and the panel edge. */
+    private static final int TITLE_LOGO_PAD = 6;
+
+    static boolean logoTitle() {
+        return ScoreboardConfig.melonTitle && Theme.melon();
+    }
+
+    /** Height of the header (title and the accent line below it) for a board of this width. */
+    static int headerHeight(int boardWidth) {
+        if (!logoTitle()) return TrackerHud.HEADER_H;
+        return logoHeight(boardWidth) + 8;
+    }
+
+    private static int logoWidth(int boardWidth) {
+        return Math.max(20, boardWidth - 2 * TITLE_LOGO_PAD);
+    }
+
+    private static int logoHeight(int boardWidth) {
+        return Math.round(logoWidth(boardWidth) * (float) TITLE_LOGO_H / TITLE_LOGO_W);
     }
 
     static void draw(GuiGraphicsExtractor g, int x, int y) {
@@ -181,15 +207,27 @@ public final class ScoreboardHud {
         TrackerHud.border(g, 0, 0, w, h, 0x33FFFFFF);
         GlowBorder.decorate(g, 0, 0, w, h, "scoreboard");
 
-        // header: the title (with the crystal in front if wanted), with an accent colored line below it
-        int titleW = font.width(s.title()) + (logoShown() ? LOGO_W : 0);
-        int titleX = alignedX(ScoreboardConfig.titleAlign, w, titleW);
-        if (logoShown()) titleX = Logo.crystal(g, titleX, 3, 9);
-        text(g, font, s.title(), titleX, 4, shadow);
-        TrackerHud.rect(g, 6, TrackerHud.HEADER_H - 2, w - 6, TrackerHud.HEADER_H - 1, RkeColors.withAlpha(accent, 0x99));
+        // header: the logo picture, or the title (with the crystal in front if wanted), with an accent colored line below it
+        int header = headerHeight(w);
+        if (logoTitle()) {
+            int lw = logoWidth(w), lh = logoHeight(w);
+            try {
+                g.blit(RenderPipelines.GUI_TEXTURED, TITLE_LOGO, (w - lw) / 2, 3, 0f, 0f, lw, lh,
+                        TITLE_LOGO_W, TITLE_LOGO_H, TITLE_LOGO_W, TITLE_LOGO_H);
+            } catch (RuntimeException ignored) {
+                // no picture: the text title instead
+                text(g, font, s.title(), alignedX(1, w, font.width(s.title())), (header - 10) / 2, shadow);
+            }
+        } else {
+            int titleW = font.width(s.title()) + (logoShown() ? LOGO_W : 0);
+            int titleX = alignedX(ScoreboardConfig.titleAlign, w, titleW);
+            if (logoShown()) titleX = Logo.crystal(g, titleX, 3, 9);
+            text(g, font, s.title(), titleX, 4, shadow);
+        }
+        TrackerHud.rect(g, 6, header - 2, w - 6, header - 1, RkeColors.withAlpha(accent, 0x99));
 
         // lines
-        int y = TrackerHud.HEADER_H + ScoreboardModel.TOP;
+        int y = header + ScoreboardModel.TOP;
         for (ScoreboardModel.Line line : s.lines()) {
             if (line.separator()) {
                 TrackerHud.rect(g, 8, y + 2, w - 8, y + 3, 0x22FFFFFF);

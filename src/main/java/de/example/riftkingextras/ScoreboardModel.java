@@ -288,8 +288,10 @@ final class ScoreboardModel {
         } else if (!ScoreboardConfig.useHypixelTitle && !ScoreboardConfig.customTitle.isBlank()) {
             title = AmpText.parse(ScoreboardConfig.customTitle);
         }
-        int width = Math.max(MIN_W, font.width(title) + 2 * SIDE_PAD + (ScoreboardHud.logoShown() ? ScoreboardHud.LOGO_W : 0));
-        int height = TrackerHud.HEADER_H + TOP;
+        // the logo picture fits itself to the width, so only a text title makes the board wider
+        int width = ScoreboardHud.logoTitle() ? MIN_W
+                : Math.max(MIN_W, font.width(title) + 2 * SIDE_PAD + (ScoreboardHud.logoShown() ? ScoreboardHud.LOGO_W : 0));
+        int height = TOP;
         for (Line l : lines) {
             if (l.separator()) {
                 height += SEP_H;
@@ -298,7 +300,7 @@ final class ScoreboardModel {
                 height += LINE_H + ScoreboardConfig.lineSpacing;
             }
         }
-        height += BOTTOM;
+        height += BOTTOM + ScoreboardHud.headerHeight(width);
         return new Snapshot(title, lines, width, height);
     }
 
