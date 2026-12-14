@@ -156,7 +156,9 @@ class DyeAddons : ClientModInitializer {
 		HudElementRegistry.attachElementBefore(
 			de.example.riftkingextras.RiftKingExtrasClient.HUD_ANCHOR,
 			Identifier.fromNamespaceAndPath(MOD_ID, "before_chat"),
-			Overlay
+			net.fabricmc.fabric.api.client.rendering.v1.hud.HudElement { g, t ->
+				if (!de.example.riftkingextras.RiftKingExtrasClient.tabCoversHuds()) Overlay.extractRenderState(g, t)
+			}
 		)
 		Overlay.refreshOverlays()
 		HudElementRegistry.attachElementBefore(

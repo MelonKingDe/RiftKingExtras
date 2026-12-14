@@ -84,7 +84,7 @@ final class PlatformImpl implements McPlatform {
 		HudElementRegistry.attachElementBefore(
 				de.example.riftkingextras.RiftKingExtrasClient.HUD_ANCHOR,
 				Identifier.fromNamespaceAndPath(DoomscrollingClient.MOD_ID, "shorts_hud"),
-				(guiGraphics, deltaTracker) -> hooks.renderHud(new Mc26Canvas(guiGraphics))
+				(guiGraphics, deltaTracker) -> { if (!de.example.riftkingextras.RiftKingExtrasClient.tabCoversHuds()) hooks.renderHud(new Mc26Canvas(guiGraphics)); }
 		);
 
 		ScreenEvents.AFTER_INIT.register((client, screen, scaledWidth, scaledHeight) -> {

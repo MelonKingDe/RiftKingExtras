@@ -345,7 +345,8 @@ public class ClientSettingsScreen extends Screen {
                 openScreen("All items", "Open item list", ItemListScreen::new)));
         modules.add(new Module("tabhud", 0, "Tab HUD", "On SkyBlock the tab list (hold Tab) shows Hypixel's widgets - Info, Skills, Stats, Commissions, Pets ... - as separate cards in the MelonClient look, arranged in columns.",
                 () -> MiscConfig.tabHud, v -> { MiscConfig.tabHud = v; MiscConfig.save(); }).with(
-                toggle("Leave out the player list", () -> MiscConfig.tabHudHidePlayers, v -> { MiscConfig.tabHudHidePlayers = v; MiscConfig.save(); })));
+                toggle("Leave out the player list", () -> MiscConfig.tabHudHidePlayers, v -> { MiscConfig.tabHudHidePlayers = v; MiscConfig.save(); }),
+                toggle("Hide MelonClient HUDs while Tab is held (any tab list, also FishMod's)", () -> MiscConfig.hideHudsOnTab, v -> { MiscConfig.hideHudsOnTab = v; MiscConfig.save(); })));
         modules.add(new Module("crosshairstyle", 3, "Crosshair style", "Your own crosshair: cross, dot, circle, plus with a gap or a tiny melon, in white or the MelonClient colour.", null, null).with(
                 intCycle("Style", range(Extras.CROSSHAIRS.length), () -> MiscConfig.crosshairStyle, v -> { MiscConfig.crosshairStyle = v; MiscConfig.save(); }, v -> Extras.CROSSHAIRS[v]),
                 toggle("In the MelonClient colour", () -> MiscConfig.crosshairAccent, v -> { MiscConfig.crosshairAccent = v; MiscConfig.save(); })));

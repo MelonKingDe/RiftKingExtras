@@ -77,7 +77,7 @@ public final class MiscConfig {
     public static volatile float dscoreScale = 1.0f;
     public static volatile int chatFilters = 307;
     public static volatile boolean remindDarkAuction = true, remindJacob = true;
-    public static volatile boolean fairySouls = true, compactDamage = true, healthBars = true, itemPickups = false, tabHud = true, tabHudHidePlayers = false;
+    public static volatile boolean fairySouls = true, compactDamage = true, healthBars = true, itemPickups = false, tabHud = true, tabHudHidePlayers = false, hideHudsOnTab = true;
     public static volatile boolean crimson = true, kuudraWaypoints = true, kuudraDanger = true, kuudraArrowPoison = true, dojoHelpers = true;
     public static volatile boolean partyFinder = true;
     public static volatile int partyFinderClass = 0;
@@ -195,7 +195,7 @@ public final class MiscConfig {
         float dscoreScale = 1.0f;
         int chatFilters = 307;
         boolean remindDarkAuction = true, remindJacob = true;
-        boolean fairySouls = true, compactDamage = true, healthBars = true, itemPickups = false, tabHud = true, tabHudHidePlayers = false;
+        boolean fairySouls = true, compactDamage = true, healthBars = true, itemPickups = false, tabHud = true, tabHudHidePlayers = false, hideHudsOnTab = true;
         boolean crimson = true, kuudraWaypoints = true, kuudraDanger = true, kuudraArrowPoison = true, dojoHelpers = true;
         boolean partyFinder = true;
         int partyFinderClass = 0;
@@ -274,7 +274,7 @@ public final class MiscConfig {
                     dungeons = d.dungeons; dungeonTerminals = d.dungeonTerminals; dungeonChestProfit = d.dungeonChestProfit; dungeonScoreHud = d.dungeonScoreHud; dungeonScoreAlerts = d.dungeonScoreAlerts;
                     dscoreX = d.dscoreX; dscoreY = d.dscoreY; dmapX = d.dmapX; dmapY = d.dmapY; dungeonMap = d.dungeonMap; dmapScale = d.dmapScale > 0.2f && d.dmapScale < 5f ? d.dmapScale : 1.0f; dscoreScale = d.dscoreScale > 0.2f && d.dscoreScale < 5f ? d.dscoreScale : 1.0f;
                     chatFilters = d.chatFilters; remindDarkAuction = d.remindDarkAuction; remindJacob = d.remindJacob;
-                    fairySouls = d.fairySouls; compactDamage = d.compactDamage; healthBars = d.healthBars; itemPickups = d.itemPickups; tabHud = d.tabHud; tabHudHidePlayers = d.tabHudHidePlayers;
+                    fairySouls = d.fairySouls; compactDamage = d.compactDamage; healthBars = d.healthBars; itemPickups = d.itemPickups; tabHud = d.tabHud; tabHudHidePlayers = d.tabHudHidePlayers; hideHudsOnTab = d.hideHudsOnTab;
                     crimson = d.crimson; kuudraWaypoints = d.kuudraWaypoints; kuudraDanger = d.kuudraDanger; kuudraArrowPoison = d.kuudraArrowPoison; dojoHelpers = d.dojoHelpers;
                     partyFinder = d.partyFinder; partyFinderClass = d.partyFinderClass;
                     crosshairStyle = d.crosshairStyle; crosshairAccent = d.crosshairAccent; lowHealthVignette = d.lowHealthVignette; levelConfetti = d.levelConfetti;
@@ -345,7 +345,7 @@ public final class MiscConfig {
         d.dungeons = dungeons; d.dungeonTerminals = dungeonTerminals; d.dungeonChestProfit = dungeonChestProfit; d.dungeonScoreHud = dungeonScoreHud; d.dungeonScoreAlerts = dungeonScoreAlerts;
         d.dscoreX = dscoreX; d.dscoreY = dscoreY; d.dmapX = dmapX; d.dmapY = dmapY; d.dungeonMap = dungeonMap; d.dmapScale = dmapScale; d.dscoreScale = dscoreScale;
         d.chatFilters = chatFilters; d.remindDarkAuction = remindDarkAuction; d.remindJacob = remindJacob;
-        d.fairySouls = fairySouls; d.compactDamage = compactDamage; d.healthBars = healthBars; d.itemPickups = itemPickups; d.tabHud = tabHud; d.tabHudHidePlayers = tabHudHidePlayers;
+        d.fairySouls = fairySouls; d.compactDamage = compactDamage; d.healthBars = healthBars; d.itemPickups = itemPickups; d.tabHud = tabHud; d.tabHudHidePlayers = tabHudHidePlayers; d.hideHudsOnTab = hideHudsOnTab;
         d.crimson = crimson; d.kuudraWaypoints = kuudraWaypoints; d.kuudraDanger = kuudraDanger; d.kuudraArrowPoison = kuudraArrowPoison; d.dojoHelpers = dojoHelpers;
         d.partyFinder = partyFinder; d.partyFinderClass = partyFinderClass;
         d.crosshairStyle = crosshairStyle; d.crosshairAccent = crosshairAccent; d.lowHealthVignette = lowHealthVignette; d.levelConfetti = levelConfetti;

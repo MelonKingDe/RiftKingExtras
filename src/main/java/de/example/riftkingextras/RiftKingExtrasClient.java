@@ -66,7 +66,7 @@ public class RiftKingExtrasClient implements ClientModInitializer {
                 (graphics, tracker) -> graphics.nextStratum());
 
         HudElementRegistry.attachElementAfter(VanillaHudElements.CHAT, de.example.riftkingextras.chat.ChatUi.hudId(),
-                (graphics, tracker) -> safe("hud", () -> de.example.riftkingextras.chat.ChatUi.renderHud(graphics)));
+                (graphics, tracker) -> safe("hud_keep", () -> de.example.riftkingextras.chat.ChatUi.renderHud(graphics)));
 
         HudElementRegistry.attachElementBefore(HUD_ANCHOR,
                 Identifier.fromNamespaceAndPath(MOD_ID, "tracker"),
@@ -90,7 +90,7 @@ public class RiftKingExtrasClient implements ClientModInitializer {
         // Fourth HUD: bars, equipment, armor, inventory and hotbar
         HudElementRegistry.attachElementBefore(HUD_ANCHOR,
                 Identifier.fromNamespaceAndPath(MOD_ID, "inventory"),
-                (graphics, tracker) -> safe("hud", () -> InventoryHud.render(graphics)));
+                (graphics, tracker) -> safe("hud_keep", () -> InventoryHud.render(graphics)));
         InventoryHud.setHookInfo("hotbar: " + hookVanilla(n -> n.equals("HOTBAR"), InventoryHud::hidesHotbar)
                 + " | hearts, xp, action bar: " + hookVanilla(
                 n -> n.equals("HEALTH_BAR") || n.equals("ARMOR_BAR") || n.equals("FOOD_BAR") || n.equals("MOUNT_HEALTH")
@@ -460,8 +460,20 @@ public class RiftKingExtrasClient implements ClientModInitializer {
     static volatile boolean hudsHidden = false;
     private static KeyMapping hideHudsKey;
 
+    /**
+     * True while the tab list is open (Tab held, no screen) and HUDs should make room for it. The order in which mods
+     * draw the tab list differs (FishMod, SkyHanni, vanilla), so the HUDs step aside instead of relying on layers.
+     */
+    public static boolean tabCoversHuds() {
+        if (!MiscConfig.hideHudsOnTab) return false;
+        net.minecraft.client.Minecraft mc = net.minecraft.client.Minecraft.getInstance();
+        return mc.screen == null && mc.getConnection() != null && mc.options.keyPlayerList.isDown();
+    }
+
     private static void safe(String name, Runnable task) {
-        if (hudsHidden && name.equals("hud")) return; // all MelonClient HUDs hidden with the key
+        // "hud": hidden with the key and while the tab list is open; "hud_keep" (inventory HUD, chat): only with the key
+        if (hudsHidden && (name.equals("hud") || name.equals("hud_keep"))) return; // all MelonClient HUDs hidden with the key
+        if (name.equals("hud") && tabCoversHuds()) return;
         try {
             task.run();
         } catch (RuntimeException e) {
