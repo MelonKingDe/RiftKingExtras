@@ -41,6 +41,8 @@ public final class FunConfig {
         public java.util.List<String> favModules = new java.util.ArrayList<>();
         public java.util.List<String> wardrobeFavs = new java.util.ArrayList<>();
         public java.util.List<String> outfits = new java.util.ArrayList<>();
+        public java.util.List<String> forgeTimers = new java.util.ArrayList<>();
+        public boolean forgeHud = true, forgeNotify = true, hoppityHud = true;
         // QoL pack
         public boolean qFullbright = false, qAutoSprint = false, qNoFront = false, qScrollLock = false, qSoundBlock = true, qBlockList = true,
                 qChatRules = true, qShortcuts = true, qProtect = true, qNoDamage = false, qCmdTooltip = true, qGuiKeys = true, qWardrobeKeys = true,
@@ -99,6 +101,7 @@ public final class FunConfig {
         if (c.favModules == null) c.favModules = new java.util.ArrayList<>();
         if (c.wardrobeFavs == null) c.wardrobeFavs = new java.util.ArrayList<>();
         if (c.outfits == null) c.outfits = new java.util.ArrayList<>();
+        if (c.forgeTimers == null) c.forgeTimers = new java.util.ArrayList<>();
         if (c.qSounds == null) c.qSounds = new java.util.ArrayList<>();
         if (c.qBlocked == null) c.qBlocked = new java.util.ArrayList<>();
         if (c.qRules == null) c.qRules = new java.util.ArrayList<>();

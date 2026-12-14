@@ -306,6 +306,7 @@ public class RiftKingExtrasClient implements ClientModInitializer {
         KillEffects.init();
         Wearables.init();
         Trails.init();
+        SkyTimers.init();
         FunEffects.init();
         Utilities.init();
         MoreFun.init();

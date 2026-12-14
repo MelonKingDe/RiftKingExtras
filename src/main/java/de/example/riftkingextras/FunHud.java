@@ -77,6 +77,10 @@ public final class FunHud {
             QolPack.render(g, mc, used);
         } catch (RuntimeException ignored) {
         }
+        try {
+            SkyTimers.render(g, mc, used);
+        } catch (RuntimeException ignored) {
+        }
         MoreFun.render(g, mc, used);
         Toolbox.render(g, mc);
     }
