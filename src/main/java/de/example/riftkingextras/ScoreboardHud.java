@@ -197,12 +197,80 @@ public final class ScoreboardHud {
         };
     }
 
+    // ---------- pixel frame (optional): a 9-slice picture around the board, its logo is the title ----------
+
+    private static final net.minecraft.resources.Identifier FRAME =
+            net.minecraft.resources.Identifier.fromNamespaceAndPath(RiftKingExtrasClient.MOD_ID, "textures/gui/scoreboard_frame.png");
+    /** Texture size and the rows where the repeated middle band starts and ends. */
+    private static final int FRAME_W = 836, FRAME_H = 470, FRAME_CUT_TOP = 220, FRAME_CUT_BOTTOM = 350;
+    /** The inner area of the frame in texture pixels (bottom = distance from the lower texture edge). */
+    private static final float FRAME_IN_L = 68f, FRAME_IN_R = 765f, FRAME_IN_T = 103f, FRAME_IN_B = 52f;
+
+    static boolean frameOn() {
+        return ScoreboardConfig.frame;
+    }
+
+    /** GUI pixels per texture pixel for a board whose lines need contentW. */
+    private static float frameScale(int contentW) {
+        return contentW / (FRAME_IN_R - FRAME_IN_L);
+    }
+
+    /** Whole HUD width with the frame around lines of this width. */
+    static int framedWidth(int contentW) {
+        return Math.round(FRAME_W * frameScale(contentW));
+    }
+
+    /** Whole HUD height with the frame around lines of this size (at least the fixed top and bottom parts). */
+    static int framedHeight(int contentW, int contentH) {
+        float k = frameScale(contentW);
+        int h = Math.round(FRAME_IN_T * k) + contentH + Math.round(FRAME_IN_B * k);
+        int min = Math.round(FRAME_CUT_TOP * k) + Math.round((FRAME_H - FRAME_CUT_BOTTOM) * k);
+        return Math.max(h, min);
+    }
+
+    /** Top part (logo, lanterns), the middle band repeated as often as needed, bottom part (melons, crystal). */
+    private static void drawFrame(GuiGraphicsExtractor g, int w, int h, float k) {
+        int topH = Math.round(FRAME_CUT_TOP * k);
+        int botH = Math.round((FRAME_H - FRAME_CUT_BOTTOM) * k);
+        int bandTex = FRAME_CUT_BOTTOM - FRAME_CUT_TOP;
+        int bandH = Math.max(1, Math.round(bandTex * k));
+        g.blit(RenderPipelines.GUI_TEXTURED, FRAME, 0, 0, 0f, 0f, w, topH, FRAME_W, FRAME_CUT_TOP, FRAME_W, FRAME_H);
+        int end = h - botH;
+        for (int y = topH; y < end; ) {
+            int part = Math.min(bandH, end - y);
+            int partTex = Math.max(1, Math.min(bandTex, Math.round(part / k)));
+            g.blit(RenderPipelines.GUI_TEXTURED, FRAME, 0, y, 0f, (float) FRAME_CUT_TOP, w, part, FRAME_W, partTex, FRAME_W, FRAME_H);
+            y += part;
+        }
+        g.blit(RenderPipelines.GUI_TEXTURED, FRAME, 0, end, 0f, (float) FRAME_CUT_BOTTOM, w, botH,
+                FRAME_W, FRAME_H - FRAME_CUT_BOTTOM, FRAME_W, FRAME_H);
+    }
+
     private static void drawContent(GuiGraphicsExtractor g, ScoreboardModel.Snapshot s) {
         Font font = Minecraft.getInstance().font;
         int w = s.width(), h = s.height();
-        int accent = ScoreboardConfig.accentArgb();
         boolean shadow = ScoreboardConfig.textShadow;
 
+        if (frameOn()) {
+            float k = (float) w / FRAME_W;
+            int cx = Math.round(FRAME_IN_L * k), cy = Math.round(FRAME_IN_T * k);
+            int cw = Math.round((FRAME_IN_R - FRAME_IN_L) * k);
+            int cb = h - Math.round(FRAME_IN_B * k);
+            TrackerHud.rect(g, cx - 2, cy - 2, cx + cw + 2, cb + 2, 0xCC0E0E14); // dark panel inside the frame
+            Matrix3x2fStack pose = g.pose();
+            pose.pushMatrix();
+            pose.translate(cx, 0);
+            drawLines(g, font, s, cw, cy + ScoreboardModel.TOP, shadow);
+            pose.popMatrix();
+            try {
+                drawFrame(g, w, h, k);
+            } catch (RuntimeException ignored) {
+                // no picture: the lines on the dark panel are still there
+            }
+            return;
+        }
+
+        int accent = ScoreboardConfig.accentArgb();
         TrackerHud.rrect(g, 0, 0, w, h, 0xCC0E0E14);   // same panel as the other HUDs
         TrackerHud.border(g, 0, 0, w, h, 0x33FFFFFF);
         GlowBorder.decorate(g, 0, 0, w, h, "scoreboard");
@@ -226,8 +294,12 @@ public final class ScoreboardHud {
         }
         TrackerHud.rect(g, 6, header - 2, w - 6, header - 1, RkeColors.withAlpha(accent, 0x99));
 
-        // lines
-        int y = header + ScoreboardModel.TOP;
+        drawLines(g, font, s, w, header + ScoreboardModel.TOP, shadow);
+    }
+
+    /** The board lines in a box of width w, starting at y. */
+    private static void drawLines(GuiGraphicsExtractor g, Font font, ScoreboardModel.Snapshot s, int w, int startY, boolean shadow) {
+        int y = startY;
         for (ScoreboardModel.Line line : s.lines()) {
             if (line.separator()) {
                 TrackerHud.rect(g, 8, y + 2, w - 8, y + 3, 0x22FFFFFF);

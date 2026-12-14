@@ -723,6 +723,7 @@ public class ClientSettingsScreen extends Screen {
                 toggle("Text shadow", () -> ScoreboardConfig.textShadow, v -> ScoreboardConfig.textShadow = v),
                 toggle("MelonClient as the title (off: the Hypixel title or your own)", () -> ScoreboardConfig.melonTitle, v -> { ScoreboardConfig.melonTitle = v; ScoreboardConfig.save(); }),
                 toggle("Show logo in front of the title", () -> ScoreboardConfig.showLogo, v -> ScoreboardConfig.showLogo = v),
+                toggle("Pixel frame with the MelonClient logo (the frame logo is the title)", () -> ScoreboardConfig.frame, v -> { ScoreboardConfig.frame = v; ScoreboardConfig.save(); }),
                 intCycle("Numbers", new int[]{0, 1, 2}, () -> ScoreboardConfig.numberFormat, v -> ScoreboardConfig.numberFormat = v,
                         v -> new String[]{"As on Hypixel", "Short", "Long"}[v]),
                 intCycle("Text align", alignments, () -> ScoreboardConfig.textAlign, v -> ScoreboardConfig.textAlign = v, v -> alignNames[v]),

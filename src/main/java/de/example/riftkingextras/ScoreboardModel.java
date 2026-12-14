@@ -289,7 +289,7 @@ final class ScoreboardModel {
             title = AmpText.parse(ScoreboardConfig.customTitle);
         }
         // the logo picture fits itself to the width, so only a text title makes the board wider
-        int width = ScoreboardHud.logoTitle() ? MIN_W
+        int width = ScoreboardHud.logoTitle() || ScoreboardHud.frameOn() ? MIN_W
                 : Math.max(MIN_W, font.width(title) + 2 * SIDE_PAD + (ScoreboardHud.logoShown() ? ScoreboardHud.LOGO_W : 0));
         int height = TOP;
         for (Line l : lines) {
@@ -300,7 +300,15 @@ final class ScoreboardModel {
                 height += LINE_H + ScoreboardConfig.lineSpacing;
             }
         }
-        height += BOTTOM + ScoreboardHud.headerHeight(width);
+        height += BOTTOM;
+        if (ScoreboardHud.frameOn()) {
+            // the frame goes around the lines, its logo is the title
+            int contentW = width;
+            width = ScoreboardHud.framedWidth(contentW);
+            height = ScoreboardHud.framedHeight(contentW, height);
+        } else {
+            height += ScoreboardHud.headerHeight(width);
+        }
         return new Snapshot(title, lines, width, height);
     }
 
