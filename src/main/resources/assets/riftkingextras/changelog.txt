@@ -1,3 +1,6 @@
+## 3.99.2
+- Outfit of the day (Settings, Cape): the first time you play on a day you get a new random HD outfit, the same one all day
+
 ## 3.99.1
 - Chocolate Factory helper: "Affordable in ..." on everything that costs chocolate, chocolate per +1/s on upgrades, and a green frame on the best value upgrade (it only reads the menu)
 

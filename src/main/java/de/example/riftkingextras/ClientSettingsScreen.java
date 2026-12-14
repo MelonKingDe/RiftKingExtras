@@ -583,6 +583,7 @@ public class ClientSettingsScreen extends Screen {
                 openScreen("Wardrobe", "Open wardrobe", p -> WardrobeScreen.tab(p, 0)),
                 intCycle("Cape", range(Capes.NAMES.length), () -> MiscConfig.cape, v -> { MiscConfig.cape = v; MiscConfig.save(); }, v -> Capes.NAMES[v]),
                 toggle("Also over a real cape", () -> MiscConfig.capeOverride, v -> { MiscConfig.capeOverride = v; MiscConfig.save(); }),
+                toggle("Outfit of the day", () -> FunConfig.c.dailyOutfit, v -> { FunConfig.c.dailyOutfit = v; FunConfig.save(); }),
                 toggle("Other players' cosmetics", () -> FunConfig.c.showOthersCosmetics, v -> { FunConfig.c.showOthersCosmetics = v; FunConfig.save(); })));
         modules.add(new Module("itemglow", 3, "Glowing drops", "Items lying on the ground glow in their rarity colour; epic and better ones also get a small beam, so you never miss a drop.",
                 () -> MiscConfig.itemGlow, v -> { MiscConfig.itemGlow = v; MiscConfig.save(); }));

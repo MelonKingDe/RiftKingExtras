@@ -125,6 +125,31 @@ public class WardrobeScreen extends Screen {
         return "Copied your outfit line. Send it to MelonKingDe to add it to users.txt; then other MelonClient players see your cape, wings, aura, hat, orbit, back item, pet and what floats above your head";
     }
 
+    /** Wears a random HD cosmetic of every kind (footprints and kill effects stay as they are). */
+    static void randomOutfit(java.util.Random rnd) {
+        for (int t = 0; t < TABS.length; t++) {
+            if (t == 6 || t == 7) continue;
+            Tab tb = TABS[t];
+            int i = tb.classic + rnd.nextInt(tb.names.length - tb.classic);
+            tb.set.accept(i);
+            if (t == 0) Capes.request(i);
+        }
+    }
+
+    /** Daily outfit: the first time you play on a day, you get a new random outfit (the same one all day). */
+    static void dailyCheck() {
+        if (!FunConfig.c.dailyOutfit) return;
+        String today = java.time.LocalDate.now().toString();
+        if (today.equals(FunConfig.c.dailyOutfitDay)) return;
+        FunConfig.c.dailyOutfitDay = today;
+        randomOutfit(new java.util.Random(today.hashCode()));
+        FunConfig.save();
+        try {
+            ChatOut.send(Component.literal("\u00A7a[Melon] \u00A77Your outfit of the day is on. Open /mc wardrobe to see it"));
+        } catch (Throwable ignored) {
+        }
+    }
+
     static String outfit(int slot) {
         java.util.List<String> o = FunConfig.c.outfits;
         return slot < o.size() ? o.get(slot) : "";
@@ -460,13 +485,7 @@ public class WardrobeScreen extends Screen {
                     tb.set.accept(i);
                     if (tab == 0) Capes.request(i);
                 } else if (b[3] == -2) {
-                    for (int t = 0; t < TABS.length; t++) {
-                        if (t == 6 || t == 7) continue; // footprints and kill effects stay as they are
-                        Tab tb = TABS[t];
-                        int i = tb.classic + rnd.nextInt(tb.names.length - tb.classic);
-                        tb.set.accept(i);
-                        if (t == 0) Capes.request(i);
-                    }
+                    randomOutfit(rnd);
                 } else if (shiftDown()) saveOutfit(b[3], outfitNow());
                 else if (!outfit(b[3]).isEmpty()) wearOutfit(outfit(b[3]));
                 return true;

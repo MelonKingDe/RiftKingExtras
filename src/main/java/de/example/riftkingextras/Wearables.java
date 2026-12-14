@@ -52,6 +52,7 @@ public final class Wearables {
     private static boolean leftFoot = false;
 
     static void tick(Minecraft mc) {
+        if (mc.player != null && mc.player.tickCount == 100) WardrobeScreen.dailyCheck();
         LocalPlayer p = mc.player;
         if (p == null) return;
         px = cx;
