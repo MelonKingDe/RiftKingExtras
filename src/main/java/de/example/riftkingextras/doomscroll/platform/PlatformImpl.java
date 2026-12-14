@@ -80,9 +80,9 @@ final class PlatformImpl implements McPlatform {
 				KeyMappingHelper.registerKeyMapping(new KeyMapping(translationKey, keyCode, category))
 		);
 
-		// RKE: on the same layer as the other RKE HUDs (before the chat), not on top of chat and tab list.
+		// MelonClient: on the same layer as the other MelonClient HUDs, under scoreboard, chat and tab list.
 		HudElementRegistry.attachElementBefore(
-				VanillaHudElements.CHAT,
+				de.example.riftkingextras.RiftKingExtrasClient.HUD_ANCHOR,
 				Identifier.fromNamespaceAndPath(DoomscrollingClient.MOD_ID, "shorts_hud"),
 				(guiGraphics, deltaTracker) -> hooks.renderHud(new Mc26Canvas(guiGraphics))
 		);

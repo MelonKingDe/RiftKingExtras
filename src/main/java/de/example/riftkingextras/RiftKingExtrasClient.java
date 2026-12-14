@@ -30,6 +30,9 @@ import java.util.Locale;
 import java.util.function.Function;
 
 public class RiftKingExtrasClient implements ClientModInitializer {
+    /** All HUDs hang in before this vanilla element (early, like SkyHanni's): under scoreboard, chat and tab list. */
+    public static final Identifier HUD_ANCHOR = VanillaHudElements.SLEEP;
+
     public static final String MOD_ID = "riftkingextras";
 
     /** The version from gradle.properties (mod_version), e.g. "1.0.0". */
@@ -57,20 +60,25 @@ public class RiftKingExtrasClient implements ClientModInitializer {
         MotesPrices.init();
         AutoUpdater.init();
 
+        // After all HUDs (MelonClient, SkyHanni, ...) a new layer begins: scoreboard, chat and the tab list, whoever
+        // draws them, lie completely over the HUDs (boxes and text).
+        HudElementRegistry.attachElementAfter(HUD_ANCHOR, Identifier.fromNamespaceAndPath(MOD_ID, "hud_layer_end"),
+                (graphics, tracker) -> graphics.nextStratum());
+
         HudElementRegistry.attachElementAfter(VanillaHudElements.CHAT, de.example.riftkingextras.chat.ChatUi.hudId(),
                 (graphics, tracker) -> safe("hud", () -> de.example.riftkingextras.chat.ChatUi.renderHud(graphics)));
 
-        HudElementRegistry.attachElementBefore(VanillaHudElements.CHAT,
+        HudElementRegistry.attachElementBefore(HUD_ANCHOR,
                 Identifier.fromNamespaceAndPath(MOD_ID, "tracker"),
                 (graphics, tracker) -> safe("hud", () -> TrackerHud.render(graphics)));
 
         // Second, separate HUD: Minion Time Warp cooldown
-        HudElementRegistry.attachElementBefore(VanillaHudElements.CHAT,
+        HudElementRegistry.attachElementBefore(HUD_ANCHOR,
                 Identifier.fromNamespaceAndPath(MOD_ID, "timewarp"),
                 (graphics, tracker) -> safe("hud", () -> TimewarpHud.render(graphics)));
 
         // Scoreboard HUD, and hiding the vanilla sidebar while it is shown
-        HudElementRegistry.attachElementBefore(VanillaHudElements.CHAT,
+        HudElementRegistry.attachElementBefore(HUD_ANCHOR,
                 Identifier.fromNamespaceAndPath(MOD_ID, "scoreboard"),
                 (graphics, tracker) -> safe("hud", () -> ScoreboardHud.render(graphics)));
         if (ScoreboardConfig.hideVanilla) { // set "hideVanilla": false in the scoreboard config to skip this
@@ -80,7 +88,7 @@ public class RiftKingExtrasClient implements ClientModInitializer {
         }
 
         // Fourth HUD: bars, equipment, armor, inventory and hotbar
-        HudElementRegistry.attachElementBefore(VanillaHudElements.CHAT,
+        HudElementRegistry.attachElementBefore(HUD_ANCHOR,
                 Identifier.fromNamespaceAndPath(MOD_ID, "inventory"),
                 (graphics, tracker) -> safe("hud", () -> InventoryHud.render(graphics)));
         InventoryHud.setHookInfo("hotbar: " + hookVanilla(n -> n.equals("HOTBAR"), InventoryHud::hidesHotbar)
@@ -96,7 +104,7 @@ public class RiftKingExtrasClient implements ClientModInitializer {
         ClientSendMessageEvents.COMMAND.register(Wrapped::onCommand);
 
         // Auto rejoin countdown
-        HudElementRegistry.attachElementBefore(VanillaHudElements.CHAT,
+        HudElementRegistry.attachElementBefore(HUD_ANCHOR,
                 Identifier.fromNamespaceAndPath(MOD_ID, "rejoin"),
                 (graphics, tracker) -> safe("hud", () -> AutoRejoin.render(graphics)));
 
@@ -104,7 +112,7 @@ public class RiftKingExtrasClient implements ClientModInitializer {
         HudElementRegistry.addLast(Identifier.fromNamespaceAndPath(MOD_ID, "rift_transition"),
                 (graphics, tracker) -> safe("hud", () -> FunFeatures.renderTransition(graphics)));
         // Browser window: a HUD like the others, so under the tab list
-        HudElementRegistry.attachElementBefore(VanillaHudElements.CHAT,
+        HudElementRegistry.attachElementBefore(HUD_ANCHOR,
                 Identifier.fromNamespaceAndPath(MOD_ID, "browser"), (graphics, tracker) -> {
                     try {
                         RkeBrowser.renderHud(graphics);
@@ -117,17 +125,17 @@ public class RiftKingExtrasClient implements ClientModInitializer {
         }));
 
         // Stalking HUD
-        HudElementRegistry.attachElementBefore(VanillaHudElements.CHAT,
+        HudElementRegistry.attachElementBefore(HUD_ANCHOR,
                 Identifier.fromNamespaceAndPath(MOD_ID, "stalk"),
                 (graphics, tracker) -> safe("hud", () -> StalkHud.render(graphics)));
 
         // Collection race HUD
-        HudElementRegistry.attachElementBefore(VanillaHudElements.CHAT,
+        HudElementRegistry.attachElementBefore(HUD_ANCHOR,
                 Identifier.fromNamespaceAndPath(MOD_ID, "race"),
                 (graphics, tracker) -> safe("hud", () -> RaceHud.render(graphics)));
 
         // Race graph HUD
-        HudElementRegistry.attachElementBefore(VanillaHudElements.CHAT,
+        HudElementRegistry.attachElementBefore(HUD_ANCHOR,
                 Identifier.fromNamespaceAndPath(MOD_ID, "race_graph"),
                 (graphics, tracker) -> safe("hud", () -> RaceGraphHud.render(graphics)));
 
@@ -136,9 +144,9 @@ public class RiftKingExtrasClient implements ClientModInitializer {
                 (graphics, tracker) -> safe("hud", () -> Drops.render(graphics)));
 
         // Mining: frost overlay (under everything) and the mining HUD
-        HudElementRegistry.attachElementBefore(VanillaHudElements.CHAT, Identifier.fromNamespaceAndPath(MOD_ID, "frost"),
+        HudElementRegistry.attachElementBefore(HUD_ANCHOR, Identifier.fromNamespaceAndPath(MOD_ID, "frost"),
                 (graphics, tracker) -> safe("hud", () -> MiningHelpers.renderFrost(graphics)));
-        HudElementRegistry.attachElementBefore(VanillaHudElements.CHAT, Identifier.fromNamespaceAndPath(MOD_ID, "mining"),
+        HudElementRegistry.attachElementBefore(HUD_ANCHOR, Identifier.fromNamespaceAndPath(MOD_ID, "mining"),
                 (graphics, tracker) -> safe("hud", () -> MiningHelpers.render(graphics)));
 
         // Custom crosshair styles
@@ -157,9 +165,9 @@ public class RiftKingExtrasClient implements ClientModInitializer {
         HudElementRegistry.attachElementAfter(VanillaHudElements.CROSSHAIR, Identifier.fromNamespaceAndPath(MOD_ID, "hitmarker"), (graphics, tracker) -> safe("hud", () -> HitMarker.render(graphics)));
 
         // Waypoint hint and the info HUD
-        HudElementRegistry.attachElementBefore(VanillaHudElements.CHAT, Identifier.fromNamespaceAndPath(MOD_ID, "waypoint_hint"),
+        HudElementRegistry.attachElementBefore(HUD_ANCHOR, Identifier.fromNamespaceAndPath(MOD_ID, "waypoint_hint"),
                 (graphics, tracker) -> safe("hud", () -> Waypoints.render(graphics)));
-        HudElementRegistry.attachElementBefore(VanillaHudElements.CHAT, Identifier.fromNamespaceAndPath(MOD_ID, "info"),
+        HudElementRegistry.attachElementBefore(HUD_ANCHOR, Identifier.fromNamespaceAndPath(MOD_ID, "info"),
                 (graphics, tracker) -> safe("hud", () -> InfoBar.render(graphics)));
 
         // Tab list as cards on SkyBlock
@@ -182,48 +190,48 @@ public class RiftKingExtrasClient implements ClientModInitializer {
         });
 
         // Item pickups under the crosshair
-        HudElementRegistry.attachElementBefore(VanillaHudElements.CHAT, Identifier.fromNamespaceAndPath(MOD_ID, "pickups"),
+        HudElementRegistry.attachElementBefore(HUD_ANCHOR, Identifier.fromNamespaceAndPath(MOD_ID, "pickups"),
                 (graphics, tracker) -> safe("hud", () -> ItemPickups.render(graphics)));
 
         // Dungeon map
-        HudElementRegistry.attachElementBefore(VanillaHudElements.CHAT, Identifier.fromNamespaceAndPath(MOD_ID, "dmap"),
+        HudElementRegistry.attachElementBefore(HUD_ANCHOR, Identifier.fromNamespaceAndPath(MOD_ID, "dmap"),
                 (graphics, tracker) -> safe("hud", () -> DungeonMapHud.render(graphics)));
 
         // Dungeon score HUD
-        HudElementRegistry.attachElementBefore(VanillaHudElements.CHAT, Identifier.fromNamespaceAndPath(MOD_ID, "dscore"),
+        HudElementRegistry.attachElementBefore(HUD_ANCHOR, Identifier.fromNamespaceAndPath(MOD_ID, "dscore"),
                 (graphics, tracker) -> safe("hud", () -> DungeonScore.render(graphics)));
 
         // Fishing HUD
-        HudElementRegistry.attachElementBefore(VanillaHudElements.CHAT, Identifier.fromNamespaceAndPath(MOD_ID, "fishing"),
+        HudElementRegistry.attachElementBefore(HUD_ANCHOR, Identifier.fromNamespaceAndPath(MOD_ID, "fishing"),
                 (graphics, tracker) -> safe("hud", () -> FishingHelper.render(graphics)));
 
         // Slayer HUD and the alert titles
-        HudElementRegistry.attachElementBefore(VanillaHudElements.CHAT, Identifier.fromNamespaceAndPath(MOD_ID, "slayer"),
+        HudElementRegistry.attachElementBefore(HUD_ANCHOR, Identifier.fromNamespaceAndPath(MOD_ID, "slayer"),
                 (graphics, tracker) -> safe("hud", () -> SlayerHelper.render(graphics)));
-        HudElementRegistry.attachElementBefore(VanillaHudElements.CHAT, Identifier.fromNamespaceAndPath(MOD_ID, "titles"),
+        HudElementRegistry.attachElementBefore(HUD_ANCHOR, Identifier.fromNamespaceAndPath(MOD_ID, "titles"),
                 (graphics, tracker) -> safe("hud", () -> Titles.render(graphics)));
 
         // Quiver warning
-        HudElementRegistry.attachElementBefore(VanillaHudElements.CHAT, Identifier.fromNamespaceAndPath(MOD_ID, "quiver"),
+        HudElementRegistry.attachElementBefore(HUD_ANCHOR, Identifier.fromNamespaceAndPath(MOD_ID, "quiver"),
                 (graphics, tracker) -> safe("hud", () -> QuiverWarning.render(graphics)));
 
         // Garden farming HUD
-        HudElementRegistry.attachElementBefore(VanillaHudElements.CHAT, Identifier.fromNamespaceAndPath(MOD_ID, "farming"),
+        HudElementRegistry.attachElementBefore(HUD_ANCHOR, Identifier.fromNamespaceAndPath(MOD_ID, "farming"),
                 (graphics, tracker) -> safe("hud", () -> FarmingHud.render(graphics)));
 
         // Rift: heal warning
-        HudElementRegistry.attachElementBefore(VanillaHudElements.CHAT, Identifier.fromNamespaceAndPath(MOD_ID, "rift_heal"),
+        HudElementRegistry.attachElementBefore(HUD_ANCHOR, Identifier.fromNamespaceAndPath(MOD_ID, "rift_heal"),
                 (graphics, tracker) -> safe("hud", () -> RiftHelpers.render(graphics)));
 
         // Achievement popups
-        HudElementRegistry.attachElementBefore(VanillaHudElements.CHAT,
+        HudElementRegistry.attachElementBefore(HUD_ANCHOR,
                 Identifier.fromNamespaceAndPath(MOD_ID, "achievements"),
                 (graphics, tracker) -> safe("hud", () -> Achievements.render(graphics)));
 
         // Fun HUDs (3.65+): filter + cinematic bars under everything, clock / keystrokes / speed / compass
         HudElementRegistry.attachElementBefore(VanillaHudElements.CROSSHAIR, Identifier.fromNamespaceAndPath(MOD_ID, "fun_back"),
                 (graphics, tracker) -> safe("hud", () -> FunHud.renderBack(graphics)));
-        HudElementRegistry.attachElementBefore(VanillaHudElements.CHAT, Identifier.fromNamespaceAndPath(MOD_ID, "fun_huds"),
+        HudElementRegistry.attachElementBefore(HUD_ANCHOR, Identifier.fromNamespaceAndPath(MOD_ID, "fun_huds"),
                 (graphics, tracker) -> safe("hud", () -> FunHud.render(graphics)));
         HudElementRegistry.addLast(Identifier.fromNamespaceAndPath(MOD_ID, "fun_fx"), (graphics, tracker) -> {
             safe("hud", () -> FunEffects.renderSeason(graphics));
@@ -233,17 +241,17 @@ public class RiftKingExtrasClient implements ClientModInitializer {
         });
 
         // Companion
-        HudElementRegistry.attachElementBefore(VanillaHudElements.CHAT,
+        HudElementRegistry.attachElementBefore(HUD_ANCHOR,
                 Identifier.fromNamespaceAndPath(MOD_ID, "companion"),
                 (graphics, tracker) -> safe("hud", () -> Companion.render(graphics)));
 
         // Social XP HUD
-        HudElementRegistry.attachElementBefore(VanillaHudElements.CHAT,
+        HudElementRegistry.attachElementBefore(HUD_ANCHOR,
                 Identifier.fromNamespaceAndPath(MOD_ID, "social"),
                 (graphics, tracker) -> safe("hud", () -> SocialHud.render(graphics)));
 
         // Fifth HUD: music (now playing + synced lyrics)
-        HudElementRegistry.attachElementBefore(VanillaHudElements.CHAT,
+        HudElementRegistry.attachElementBefore(HUD_ANCHOR,
                 Identifier.fromNamespaceAndPath(MOD_ID, "music"),
                 (graphics, tracker) -> safe("hud", () -> MusicHud.render(graphics)));
 

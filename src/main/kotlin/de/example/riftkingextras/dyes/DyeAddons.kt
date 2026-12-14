@@ -154,13 +154,13 @@ class DyeAddons : ClientModInitializer {
 
 		// Rendering
 		HudElementRegistry.attachElementBefore(
-			VanillaHudElements.CHAT,
+			de.example.riftkingextras.RiftKingExtrasClient.HUD_ANCHOR,
 			Identifier.fromNamespaceAndPath(MOD_ID, "before_chat"),
 			Overlay
 		)
 		Overlay.refreshOverlays()
 		HudElementRegistry.attachElementBefore(
-			VanillaHudElements.CHAT,
+			de.example.riftkingextras.RiftKingExtrasClient.HUD_ANCHOR,
 			Identifier.fromNamespaceAndPath(MOD_ID, "dye_animation"),
 			DyeAnimation
 		)
