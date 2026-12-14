@@ -467,7 +467,7 @@ public class RiftKingExtrasClient implements ClientModInitializer {
     public static boolean tabCoversHuds() {
         if (!MiscConfig.hideHudsOnTab) return false;
         net.minecraft.client.Minecraft mc = net.minecraft.client.Minecraft.getInstance();
-        return mc.screen == null && mc.getConnection() != null && mc.options.keyPlayerList.isDown();
+        return mc.gui.screen() == null && mc.getConnection() != null && mc.options.keyPlayerList.isDown();
     }
 
     private static void safe(String name, Runnable task) {
