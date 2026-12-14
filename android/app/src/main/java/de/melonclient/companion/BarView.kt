@@ -28,7 +28,7 @@ class BarView(ctx: Context) : View(ctx) {
         val left = 30 * d; val right = width - 4 * d; val top = 8 * d; val bottom = height - 22 * d
         val maxH = maxOf(2L, (days.maxOf { it.second } / 3_600_000L) + 1)
         for (h in 0..maxH) {
-            if (maxH > 6 && h % 2 == 1) continue
+            if (maxH > 6 && h % 2 == 1L) continue
             val y = bottom - (bottom - top) * h / maxH
             c.drawLine(left, y, right, y, grid)
             c.drawText("${h}h", 2 * d, y + 4 * d, label)
