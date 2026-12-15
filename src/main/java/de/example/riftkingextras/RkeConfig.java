@@ -58,6 +58,7 @@ public final class RkeConfig {
     public static volatile int rejoinLobbyDelay = 5, rejoinSkyblockDelay = 15, rejoinWarpDelay = 10, rejoinReconnectDelay = 20;
     public static volatile boolean customInventory = true; // the inventory screen (E) in the RiftKingExtras style
     public static volatile boolean abilityTimers = true; // cooldown timers on hotbar items with an ability
+    public static volatile boolean tubaTimer = true; // green R / countdown on the Weird(er) Tuba
     public static final String[] equipmentJson = {"", "", "", ""};     // the 4 equipment items outside the Rift, as JSON text
     public static final String[] riftEquipmentJson = {"", "", "", ""}; // the 4 equipment items in the Rift
     public static volatile long lastSpeed = -1, lastRiftDamage = -1, lastDefense = -1; // last values seen (tab list, /stats menu, attribute)
@@ -104,6 +105,7 @@ public final class RkeConfig {
         boolean speedCalibrated = false;
         float invScale = 1.0f;
         boolean invEnabled = true, invOnlySkyBlock = true, hideHotbar = true, hideVanillaBars = true, rarityBorders = true;
+        boolean tubaTimer = true;
         boolean abilityTimers = true, customInventory = true, customMenus = true, storageOverlay = true, showTracker = true;
         boolean mushroomEnabled = true;
         boolean rejoinEnabled = false, rejoinReconnect = false, rejoinSound = true;
@@ -141,7 +143,7 @@ public final class RkeConfig {
                     if (d.timewarpMessage != null && !d.timewarpMessage.isBlank()) timewarpMessage = d.timewarpMessage;
                     invX = d.invX; invY = d.invY; invEnabled = d.invEnabled; invOnlySkyBlock = d.invOnlySkyBlock;
                     hideHotbar = d.hideHotbar; hideVanillaBars = d.hideVanillaBars; rarityBorders = d.rarityBorders;
-                    abilityTimers = d.abilityTimers; customInventory = d.customInventory; customMenus = d.customMenus; storageOverlay = d.storageOverlay; showTracker = d.showTracker; mushroomEnabled = d.mushroomEnabled;
+                    abilityTimers = d.abilityTimers; tubaTimer = d.tubaTimer; customInventory = d.customInventory; customMenus = d.customMenus; storageOverlay = d.storageOverlay; showTracker = d.showTracker; mushroomEnabled = d.mushroomEnabled;
                     rejoinEnabled = d.rejoinEnabled; rejoinReconnect = d.rejoinReconnect; rejoinSound = d.rejoinSound;
                     rejoinDestination = Math.max(0, Math.min(2, d.rejoinDestination));
                     rejoinLobbyDelay = Math.max(1, Math.min(60, d.rejoinLobbyDelay));
@@ -210,7 +212,7 @@ public final class RkeConfig {
             d.invX = invX; d.invY = invY; d.invScale = invScale; d.invEnabled = invEnabled;
             d.invOnlySkyBlock = invOnlySkyBlock; d.hideHotbar = hideHotbar; d.hideVanillaBars = hideVanillaBars;
             d.rarityBorders = rarityBorders;
-            d.abilityTimers = abilityTimers; d.customInventory = customInventory; d.customMenus = customMenus; d.storageOverlay = storageOverlay; d.showTracker = showTracker; d.mushroomEnabled = mushroomEnabled; d.storageGuiScale = storageGuiScale;
+            d.abilityTimers = abilityTimers; d.tubaTimer = tubaTimer; d.customInventory = customInventory; d.customMenus = customMenus; d.storageOverlay = storageOverlay; d.showTracker = showTracker; d.mushroomEnabled = mushroomEnabled; d.storageGuiScale = storageGuiScale;
             d.rejoinEnabled = rejoinEnabled; d.rejoinReconnect = rejoinReconnect; d.rejoinSound = rejoinSound;
             d.rejoinDestination = rejoinDestination; d.rejoinLobbyDelay = rejoinLobbyDelay; d.rejoinSkyblockDelay = rejoinSkyblockDelay;
             d.rejoinWarpDelay = rejoinWarpDelay; d.rejoinReconnectDelay = rejoinReconnectDelay;
