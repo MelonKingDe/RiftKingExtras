@@ -42,8 +42,10 @@ public final class TubaTimer {
         lastResult = "clicked, waiting for the mana message";
     }
 
+    /** The cooldown runs from the right click, not from when the mana message or the fallback confirmed it. */
     private static void start(String why) {
-        readyAt = System.currentTimeMillis() + COOLDOWN_MS;
+        long from = clickedAt > 0 && System.currentTimeMillis() - clickedAt < 3000 ? clickedAt : System.currentTimeMillis();
+        readyAt = from + COOLDOWN_MS;
         pending = false;
         lastResult = "started: " + why;
     }
