@@ -745,7 +745,7 @@ public class ClientSettingsScreen extends Screen {
                 toggle("Hide hearts, xp bar, action bar", () -> RkeConfig.hideVanillaBars, v -> RkeConfig.hideVanillaBars = v),
                 toggle("Rarity frames", () -> RkeConfig.rarityBorders, v -> RkeConfig.rarityBorders = v),
                 toggle("Ability cooldown timers", () -> RkeConfig.abilityTimers, v -> RkeConfig.abilityTimers = v),
-                toggle("Weird(er) Tuba: green R when ready, 20s countdown after a right click", () -> RkeConfig.tubaTimer, v -> RkeConfig.tubaTimer = v),
+                toggle("Weird(er) Tuba: green R when ready, 20s countdown when Howl used mana", () -> RkeConfig.tubaTimer, v -> RkeConfig.tubaTimer = v),
                 move(HudKind.INVENTORY)));
 
         // ---- Inventory ----

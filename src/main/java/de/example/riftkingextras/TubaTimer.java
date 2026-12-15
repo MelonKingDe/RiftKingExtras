@@ -8,11 +8,15 @@ import net.minecraft.world.item.ItemStack;
 
 /**
  * Weird Tuba / Weirder Tuba: a green "R" where the stack number sits while Howl is ready, and a countdown
- * from 20 (one per second) after you right-click with the tuba in your hand.
+ * from 20 (one per second) once Howl was really used: after a right click with the tuba the action bar has to show
+ * the mana cost ("-X Mana (Howl)", or mana spent right after the click). No mana, no countdown.
  */
 public final class TubaTimer {
     public static final long COOLDOWN_MS = 20_000;
     private static volatile long readyAt = 0;
+    private static volatile long clickedAt = 0;
+    private static final java.util.regex.Pattern HOWL = java.util.regex.Pattern.compile("\\d[\\d,]*\\s*Mana\\s*\\(\\s*Howl\\s*\\)", java.util.regex.Pattern.CASE_INSENSITIVE);
+    private static final java.util.regex.Pattern MANA_SPENT = java.util.regex.Pattern.compile("-\\s*\\d[\\d,]*\\s*Mana", java.util.regex.Pattern.CASE_INSENSITIVE);
 
     private TubaTimer() {}
 
@@ -24,9 +28,23 @@ public final class TubaTimer {
         return name.contains("Weirder Tuba") || name.contains("Weird Tuba");
     }
 
+    /** A right click with the tuba only arms the timer; the mana message decides. */
     private static void used(ItemStack stack) {
         if (!RkeConfig.tubaTimer || !isTuba(stack)) return;
-        if (System.currentTimeMillis() >= readyAt) readyAt = System.currentTimeMillis() + COOLDOWN_MS;
+        clickedAt = System.currentTimeMillis();
+    }
+
+    /** Called with every new action bar text. */
+    public static void onActionBar(String plain) {
+        if (!RkeConfig.tubaTimer || plain == null) return;
+        long now = System.currentTimeMillis();
+        if (now < readyAt) return;                                   // already counting down
+        boolean howl = HOWL.matcher(plain).find();
+        boolean spentAfterClick = now - clickedAt < 1500 && MANA_SPENT.matcher(plain).find();
+        if (howl && now - clickedAt < 3000 || spentAfterClick) {
+            readyAt = now + COOLDOWN_MS;
+            clickedAt = 0;
+        }
     }
 
     public static void register() {
