@@ -852,7 +852,7 @@ public class ClientSettingsScreen extends Screen {
                 toggle("Melon hotbar, hearts, XP bar, crosshair and block cracks (reloads the textures)", RkeLook::uiPackOn, RkeLook::setUiPack),
                 toggle("Rift textures: everything recolored like the Rift (reloads the textures)", () -> MiscConfig.lookTextures, RiftTextures::set),
                 toggle("Melon pixel font for all text (reloads the textures)", RkeLook::fontPackOn, RkeLook::setFontPack),
-                toggle("Softer text shadows: grey under dark text, lighter under light text", () -> MiscConfig.softShadows, v -> { MiscConfig.softShadows = v; MiscConfig.save(); }),
+                toggle("Grey text shadow under dark text (instead of black)", () -> MiscConfig.softShadows, v -> { MiscConfig.softShadows = v; MiscConfig.save(); }),
                 toggle("Hoppers, droppers, shulker boxes and vanilla chests as a Melon panel", () -> MiscConfig.lookChests, v -> { MiscConfig.lookChests = v; MiscConfig.save(); }),
                 toggle("Glowing particles", () -> MiscConfig.lookParticles, v -> { MiscConfig.lookParticles = v; MiscConfig.save(); }),
                 toggle("Violet hit flash on mobs (after a restart)", () -> MiscConfig.lookHitColor, v -> { MiscConfig.lookHitColor = v; MiscConfig.save(); }),
