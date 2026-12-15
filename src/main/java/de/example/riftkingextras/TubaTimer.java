@@ -109,6 +109,12 @@ public final class TubaTimer {
         return String.valueOf((left + 999) / 1000);
     }
 
+    /** Replaces the rarity colour (frame and background) of the tuba: green while R shows, orange during the countdown. */
+    static int backgroundColor(ItemStack stack) {
+        String label = label(stack);
+        return label == null ? 0 : color(label);
+    }
+
     public static int color(String label) {
         return "R".equals(label) ? 0xFF55FF55 : 0xFFFFAA00;
     }

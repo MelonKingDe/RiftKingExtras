@@ -40,6 +40,8 @@ final class ItemRarity {
     /** The rarity color as ARGB, or 0 if the item has no rarity line. */
     static int colorOf(ItemStack stack) {
         if (stack == null || stack.isEmpty()) return 0;
+        int tuba = TubaTimer.backgroundColor(stack);             // Weird(er) Tuba: green when ready, orange while cooling down
+        if (tuba != 0) return tuba;
         ItemLore lore = stack.get(DataComponents.LORE);
         if (lore == null) return 0;
         List<Component> lines = lore.lines();
