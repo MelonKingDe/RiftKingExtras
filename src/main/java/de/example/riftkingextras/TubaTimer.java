@@ -100,6 +100,10 @@ public final class TubaTimer {
         settle();
         long left = readyAt - System.currentTimeMillis();
         if (left <= 0) return "R";
+        if (left < 10_000) {                                         // under 10 s: tenths, 9.8 9.7 ...
+            long tenths = (left + 99) / 100;
+            return tenths / 10 + "." + tenths % 10;
+        }
         return String.valueOf((left + 999) / 1000);
     }
 
