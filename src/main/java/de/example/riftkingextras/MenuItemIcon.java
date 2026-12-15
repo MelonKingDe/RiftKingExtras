@@ -13,10 +13,13 @@ public final class MenuItemIcon {
     private static final Identifier MELON = Identifier.fromNamespaceAndPath(RiftKingExtrasClient.MOD_ID, "textures/gui/melon.png");
 
     public static boolean isMenuItem(ItemStack stack) {
-        if (stack == null || stack.isEmpty() || !stack.is(Items.NETHER_STAR) || !MiscConfig.melonMenuItem) return false;
-        // by name (also in the Rift, where the SkyBlock detection can lag behind) ...
+        if (stack == null || stack.isEmpty() || !MiscConfig.melonMenuItem) return false;
+        // by SkyBlock id or name, whatever base item the server uses (in the Rift it is not always a nether star) ...
+        String id = MotesPrices.skyBlockId(stack);
+        if ("SKYBLOCK_MENU".equals(id)) return true;
         String name = stack.getHoverName().getString();
         if (name.contains("SkyBlock Menu") || name.contains("Skyblock Menu")) return true;
+        if (!stack.is(Items.NETHER_STAR)) return false;
         // ... or simply the nether star in hotbar slot 9 while on SkyBlock or in the Rift
         if (!SkyBlockState.onSkyBlock && !SkyBlockState.inRift) return false;
         var player = net.minecraft.client.Minecraft.getInstance().player;
