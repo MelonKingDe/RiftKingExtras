@@ -15,6 +15,7 @@
     "EntityRenderDispatcherMixin",
     "BlockStateCropMixin",
     "HudCrosshairMixin",
+    "FontShadowMixin",
     "ServerPackManagerMixin",
     "DebugScreenOverlayMixin",
     "TooltipRenderUtilMixin",
