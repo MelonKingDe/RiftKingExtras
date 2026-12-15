@@ -28,10 +28,24 @@ public final class TubaTimer {
         return name.contains("Weirder Tuba") || name.contains("Weird Tuba");
     }
 
-    /** A right click with the tuba only arms the timer; the mana message decides. */
+    private static volatile boolean pending = false;
+    private static volatile String lastResult = "no right click with the tuba yet";
+    private static final java.util.regex.Pattern FAIL = java.util.regex.Pattern.compile(
+            "(not have enough mana|don't have enough mana|enough mana to|ability is on cooldown|on cooldown for)", java.util.regex.Pattern.CASE_INSENSITIVE);
+
+    /** A right click with the tuba arms the timer; the mana message (or, without it, no failure message) decides. */
     private static void used(ItemStack stack) {
         if (!RkeConfig.tubaTimer || !isTuba(stack)) return;
+        if (System.currentTimeMillis() < readyAt) return;
         clickedAt = System.currentTimeMillis();
+        pending = true;
+        lastResult = "clicked, waiting for the mana message";
+    }
+
+    private static void start(String why) {
+        readyAt = System.currentTimeMillis() + COOLDOWN_MS;
+        pending = false;
+        lastResult = "started: " + why;
     }
 
     /** Called with every new action bar text. */
@@ -40,11 +54,26 @@ public final class TubaTimer {
         long now = System.currentTimeMillis();
         if (now < readyAt) return;                                   // already counting down
         boolean howl = HOWL.matcher(plain).find();
-        boolean spentAfterClick = now - clickedAt < 1500 && MANA_SPENT.matcher(plain).find();
-        if (howl && now - clickedAt < 3000 || spentAfterClick) {
-            readyAt = now + COOLDOWN_MS;
-            clickedAt = 0;
+        boolean spentAfterClick = pending && now - clickedAt < 1500 && MANA_SPENT.matcher(plain).find();
+        if (howl && now - clickedAt < 3000 || spentAfterClick) start("mana message \"" + plain + "\"");
+    }
+
+    /** Chat: "You do not have enough mana" / "on cooldown" right after the click cancels it. */
+    static void onChat(String plain) {
+        if (!pending || plain == null) return;
+        if (System.currentTimeMillis() - clickedAt < 2000 && FAIL.matcher(plain).find()) {
+            pending = false;
+            lastResult = "not used: \"" + plain + "\"";
         }
+    }
+
+    /** Without any action bar message: after 1.2 s with no failure in chat the use counts. */
+    private static void settle() {
+        if (pending && System.currentTimeMillis() - clickedAt > 1200) start("no mana message seen, but no failure either");
+    }
+
+    static String debug() {
+        return "Tuba timer: " + lastResult;
     }
 
     public static void register() {
@@ -60,11 +89,15 @@ public final class TubaTimer {
             if (level.isClientSide()) used(player.getItemInHand(hand));
             return InteractionResult.PASS;
         });
+        net.fabricmc.fabric.api.client.message.v1.ClientReceiveMessageEvents.GAME.register((m, overlay) -> {
+            if (!overlay) onChat(ScoreboardModel.plain(m));
+        });
     }
 
     /** The text drawn on the item: "R" (ready) or the seconds left, or null for other items. */
     public static String label(ItemStack stack) {
         if (!RkeConfig.tubaTimer || !isTuba(stack)) return null;
+        settle();
         long left = readyAt - System.currentTimeMillis();
         if (left <= 0) return "R";
         return String.valueOf((left + 999) / 1000);

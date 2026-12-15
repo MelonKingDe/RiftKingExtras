@@ -87,9 +87,9 @@ final class AbilityCooldowns {
      * the item in your hand is taken.
      */
     static void onActionBar(String plain) {
-        if (!RkeConfig.abilityTimers) return;
         boolean manaSpent = MANA_SPENT.matcher(plain).find();
         if (manaSpent) lastManaMessage = plain;
+        if (!RkeConfig.abilityTimers) return;
 
         boolean started = false;
         Matcher m = USED.matcher(plain);

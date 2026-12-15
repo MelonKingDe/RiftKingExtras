@@ -416,6 +416,7 @@ final class StatsTracker {
         out.add("Equipment: " + InventoryHud.equipmentInfo());
         out.add("Hooks: " + InventoryHud.hookInfo());
         out.addAll(AbilityCooldowns.debug());
+        out.add(TubaTimer.debug());
         out.add("Ping: " + NetStats.ping(mc) + " ms (" + NetStats.pingInfo() + ")");
         return out;
     }
