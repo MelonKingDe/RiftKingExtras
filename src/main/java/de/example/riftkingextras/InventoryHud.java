@@ -315,7 +315,9 @@ public final class InventoryHud {
     /** Like above; [cooldown] (hotbar only) darkens the item and shows the seconds until its ability is ready. */
     private static void slot(GuiGraphicsExtractor g, Font font, ItemStack stack, int rarity, int x, int y,
                              boolean selected, AbilityCooldowns.State cooldown) {
-        int bg = rarity != 0 ? RkeColors.withAlpha(rarity, 0x26) : 0x1AFFFFFF;
+        int tuba = TubaTimer.backgroundColor(stack);              // Weird(er) Tuba: green / orange instead of the rarity
+        if (tuba != 0) { rarity = tuba; cooldown = null; }          // its own countdown replaces the ability overlay
+        int bg = rarity != 0 ? RkeColors.withAlpha(rarity, tuba != 0 ? 0x66 : 0x26) : 0x1AFFFFFF;
         TrackerHud.rrect(g, x, y, x + SLOT, y + SLOT, bg);
         if (rarity != 0) TrackerHud.border(g, x, y, x + SLOT, y + SLOT, rarity);
 
@@ -327,6 +329,11 @@ public final class InventoryHud {
                 String name = stack.getHoverName().getString().strip();
                 if (!name.isEmpty()) g.text(font, name.substring(0, 1), x + 6, y + 5, rarity != 0 ? rarity : 0xFFFFFFFF, true);
             }
+        }
+        if (tuba != 0) {
+            // a light tint over the item too, so a background baked into the item texture turns green / orange as well
+            TrackerHud.rect(g, x + 1, y + 1, x + SLOT - 1, y + SLOT - 1, RkeColors.withAlpha(tuba, 0x30));
+            ItemDraw.decorations(g, font, stack, x + 1, y + 1);       // the R / countdown stays on top
         }
         if (cooldown != null && !stack.isEmpty()) {
             // like the vanilla cooldown: a dark layer that shrinks as the time runs out, plus the seconds
