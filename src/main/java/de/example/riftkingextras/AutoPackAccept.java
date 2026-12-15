@@ -15,11 +15,26 @@ import java.lang.reflect.Field;
 final class AutoPackAccept {
     private AutoPackAccept() {}
 
+    /** The connection we already released the packs for (Minecraft only does that when the connection starts). */
+    private static Object allowedFor = null;
+
     static void tick(Minecraft mc) {
         if (!MiscConfig.autoAcceptPacks) return;
         ServerData server = mc.getCurrentServer();
+        Object connection = mc.getConnection() != null ? mc.getConnection().getConnection() : null;
+        if (connection == null) { allowedFor = null; }
         if (server != null && server.getResourcePackStatus() != ServerData.ServerPackStatus.ENABLED) {
             server.setResourcePackStatus(ServerData.ServerPackStatus.ENABLED);
+            allowedFor = null; // switched during this connection: the pack manager still waits for an answer
+        }
+        // Without this a pack sent later (e.g. when SkyBlock reconfigures) waits forever: "Reconfiguring..." hangs.
+        if (server != null && connection != null && allowedFor != connection) {
+            try {
+                mc.getDownloadedPackSource().allowServerPacks();
+            } catch (RuntimeException e) {
+                System.err.println("[RiftKingExtras] allowing server packs failed: " + e);
+            }
+            allowedFor = connection;
         }
         Screen screen = mc.gui.screen();
         if (screen != null && screen.getClass().getName().contains("PackConfirm")) proceed(screen);
