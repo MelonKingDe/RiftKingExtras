@@ -301,6 +301,7 @@ public class RiftKingExtrasClient implements ClientModInitializer {
         PvLinks.init(category);
         QolPack.init(category);
         TubaTimer.register();
+        ActionBarReader.register();
         hideHudsKey = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.riftkingextras.hide_huds", InputConstants.Type.KEYSYM, InputConstants.KEY_F7, category));
         MobHighlight.init();
         WorldDraw.init();
