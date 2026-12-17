@@ -54,7 +54,13 @@ public class RaceGraphScreen extends Screen {
     static final int[] RIVAL_COLORS = {0xFFFF5555, 0xFFFFAA33, 0xFF55DDFF, 0xFFFF66CC, 0xFFFFFF55, 0xFFAA88FF};
     static int page = 0;
     /** Header buttons of the last frame. */
-    private final List<int[]> navHits = new ArrayList<>(); // x, y, w, h, action (0 prev, 1 next, 2 add, 3 edit)
+    private final List<int[]> navHits = new ArrayList<>(); // x, y, w, h, action (0 prev, 1 next, 2 add, 3 edit, 4 reset)
+    /** Board and rivals of the page on screen (for Reset). */
+    private String shownBoard = "";
+    private final List<String> shownRivals = new ArrayList<>();
+    /** Reset asks once: a second click within 3 seconds on the same page resets it. */
+    private long resetArmedUntil = 0;
+    private int resetArmedPage = -1;
 
     /** One line of the graph: (time, value) points. */
     private record Series(String name, int color, List<long[]> pts) {}
@@ -125,6 +131,10 @@ public class RaceGraphScreen extends Screen {
         navButton(g, font, nx, y + 6, "+", 2, mouseX, mouseY);
         nx += font.width("+") + 13;
         navButton(g, font, nx, y + 6, "Edit", 3, mouseX, mouseY);
+        nx += font.width("Edit") + 13;
+        boolean armed = resetArmedPage == page && System.currentTimeMillis() < resetArmedUntil;
+        navButton(g, font, nx, y + 6, armed ? "Sure? Click again" : "Reset", 4, mouseX, mouseY);
+        if (armed) TrackerHud.border(g, nx, y + 6, nx + font.width("Sure? Click again") + 10, y + 19, 0xFFFF5555);
 
         // range buttons
         buttonY = y + 6;
@@ -154,6 +164,9 @@ public class RaceGraphScreen extends Screen {
         List<String> rivalNames = new ArrayList<>();
         if (pv != null) for (RaceTracks.Rival r : pv.rivals()) rivalNames.add(r.name());
         if (rivalNames.isEmpty() && main != null) rivalNames.add(main.rivalName());
+        shownBoard = boardId;
+        shownRivals.clear();
+        shownRivals.addAll(rivalNames);
 
         List<Series> rivals = new ArrayList<>();
         List<long[]> mine = new ArrayList<>();
@@ -347,6 +360,27 @@ public class RaceGraphScreen extends Screen {
         return py2 - (int) Math.round((py2 - py1) * (v - min) / (max - min));
     }
 
+    /** Reset of this page only: same collection, same rivals, the graph starts again from now. */
+    private void resetClicked() {
+        long now = System.currentTimeMillis();
+        if (resetArmedPage != page || now >= resetArmedUntil) {
+            resetArmedPage = page;
+            resetArmedUntil = now + 3000;
+            return;
+        }
+        resetArmedUntil = 0;
+        if (shownBoard.isEmpty() || shownRivals.isEmpty()) return;
+        RaceForecast.reset(shownBoard, shownRivals);
+        // the first point of the new graph right away, from the last update
+        List<String[]> pages = RaceTracks.pages();
+        String[] pg = pages.get(Math.max(0, Math.min(page, pages.size() - 1)));
+        RaceTracks.PageView pv = RaceTracks.view(pg[0], pg[1]);
+        if (pv != null && pv.mine() >= 0) {
+            for (RaceTracks.Rival r : pv.rivals()) RaceForecast.record(pv.boardId(), r.name(), pv.mine(), r.amount());
+            RaceForecast.flush();
+        }
+    }
+
     @Override
     public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
         for (int[] b : navHits) {
@@ -356,6 +390,7 @@ public class RaceGraphScreen extends Screen {
                     case 0 -> page = (page - 1 + pages) % pages;
                     case 1 -> page = (page + 1) % pages;
                     case 2 -> this.minecraft.gui.setScreen(new RaceTrackPage(this, -1));
+                    case 4 -> resetClicked();
                     default -> this.minecraft.gui.setScreen(page == 0 ? new RacePage(this) : new RaceTrackPage(this, page - 1));
                 }
                 return true;

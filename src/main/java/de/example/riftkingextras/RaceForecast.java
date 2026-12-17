@@ -87,6 +87,17 @@ final class RaceForecast {
         }
     }
 
+    /** Deletes the stored points of these rivals on this board: their graph starts again from now. */
+    static void reset(String board, java.util.Collection<String> rivals) {
+        if (board == null || board.isEmpty()) return;
+        synchronized (RaceForecast.class) {
+            for (String r : rivals) if (r != null) history().remove(key(board, r));
+            dirty = true;
+        }
+        COMPUTED.clear();
+        flush();
+    }
+
     /** A copy of all stored points for this race (oldest first). */
     static synchronized List<Sample> samples(String board, String rival) {
         if (board == null || board.isEmpty() || rival == null) return List.of();
