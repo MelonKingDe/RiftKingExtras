@@ -31,7 +31,7 @@ jobs:
           RC=$(curl -s https://maven.teamresourceful.com/repository/maven-public/com/teamresourceful/resourcefulconfig/resourcefulconfig-fabric-$MC/maven-metadata.xml | grep -o '<latest>[^<]*' | sed 's/<latest>//')
           KT=$(curl -s https://maven.fabricmc.net/net/fabricmc/fabric-language-kotlin/maven-metadata.xml | grep -o '<latest>[^<]*' | sed 's/<latest>//')
           echo "fabric-api=$FAPI loader=$LOADER loom=$LOOM resourcefulconfig-$MC=$RC kotlin=$KT"
-          sed -i "s/^minecraft_version=.*/minecraft_version=$MC/; s/^fabric_version=.*/fabric_version=$FAPI/; s/^loader_version=.*/loader_version=$LOADER/; s/^loom_version=.*/loom_version=$LOOM/; s/^fabric_kotlin_version=.*/fabric_kotlin_version=$KT/" gradle.properties
+          sed -i "s/^minecraft_version=.*/minecraft_version=$MC/; s/^fabric_version=.*/fabric_version=$FAPI/; s/^loader_version=.*/loader_version=$LOADER/; s/^loom_version=.*/loom_version=$LOOM/" gradle.properties
           if [ -n "$RC" ]; then
             sed -i "s/^resourcefulconfig_version=.*/resourcefulconfig_version=$RC/" gradle.properties
             sed -i "s/resourcefulconfig-fabric-26.2/resourcefulconfig-fabric-$MC/" build.gradle
