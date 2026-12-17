@@ -30,9 +30,9 @@ public final class Viewmodel {
 
         if (ViewmodelConfig.enabled) {
             pose.translate(mirror * ViewmodelConfig.offX / 100f, ViewmodelConfig.offY / 100f, ViewmodelConfig.offZ / 100f);
-            if (ViewmodelConfig.rotX != 0) pose.mulPose(Axis.XP.rotationDegrees(ViewmodelConfig.rotX / 10f));
-            if (ViewmodelConfig.rotY != 0) pose.mulPose(Axis.YP.rotationDegrees(mirror * ViewmodelConfig.rotY / 10f));
-            if (ViewmodelConfig.rotZ != 0) pose.mulPose(Axis.ZP.rotationDegrees(mirror * ViewmodelConfig.rotZ / 10f));
+            if (ViewmodelConfig.rotX != 0) rotate(pose, Axis.XP.rotationDegrees(ViewmodelConfig.rotX / 10f));
+            if (ViewmodelConfig.rotY != 0) rotate(pose, Axis.YP.rotationDegrees(mirror * ViewmodelConfig.rotY / 10f));
+            if (ViewmodelConfig.rotZ != 0) rotate(pose, Axis.ZP.rotationDegrees(mirror * ViewmodelConfig.rotZ / 10f));
             if (ViewmodelConfig.scaleX != 100 || ViewmodelConfig.scaleY != 100 || ViewmodelConfig.scaleZ != 100) {
                 pose.scale(ViewmodelConfig.scaleX / 100f, ViewmodelConfig.scaleY / 100f, ViewmodelConfig.scaleZ / 100f);
             }
@@ -50,9 +50,9 @@ public final class Viewmodel {
         float px = mirror * 0.64f, py = -0.6f, pz = -0.72f;
         pose.translate(mirror * ViewmodelConfig.offX / 100f, ViewmodelConfig.offY / 100f, ViewmodelConfig.offZ / 100f);
         pose.translate(px, py, pz);
-        if (ViewmodelConfig.rotX != 0) pose.mulPose(Axis.XP.rotationDegrees(ViewmodelConfig.rotX / 10f));
-        if (ViewmodelConfig.rotY != 0) pose.mulPose(Axis.YP.rotationDegrees(mirror * ViewmodelConfig.rotY / 10f));
-        if (ViewmodelConfig.rotZ != 0) pose.mulPose(Axis.ZP.rotationDegrees(mirror * ViewmodelConfig.rotZ / 10f));
+        if (ViewmodelConfig.rotX != 0) rotate(pose, Axis.XP.rotationDegrees(ViewmodelConfig.rotX / 10f));
+        if (ViewmodelConfig.rotY != 0) rotate(pose, Axis.YP.rotationDegrees(mirror * ViewmodelConfig.rotY / 10f));
+        if (ViewmodelConfig.rotZ != 0) rotate(pose, Axis.ZP.rotationDegrees(mirror * ViewmodelConfig.rotZ / 10f));
         if (ViewmodelConfig.scaleX != 100 || ViewmodelConfig.scaleY != 100 || ViewmodelConfig.scaleZ != 100) {
             pose.scale(ViewmodelConfig.scaleX / 100f, ViewmodelConfig.scaleY / 100f, ViewmodelConfig.scaleZ / 100f);
         }
@@ -66,11 +66,24 @@ public final class Viewmodel {
         LocalPlayer player = mc.player;
         if (player == null) return;
         ItemStack held = player.getMainHandItem();
-        boolean active = player.swinging || player.isUsingItem() || mc.gui.screen() != null
+        //#if MC >= 26.3
+        //$ boolean swinging = player.isSwinging();
+        //#else
+        boolean swinging = player.swinging;
+        //#endif
+        boolean active = swinging || player.isUsingItem() || mc.gui.screen() != null
                 || mc.options.keyAttack.isDown() || mc.options.keyUse.isDown()
                 || held != lastItem && !ItemStack.matches(held, lastItem);
         if (active) lastActiveMs = System.currentTimeMillis();
         lastItem = held;
+    }
+
+    private static void rotate(PoseStack pose, org.joml.Quaternionf q) {
+        //#if MC >= 26.3
+        //$ pose.rotate(q);
+        //#else
+        pose.mulPose(q);
+        //#endif
     }
 
     private static float smooth(float t) {
@@ -99,14 +112,14 @@ public final class Viewmodel {
                 float angle = track(t, 0f, 0f, 0.55f, 720f, 1f, 720f);
                 float lift = track(t, 0f, 0f, 0.15f, 0.08f, 0.45f, 0.08f, 0.6f, 0f, 1f, 0f);
                 pose.translate(0f, lift, 0f);
-                pose.mulPose(Axis.YP.rotationDegrees(mirror * angle));
+                rotate(pose, Axis.YP.rotationDegrees(mirror * angle));
             }
             case 2 -> { // Flip: tossed up, one turn over, caught again
                 float cycle = 2.4f, t = (seconds % cycle) / cycle;
                 float up = (float) Math.max(0, Math.sin(Math.min(1f, t / 0.5f) * Math.PI)) * 0.35f;
                 float angle = track(t, 0f, 0f, 0.5f, -360f, 1f, -360f);
                 pose.translate(0f, up, 0f);
-                pose.mulPose(Axis.XP.rotationDegrees(angle));
+                rotate(pose, Axis.XP.rotationDegrees(angle));
             }
             default -> { // Inspect (like CS:GO): raise and turn to show one side, then the other, then back
                 float cycle = 4.2f, t = (seconds % cycle) / cycle;
@@ -115,8 +128,8 @@ public final class Viewmodel {
                 float lift = track(t, 0f, 0f, 0.15f, 0.12f, 0.8f, 0.12f, 0.95f, 0f, 1f, 0f);
                 float toward = track(t, 0f, 0f, 0.15f, 0.1f, 0.8f, 0.1f, 0.95f, 0f, 1f, 0f);
                 pose.translate(mirror * -0.1f * (lift / 0.12f), lift, toward);
-                pose.mulPose(Axis.YP.rotationDegrees(mirror * y));
-                pose.mulPose(Axis.ZP.rotationDegrees(mirror * z));
+                rotate(pose, Axis.YP.rotationDegrees(mirror * y));
+                rotate(pose, Axis.ZP.rotationDegrees(mirror * z));
             }
         }
     }
@@ -128,8 +141,15 @@ public final class Viewmodel {
         if (!ViewmodelConfig.enabled || entity != Minecraft.getInstance().player) return original;
         int base = original;
         if (ViewmodelConfig.noHaste) {
+            //#if MC >= 26.3
+            //$ var swing = entity.getCurrentSwing();
+            //$ InteractionHand hand = swing != null ? swing.hand() : InteractionHand.MAIN_HAND;
+            //$ base = entity.getItemInHand(hand).getOrDefault(net.minecraft.core.component.DataComponents.SWING_ANIMATION,
+            //$         net.minecraft.world.item.component.SwingAnimation.DEFAULT).duration();
+            //#else
             InteractionHand hand = entity.swingingArm != null ? entity.swingingArm : InteractionHand.MAIN_HAND;
             base = entity.getItemInHand(hand).getSwingAnimation().duration();
+            //#endif
         }
         if (ViewmodelConfig.swingSpeed == 100 && !ViewmodelConfig.noHaste) return original;
         return Math.max(2, Math.round(base * 100f / ViewmodelConfig.swingSpeed));

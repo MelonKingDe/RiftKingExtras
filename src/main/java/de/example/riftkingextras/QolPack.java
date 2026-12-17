@@ -72,8 +72,8 @@ public final class QolPack {
     private static int ticks = 0;
 
     static void init(KeyMapping.Category category) {
-        protectKey = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.riftkingextras.protect_item", InputConstants.Type.KEYSYM, InputConstants.UNKNOWN.getValue(), category));
-        recipeKey = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.riftkingextras.recipe_lookup", InputConstants.Type.KEYSYM, InputConstants.UNKNOWN.getValue(), category));
+        protectKey = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.riftkingextras.protect_item", de.example.riftkingextras.compat.Input.KEYBOARD, InputConstants.UNKNOWN.getValue(), category));
+        recipeKey = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.riftkingextras.recipe_lookup", de.example.riftkingextras.compat.Input.KEYBOARD, InputConstants.UNKNOWN.getValue(), category));
         ClientTickEvents.START_CLIENT_TICK.register(QolPack::startTick);
         ClientTickEvents.END_CLIENT_TICK.register(mc -> {
             try {

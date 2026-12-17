@@ -273,7 +273,7 @@ public final class Drops {
     private static long skipHeldSince = 0;
 
     static void init(KeyMapping.Category category) {
-        skipKey = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.riftkingextras.drop_skip", InputConstants.Type.KEYSYM, InputConstants.KEY_BACKSPACE, category));
+        skipKey = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.riftkingextras.drop_skip", de.example.riftkingextras.compat.Input.KEYBOARD, InputConstants.KEY_BACKSPACE, category));
     }
 
     public static boolean playing() {
@@ -375,6 +375,11 @@ public final class Drops {
             }
         } else skipHeldSince = 0;
         if (age > buildMs() + showMs()) finish();
+    }
+
+    /** Some versions hand out sound events as holders. */
+    static void sound(net.minecraft.core.Holder<SoundEvent> ev, float pitch, float vol) {
+        sound(ev.value(), pitch, vol);
     }
 
     static void sound(SoundEvent ev, float pitch, float vol) {

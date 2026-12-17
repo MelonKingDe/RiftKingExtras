@@ -279,7 +279,7 @@ public final class Extras {
                     n++;
                 }
             }
-            net.minecraft.util.Util.getPlatform().openPath(dir);
+            de.example.riftkingextras.compat.Input.openPath(dir);
             return "Saved " + n + " files to config/MelonClient-backups/" + name + ". To restore, unzip them into your config folder.";
         } catch (Exception e) {
             return "Backup failed: " + e.getMessage();

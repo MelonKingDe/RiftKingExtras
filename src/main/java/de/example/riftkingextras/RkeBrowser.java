@@ -154,8 +154,8 @@ public final class RkeBrowser {
 
     static void registerKey(net.minecraft.client.KeyMapping.Category category) {
         openKey = net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper.registerKeyMapping(new net.minecraft.client.KeyMapping(
-                "key.riftkingextras.browser", com.mojang.blaze3d.platform.InputConstants.Type.KEYSYM,
-                org.lwjgl.glfw.GLFW.GLFW_KEY_B, category));
+                "key.riftkingextras.browser", de.example.riftkingextras.compat.Input.KEYBOARD,
+                com.mojang.blaze3d.platform.InputConstants.KEY_B, category));
     }
 
     /** Pauses all video and audio of the browser page (RKE off switch). */

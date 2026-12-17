@@ -7,7 +7,6 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundEvents;
-import org.lwjgl.glfw.GLFW;
 
 import java.util.List;
 import java.util.Random;
@@ -69,12 +68,11 @@ public final class RiftPhone {
                 int step = beat % 10;
                 if (step == 0 || step == 1) sound(mc, step == 0 ? 1.4f : 1.6f);
             }
-            long win = mc.getWindow().handle();
             boolean free = mc.gui.screen() == null;
-            if (free && GLFW.glfwGetKey(win, GLFW.GLFW_KEY_Y) == GLFW.GLFW_PRESS) {
+            if (free && de.example.riftkingextras.compat.Input.keyDown(com.mojang.blaze3d.platform.InputConstants.KEY_Y)) {
                 state = State.TALKING;
                 stateStart = now;
-            } else if (free && GLFW.glfwGetKey(win, GLFW.GLFW_KEY_N) == GLFW.GLFW_PRESS) {
+            } else if (free && de.example.riftkingextras.compat.Input.keyDown(com.mojang.blaze3d.platform.InputConstants.KEY_N)) {
                 end(mc, "You declined a call from: The Rift. It will remember that.");
             } else if (now - stateStart > RING_MS) {
                 end(mc, "Missed call from: The Rift (1)");

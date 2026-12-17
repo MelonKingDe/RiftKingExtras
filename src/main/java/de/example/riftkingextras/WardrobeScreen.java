@@ -165,8 +165,7 @@ public class WardrobeScreen extends Screen {
     private static boolean shiftDown() {
         try {
             long win = Minecraft.getInstance().getWindow().handle();
-            return org.lwjgl.glfw.GLFW.glfwGetKey(win, org.lwjgl.glfw.GLFW.GLFW_KEY_LEFT_SHIFT) == org.lwjgl.glfw.GLFW.GLFW_PRESS
-                    || org.lwjgl.glfw.GLFW.glfwGetKey(win, org.lwjgl.glfw.GLFW.GLFW_KEY_RIGHT_SHIFT) == org.lwjgl.glfw.GLFW.GLFW_PRESS;
+            return de.example.riftkingextras.compat.Input.shiftDown();
         } catch (Throwable e) {
             return false;
         }

@@ -25,7 +25,6 @@ import net.minecraft.world.item.component.ItemLore;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
-import org.lwjgl.glfw.GLFW;
 
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
@@ -81,10 +80,11 @@ public final class MiscFeatures {
     private static void tickCursor(Minecraft mc) {
         boolean open = mc.gui.screen() instanceof AbstractContainerScreen<?>;
         if (open) {
-            double[] x = new double[1], y = new double[1];
-            GLFW.glfwGetCursorPos(mc.getWindow().handle(), x, y);
-            cursorX = x[0];
-            cursorY = y[0];
+            double[] pos = de.example.riftkingextras.compat.Input.cursor();
+            if (pos != null) {
+                cursorX = pos[0];
+                cursorY = pos[1];
+            }
             containerSeenMs = System.currentTimeMillis();
             cursorLevel = mc.level;
         } else if (containerOpen) {
@@ -98,7 +98,7 @@ public final class MiscFeatures {
         if (MiscConfig.keepCursor && screen instanceof AbstractContainerScreen<?> && !containerOpen && containerSeenMs > 0
                 && System.currentTimeMillis() - containerClosedMs <= MiscConfig.cursorSeconds * 1000L
                 && mc.level == cursorLevel && mc.isWindowActive()) {
-            GLFW.glfwSetCursorPos(mc.getWindow().handle(), cursorX, cursorY);
+            de.example.riftkingextras.compat.Input.setCursor(cursorX, cursorY);
             setMouseField(mc, "xpos", cursorX);
             setMouseField(mc, "ypos", cursorY);
             containerOpen = true; // only once

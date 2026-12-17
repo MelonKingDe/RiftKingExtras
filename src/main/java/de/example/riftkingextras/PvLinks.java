@@ -38,7 +38,7 @@ final class PvLinks {
     }
 
     static void init(KeyMapping.Category category) {
-        key = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.riftkingextras.pv_look", InputConstants.Type.KEYSYM, InputConstants.KEY_O, category));
+        key = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.riftkingextras.pv_look", de.example.riftkingextras.compat.Input.KEYBOARD, InputConstants.KEY_O, category));
         ClientCommandRegistrationCallback.EVENT.register((dispatcher, access) -> dispatcher.register(ClientCommands.literal("pv")
                 .executes(ctx -> { open(Minecraft.getInstance().getUser().getName(), null); return 1; })
                 .then(ClientCommands.argument("player", StringArgumentType.word())

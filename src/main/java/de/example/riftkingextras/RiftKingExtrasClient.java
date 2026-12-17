@@ -304,7 +304,7 @@ public class RiftKingExtrasClient implements ClientModInitializer {
         QolPack.init(category);
         TubaTimer.register();
         ActionBarReader.register();
-        hideHudsKey = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.riftkingextras.hide_huds", InputConstants.Type.KEYSYM, InputConstants.KEY_F7, category));
+        hideHudsKey = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.riftkingextras.hide_huds", de.example.riftkingextras.compat.Input.KEYBOARD, InputConstants.KEY_F7, category));
         MobHighlight.init();
         WorldDraw.init();
         RiftHelpers.init();
@@ -341,7 +341,7 @@ public class RiftKingExtrasClient implements ClientModInitializer {
         ShopValue.init();
         net.fabricmc.fabric.api.event.client.player.ClientPlayerBlockBreakEvents.AFTER.register((level, player, pos, state) -> safe("farm", FarmingHud::onBlockBreak));
         KeyMapping openSettings = KeyMappingHelper.registerKeyMapping(new KeyMapping(
-                "key.riftkingextras.open_settings", InputConstants.Type.KEYSYM, InputConstants.KEY_H, category));
+                "key.riftkingextras.open_settings", de.example.riftkingextras.compat.Input.KEYBOARD, InputConstants.KEY_H, category));
 
         ClientTickEvents.END_CLIENT_TICK.register(client -> safe("packaccept", () -> AutoPackAccept.tick(client)));
         ClientTickEvents.END_CLIENT_TICK.register(client -> {

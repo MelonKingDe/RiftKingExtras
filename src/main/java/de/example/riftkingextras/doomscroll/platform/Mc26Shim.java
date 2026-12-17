@@ -5,7 +5,6 @@ import com.mojang.blaze3d.platform.cursor.CursorTypes;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.KeyEvent;
-import org.lwjgl.glfw.GLFW;
 
 final class Mc26Shim {
 
@@ -33,14 +32,14 @@ final class Mc26Shim {
 
 	static CursorType resizeNwseCursor() {
 		if (cursorNwse == null) {
-			cursorNwse = CursorType.createStandardCursor(GLFW.GLFW_RESIZE_NWSE_CURSOR, "doomscrolling_nwse", CursorTypes.RESIZE_ALL);
+			cursorNwse = CursorType.createStandardCursor(de.example.riftkingextras.compat.Input.resizeCursorId(true), "doomscrolling_nwse", CursorTypes.RESIZE_ALL);
 		}
 		return cursorNwse;
 	}
 
 	static CursorType resizeNeswCursor() {
 		if (cursorNesw == null) {
-			cursorNesw = CursorType.createStandardCursor(GLFW.GLFW_RESIZE_NESW_CURSOR, "doomscrolling_nesw", CursorTypes.RESIZE_ALL);
+			cursorNesw = CursorType.createStandardCursor(de.example.riftkingextras.compat.Input.resizeCursorId(false), "doomscrolling_nesw", CursorTypes.RESIZE_ALL);
 		}
 		return cursorNesw;
 	}

@@ -33,11 +33,11 @@ val Minecraft.chatComponent: ChatComponent
  * 26.3 has different openUri and openPath
  */
 fun openUriCompat(url: String) {
-    net.minecraft.util.Util.getPlatform().openUri(url)
+    de.example.riftkingextras.compat.Input.openUri(url)
 
 }
 
 fun openPathCompat(path: java.nio.file.Path) {
-    net.minecraft.util.Util.getPlatform().openUri(path.toUri().toString())
+    de.example.riftkingextras.compat.Input.openPath(path)
 
 }

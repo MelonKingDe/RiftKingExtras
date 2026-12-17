@@ -6,7 +6,6 @@ import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.ChatScreen;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
-import org.lwjgl.glfw.GLFW;
 
 import java.util.ArrayDeque;
 import java.util.Deque;
@@ -36,9 +35,9 @@ final class CommandKeybinds {
         if (key == KeybindConfig.NONE) return false;
         try {
             if (key >= MOUSE_OFFSET) {
-                return GLFW.glfwGetMouseButton(mc.getWindow().handle(), key - MOUSE_OFFSET) == GLFW.GLFW_PRESS;
+                return de.example.riftkingextras.compat.Input.mouseDown(key - MOUSE_OFFSET);
             }
-            return InputConstants.isKeyDown(mc.getWindow(), key);
+            return de.example.riftkingextras.compat.Input.keyDown(key);
         } catch (RuntimeException e) {
             return false;
         }
@@ -46,9 +45,9 @@ final class CommandKeybinds {
 
     private static boolean modifierDown(Minecraft mc, int modifier) {
         return switch (modifier) {
-            case 1 -> isDown(mc, GLFW.GLFW_KEY_LEFT_SHIFT) || isDown(mc, GLFW.GLFW_KEY_RIGHT_SHIFT);
-            case 2 -> isDown(mc, GLFW.GLFW_KEY_LEFT_CONTROL) || isDown(mc, GLFW.GLFW_KEY_RIGHT_CONTROL);
-            case 3 -> isDown(mc, GLFW.GLFW_KEY_LEFT_ALT) || isDown(mc, GLFW.GLFW_KEY_RIGHT_ALT);
+            case 1 -> de.example.riftkingextras.compat.Input.shiftDown();
+            case 2 -> de.example.riftkingextras.compat.Input.ctrlDown();
+            case 3 -> de.example.riftkingextras.compat.Input.altDown();
             default -> true;
         };
     }
@@ -60,7 +59,7 @@ final class CommandKeybinds {
         try {
             name = key >= MOUSE_OFFSET
                     ? "Mouse " + (key - MOUSE_OFFSET + 1)
-                    : InputConstants.Type.KEYSYM.getOrCreate(key).getDisplayName().getString();
+                    : de.example.riftkingextras.compat.Input.KEYBOARD.getOrCreate(key).getDisplayName().getString();
         } catch (RuntimeException e) {
             name = "Key " + key;
         }

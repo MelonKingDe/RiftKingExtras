@@ -7,7 +7,6 @@ import de.example.riftkingextras.dyes.events.models.ClientTickEvent
 import de.example.riftkingextras.dyes.events.models.WorldChangedEvent
 import de.example.riftkingextras.dyes.settings.categories.DebugCategories
 import de.example.riftkingextras.dyes.utils.extensions.chatComponent
-import com.mojang.blaze3d.platform.ClipboardManager
 import com.mojang.blaze3d.platform.Window
 import net.minecraft.ChatFormatting
 import net.minecraft.client.gui.components.ChatComponent
@@ -170,7 +169,7 @@ object ChatUtils {
      * Copies the string to the clipboard
      */
     fun copyToClipboard(message: String) {
-        ClipboardManager().setClipboard(mc.window, message.removeFormatting())
+        mc.keyboardHandler.setClipboard(message.removeFormatting())
 
     }
 

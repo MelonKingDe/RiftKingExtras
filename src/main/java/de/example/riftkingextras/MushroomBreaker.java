@@ -47,7 +47,13 @@ final class MushroomBreaker {
             } else {
                 if (--ticksLeft <= 0) {
                     mc.gameMode.startDestroyBlock(pos, hit.getDirection());
+                    //#if MC >= 26.3
+                    //$ mc.player.swing(InteractionHand.MAIN_HAND, mc.player.getMainHandItem().getOrDefault(
+                    //$         net.minecraft.core.component.DataComponents.SWING_ANIMATION,
+                    //$         net.minecraft.world.item.component.SwingAnimation.DEFAULT), false);
+                    //#else
                     mc.player.swing(InteractionHand.MAIN_HAND);
+                    //#endif
                     pendingPos = null;
                 }
                 lastPos = pos;

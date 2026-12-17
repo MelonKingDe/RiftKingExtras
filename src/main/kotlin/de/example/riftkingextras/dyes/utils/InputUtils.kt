@@ -10,7 +10,7 @@ object InputUtils {
     fun unboundKey(): Int = InputConstants.UNKNOWN.value
 
     fun keyType(): InputConstants.Type {
-        return InputConstants.Type.KEYSYM
+        return de.example.riftkingextras.compat.Input.KEYBOARD
 
     }
 

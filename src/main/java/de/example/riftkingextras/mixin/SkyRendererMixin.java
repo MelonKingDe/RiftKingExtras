@@ -51,7 +51,11 @@ public class SkyRendererMixin {
         RiftSky.forced = false;
         if (!RiftSky.hideSunrise() || state.skybox == DimensionType.Skybox.OVERWORLD) return;
         state.skybox = DimensionType.Skybox.OVERWORLD;
+        //#if MC >= 26.3
+        //$ state.skyColor = new org.joml.Vector3f(180 / 255f, 180 / 255f, 180 / 255f);
+        //#else
         state.skyColor = 0xFFB4B4B4;
+        //#endif
         state.shouldRenderDarkDisc = false;
         RiftSky.forced = true;
     }

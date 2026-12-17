@@ -20,7 +20,7 @@ final class MusicKeybinds {
     }
 
     private static KeyMapping key(String name, int defaultKey, KeyMapping.Category category) {
-        return KeyMappingHelper.registerKeyMapping(new KeyMapping(name, InputConstants.Type.KEYSYM, defaultKey, category));
+        return KeyMappingHelper.registerKeyMapping(new KeyMapping(name, de.example.riftkingextras.compat.Input.KEYBOARD, defaultKey, category));
     }
 
     /** Called every client tick. */

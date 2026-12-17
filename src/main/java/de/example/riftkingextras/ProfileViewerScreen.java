@@ -926,7 +926,7 @@ public class ProfileViewerScreen extends Screen {
                 click(lx - 4, ry, w, 13, () -> {
                     linksOpen = false;
                     try {
-                        net.minecraft.util.Util.getPlatform().openUri(java.net.URI.create(url.replace(" ", "%20")));
+                        de.example.riftkingextras.compat.Input.openUri(url.replace(" ", "%20"));
                     } catch (RuntimeException ignored) {
                     }
                 });

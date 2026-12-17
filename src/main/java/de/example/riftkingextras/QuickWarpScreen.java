@@ -28,7 +28,7 @@ public class QuickWarpScreen extends Screen {
     }
 
     static void init(KeyMapping.Category category) {
-        key = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.riftkingextras.quick_warp", InputConstants.Type.KEYSYM, InputConstants.KEY_G, category));
+        key = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.riftkingextras.quick_warp", de.example.riftkingextras.compat.Input.KEYBOARD, InputConstants.KEY_G, category));
     }
 
     static void tick(Minecraft mc) {

@@ -18,7 +18,7 @@ public final class Zoom {
     private static long last = 0;
 
     static void init(KeyMapping.Category category) {
-        key = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.riftkingextras.zoom", InputConstants.Type.KEYSYM, InputConstants.KEY_C, category));
+        key = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.riftkingextras.zoom", de.example.riftkingextras.compat.Input.KEYBOARD, InputConstants.KEY_C, category));
     }
 
     public static boolean zooming() {

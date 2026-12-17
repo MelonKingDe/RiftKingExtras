@@ -321,8 +321,7 @@ public class GuiEditorScreen extends Screen {
                 // the same item again (the list is built fresh every frame)
                 for (Item i : shown()) if (i.same(target)) target = i;
                 long win = this.minecraft.getWindow().handle();
-                boolean shift = org.lwjgl.glfw.GLFW.glfwGetKey(win, org.lwjgl.glfw.GLFW.GLFW_KEY_LEFT_SHIFT) == org.lwjgl.glfw.GLFW.GLFW_PRESS
-                        || org.lwjgl.glfw.GLFW.glfwGetKey(win, org.lwjgl.glfw.GLFW.GLFW_KEY_RIGHT_SHIFT) == org.lwjgl.glfw.GLFW.GLFW_PRESS;
+                boolean shift = de.example.riftkingextras.compat.Input.shiftDown();
                 int step = shift ? 10 : 1;
                 int nx = Math.max(0, Math.min(x(target) + dx * step, this.width - target.w()));
                 int ny = Math.max(0, Math.min(y(target) + dy * step, this.height - target.h()));

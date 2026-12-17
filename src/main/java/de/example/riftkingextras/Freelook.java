@@ -19,7 +19,7 @@ public final class Freelook {
     private static float yaw = 0, pitch = 0;
 
     static void init(KeyMapping.Category category) {
-        key = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.riftkingextras.freelook", InputConstants.Type.KEYSYM, InputConstants.KEY_LALT, category));
+        key = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.riftkingextras.freelook", de.example.riftkingextras.compat.Input.KEYBOARD, InputConstants.KEY_LALT, category));
     }
 
     public static boolean active() {

@@ -393,8 +393,7 @@ public class RiftInventoryScreen extends AbstractContainerScreen<InventoryMenu> 
         if (MiscConfig.invTitle || InvButtons.editMode) return true;
         try {
             long win = this.minecraft.getWindow().handle();
-            return org.lwjgl.glfw.GLFW.glfwGetKey(win, org.lwjgl.glfw.GLFW.GLFW_KEY_LEFT_SHIFT) == org.lwjgl.glfw.GLFW.GLFW_PRESS
-                    || org.lwjgl.glfw.GLFW.glfwGetKey(win, org.lwjgl.glfw.GLFW.GLFW_KEY_RIGHT_SHIFT) == org.lwjgl.glfw.GLFW.GLFW_PRESS;
+            return de.example.riftkingextras.compat.Input.shiftDown();
         } catch (Throwable e) {
             return false;
         }

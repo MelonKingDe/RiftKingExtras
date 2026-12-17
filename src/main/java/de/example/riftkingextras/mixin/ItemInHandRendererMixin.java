@@ -3,7 +3,13 @@ package de.example.riftkingextras.mixin;
 import com.mojang.blaze3d.vertex.PoseStack;
 import de.example.riftkingextras.Viewmodel;
 import net.minecraft.client.player.AbstractClientPlayer;
+//#if MC >= 26.3
+//$ import net.minecraft.client.renderer.FirstPersonHandsAndItemsRenderer;
+//$ import net.minecraft.client.renderer.state.level.FirstPersonHandsAndItemsRenderState;
+//$ import net.minecraft.client.renderer.state.level.PlayerRenderState;
+//#else
 import net.minecraft.client.renderer.ItemInHandRenderer;
+//#endif
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.entity.HumanoidArm;
 import net.minecraft.client.renderer.SubmitNodeCollector;
@@ -16,6 +22,45 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 
 /** Moves, turns and scales the held item in first person (same injection point as Skysoft on 26.2). */
+//#if MC >= 26.3
+//$ @Mixin(FirstPersonHandsAndItemsRenderer.class)
+//$ public class ItemInHandRendererMixin {
+//$     @org.spongepowered.asm.mixin.Unique
+//$     private boolean riftkingextras$pushed;
+//$
+//$     /** 26.3+: the item and the hand are drawn in submitArmWithItem; move, turn and scale both there. */
+//$     @Inject(method = "submitArmWithItem", at = @At("HEAD"), require = 0)
+//$     private void riftkingextras$start(PlayerRenderState player, FirstPersonHandsAndItemsRenderState state, float frameInterp,
+//$                                       float xRot, InteractionHand hand, float attack, ItemStack stack, float inverseArmHeight,
+//$                                       PoseStack pose, SubmitNodeCollector collector, int light, CallbackInfo ci) {
+//$         riftkingextras$pushed = false;
+//$         try {
+//$             net.minecraft.client.Minecraft mc = net.minecraft.client.Minecraft.getInstance();
+//$             if (mc.player == null) return;
+//$             boolean rightMain = mc.player.getMainArm() == HumanoidArm.RIGHT;
+//$             boolean left = (hand == InteractionHand.MAIN_HAND) != rightMain;
+//$             pose.pushPose();
+//$             riftkingextras$pushed = true;
+//$             if (stack.isEmpty()) {
+//$                 if (hand == InteractionHand.MAIN_HAND) Viewmodel.applyHand(pose, left);
+//$             } else {
+//$                 Viewmodel.apply(mc.player, stack, pose, left);
+//$             }
+//$         } catch (RuntimeException ignored) {
+//$         }
+//$     }
+//$
+//$     @Inject(method = "submitArmWithItem", at = @At("RETURN"), require = 0)
+//$     private void riftkingextras$end(PlayerRenderState player, FirstPersonHandsAndItemsRenderState state, float frameInterp,
+//$                                     float xRot, InteractionHand hand, float attack, ItemStack stack, float inverseArmHeight,
+//$                                     PoseStack pose, SubmitNodeCollector collector, int light, CallbackInfo ci) {
+//$         if (riftkingextras$pushed) {
+//$             riftkingextras$pushed = false;
+//$             pose.popPose();
+//$         }
+//$     }
+//$ }
+//#else
 @Mixin(ItemInHandRenderer.class)
 public class ItemInHandRendererMixin {
     @Inject(method = "renderItem", at = @At("HEAD"))
@@ -62,3 +107,4 @@ public class ItemInHandRendererMixin {
         }
     }
 }
+//#endif

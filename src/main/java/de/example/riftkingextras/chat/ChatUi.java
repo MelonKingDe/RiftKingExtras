@@ -36,7 +36,7 @@ public final class ChatUi {
 
     public static void init(KeyMapping.Category category) {
         ChatSettings.load();
-        peekKey = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.riftkingextras.chat_peek", InputConstants.Type.KEYSYM, InputConstants.KEY_Z, category));
+        peekKey = KeyMappingHelper.registerKeyMapping(new KeyMapping("key.riftkingextras.chat_peek", de.example.riftkingextras.compat.Input.KEYBOARD, InputConstants.KEY_Z, category));
     }
 
     public static boolean peeking() {
@@ -772,7 +772,7 @@ public final class ChatUi {
         int li = geo.lineAt(mx, my);
         if (li >= 0) {
             GuiMessage.Line line = geo.lines.get(li);
-            int mod = d.copyModifier == 1 ? 4 : 2;  // GLFW alt / control
+            int mod = d.copyModifier == 1 ? com.mojang.blaze3d.platform.InputConstants.MOD_ALT : com.mojang.blaze3d.platform.InputConstants.MOD_CONTROL;
             if (d.clickToCopy && button == 0 && (modifiers & mod) != 0) {
                 copy(ChatText.plain(line.parent()), mx, my);
                 return true;

@@ -135,7 +135,7 @@ public class ScreenshotGallery extends Screen {
         int pw = this.width - 30, ph = this.height - 30, px = 15, py = 15;
         double mx = event.x(), my = event.y();
         if (my >= py + 5 && my <= py + 20 && mx >= px + pw - 12 - this.font.width("[Open folder]")) {
-            net.minecraft.util.Util.getPlatform().openPath(this.minecraft.gameDirectory.toPath().resolve("screenshots"));
+            de.example.riftkingextras.compat.Input.openPath(this.minecraft.gameDirectory.toPath().resolve("screenshots"));
             return true;
         }
         if (open >= 0) {

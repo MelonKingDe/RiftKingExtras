@@ -294,7 +294,7 @@ public final class Utilities {
 
     static void open(String url) {
         try {
-            net.minecraft.util.Util.getPlatform().openUri(java.net.URI.create(url));
+            de.example.riftkingextras.compat.Input.openUri(url);
             out("Opening §f" + url);
         } catch (Throwable t) {
             out("Could not open " + url);

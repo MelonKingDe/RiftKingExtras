@@ -2,8 +2,6 @@ package de.example.riftkingextras;
 
 import com.mojang.blaze3d.platform.NativeImage;
 import net.minecraft.client.Minecraft;
-import org.lwjgl.glfw.GLFW;
-import org.lwjgl.glfw.GLFWImage;
 import org.lwjgl.system.MemoryUtil;
 
 import java.io.InputStream;
@@ -28,9 +26,8 @@ final class WindowIcon {
     static void apply(Minecraft mc) {
         if (System.getProperty("os.name", "").toLowerCase(java.util.Locale.ROOT).contains("mac")) return; // macOS: the Dock shows the app
         List<ByteBuffer> buffers = new ArrayList<>();
-        GLFWImage.Buffer images = null;
+        List<int[]> dims = new ArrayList<>();
         try {
-            List<int[]> dims = new ArrayList<>();
             for (int size : SIZES) {
                 try (InputStream in = WindowIcon.class.getResourceAsStream("/assets/riftkingextras/icons/icon_" + size + ".png")) {
                     if (in == null) continue;
@@ -50,19 +47,10 @@ final class WindowIcon {
                 }
             }
             if (buffers.isEmpty()) return;
-            images = GLFWImage.malloc(buffers.size());
-            for (int i = 0; i < buffers.size(); i++) {
-                images.position(i);
-                images.width(dims.get(i)[0]);
-                images.height(dims.get(i)[1]);
-                images.pixels(buffers.get(i));
-            }
-            images.position(0);
-            GLFW.glfwSetWindowIcon(mc.getWindow().handle(), images);
+            de.example.riftkingextras.compat.Input.setWindowIcon(buffers, dims);
         } catch (Throwable t) {
             System.err.println("[MelonClient] window icon: " + t);
         } finally {
-            if (images != null) images.free();
             for (ByteBuffer b : buffers) MemoryUtil.memFree(b);
         }
     }
