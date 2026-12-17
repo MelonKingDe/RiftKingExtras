@@ -74,6 +74,18 @@ public final class RiftSky {
         return dayFactor;
     }
 
+    /** From 26.3 on the sky disc is drawn into a render pass that is still open: the rift sky goes into it too. */
+    private static RenderPass sharedPass;
+
+    public static void render(RenderTarget target, int skyColor, RenderPass pass) {
+        sharedPass = pass;
+        try {
+            render(target, skyColor);
+        } finally {
+            sharedPass = null;
+        }
+    }
+
     /** Called after the vanilla sky disc was drawn; skyColor is its ARGB color. */
     public static void render(RenderTarget target, int skyColor) {
         if (!MiscConfig.riftSky || broken || target == null) return;
@@ -172,24 +184,33 @@ public final class RiftSky {
         RenderSystem.AutoStorageIndexBuffer indices = RenderSystem.getSequentialBuffer(PrimitiveTopology.QUADS);
         GpuBuffer indexBuffer = indices.getBuffer(indexCount);
         GpuBufferSlice transform = RenderSystem.getDynamicUniforms().writeTransform(modelView, new Vector4f(r, g, b, a));
+        if (sharedPass != null) {
+            drawInto(sharedPass, texture, transform, indexBuffer, indices);
+            return;
+        }
         try (RenderPass pass = RenderSystem.getDevice().createCommandEncoder().createRenderPass(() -> "RiftKingExtras rift sky",
                 target.getColorTextureView(), Optional.empty(), target.getDepthTextureView(), OptionalDouble.empty())) {
-            //#if MC >= 26.3
-            //$ pass.setPipeline(RenderSystem.getCompiledPipeline(RenderPipelines.END_SKY));
-            //#else
-            pass.setPipeline(RenderPipelines.END_SKY);
-            //#endif
-            RenderSystem.bindDefaultUniforms(pass);
-            pass.setUniform("DynamicTransforms", transform);
-            //#if MC >= 26.3
-            //$ pass.setUniform("Sampler0", texture.getTextureView(), texture.getSampler());
-            //#else
-            pass.bindTexture("Sampler0", texture.getTextureView(), texture.getSampler());
-            //#endif
-            pass.setVertexBuffer(0, sphere.slice());
-            pass.setIndexBuffer(indexBuffer, indices.type());
-            pass.drawIndexed(indexCount, 1, 0, 0, 0);
+            drawInto(pass, texture, transform, indexBuffer, indices);
         }
+    }
+
+    private static void drawInto(RenderPass pass, AbstractTexture texture, GpuBufferSlice transform, GpuBuffer indexBuffer,
+                                 RenderSystem.AutoStorageIndexBuffer indices) {
+        //#if MC >= 26.3
+        //$ pass.setPipeline(RenderSystem.getCompiledPipeline(RenderPipelines.END_SKY));
+        //#else
+        pass.setPipeline(RenderPipelines.END_SKY);
+        //#endif
+        RenderSystem.bindDefaultUniforms(pass);
+        pass.setUniform("DynamicTransforms", transform);
+        //#if MC >= 26.3
+        //$ pass.setUniform("Sampler0", texture.getTextureView(), texture.getSampler());
+        //#else
+        pass.bindTexture("Sampler0", texture.getTextureView(), texture.getSampler());
+        //#endif
+        pass.setVertexBuffer(0, sphere.slice());
+        pass.setIndexBuffer(indexBuffer, indices.type());
+        pass.drawIndexed(indexCount, 1, 0, 0, 0);
     }
 
     /** A sphere around the camera with equirectangular texture coordinates; every quad twice (both sides). */

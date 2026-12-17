@@ -23,10 +23,11 @@ public class SkyRendererMixin {
     //#if MC >= 26.3
     //$ private void riftkingextras$riftSky(com.mojang.renderpearl.api.commands.RenderPass pass, org.joml.Vector3fc sky, CallbackInfo ci) {
     //$     int skyColor = 0xFF000000 | Math.round(sky.x() * 255) << 16 | Math.round(sky.y() * 255) << 8 | Math.round(sky.z() * 255);
+    //$     RiftSky.render(this.renderTarget, skyColor, pass);
     //#else
     private void riftkingextras$riftSky(int skyColor, CallbackInfo ci) {
-    //#endif
         RiftSky.render(this.renderTarget, skyColor);
+    //#endif
     }
 
     @Inject(method = "renderSunriseAndSunset", at = @At("HEAD"), cancellable = true, require = 0)
