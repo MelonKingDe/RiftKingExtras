@@ -145,7 +145,6 @@ if (project.hasProperty("mixinAudit")) {
         runs {
             client {
                 vmArg "-Dmelonclient.mixinAudit=true"
-                vmArg "-Dmixin.debug.countInjections=true"
             }
         }
     }

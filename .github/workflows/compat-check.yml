@@ -30,7 +30,7 @@ jobs:
         run: |
           timeout 1500 gradle runClient -x buildMusicHelper -Pmc=${{ matrix.mc }} -PmixinAudit > /tmp/audit-full.log 2>&1 || true
           grep "\] OVERRIDE " /tmp/audit-full.log | sed 's/.*\] OVERRIDE /OVERRIDE /' | sort -u > overrides-${{ matrix.mc }}.log || true
-          (grep -iE "mixin|AUDIT|ERROR|WARN|Exception|Caused by|riftkingextras" /tmp/audit-full.log | grep -v "\] OVERRIDE " | grep -v "^\s*at org.gradle" | head -600; echo ===TAIL===; tail -120 /tmp/audit-full.log) > audit-${{ matrix.mc }}.log
+          (grep -iE "mixin|AUDIT|ERROR|WARN|Exception|Caused by|riftkingextras" /tmp/audit-full.log | grep -v "\] OVERRIDE " | grep -v "^\s*at org.gradle" | head -1500; echo ===TAIL===; tail -120 /tmp/audit-full.log) > audit-${{ matrix.mc }}.log
           grep "MIXIN AUDIT" audit-${{ matrix.mc }}.log || true
       - name: Push the log to a branch
         run: |

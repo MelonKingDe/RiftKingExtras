@@ -48,6 +48,7 @@ public final class MixinAudit implements PreLaunchEntrypoint {
                     JsonArray list = json.getAsJsonArray(side);
                     for (JsonElement e : list) {
                         String mixin = pkg + "." + e.getAsString();
+                        MixinCheck.check(loader, mixin, problems);
                         try {
                             targets.addAll(targetsOf(loader, mixin));
                         } catch (Exception ex) {
