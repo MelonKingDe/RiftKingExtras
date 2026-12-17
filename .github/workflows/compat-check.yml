@@ -37,9 +37,10 @@ jobs:
             sed -i "s/resourcefulconfig-fabric-26.2/resourcefulconfig-fabric-$MC/" build.gradle
           fi
           sed -i 's/"minecraft": "~26.2"/"minecraft": "*"/' src/main/resources/fabric.mod.json
+          printf '\ntasks.withType(JavaCompile).configureEach { options.compilerArgs += ["-Xmaxerrs", "5000"] }\n' >> build.gradle
           cat gradle.properties | tee versions.txt
       - name: Compile against ${{ matrix.mc }}
-        run: (cat versions.txt; gradle compileJava compileKotlin --continue -x buildMusicHelper) 2>&1 | tee build-${{ matrix.mc }}.log || true
+        run: (cat versions.txt; gradle compileKotlin --continue -x buildMusicHelper; echo ===JAVA===; gradle compileJava -x compileKotlin -x buildMusicHelper) 2>&1 | tee build-${{ matrix.mc }}.log || true
       - name: Push the log to a branch
         run: |
           mkdir -p /tmp/out && cp build-${{ matrix.mc }}.log /tmp/out/
