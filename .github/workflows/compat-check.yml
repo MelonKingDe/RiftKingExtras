@@ -3,6 +3,9 @@ name: Compat check (26.3 / 26.4)
 on:
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   compile:
     runs-on: ubuntu-latest
@@ -37,7 +40,11 @@ jobs:
           cat gradle.properties
       - name: Compile against ${{ matrix.mc }}
         run: gradle compileJava compileKotlin --continue -x buildMusicHelper 2>&1 | tee build-${{ matrix.mc }}.log || true
-      - uses: actions/upload-artifact@v5
-        with:
-          name: log-${{ matrix.mc }}
-          path: build-${{ matrix.mc }}.log
+      - name: Push the log to a branch
+        run: |
+          mkdir -p /tmp/out && cp build-${{ matrix.mc }}.log /tmp/out/
+          git config user.name ci && git config user.email ci@example.com
+          git checkout --orphan compat-log-${{ matrix.mc }}
+          git rm -rf -q . && cp /tmp/out/build-${{ matrix.mc }}.log .
+          git add build-${{ matrix.mc }}.log && git commit -q -m "compat log ${{ matrix.mc }}"
+          git push -f origin compat-log-${{ matrix.mc }}
