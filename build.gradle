@@ -58,7 +58,7 @@ if (remapFile.exists()) {
                        java.util.regex.Matcher.quoteReplacement(to)]
             // the same class in mixin strings ("Lcom/mojang/...;")
             if (from.contains('.')) {
-                remaps << [java.util.regex.Pattern.compile('\\b' + java.util.regex.Pattern.quote(from.replace('.', '/')) + '\\b'),
+                remaps << [java.util.regex.Pattern.compile(java.util.regex.Pattern.quote(from.replace('.', '/')) + '(?![\\w$])'),
                            java.util.regex.Matcher.quoteReplacement(to.replace('.', '/'))]
             }
         }
