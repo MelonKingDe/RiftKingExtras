@@ -25,7 +25,9 @@ jobs:
       - name: Resolve Minecraft
         run: gradle compileJava -Pmc=${{ matrix.mc }} --offline > /dev/null 2>&1 || gradle compileJava -Pmc=${{ matrix.mc }} > /dev/null 2>&1 || true
       - name: Class list and signatures
+        shell: bash
         run: |
+          set +e +o pipefail
           find ~/.gradle .gradle -name "*.jar" -size +5M 2>/dev/null | grep -iv -e kotlin -e gradle-api -e groovy > /tmp/jars.txt || true
           JAR=""
           for J in $(grep "/${{ matrix.mc }}/" /tmp/jars.txt | sort -r); do if unzip -l "$J" 2>/dev/null | grep -q "net/minecraft/client/Minecraft.class"; then JAR="$J"; break; fi; done
