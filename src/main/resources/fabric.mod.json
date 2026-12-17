@@ -12,6 +12,9 @@
     "riftkingextras-blendframes.mixins.json"
   ],
   "entrypoints": {
+    "preLaunch": [
+      "de.example.riftkingextras.compat.MixinAudit"
+    ],
     "client": [
       "de.example.riftkingextras.RiftKingExtrasClient",
       {

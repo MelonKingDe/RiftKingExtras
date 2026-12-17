@@ -135,6 +135,17 @@ sourceSets {
     }
 }
 
+// CI: "gradle runClient -PmixinAudit" applies all mixins at the start and quits (see compat/MixinAudit)
+if (project.hasProperty("mixinAudit")) {
+    loom {
+        runs {
+            client {
+                vmArg "-Dmelonclient.mixinAudit=true"
+            }
+        }
+    }
+}
+
 base {
     archivesName = project.archives_base_name
 }

@@ -1,4 +1,4 @@
-name: Compat check (26.3 / 26.4)
+name: Compat check (26.2 / 26.3 / 26.4)
 
 on:
   workflow_dispatch:
@@ -12,7 +12,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        mc: ['26.3', '26.4']
+        mc: ['26.2', '26.3', '26.4']
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-java@v5
@@ -26,11 +26,16 @@ jobs:
         run: printf '\ntasks.withType(JavaCompile).configureEach { options.compilerArgs += ["-Xmaxerrs", "5000"] }\n' >> build.gradle
       - name: Compile against ${{ matrix.mc }}
         run: (gradle compileKotlin --continue -x buildMusicHelper -Pmc=${{ matrix.mc }}; echo ===JAVA===; gradle compileJava -x compileKotlin -x buildMusicHelper -Pmc=${{ matrix.mc }}) 2>&1 | tee build-${{ matrix.mc }}.log || true
+      - name: Mixin audit (start the game, apply all mixins, quit)
+        run: |
+          timeout 1500 gradle runClient -x buildMusicHelper -Pmc=${{ matrix.mc }} -PmixinAudit > /tmp/audit-full.log 2>&1 || true
+          (grep -iE "mixin|AUDIT|ERROR|WARN|Exception|Caused by|riftkingextras" /tmp/audit-full.log | grep -v "^\s*at org.gradle" | head -600; echo ===TAIL===; tail -120 /tmp/audit-full.log) > audit-${{ matrix.mc }}.log
+          grep "MIXIN AUDIT" audit-${{ matrix.mc }}.log || true
       - name: Push the log to a branch
         run: |
-          mkdir -p /tmp/out && cp build-${{ matrix.mc }}.log /tmp/out/
+          mkdir -p /tmp/out && cp build-${{ matrix.mc }}.log audit-${{ matrix.mc }}.log /tmp/out/ || true
           git config user.name ci && git config user.email ci@example.com
           git checkout --orphan compat-log-${{ matrix.mc }}
-          git rm -rf -q . && cp /tmp/out/build-${{ matrix.mc }}.log .
-          git add build-${{ matrix.mc }}.log && git commit -q -m "compat log ${{ matrix.mc }}"
+          git rm -rf -q . && cp /tmp/out/*.log .
+          git add *.log && git commit -q -m "compat log ${{ matrix.mc }}"
           git push -f origin compat-log-${{ matrix.mc }}
