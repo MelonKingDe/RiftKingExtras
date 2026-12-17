@@ -47,7 +47,11 @@ def remapFile = file("versions/${mcVersion}.remap")
 if (remapFile.exists()) {
     remapFile.eachLine { l ->
         def t = l.trim()
-        if (t && !t.startsWith('#') && t.contains('=>')) {
+        if (t.startsWith('re:') && t.contains(' => ')) {
+            // re: <java regex> => <replacement with $1...>   (applied to single lines)
+            int at = t.indexOf(' => ')
+            remaps << [java.util.regex.Pattern.compile(t.substring(3, at).trim()), t.substring(at + 4).trim()]
+        } else if (t && !t.startsWith('#') && t.contains('=>')) {
             def parts = t.split('=>')
             remaps << [java.util.regex.Pattern.compile('\\b' + java.util.regex.Pattern.quote(parts[0].trim()) + '\\b'),
                        java.util.regex.Matcher.quoteReplacement(parts[1].trim())]
@@ -141,6 +145,7 @@ if (project.hasProperty("mixinAudit")) {
         runs {
             client {
                 vmArg "-Dmelonclient.mixinAudit=true"
+                vmArg "-Dmixin.debug.countInjections=true"
             }
         }
     }

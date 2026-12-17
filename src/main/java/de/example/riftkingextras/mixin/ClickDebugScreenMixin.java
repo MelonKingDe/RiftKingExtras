@@ -25,7 +25,7 @@ public abstract class ClickDebugScreenMixin {
         ClickDebug.log("  -> handled=" + cir.getReturnValue());
     }
 
-    @Inject(method = "slotClicked", at = @At("HEAD"), require = 0)
+    @Inject(method = "slotClicked(Lnet/minecraft/world/inventory/Slot;IILnet/minecraft/world/inventory/ContainerInput;)V", at = @At("HEAD"), require = 0)
     private void riftkingextras$slot(Slot slot, int slotId, int button, ContainerInput input, CallbackInfo ci) {
         ClickDebug.log("  slotClicked id=" + slotId + " button=" + button + " " + input
                 + (slot == null ? "" : " item='" + slot.getItem().getHoverName().getString() + "'"));
