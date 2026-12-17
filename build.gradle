@@ -12,10 +12,125 @@ file("versions/${mcVersion}.properties").withInputStream { mcProps.load(it) }
 version = "${project.mod_version}+${mcVersion}"
 group = project.maven_group
 
+// ---------------------------------------------------------------------------------------------------------------
+// One code base for several Minecraft versions.
+// 26.2 compiles src/main as it is. For every other version the sources are first copied to build/mc-src/<version>
+// by a tiny preprocessor:
+//   * versions/<version>.remap  "old.Fqcn => new.Fqcn" lines rename moved classes everywhere
+//   * version blocks inside the code (line numbers stay the same):
+//         //#if MC >= 26.3
+//         //$ newCode();          <- written as a comment so 26.2 ignores it
+//         //#else
+//         oldCode();
+//         //#endif
+//     (//#elif MC >= x is allowed too). Lines of a block that is off for the target get commented out with "//$ ",
+//     lines of the block that is on get their "//$ " removed.
+//   * a file in src/mc/<version>/java|kotlin replaces the file with the same path in src/main.
+// ---------------------------------------------------------------------------------------------------------------
+def mcNum = { String v -> def p = v.tokenize('.'); (p[0] as int) * 1000 + (p.size() > 1 ? p[1] as int : 0) }
+def mcTarget = mcNum(mcVersion)
+def mcCond = { String expr ->
+    def m = (expr.trim() =~ /^MC\s*(>=|<=|==|!=|>|<)\s*([0-9.]+)$/)
+    if (!m.matches()) throw new GradleException("bad version condition: " + expr)
+    def b = mcNum(m.group(2))
+    switch (m.group(1)) {
+        case '>=': return mcTarget >= b
+        case '<=': return mcTarget <= b
+        case '>': return mcTarget > b
+        case '<': return mcTarget < b
+        case '==': return mcTarget == b
+        default: return mcTarget != b
+    }
+}
+def remaps = []
+def remapFile = file("versions/${mcVersion}.remap")
+if (remapFile.exists()) {
+    remapFile.eachLine { l ->
+        def t = l.trim()
+        if (t && !t.startsWith('#') && t.contains('=>')) {
+            def parts = t.split('=>')
+            remaps << [java.util.regex.Pattern.compile('\\b' + java.util.regex.Pattern.quote(parts[0].trim()) + '\\b'),
+                       java.util.regex.Matcher.quoteReplacement(parts[1].trim())]
+        }
+    }
+}
+def preprocessLines = { List<String> lines, String name ->
+    def out = []
+    def stack = []   // each: [parentOn, taken, on]
+    boolean on = true
+    lines.eachWithIndex { String line, int i ->
+        def d = (line =~ /^\s*\/\/#(if|elif|else|endif)\b(.*)$/)
+        if (d.matches()) {
+            def kind = d.group(1)
+            if (kind == 'if') {
+                boolean c = mcCond(d.group(2))
+                stack << [on, c, on && c]
+                on = on && c
+            } else if (kind == 'elif' || kind == 'else') {
+                if (stack.isEmpty()) throw new GradleException("${name}:${i + 1}: //#${kind} without //#if")
+                def f = stack[-1]
+                boolean c = kind == 'else' ? true : mcCond(d.group(2))
+                boolean now = f[0] && !f[1] && c
+                if (c && !f[1]) f[1] = true
+                f[2] = now
+                on = now
+            } else {
+                if (stack.isEmpty()) throw new GradleException("${name}:${i + 1}: //#endif without //#if")
+                on = stack.remove(stack.size() - 1)[0]
+            }
+            out << line
+            return
+        }
+        def c = (line =~ /^(\s*)\/\/\$ ?(.*)$/)
+        String text
+        if (on) text = c.matches() ? c.group(1) + c.group(2) : line
+        else if (c.matches() || line.trim().isEmpty()) text = line
+        else {
+            int k = 0
+            while (k < line.length() && Character.isWhitespace(line.charAt(k))) k++
+            text = line.substring(0, k) + '//$ ' + line.substring(k)
+        }
+        remaps.each { r -> text = r[0].matcher(text).replaceAll(r[1]) }
+        out << text
+    }
+    if (!stack.isEmpty()) throw new GradleException("${name}: //#if without //#endif")
+    return out
+}
+def mcSrcOut = file("build/mc-src/${mcVersion}")
+def preprocessDir = { String lang ->
+    def from = file("src/main/${lang}")
+    def overrides = file("src/mc/${mcVersion}/${lang}")
+    def to = new File(mcSrcOut, lang)
+    project.delete(to)
+    if (!from.exists()) return
+    from.eachFileRecurse(groovy.io.FileType.FILES) { f ->
+        def rel = from.toPath().relativize(f.toPath()).toString()
+        if (new File(overrides, rel).exists()) return
+        def target = new File(to, rel)
+        target.parentFile.mkdirs()
+        if (f.name.endsWith('.java') || f.name.endsWith('.kt')) {
+            target.setText(preprocessLines(f.readLines('UTF-8'), rel).join('\n') + '\n', 'UTF-8')
+        } else {
+            java.nio.file.Files.copy(f.toPath(), target.toPath())
+        }
+    }
+}
+def preprocessed = mcVersion != "26.2"
+if (preprocessed) {
+    preprocessDir('java')
+    preprocessDir('kotlin')
+}
+
 sourceSets {
     main {
-        java { srcDir "src/mc/${mcVersion}/java" }
-        kotlin { srcDir "src/mc/${mcVersion}/kotlin" }
+        if (preprocessed) {
+            java { srcDirs = [new File(mcSrcOut, 'java'), "src/mc/${mcVersion}/java"] }
+            kotlin { srcDirs = [new File(mcSrcOut, 'kotlin'), "src/mc/${mcVersion}/kotlin"] }
+        } else {
+            java { srcDir "src/mc/${mcVersion}/java" }
+            kotlin { srcDir "src/mc/${mcVersion}/kotlin" }
+        }
+        resources { srcDir "src/mc/${mcVersion}/resources" }
     }
 }
 
