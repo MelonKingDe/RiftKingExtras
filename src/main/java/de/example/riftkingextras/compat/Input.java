@@ -47,7 +47,7 @@ public final class Input {
         try {
             //#if MC >= 26.3
             //$ int sdl = switch (button) { case 0 -> 1; case 1 -> 3; case 2 -> 2; default -> button + 1; };
-            //$ int state = org.lwjgl.sdl.SDLMouse.SDL_GetMouseState((float[]) null, (float[]) null);
+            //$ int state = org.lwjgl.sdl.SDLMouse.SDL_GetMouseState((java.nio.FloatBuffer) null, (java.nio.FloatBuffer) null);
             //$ return (state & (1 << (sdl - 1))) != 0;
             //#else
             return org.lwjgl.glfw.GLFW.glfwGetMouseButton(Minecraft.getInstance().getWindow().handle(), button)

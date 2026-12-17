@@ -174,10 +174,18 @@ public final class RiftSky {
         GpuBufferSlice transform = RenderSystem.getDynamicUniforms().writeTransform(modelView, new Vector4f(r, g, b, a));
         try (RenderPass pass = RenderSystem.getDevice().createCommandEncoder().createRenderPass(() -> "RiftKingExtras rift sky",
                 target.getColorTextureView(), Optional.empty(), target.getDepthTextureView(), OptionalDouble.empty())) {
+            //#if MC >= 26.3
+            //$ pass.setPipeline(RenderSystem.getCompiledPipeline(RenderPipelines.END_SKY));
+            //#else
             pass.setPipeline(RenderPipelines.END_SKY);
+            //#endif
             RenderSystem.bindDefaultUniforms(pass);
             pass.setUniform("DynamicTransforms", transform);
+            //#if MC >= 26.3
+            //$ pass.setUniform("Sampler0", texture.getTextureView(), texture.getSampler());
+            //#else
             pass.bindTexture("Sampler0", texture.getTextureView(), texture.getSampler());
+            //#endif
             pass.setVertexBuffer(0, sphere.slice());
             pass.setIndexBuffer(indexBuffer, indices.type());
             pass.drawIndexed(indexCount, 1, 0, 0, 0);

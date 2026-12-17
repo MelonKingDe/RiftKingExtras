@@ -27,7 +27,11 @@ final class Mc26Shim {
 	}
 
 	static int scancode(KeyEvent event) {
+		//#if MC >= 26.3
+		//$ return event.keycode();
+		//#else
 		return event.scancode();
+		//#endif
 	}
 
 	static CursorType resizeNwseCursor() {

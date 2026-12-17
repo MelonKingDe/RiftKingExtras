@@ -125,7 +125,8 @@ sourceSets {
     main {
         if (preprocessed) {
             java { srcDirs = [new File(mcSrcOut, 'java'), "src/mc/${mcVersion}/java"] }
-            kotlin { srcDirs = [new File(mcSrcOut, 'kotlin'), "src/mc/${mcVersion}/kotlin"] }
+            // Kotlin also gets the Java files, so Kotlin code can use Java classes (as with src/main)
+            kotlin { srcDirs = [new File(mcSrcOut, 'kotlin'), "src/mc/${mcVersion}/kotlin", new File(mcSrcOut, 'java'), "src/mc/${mcVersion}/java"] }
         } else {
             java { srcDir "src/mc/${mcVersion}/java" }
             kotlin { srcDir "src/mc/${mcVersion}/kotlin" }

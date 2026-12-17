@@ -144,8 +144,7 @@ public final class Viewmodel {
             //#if MC >= 26.3
             //$ var swing = entity.getCurrentSwing();
             //$ InteractionHand hand = swing != null ? swing.hand() : InteractionHand.MAIN_HAND;
-            //$ base = entity.getItemInHand(hand).getOrDefault(net.minecraft.core.component.DataComponents.SWING_ANIMATION,
-            //$         net.minecraft.world.item.component.SwingAnimation.DEFAULT).duration();
+            //$ base = entity.getItemInHand(hand).getAttackAnimation().duration();
             //#else
             InteractionHand hand = entity.swingingArm != null ? entity.swingingArm : InteractionHand.MAIN_HAND;
             base = entity.getItemInHand(hand).getSwingAnimation().duration();
