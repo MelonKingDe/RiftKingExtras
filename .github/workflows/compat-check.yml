@@ -22,25 +22,10 @@ jobs:
       - uses: gradle/actions/setup-gradle@v5
         with:
           gradle-version: '9.8.0'
-      - name: Versions for ${{ matrix.mc }}
-        run: |
-          MC=${{ matrix.mc }}
-          FAPI=$(curl -s https://maven.fabricmc.net/net/fabricmc/fabric-api/fabric-api/maven-metadata.xml | grep -o "<version>[^<]*+$MC</version>" | tail -1 | sed 's/<[^>]*>//g')
-          LOADER=$(curl -s https://meta.fabricmc.net/v2/versions/loader | grep -o '"version": *"[^"]*"' | head -1 | sed 's/.*"\([^"]*\)"$/\1/')
-          LOOM=1.19-SNAPSHOT
-          RC=$(curl -s https://maven.teamresourceful.com/repository/maven-public/com/teamresourceful/resourcefulconfig/resourcefulconfig-fabric-$MC/maven-metadata.xml | grep -o '<latest>[^<]*' | sed 's/<latest>//')
-          KT=$(curl -s https://maven.fabricmc.net/net/fabricmc/fabric-language-kotlin/maven-metadata.xml | grep -o '<latest>[^<]*' | sed 's/<latest>//')
-          echo "fabric-api=$FAPI loader=$LOADER loom=$LOOM resourcefulconfig-$MC=$RC kotlin=$KT"
-          sed -i "s/^minecraft_version=.*/minecraft_version=$MC/; s/^fabric_version=.*/fabric_version=$FAPI/; s/^loader_version=.*/loader_version=$LOADER/; s/^loom_version=.*/loom_version=$LOOM/" gradle.properties
-          if [ -n "$RC" ]; then
-            sed -i "s/^resourcefulconfig_version=.*/resourcefulconfig_version=$RC/" gradle.properties
-            sed -i "s/resourcefulconfig-fabric-26.2/resourcefulconfig-fabric-$MC/" build.gradle
-          fi
-          sed -i 's/"minecraft": "~26.2"/"minecraft": "*"/' src/main/resources/fabric.mod.json
-          printf '\ntasks.withType(JavaCompile).configureEach { options.compilerArgs += ["-Xmaxerrs", "5000"] }\n' >> build.gradle
-          cat gradle.properties | tee versions.txt
+      - name: More javac errors
+        run: printf '\ntasks.withType(JavaCompile).configureEach { options.compilerArgs += ["-Xmaxerrs", "5000"] }\n' >> build.gradle
       - name: Compile against ${{ matrix.mc }}
-        run: (cat versions.txt; gradle compileKotlin --continue -x buildMusicHelper; echo ===JAVA===; gradle compileJava -x compileKotlin -x buildMusicHelper) 2>&1 | tee build-${{ matrix.mc }}.log || true
+        run: (gradle compileKotlin --continue -x buildMusicHelper -Pmc=${{ matrix.mc }}; echo ===JAVA===; gradle compileJava -x compileKotlin -x buildMusicHelper -Pmc=${{ matrix.mc }}) 2>&1 | tee build-${{ matrix.mc }}.log || true
       - name: Push the log to a branch
         run: |
           mkdir -p /tmp/out && cp build-${{ matrix.mc }}.log /tmp/out/

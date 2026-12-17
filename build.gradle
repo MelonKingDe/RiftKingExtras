@@ -4,8 +4,20 @@ plugins {
     id 'org.jetbrains.kotlin.jvm' version '2.3.21'
 }
 
-version = project.mod_version
+// the Minecraft version this jar is for, and its matching library versions
+def mcVersion = project.findProperty("mc") ?: "26.2"
+def mcProps = new Properties()
+file("versions/${mcVersion}.properties").withInputStream { mcProps.load(it) }
+
+version = "${project.mod_version}+${mcVersion}"
 group = project.maven_group
+
+sourceSets {
+    main {
+        java { srcDir "src/mc/${mcVersion}/java" }
+        kotlin { srcDir "src/mc/${mcVersion}/kotlin" }
+    }
+}
 
 base {
     archivesName = project.archives_base_name
@@ -18,20 +30,21 @@ repositories {
 }
 
 dependencies {
-    minecraft "com.mojang:minecraft:${project.minecraft_version}"
+    minecraft "com.mojang:minecraft:${mcProps.minecraft_version}"
     implementation "net.fabricmc:fabric-loader:${project.loader_version}"
-    implementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_version}"
+    implementation "net.fabricmc.fabric-api:fabric-api:${mcProps.fabric_version}"
 
     // DyeAddons (by Anlg, Apache 2.0) is built in: it needs Kotlin and Resourceful Config
     implementation "net.fabricmc:fabric-language-kotlin:${project.fabric_kotlin_version}"
-    include(implementation("com.teamresourceful.resourcefulconfig:resourcefulconfig-fabric-26.2:${project.resourcefulconfig_version}"))
+    include(implementation("com.teamresourceful.resourcefulconfig:${mcProps.resourcefulconfig_artifact}:${mcProps.resourcefulconfig_version}"))
     include(implementation("com.teamresourceful.resourcefulconfigkt:resourcefulconfigkt-26.1-rc-1:${project.resourcefulconfigkt_version}"))
 }
 
 processResources {
     inputs.property "version", project.version
+    inputs.property "mc", mcVersion
     filesMatching("fabric.mod.json") {
-        expand "version": inputs.properties.version
+        expand "version": inputs.properties.version, "mc": inputs.properties.mc
     }
 
     // The Windows music helper is NOT packed into the jar any more (it is ~27 MB); the release workflow attaches it

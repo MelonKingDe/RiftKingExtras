@@ -15,6 +15,12 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        mc: ['26.2', '26.3', '26.4']
+    # 26.3 and 26.4 are still being ported: a failing build there does not stop the 26.2 release
+    continue-on-error: ${{ matrix.mc != '26.2' }}
 
     steps:
       - name: Checkout repository
@@ -31,17 +37,35 @@ jobs:
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v5
         with:
-          gradle-version: '9.5.1'
+          gradle-version: '9.8.0'
 
-      - name: Build with Gradle
-        run: gradle build
+      - name: Build for Minecraft ${{ matrix.mc }}
+        run: gradle build -Pmc=${{ matrix.mc }}
 
       - name: Upload JAR
         uses: actions/upload-artifact@v5
         with:
-          name: MelonClient-JAR
-          path: build/libs/*.jar
+          name: jar-${{ matrix.mc }}
+          path: |
+            build/libs/*.jar
+            !build/libs/*-sources.jar
+            MusicHelper/publish/RiftKingMusicHelper.exe
           if-no-files-found: error
+
+  release:
+    needs: build
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+
+      - name: Download the jars
+        uses: actions/download-artifact@v5
+        with:
+          path: dist
 
       # Erstellt automatisch ein Release, sobald mod_version neu ist
       - name: Create release
@@ -54,10 +78,20 @@ jobs:
             echo "Release $TAG existiert schon – übersprungen."
             exit 0
           fi
-          JAR=$(ls build/libs/*.jar | grep -v -- '-sources' | head -n1)
+          find dist -type f | sort
+          JAR262=$(find dist -name "*+26.2.jar" | head -n1)
+          if [ -z "$JAR262" ]; then echo "no 26.2 jar - no release"; exit 1; fi
+          # newer versions first, 26.2 last: updaters before 4.9.5 take the last jar of a release
+          FILES=""
+          for v in 26.4 26.3; do J=$(find dist -name "*+$v.jar" | head -n1); if [ -n "$J" ]; then FILES="$FILES $J"; fi; done
+          FILES="$FILES $JAR262"
+          EXE=$(find dist -name RiftKingMusicHelper.exe | head -n1)
+          if [ -n "$EXE" ]; then FILES="$FILES $EXE"; fi
           NOTES=$(git log -1 --pretty=%B | grep -v -e '^Co-Authored-By:' -e '^Claude-Session:')
-          FILES="$JAR"
-          if [ -f MusicHelper/publish/RiftKingMusicHelper.exe ]; then FILES="$FILES MusicHelper/publish/RiftKingMusicHelper.exe"; fi
+          BUILT=$(for f in $FILES; do basename "$f"; done | grep '\.jar$' | sed 's/.*+\(.*\)\.jar/\1/' | sort | tr '\n' ' ')
+          NOTES="$NOTES
+
+          Minecraft: $BUILT- pick the jar that ends with your version (+26.2, +26.3 or +26.4)."
           # the newest Android companion app rides along, so "Latest" always has the mod and the app
           APP_TAG=$(gh api "repos/$GITHUB_REPOSITORY/releases?per_page=100" -q '[.[] | select(.tag_name | startswith("app-v"))][0].tag_name' || true)
           if [ -n "$APP_TAG" ] && gh release download "$APP_TAG" -p "*.apk" -O MelonClient-Companion.apk; then

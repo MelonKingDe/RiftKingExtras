@@ -35,10 +35,12 @@ public class RiftKingExtrasClient implements ClientModInitializer {
 
     public static final String MOD_ID = "riftkingextras";
 
-    /** The version from gradle.properties (mod_version), e.g. "1.0.0". */
+    /** The version from gradle.properties (mod_version), e.g. "1.0.0" (without the "+26.2" of the jar). */
     public static String version() {
-        return FabricLoader.getInstance().getModContainer(MOD_ID)
+        String v = FabricLoader.getInstance().getModContainer(MOD_ID)
                 .map(c -> c.getMetadata().getVersion().getFriendlyString()).orElse("?");
+        int plus = v.indexOf('+');
+        return plus > 0 ? v.substring(0, plus) : v;
     }
 
     @Override

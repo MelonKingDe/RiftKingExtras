@@ -94,17 +94,26 @@ public final class AutoUpdater {
                     state = "v" + version + " available";
                     return;
                 }
-                String url = null, name = null;
+                // one jar per Minecraft version (MelonClient-4.9.5+26.3.jar); older releases have a single jar
+                String mc = net.fabricmc.loader.api.FabricLoader.getInstance().getModContainer("minecraft")
+                        .map(m -> m.getMetadata().getVersion().getFriendlyString()).orElse("");
+                String url = null, name = null, anyUrl = null, anyName = null;
+                boolean perVersion = false;
                 for (JsonElement e : release.getAsJsonArray("assets")) {
                     JsonObject a = e.getAsJsonObject();
                     String n = a.get("name").getAsString();
-                    if (n.endsWith(".jar") && !n.contains("-sources")) {
+                    if (!n.endsWith(".jar") || n.contains("-sources")) continue;
+                    if (n.contains("+")) perVersion = true;
+                    if (!mc.isEmpty() && n.endsWith("+" + mc + ".jar")) {
                         url = a.get("browser_download_url").getAsString();
                         name = n;
                     }
+                    anyUrl = a.get("browser_download_url").getAsString();
+                    anyName = n;
                 }
+                if (url == null && !perVersion) { url = anyUrl; name = anyName; }
                 if (url == null) {
-                    state = "v" + version + " has no jar";
+                    state = "v" + version + (perVersion ? " has no jar for Minecraft " + mc : " has no jar");
                     return;
                 }
                 install(url, name, version);
