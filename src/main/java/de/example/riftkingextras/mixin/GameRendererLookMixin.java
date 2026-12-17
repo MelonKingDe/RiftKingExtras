@@ -19,9 +19,15 @@ public abstract class GameRendererLookMixin {
     @Shadow @Final private CrossFrameResourcePool resourcePool;
     @Shadow @Final private com.mojang.blaze3d.pipeline.RenderTarget mainRenderTarget;
 
+    //#if MC >= 26.3
+    //$ @Inject(method = "render()V",
+    //$         at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/fog/FogRenderer;endFrame()V"), require = 0)
+    //$ private void riftkingextras$look(CallbackInfo ci) {
+    //#else
     @Inject(method = "render(Lnet/minecraft/client/DeltaTracker;Z)V",
             at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/fog/FogRenderer;endFrame()V"), require = 0)
     private void riftkingextras$look(DeltaTracker delta, boolean renderLevel, CallbackInfo ci) {
+    //#endif
         RkeLook.apply(this.minecraft, this.mainRenderTarget, this.resourcePool);
     }
 }

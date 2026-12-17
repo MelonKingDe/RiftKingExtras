@@ -46,7 +46,11 @@ public abstract class MinecraftMixin {
 
 	@Inject(
 		method = "renderFrame",
+		//#if MC >= 26.3
+		//$ at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/GameRenderer;render()V")
+		//#else
 		at = @At(value = "INVOKE", target = "Lnet/minecraft/client/renderer/GameRenderer;render(Lnet/minecraft/client/DeltaTracker;Z)V")
+		//#endif
 	)
 	private void blendframes$checkpointBeforeRender(boolean advanceGameTime, CallbackInfo ci) {
 		FrameBlender.checkpoint();

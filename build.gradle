@@ -53,8 +53,14 @@ if (remapFile.exists()) {
             remaps << [java.util.regex.Pattern.compile(t.substring(3, at).trim()), t.substring(at + 4).trim()]
         } else if (t && !t.startsWith('#') && t.contains('=>')) {
             def parts = t.split('=>')
-            remaps << [java.util.regex.Pattern.compile('\\b' + java.util.regex.Pattern.quote(parts[0].trim()) + '\\b'),
-                       java.util.regex.Matcher.quoteReplacement(parts[1].trim())]
+            def from = parts[0].trim(), to = parts[1].trim()
+            remaps << [java.util.regex.Pattern.compile('\\b' + java.util.regex.Pattern.quote(from) + '\\b'),
+                       java.util.regex.Matcher.quoteReplacement(to)]
+            // the same class in mixin strings ("Lcom/mojang/...;")
+            if (from.contains('.')) {
+                remaps << [java.util.regex.Pattern.compile('\\b' + java.util.regex.Pattern.quote(from.replace('.', '/')) + '\\b'),
+                           java.util.regex.Matcher.quoteReplacement(to.replace('.', '/'))]
+            }
         }
     }
 }

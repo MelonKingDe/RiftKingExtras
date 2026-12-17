@@ -13,7 +13,11 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 @Mixin(EntityRenderDispatcher.class)
 public class EntityRenderDispatcherMixin {
     @Inject(method = "shouldRender", at = @At("RETURN"), cancellable = true, require = 0)
+    //#if MC >= 26.3
+    //$ private void riftkingextras$hide(Entity entity, Frustum frustum, double x, double y, double z, float partialTicks, CallbackInfoReturnable<Boolean> cir) {
+    //#else
     private void riftkingextras$hide(Entity entity, Frustum frustum, double x, double y, double z, CallbackInfoReturnable<Boolean> cir) {
+    //#endif
         try {
             if (cir.getReturnValueZ() && MiscFeatures.hideEntity(entity)) cir.setReturnValue(false);
         } catch (RuntimeException ignored) {

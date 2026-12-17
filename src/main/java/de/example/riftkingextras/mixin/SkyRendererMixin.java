@@ -20,7 +20,12 @@ public class SkyRendererMixin {
     @Shadow @Final private RenderTarget renderTarget;
 
     @Inject(method = "renderSkyDisc", at = @At("TAIL"), require = 0)
+    //#if MC >= 26.3
+    //$ private void riftkingextras$riftSky(com.mojang.renderpearl.api.commands.RenderPass pass, org.joml.Vector3fc sky, CallbackInfo ci) {
+    //$     int skyColor = 0xFF000000 | Math.round(sky.x() * 255) << 16 | Math.round(sky.y() * 255) << 8 | Math.round(sky.z() * 255);
+    //#else
     private void riftkingextras$riftSky(int skyColor, CallbackInfo ci) {
+    //#endif
         RiftSky.render(this.renderTarget, skyColor);
     }
 

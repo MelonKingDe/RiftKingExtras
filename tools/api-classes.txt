@@ -102,3 +102,7 @@ net.minecraft.network.chat.FormattedText$StyledContentConsumer
 net.minecraft.network.chat.FormattedText$ContentConsumer
 net.minecraft.client.gui.components.Tooltip
 com.mojang.blaze3d.platform.NativeImage
+net.minecraft.world.entity.player.Player
+net.minecraft.client.multiplayer.MultiPlayerGameMode
+net.minecraft.world.entity.player.Inventory
+net.minecraft.client.renderer.SkyRenderer
