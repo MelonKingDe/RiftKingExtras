@@ -18,8 +18,12 @@ public class AbstractRecipeBookScreenMixin {
     @Final
     private RecipeBookComponent<?> recipeBookComponent;
 
+    //#if MC >= 26.4
+    //$ @Inject(method = "init", at = @At("TAIL"), require = 0)
+    //#else
     @Inject(method = "init", at = @At(value = "INVOKE",
             target = "Lnet/minecraft/client/gui/screens/recipebook/RecipeBookComponent;updateScreenPosition(II)I"), require = 0)
+    //#endif
     private void riftkingextras$closeBook(CallbackInfo ci) {
         if ((Object) this instanceof InventoryScreen && MiscFeatures.hideRecipeBook()) {
             //#if MC >= 26.4

@@ -20,7 +20,6 @@ jobs:
       matrix:
         mc: ['26.2', '26.3', '26.4']
     # 26.3 and 26.4 are still being ported: a failing build there does not stop the 26.2 release
-    continue-on-error: ${{ matrix.mc == '26.4' }}
 
     steps:
       - name: Checkout repository
@@ -81,7 +80,7 @@ jobs:
           find dist -type f | sort
           JAR262=$(find dist -name "*+26.2.jar" | head -n1)
           if [ -z "$JAR262" ]; then echo "no 26.2 jar - no release"; exit 1; fi
-          if [ -z "$(find dist -name "*+26.3.jar" | head -n1)" ]; then echo "no 26.3 jar - no release"; exit 1; fi
+          for v in 26.3 26.4; do if [ -z "$(find dist -name "*+$v.jar" | head -n1)" ]; then echo "no $v jar - no release"; exit 1; fi; done
           # newer versions first, 26.2 last: updaters before 4.9.5 take the last jar of a release
           FILES=""
           for v in 26.4 26.3; do J=$(find dist -name "*+$v.jar" | head -n1); if [ -n "$J" ]; then FILES="$FILES $J"; fi; done
