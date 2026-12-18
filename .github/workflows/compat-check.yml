@@ -29,12 +29,13 @@ jobs:
       - name: Mixin audit (start the game, apply all mixins, quit)
         run: |
           timeout 1500 gradle runClient -x buildMusicHelper -Pmc=${{ matrix.mc }} -PmixinAudit > /tmp/audit-full.log 2>&1 || true
+          grep -E "MIXIN PROBLEM|MIXIN AUDIT|mixin audit:" /tmp/audit-full.log | sed 's/.*\] \(MIXIN\|mixin\)/\1/' | sort -u > problems-${{ matrix.mc }}.log || true
           grep "\] OVERRIDE " /tmp/audit-full.log | sed 's/.*\] OVERRIDE /OVERRIDE /' | sort -u > overrides-${{ matrix.mc }}.log || true
           (grep -iE "mixin|AUDIT|ERROR|WARN|Exception|Caused by|riftkingextras" /tmp/audit-full.log | grep -v "\] OVERRIDE " | grep -v "^\s*at org.gradle" | head -1500; echo ===TAIL===; tail -120 /tmp/audit-full.log) > audit-${{ matrix.mc }}.log
           grep "MIXIN AUDIT" audit-${{ matrix.mc }}.log || true
       - name: Push the log to a branch
         run: |
-          mkdir -p /tmp/out && cp build-${{ matrix.mc }}.log audit-${{ matrix.mc }}.log overrides-${{ matrix.mc }}.log /tmp/out/ || true
+          mkdir -p /tmp/out && cp build-${{ matrix.mc }}.log audit-${{ matrix.mc }}.log overrides-${{ matrix.mc }}.log problems-${{ matrix.mc }}.log /tmp/out/ || true
           git config user.name ci && git config user.email ci@example.com
           git checkout --orphan compat-log-${{ matrix.mc }}
           git rm -rf -q . && cp /tmp/out/*.log .

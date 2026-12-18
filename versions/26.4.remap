@@ -64,3 +64,7 @@ re: (?<![\w.])extractRenderState\((\w+), deltaTracker\) => extractRenderState($1
 re: HudElement \{ g, t -> => HudElement { g ->
 re: \bit\.visible\b => it.isVisible
 re: this\.visit\($ => this.visitUnbounded(
+
+# ---- 26.4: mixin handlers of GUI draw methods
+re: (void \w+\$\w+)\(GuiGraphicsExtractor (\w+), int (\w+), int (\w+), float (\w+), (CallbackInfo \w+)\)(\s*)\{ => $1(GuiGraphicsExtractor $2, $6)$7{ int $3 = $2.mouseX(); int $4 = $2.mouseY(); float $5 = $2.partialTicks();
+re: Lnet/minecraft/client/gui/GuiGraphicsExtractor;IIF\) => Lnet/minecraft/client/gui/GuiGraphicsExtractor;)

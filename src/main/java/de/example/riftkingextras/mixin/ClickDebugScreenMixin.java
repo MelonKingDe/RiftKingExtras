@@ -25,8 +25,14 @@ public abstract class ClickDebugScreenMixin {
         ClickDebug.log("  -> handled=" + cir.getReturnValue());
     }
 
+    //#if MC >= 26.4
+    //$ @Inject(method = "slotClicked(Lnet/minecraft/client/gui/components/inventory/SlotWidget;IILnet/minecraft/world/inventory/ContainerInput;)V", at = @At("HEAD"), require = 0)
+    //$ private void riftkingextras$slot(net.minecraft.client.gui.components.inventory.SlotWidget widget, int slotId, int button, ContainerInput input, CallbackInfo ci) {
+    //$     Slot slot = widget == null ? null : widget.slot();
+    //#else
     @Inject(method = "slotClicked(Lnet/minecraft/world/inventory/Slot;IILnet/minecraft/world/inventory/ContainerInput;)V", at = @At("HEAD"), require = 0)
     private void riftkingextras$slot(Slot slot, int slotId, int button, ContainerInput input, CallbackInfo ci) {
+    //#endif
         ClickDebug.log("  slotClicked id=" + slotId + " button=" + button + " " + input
                 + (slot == null ? "" : " item='" + slot.getItem().getHoverName().getString() + "'"));
     }

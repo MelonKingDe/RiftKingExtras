@@ -17,10 +17,14 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 /** The rift sky: drawn after the vanilla sky color; sunrise and (optionally) sun, moon and stars left out. */
 @Mixin(SkyRenderer.class)
 public class SkyRendererMixin {
+    //#if MC < 26.4
     @Shadow @Final private RenderTarget renderTarget;
 
     @Inject(method = "renderSkyDisc", at = @At("TAIL"), require = 0)
-    //#if MC >= 26.3
+    //#endif
+    //#if MC >= 26.4
+    //$ // 26.4: the rift sky is not ported yet
+    //#elif MC >= 26.3
     //$ private void riftkingextras$riftSky(com.mojang.renderpearl.api.commands.RenderPass pass, org.joml.Vector3fc sky, CallbackInfo ci) {
     //$     int skyColor = 0xFF000000 | Math.round(sky.x() * 255) << 16 | Math.round(sky.y() * 255) << 8 | Math.round(sky.z() * 255);
     //$     RiftSky.render(this.renderTarget, skyColor, pass);
@@ -28,7 +32,9 @@ public class SkyRendererMixin {
     private void riftkingextras$riftSky(int skyColor, CallbackInfo ci) {
         RiftSky.render(this.renderTarget, skyColor);
     //#endif
+    //#if MC < 26.4
     }
+    //#endif
 
     @Inject(method = "renderSunriseAndSunset", at = @At("HEAD"), cancellable = true, require = 0)
     private void riftkingextras$noSunrise(CallbackInfo ci) {

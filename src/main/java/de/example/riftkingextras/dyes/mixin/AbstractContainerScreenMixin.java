@@ -16,6 +16,12 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 @Mixin(AbstractContainerScreen.class)
 public class AbstractContainerScreenMixin {
 
+    //#if MC >= 26.4
+    //$ @Inject(method = "slotClicked(Lnet/minecraft/client/gui/components/inventory/SlotWidget;IILnet/minecraft/world/inventory/ContainerInput;)V", at = @At("HEAD"))
+    //$ private void dyeaddons$slotClicked(net.minecraft.client.gui.components.inventory.SlotWidget widget, int slotId, int button,
+    //$                                    ContainerInput containerInput, CallbackInfo ci) {
+    //$     Slot slot = widget == null ? null : widget.slot();
+    //#else
     @Inject(method = "slotClicked(Lnet/minecraft/world/inventory/Slot;IILnet/minecraft/world/inventory/ContainerInput;)V", at = @At("HEAD"))
     private void dyeaddons$slotClicked(Slot slot,
                                        int slotId,
@@ -23,6 +29,7 @@ public class AbstractContainerScreenMixin {
 
                                        ContainerInput containerInput,
                                        CallbackInfo ci) {
+    //#endif
         EventBus.INSTANCE.publish(
                 new SlotClickEvent((AbstractContainerScreen<?>)(Object)this, slot, slotId, button, containerInput));
 
