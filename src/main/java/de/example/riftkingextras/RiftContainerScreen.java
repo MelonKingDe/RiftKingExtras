@@ -122,11 +122,19 @@ public class RiftContainerScreen extends AbstractContainerScreen<ChestMenu> {
     }
 
     /** Straight to the server, so no other mod can turn the click into a middle click (see DirectSlotClicks). */
+    //#if MC >= 26.4
+    //$ @Override
+    //$ protected void slotClicked(net.minecraft.client.gui.components.inventory.SlotWidget widget, int slotId, int button,
+    //$                            net.minecraft.world.inventory.ContainerInput input) {
+    //$     DirectSlotClicks.send(this, widget == null ? null : widget.slot(), slotId, button, input);
+    //$ }
+    //#else
     @Override
     protected void slotClicked(Slot slot, int slotId, int button, net.minecraft.world.inventory.ContainerInput input) {
         this.onMouseClickAction(slot, input);
         DirectSlotClicks.send(this, slot, slotId, button, input);
     }
+    //#endif
 
     @Override
     public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {

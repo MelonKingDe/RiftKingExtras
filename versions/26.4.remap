@@ -54,3 +54,6 @@ re: (substrByWidth\(c\.title\(\), cw - 12\))\.getString\(\) => $1.getString(Inte
 re: (afterExtract\(\w+\)\.register\()\((\w+), (\w+), (\w+), (\w+), (\w+)\) -> \{ => $1($2, $3) -> { int $4 = $3.mouseX(); int $5 = $3.mouseY(); float $6 = $3.partialTicks();
 re: hooks\.chatRender\(new Mc26Canvas\(guiGraphics\), client\.font, scr, mouseX, mouseY\) => hooks.chatRender(new Mc26Canvas(guiGraphics), client.font, scr, guiGraphics.mouseX(), guiGraphics.mouseY())
 re: (afterExtract\(\w+\)\.register\()\((\w+), (\w+), (\w+), (\w+), (\w+)\) ->$ => $1($2, $3) ->
+
+# ---- 26.4: slot tooltips come from the slot widgets
+re: this\.extractTooltip\(\w+, \w+, \w+\); => { /* 26.4: slot tooltips come from the slot widgets */ }

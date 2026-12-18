@@ -1174,7 +1174,9 @@ public class ProfileViewerScreen extends Screen {
             g.pose().identity();
             g.enableScissor(ex0, ey0, ex1, ey1);
             try {
+                //#if MC < 26.4
                 net.minecraft.client.gui.screens.inventory.InventoryScreen.extractEntityInInventoryFollowsMouse(g, ex0, ey0, ex1, ey1, size, 0.0625f, mx, my, body);
+                //#endif
             } catch (Throwable e) {
                 modelError = e.getClass().getSimpleName() + ": " + e.getMessage();
                 org.slf4j.LoggerFactory.getLogger("MelonClient").warn("[MelonClient] profile viewer model failed", e);

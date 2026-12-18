@@ -200,8 +200,10 @@ public class RiftInventoryScreen extends AbstractContainerScreen<InventoryMenu> 
         TrackerHud.rrect(g, l + 56, t + 18, l + 124, t + 90, 0x66000000);
         TrackerHud.border(g, l + 56, t + 18, l + 124, t + 90, 0x22FFFFFF);
         if (this.minecraft != null && this.minecraft.player != null) {
+            //#if MC < 26.4
             InventoryScreen.extractEntityInInventoryFollowsMouse(
                     g, l + 56, t + 18, l + 124, t + 90, 30, 0.0625F, mouseX, mouseY, this.minecraft.player);
+            //#endif
         }
 
         // slot boxes: light rarity background and a 1 pixel frame (armor, inventory, hotbar)
