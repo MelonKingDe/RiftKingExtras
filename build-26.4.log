@@ -1,0 +1,46 @@
+Starting a Gradle Daemon (subsequent builds will be faster)
+
+> Configure project :
+Fabric Loom: 1.19.7
+Failed to parse fabric.mod.json: /home/runner/work/RiftKingExtras/RiftKingExtras/src/main/resources/fabric.mod.json
+
+> Task :checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :compileKotlin
+w: file:///home/runner/work/RiftKingExtras/RiftKingExtras/build/mc-src/26.4/kotlin/de/example/riftkingextras/dyes/events/EventBus.kt:55:32 Unchecked cast of '(T (of fun <T : Any> subscribe)) -> Unit' to '(Any) -> Unit'.
+w: file:///home/runner/work/RiftKingExtras/RiftKingExtras/build/mc-src/26.4/kotlin/de/example/riftkingextras/dyes/gui/overlay/AbstractOverlay.kt:33:38 Elvis operator (?:) always returns the left operand of non-nullable type 'Alignment'.
+w: file:///home/runner/work/RiftKingExtras/RiftKingExtras/build/mc-src/26.4/kotlin/de/example/riftkingextras/dyes/gui/overlay/Overlay.kt:33:34 Elvis operator (?:) always returns the left operand of non-nullable type 'Alignment'.
+w: file:///home/runner/work/RiftKingExtras/RiftKingExtras/build/mc-src/26.4/kotlin/de/example/riftkingextras/dyes/gui/overlay/Overlay.kt:41:34 Elvis operator (?:) always returns the left operand of non-nullable type 'Alignment'.
+w: file:///home/runner/work/RiftKingExtras/RiftKingExtras/build/mc-src/26.4/kotlin/de/example/riftkingextras/dyes/gui/overlay/Overlay.kt:54:38 Elvis operator (?:) always returns the left operand of non-nullable type 'Alignment'.
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_2-1797558554546.json
+
+[Incubating] Problems report is available at: file:///home/runner/work/RiftKingExtras/RiftKingExtras/build/reports/problems/problems-report.html
+
+Deprecated Gradle features were used in this build, making it incompatible with Gradle 10.
+
+You can use '--warning-mode all' to show the individual deprecation warnings and determine if they come from your own scripts or plugins.
+
+For more on this, please refer to https://docs.gradle.org/9.8.0/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
+
+BUILD SUCCESSFUL in 51s
+1 actionable task: 1 executed
+===JAVA===
+
+> Configure project :
+Fabric Loom: 1.19.7
+Failed to parse fabric.mod.json: /home/runner/work/RiftKingExtras/RiftKingExtras/src/main/resources/fabric.mod.json
+
+> Task :compileJava
+Note: Some input files use or override a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+gradle/actions: Writing build results to /home/runner/work/_temp/.gradle-actions/build-results/__run_2-1797558603021.json
+
+[Incubating] Problems report is available at: file:///home/runner/work/RiftKingExtras/RiftKingExtras/build/reports/problems/problems-report.html
+
+Deprecated Gradle features were used in this build, making it incompatible with Gradle 10.
+
+You can use '--warning-mode all' to show the individual deprecation warnings and determine if they come from your own scripts or plugins.
+
+For more on this, please refer to https://docs.gradle.org/9.8.0/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
+
+BUILD SUCCESSFUL in 14s
+1 actionable task: 1 executed
