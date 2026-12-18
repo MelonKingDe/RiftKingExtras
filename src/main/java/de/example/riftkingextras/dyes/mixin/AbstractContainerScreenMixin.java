@@ -35,6 +35,7 @@ public class AbstractContainerScreenMixin {
 
     }
 
+    //#if MC < 26.4
     @Inject(method = "extractSlot(Lnet/minecraft/client/gui/GuiGraphicsExtractor;Lnet/minecraft/world/inventory/Slot;II)V", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;item(Lnet/minecraft/world/item/ItemStack;III)V"), require = 1)
     private void dyeaddons$onSlotBeforeItemDrawn(GuiGraphicsExtractor context, Slot slot, int x, int y, CallbackInfo ci) {
         AbstractContainerScreen<?> screen = (AbstractContainerScreen<?>) (Object) this;
@@ -46,4 +47,5 @@ public class AbstractContainerScreenMixin {
         AbstractContainerScreen<?> screen = (AbstractContainerScreen<?>) (Object) this;
         EventBus.INSTANCE.publish(new AfterSlotRenderedEvent(context, slot, screen));
     }
+    //#endif
 }

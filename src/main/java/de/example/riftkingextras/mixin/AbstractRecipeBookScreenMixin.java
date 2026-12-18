@@ -22,7 +22,11 @@ public class AbstractRecipeBookScreenMixin {
             target = "Lnet/minecraft/client/gui/screens/recipebook/RecipeBookComponent;updateScreenPosition(II)I"), require = 0)
     private void riftkingextras$closeBook(CallbackInfo ci) {
         if ((Object) this instanceof InventoryScreen && MiscFeatures.hideRecipeBook()) {
+            //#if MC >= 26.4
+            //$ recipeBookComponent.setVisible(false);
+            //#else
             ((RecipeBookComponentAccessor) recipeBookComponent).riftkingextras$setVisible(false);
+            //#endif
         }
     }
 

@@ -68,3 +68,8 @@ re: this\.visit\($ => this.visitUnbounded(
 # ---- 26.4: mixin handlers of GUI draw methods
 re: (void \w+\$\w+)\(GuiGraphicsExtractor (\w+), int (\w+), int (\w+), float (\w+), (CallbackInfo \w+)\)(\s*)\{ => $1(GuiGraphicsExtractor $2, $6)$7{ int $3 = $2.mouseX(); int $4 = $2.mouseY(); float $5 = $2.partialTicks();
 re: Lnet/minecraft/client/gui/GuiGraphicsExtractor;IIF\) => Lnet/minecraft/client/gui/GuiGraphicsExtractor;)
+re: extractDeferredElements\(IIF\)V => extractDeferredElements()V
+
+# ---- 26.4: ChatComponent.extractRenderState lost the mouse position
+re: (Lnet/minecraft/client/gui/Font;I)II(Lnet/minecraft/client/gui/components/ChatComponent\$DisplayMode;Z\)V) => $1$2
+re: (net\.minecraft\.client\.gui\.Font font, int ticks), int mx, int my, (ChatComponent\.DisplayMode mode) => $1, $2

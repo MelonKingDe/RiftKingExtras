@@ -6,6 +6,8 @@ import org.spongepowered.asm.mixin.gen.Accessor;
 
 @Mixin(RecipeBookComponent.class)
 public interface RecipeBookComponentAccessor {
+    //#if MC < 26.4
     @Accessor("visible")
     void riftkingextras$setVisible(boolean visible);
+    //#endif
 }
