@@ -143,3 +143,5 @@ net.minecraft.client.gui.components.PlayerSkinWidget
 net.minecraft.client.gui.screens.inventory.AbstractRecipeBookScreen
 net.minecraft.client.renderer.texture.ExternalTextureProvider$Dumper
 net.minecraft.client.gui.screens.recipebook.RecipeBookComponent
+net.minecraft.client.gui.components.ChatComponent
+net.minecraft.client.gui.screens.inventory.AbstractRecipeBookScreen
