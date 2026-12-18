@@ -34,7 +34,9 @@ jobs:
           echo "jar: $JAR"
           mkdir -p /tmp/out
           unzip -l "$JAR" | awk '{print $4}' | grep '\.class$' | grep -v '\$' | sed 's/\.class$//' | sort > /tmp/out/classes.txt
-          CP="$JAR:$(find ~/.gradle .gradle -name "*.jar" -path "*fabric*" 2>/dev/null | xargs ls -t 2>/dev/null | tr '\n' ':')"
+          CP=$(gradle -q printCompileClasspath -x buildMusicHelper -Pmc=${{ matrix.mc }} 2>/dev/null | grep '^CP=' | tail -1 | cut -c4-)
+          [ -z "$CP" ] && CP="$JAR"
+          echo "classpath entries: $(echo "$CP" | tr ':' '\n' | wc -l)"
           while read -r C; do [ -z "$C" ] && continue; echo "=== $C"; javap -p -cp "$CP" "$C" 2>&1 | grep -v '^Compiled from'; done < tools/api-classes.txt > /tmp/out/signatures.txt
           find ~/.gradle .gradle -name "*.jar" 2>/dev/null > /tmp/alljars.txt || true
           for J in $(cat /tmp/alljars.txt); do unzip -l "$J" 2>/dev/null | awk '{print $4}' | grep -E '(GpuTexture|RenderPipeline|CommandEncoder|GpuBuffer|PrimitiveTopology|VertexFormat|InputConstants|KeyMapping)\.class$' | sed "s|^|$(basename $J): |"; done | sort -u > /tmp/out/where.txt || true
