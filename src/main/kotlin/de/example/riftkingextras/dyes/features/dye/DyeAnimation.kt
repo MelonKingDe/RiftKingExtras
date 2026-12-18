@@ -112,10 +112,7 @@ object DyeAnimation : HudElement {
         item = itemStack
     }
 
-    override fun extractRenderState(
-        context: GuiGraphicsExtractor,
-        deltaTracker: DeltaTracker
-    ) {
+    override fun extractRenderState(context: GuiGraphicsExtractor, deltaTracker: DeltaTracker) {
         if (animationTimeline < 0f) return
         val item = item ?: return
 

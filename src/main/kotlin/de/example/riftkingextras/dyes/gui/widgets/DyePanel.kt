@@ -45,12 +45,7 @@ class DyePanel(
     val dyeTexture = dye.getTexture()
     var progress = dyeProgress
 
-    override fun extractWidgetRenderState(
-        context: GuiGraphicsExtractor,
-        mouseX: Int,
-        mouseY: Int,
-        a: Float
-    ) {
+    override fun extractWidgetRenderState(context: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, a: Float) {
         val textRenderer = mc.font
 
         val iconSize = height / 3

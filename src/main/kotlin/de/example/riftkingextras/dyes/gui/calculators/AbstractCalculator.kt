@@ -41,12 +41,7 @@ abstract class AbstractCalculator(
         return widgets.values.filter { !it.hidden }.sumOf { widget -> widget.height }
     }
 
-    override fun extractWidgetRenderState(
-        context: GuiGraphicsExtractor,
-        mouseX: Int,
-        mouseY: Int,
-        partialTick: Float
-    ) {
+    override fun extractWidgetRenderState(context: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, partialTick: Float) {
         context.enableScissor(
             x,
             y,

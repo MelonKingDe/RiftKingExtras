@@ -30,12 +30,7 @@ class CycleButton(
     var value = sorts[currentIndex]
     var sortText = value
 
-    override fun extractWidgetRenderState(
-        context: GuiGraphicsExtractor,
-        mouseX: Int,
-        mouseY: Int,
-        a: Float
-    ) {
+    override fun extractWidgetRenderState(context: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, a: Float) {
         val textRenderer = mc.font
 
         sortText = when (value) {

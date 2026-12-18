@@ -25,12 +25,7 @@ class ActionButton(
     message
 ) {
 
-    override fun extractWidgetRenderState(
-        context: GuiGraphicsExtractor,
-        mouseX: Int,
-        mouseY: Int,
-        a: Float
-    ) {
+    override fun extractWidgetRenderState(context: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, a: Float) {
         val textRenderer = mc.font
         // Widget Background
         de.example.riftkingextras.RkeStyle.button(context, x, y, x + width, y + height)

@@ -49,12 +49,7 @@ class TabWidget (
         0,
         selectedTab == "Stats")
 
-    override fun extractWidgetRenderState(
-        context: GuiGraphicsExtractor,
-        mouseX: Int,
-        mouseY: Int,
-        a: Float
-    ) {
+    override fun extractWidgetRenderState(context: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, a: Float) {
         val tabList = mutableListOf<TabButton>()
 
         guideTab = TabButton(

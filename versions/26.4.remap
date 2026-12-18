@@ -57,3 +57,10 @@ re: (afterExtract\(\w+\)\.register\()\((\w+), (\w+), (\w+), (\w+), (\w+)\) ->$ =
 
 # ---- 26.4: slot tooltips come from the slot widgets
 re: this\.extractTooltip\(\w+, \w+, \w+\); => { /* 26.4: slot tooltips come from the slot widgets */ }
+
+# ---- 26.4: Kotlin bits
+re: fun extractRenderState\((\w+): GuiGraphicsExtractor, (\w+): DeltaTracker\)$ => fun extractRenderState($1: GuiGraphicsExtractor)
+re: (?<![\w.])extractRenderState\((\w+), deltaTracker\) => extractRenderState($1)
+re: HudElement \{ g, t -> => HudElement { g ->
+re: \bit\.visible\b => it.isVisible
+re: this\.visit\($ => this.visitUnbounded(

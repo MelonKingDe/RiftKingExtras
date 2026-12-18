@@ -24,11 +24,16 @@ data class RaysRenderState(
 ) : GuiElementRenderState {
 
     companion object {
+        //#if MC >= 26.4
+        //$ // 26.4: plain GUI quads; every ray is a quad with the tip vertex twice
+        //$ private val pipeline = net.minecraft.client.gui.GuiPipeline.DEFAULT
+        //#else
         private val pipeline = RenderPipeline.builder(RenderPipelines.GUI_SNIPPET)
             .withLocation(Identifier.fromNamespaceAndPath("dyeaddons", "pipeline/rays"))
             .withUsePipelineDrawModeForGui(true)
             .withPrimitiveTopology(PrimitiveTopology.TRIANGLES)
             .build()
+        //#endif
     }
 
     override fun buildVertices(vertexConsumer: VertexConsumer) {
@@ -50,15 +55,25 @@ data class RaysRenderState(
                 vertexConsumer.addVertex(x.toFloat(), y.toFloat(), 0f).setColor(color.setAlpha(155))
                 vertexConsumer.addVertex(x2, y2, 0f).setColor(color.setAlpha(0))
                 vertexConsumer.addVertex(x1, y1, 0f).setColor(color.setAlpha(0))
+                //#if MC >= 26.4
+                //$ vertexConsumer.addVertex(x1, y1, 0f).setColor(color.setAlpha(0))
+                //#endif
             } else {
                 vertexConsumer.addVertex(x.toFloat(), y.toFloat(), 0f).setColor(Color(255, 255, 255, 55).rgb)
                 vertexConsumer.addVertex(x2, y2, 0f).setColor(0xFFFFFF)
                 vertexConsumer.addVertex(x1, y1, 0f).setColor(0xFFFFFF)
+                //#if MC >= 26.4
+                //$ vertexConsumer.addVertex(x1, y1, 0f).setColor(0xFFFFFF)
+                //#endif
             }
         }
     }
 
+    //#if MC >= 26.4
+    //$ override fun pipeline(): net.minecraft.client.gui.GuiPipeline = pipeline
+    //#else
     override fun pipeline(): RenderPipeline = pipeline
+    //#endif
     override fun textureSetup(): TextureSetup = TextureSetup.noTexture()
     override fun scissorArea(): ScreenRectangle? = scissor
     override fun bounds(): ScreenRectangle = ScreenRectangle(

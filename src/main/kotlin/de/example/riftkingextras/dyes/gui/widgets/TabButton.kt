@@ -21,12 +21,7 @@ class TabButton(
     val selected : Boolean = false
 ) : AbstractWidget(x, y, width, height, Component.literal(name)){
 
-    override fun extractWidgetRenderState(
-        context: GuiGraphicsExtractor,
-        mouseX: Int,
-        mouseY: Int,
-        a: Float
-    ) {
+    override fun extractWidgetRenderState(context: GuiGraphicsExtractor, mouseX: Int, mouseY: Int, a: Float) {
         val mc = Minecraft.getInstance()
         val textRenderer = mc.font
 

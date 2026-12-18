@@ -63,10 +63,7 @@ object Overlay : HudElement {
         EventBus.subscribe(AfterMouseClickEvent::class, ::onMouseClick)
     }
 
-    override fun extractRenderState(
-        context: GuiGraphicsExtractor,
-        deltaTracker: DeltaTracker
-    ) {
+    override fun extractRenderState(context: GuiGraphicsExtractor, deltaTracker: DeltaTracker) {
         // the RKE GUI editor draws them itself
         if (mc.currentScreen() is de.example.riftkingextras.GuiEditorScreen) return
         registeredElements.values.forEach { element ->

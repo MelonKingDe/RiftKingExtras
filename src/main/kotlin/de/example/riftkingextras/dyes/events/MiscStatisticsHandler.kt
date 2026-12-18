@@ -59,7 +59,7 @@ object MiscStatisticsHandler {
     private fun getCommissions(event : InventoryOpenEvent) {
 
         event.slots.filter {
-            it.item.hoverName.contains(Component.literal("Milestone I Rewards"))
+            it.item.hoverName.string.contains("Milestone I Rewards")
         }.forEach { slot ->
 
             val commissions = slot.item.findMatchInLore(COMMISSION_PATTERN)?.groupValues?.get(1)
@@ -73,7 +73,7 @@ object MiscStatisticsHandler {
 
     private fun getTalismans(event : InventoryOpenEvent) {
         if (event.slots.any {
-            it.item.hoverName.contains(Component.literal("Bucket of Dye"))
+            it.item.hoverName.string.contains("Bucket of Dye")
             }) {
             ProfileStorage.lastPlayedProfile()?.dyeModifiers["Bucket of Dye"] = 1
             DyeAddons.debug("Grabbed Bucket of Dye", DebugCategories.MENU_EVENT)
