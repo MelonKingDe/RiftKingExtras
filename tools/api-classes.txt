@@ -122,3 +122,17 @@ net.minecraft.client.renderer.ProjectionMatrixBuffer
 net.minecraft.client.gui.render.state.GuiElementRenderState
 net.minecraft.client.renderer.state.gui.GuiElementRenderState
 net.minecraft.sounds.SoundEvent
+net.fabricmc.fabric.api.client.screen.v1.ScreenEvents
+net.fabricmc.fabric.api.client.screen.v1.ScreenEvents$AfterExtract
+net.fabricmc.fabric.api.client.screen.v1.ScreenEvents$AfterRender
+net.minecraft.client.gui.components.inventory.SlotWidget
+net.minecraft.client.renderer.rendertype.RenderTypes
+net.minecraft.client.gui.screens.inventory.InventoryScreen
+net.minecraft.client.gui.components.EntityRenderer
+net.minecraft.client.gui.render.GuiEntityRenderer
+net.minecraft.client.renderer.SkyRenderer
+net.minecraft.client.renderer.pipeline.RenderPipelines$SkyParameters
+com.mojang.renderpearl.api.pipeline.RenderPassLayout
+com.mojang.renderpearl.api.pipeline.RenderPassLayout$Subpass
+com.mojang.blaze3d.pipeline.RenderPipeline
+com.mojang.blaze3d.pipeline.PipelineBuilder
