@@ -30,7 +30,9 @@ public final class Gfx {
 	/** Non-null when the pipeline's shader compiled; the device caches compiled pipelines. */
 	public static @Nullable Object compile(RenderPipeline pipeline) {
 		//#if MC >= 26.4
-		//$ return null;
+		//$ CompiledRenderPipeline compiled = RenderSystem.getCompiledPipelineNullable(pipeline,
+		//$         net.minecraft.client.renderer.RenderPassLayouts.COLOR_ONLY.subpass(0));
+		//$ return compiled != null && !compiled.isClosed() ? compiled : null;
 		//#elif MC >= 26.3
 		//$ CompiledRenderPipeline compiled = RenderSystem.getCompiledPipelineNullable(pipeline);
 		//$ return compiled != null && !compiled.isClosed() ? compiled : null;
@@ -42,7 +44,7 @@ public final class Gfx {
 
 	public static void setPipeline(RenderPass pass, RenderPipeline pipeline, Object compiled) {
 		//#if MC >= 26.4
-		//$ throw new UnsupportedOperationException("Blend Frames is not available on 26.4 yet");
+		//$ pass.setPipeline(compiled instanceof CompiledRenderPipeline c ? c : RenderSystem.getCompiledPipeline(pipeline, pass.activeSubpass()));
 		//#elif MC >= 26.3
 		//$ pass.setPipeline(compiled instanceof CompiledRenderPipeline c ? c : RenderSystem.getCompiledPipeline(pipeline));
 		//#else

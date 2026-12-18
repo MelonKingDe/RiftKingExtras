@@ -181,8 +181,7 @@ processResources {
     inputs.property "version", project.version
     inputs.property "mc", mcVersion
     filesMatching("fabric.mod.json") {
-        // Blend Frames is not ported to 26.4 yet: its mixins are left out there
-        def blendMixins = mcNum(mcVersion) >= mcNum("26.4") ? "" : ',\n    "riftkingextras-blendframes.mixins.json"'
+        def blendMixins = ',\n    "riftkingextras-blendframes.mixins.json"'
         expand "version": inputs.properties.version, "mc": inputs.properties.mc, "blendMixins": blendMixins
     }
 

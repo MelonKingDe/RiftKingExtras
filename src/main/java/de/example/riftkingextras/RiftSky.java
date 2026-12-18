@@ -90,7 +90,7 @@ public final class RiftSky {
 
     /** Called after the vanilla sky disc was drawn; skyColor is its ARGB color. */
     public static void render(RenderTarget target, int skyColor) {
-        if (!MiscConfig.riftSky || broken || target == null) return;
+        if (!MiscConfig.riftSky || broken || target == null && sharedPass == null) return;
         try {
             if (sphere == null) buildSphere();
             lastDrawMs = System.currentTimeMillis();
@@ -181,9 +181,30 @@ public final class RiftSky {
     }
 
     //#if MC >= 26.4
-    //$ // 26.4 draws the sky with new sky pipelines; the rift sky is not ported there yet
+    //$ // 26.4: drawn into the open sky pass with the vanilla end-sky pipeline (textured, tinted sphere)
     //$ private static void draw(RenderTarget target, Identifier texId, Matrix4f modelView, float r, float g, float b, float a) {
-    //$     broken = true;
+    //$     if (a <= 0.005f || sharedPass == null) return;
+    //$     net.minecraft.client.renderer.texture.TextureHandle texture = Minecraft.getInstance().getTextureManager().getTexture(texId);
+    //$     RenderSystem.AutoStorageIndexBuffer indices = RenderSystem.getSequentialBuffer(PrimitiveTopology.QUADS);
+    //$     GpuBuffer indexBuffer = indices.getBuffer(indexCount);
+    //$     GpuBufferSlice transform = RenderSystem.getDynamicUniforms().writeTransform(modelView, new Vector4f(r, g, b, a));
+    //$     RenderPass pass = sharedPass;
+    //$     com.mojang.blaze3d.pipeline.RenderPipeline pipeline = net.minecraft.client.renderer.pipeline.RenderPipelines.sky(
+    //$             new net.minecraft.client.renderer.pipeline.RenderPipelines.SkyParameters(net.minecraft.client.renderer.SkyRenderer.SkyElement.END_SKY));
+    //$     pass.setPipeline(RenderSystem.getCompiledPipeline(pipeline, pass.activeSubpass()));
+    //$     RenderSystem.bindDefaultUniforms(pass);
+    //$     for (var layout : pipeline.getBindGroupLayouts()) {
+    //$         for (var u : layout.uniforms()) {
+    //$             if (u.type() == com.mojang.renderpearl.api.pipeline.UniformType.COMBINED_IMAGE_SAMPLER) {
+    //$                 pass.setUniform(u.name(), texture.textureView(), texture.sampler());
+    //$             } else if (u.name().contains("Transform")) {
+    //$                 pass.setUniform(u.name(), transform);
+    //$             }
+    //$         }
+    //$     }
+    //$     pass.setVertexBuffer(0, sphere.slice());
+    //$     pass.setIndexBuffer(indexBuffer, indices.type());
+    //$     pass.drawIndexed(indexCount, 1, 0, 0, 0);
     //$ }
     //$
     //#else

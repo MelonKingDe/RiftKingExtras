@@ -19,22 +19,23 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 public class SkyRendererMixin {
     //#if MC < 26.4
     @Shadow @Final private RenderTarget renderTarget;
+    //#endif
 
     @Inject(method = "renderSkyDisc", at = @At("TAIL"), require = 0)
-    //#endif
-    //#if MC >= 26.4
-    //$ // 26.4: the rift sky is not ported yet
-    //#elif MC >= 26.3
+    //#if MC >= 26.3
     //$ private void riftkingextras$riftSky(com.mojang.renderpearl.api.commands.RenderPass pass, org.joml.Vector3fc sky, CallbackInfo ci) {
     //$     int skyColor = 0xFF000000 | Math.round(sky.x() * 255) << 16 | Math.round(sky.y() * 255) << 8 | Math.round(sky.z() * 255);
-    //$     RiftSky.render(this.renderTarget, skyColor, pass);
     //#else
     private void riftkingextras$riftSky(int skyColor, CallbackInfo ci) {
+    //#endif
+        //#if MC >= 26.4
+        //$ RiftSky.render(null, skyColor, pass);
+        //#elif MC >= 26.3
+        //$ RiftSky.render(this.renderTarget, skyColor, pass);
+        //#else
         RiftSky.render(this.renderTarget, skyColor);
-    //#endif
-    //#if MC < 26.4
+        //#endif
     }
-    //#endif
 
     @Inject(method = "renderSunriseAndSunset", at = @At("HEAD"), cancellable = true, require = 0)
     private void riftkingextras$noSunrise(CallbackInfo ci) {
@@ -47,7 +48,11 @@ public class SkyRendererMixin {
     }
 
     /** The black disc below the horizon would cover the lower half of the rift sky (the void). */
+    //#if MC >= 26.4
+    //$ @Inject(method = "renderSkyOccluder", at = @At("HEAD"), cancellable = true, require = 0)
+    //#else
     @Inject(method = "renderDarkDisc", at = @At("HEAD"), cancellable = true, require = 0)
+    //#endif
     private void riftkingextras$noDarkDisc(CallbackInfo ci) {
         if (RiftSky.hideSunrise()) ci.cancel();
     }
@@ -68,7 +73,9 @@ public class SkyRendererMixin {
         //#else
         state.skyColor = 0xFFB4B4B4;
         //#endif
-        //#if MC < 26.4
+        //#if MC >= 26.4
+        //$ state.hasSkyOccluder = false;
+        //#else
         state.shouldRenderDarkDisc = false;
         //#endif
         RiftSky.forced = true;

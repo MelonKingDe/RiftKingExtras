@@ -8,14 +8,17 @@ import net.minecraft.client.renderer.RenderPipelines;
 public class BlendFrames implements ClientModInitializer {
 	@Override
 	public void onInitializeClient() {
-		//#if MC >= 26.4
-		//$ // 26.4 renders with render pass layouts; Blend Frames is not ported there yet
-		//$ if (true) return;
-		//#endif
 		BlendConfig.load();
 		BlendKeys.register();
 		// Registering lets the pipeline be precompiled alongside the vanilla ones on resource load.
-		//#if MC < 26.4
+		//#if MC >= 26.4
+		//$ try {
+		//$     net.minecraft.client.renderer.pipeline.RenderPipelines.precompiled(FrameBlender.PIPELINE,
+		//$             net.minecraft.client.renderer.RenderPassLayouts.COLOR_ONLY);
+		//$ } catch (RuntimeException e) {
+		//$     // too late for the start-up list: it is compiled when first used
+		//$ }
+		//#else
 		RenderPipelines.register(FrameBlender.PIPELINE);
 		//#endif
 	}

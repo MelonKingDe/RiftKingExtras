@@ -139,7 +139,7 @@ final class McVideoTexture extends BaseVideoTexture {
 		//$ 	FrameTexture handle = frameTexture;
 		//$ 	Minecraft.getInstance().getTextureManager().registerProvider(identifier,
 		//$ 			new net.minecraft.client.renderer.texture.ExternalTextureProvider(handle,
-		//$ 					(net.minecraft.client.renderer.texture.ExternalTextureProvider.Dumper) null));
+		//$ 					(id, path) -> { }));
 		//$ }
 		//#endif
 	}
