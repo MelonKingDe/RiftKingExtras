@@ -1,0 +1,76 @@
+package de.example.riftkingextras.dyes.events.dyes
+
+import de.example.riftkingextras.dyes.DyeAddons
+import de.example.riftkingextras.dyes.config.DyeMultiplier
+import de.example.riftkingextras.dyes.config.ProfileStorage
+import de.example.riftkingextras.dyes.data.Dye
+import de.example.riftkingextras.dyes.events.EventBus
+import de.example.riftkingextras.dyes.events.models.ChatEvent
+import de.example.riftkingextras.dyes.features.dye.FakeDyeDrop
+import de.example.riftkingextras.dyes.settings.categories.DebugCategories
+import de.example.riftkingextras.dyes.settings.categories.Dyes
+import de.example.riftkingextras.dyes.utils.ScoreboardUtils
+import de.example.riftkingextras.dyes.utils.SkyblockUtils
+
+object SangriaTracker {
+
+    private val dye = Dye.SANGRIA
+
+    private val SLAYER_BOSS_COMPLETE_PATTERN = Regex("""SLAYER QUEST COMPLETE!""")
+
+
+    fun init() {
+        EventBus.subscribe(ChatEvent::class, ::onChat)
+    }
+
+    private fun onChat(event: ChatEvent) {
+        if (!SkyblockUtils.hypixelMain || !SkyblockUtils.isInSkyblock()) return
+
+        if (SLAYER_BOSS_COMPLETE_PATTERN.matches(event.unformattedText.trim())) {
+            val tier = when(ScoreboardUtils.getLineAfter("Riftstalker Bloodfiend")) {
+                "I" -> 1
+                "II" -> 2
+                "III" -> 3
+                "IV" -> 4
+                "V" -> 5
+                else -> 0
+            }
+            updateDyeStats(tier)
+            updateDyeProgress(tier)
+        }
+    }
+
+    private fun updateDyeStats(tier : Int) {
+        if (tier !in 1..5) return
+        val stats = ProfileStorage.lastPlayedProfile() ?: return
+
+        DyeAddons.debug("Tracked Tier $tier vampire boss kill", DebugCategories.DYE_PROGRESS_EVENT)
+        stats.incrementStat(dye, "T$tier Riftstalker Bloodfiend Kills")
+    }
+
+    private fun updateDyeProgress(tier : Int) {
+        if (tier !in 1..5) return
+
+        val baseOdds = dye.getDropRate("T$tier")
+
+        val stats = ProfileStorage.lastPlayedProfile() ?: return
+
+        val dropRate = (1.0 / baseOdds) * stats.getDyeMultiplier(dye)
+
+        ProfileStorage.lastPlayedProfile()?.dyeData[dye]?.progress += dropRate
+
+        val fakeDropRate = if (Dyes.fakeDyeLegacyDropRate) {
+            dye.getDropRate("T$tier (Legacy)")
+        } else {
+            dye.getDropRate("T$tier")
+        }
+        val fakeDropChance = 1.0 / fakeDropRate * stats.getDyeMultiplier(dye)
+
+        FakeDyeDrop.rollFakeDyeDrop(
+            dye,
+            fakeDropRate,
+            fakeDropChance,
+            stats.getMagicFind(dye, DyeMultiplier.MAGIC_FIND)
+        )
+    }
+}
