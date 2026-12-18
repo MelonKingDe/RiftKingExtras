@@ -181,7 +181,9 @@ processResources {
     inputs.property "version", project.version
     inputs.property "mc", mcVersion
     filesMatching("fabric.mod.json") {
-        expand "version": inputs.properties.version, "mc": inputs.properties.mc
+        // Blend Frames is not ported to 26.4 yet: its mixins are left out there
+        def blendMixins = mcNum(mcVersion) >= mcNum("26.4") ? "" : ',\n    "riftkingextras-blendframes.mixins.json"'
+        expand "version": inputs.properties.version, "mc": inputs.properties.mc, "blendMixins": blendMixins
     }
 
     // The Windows music helper is NOT packed into the jar any more (it is ~27 MB); the release workflow attaches it

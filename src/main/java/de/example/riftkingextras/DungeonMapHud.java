@@ -4,7 +4,6 @@ import com.mojang.blaze3d.platform.NativeImage;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.renderer.RenderPipelines;
-import net.minecraft.client.renderer.texture.DynamicTexture;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
@@ -25,7 +24,7 @@ public final class DungeonMapHud {
     private DungeonMapHud() {}
 
     private static final Identifier ID = Identifier.fromNamespaceAndPath(RiftKingExtrasClient.MOD_ID, "dungeon_map");
-    private static DynamicTexture texture;
+    private static de.example.riftkingextras.compat.Textures.Mutable texture;
     private static MapId mapId = null;
     private static byte[] lastColors = null;
     private static boolean dirty = false;
@@ -41,12 +40,11 @@ public final class DungeonMapHud {
 
     private static void update(MapItemSavedData d) {
         if (texture == null) {
-            texture = new DynamicTexture(() -> "MelonClient dungeon map", SIZE, SIZE, true);
-            Minecraft.getInstance().getTextureManager().register(ID, texture);
+            texture = new de.example.riftkingextras.compat.Textures.Mutable(ID, SIZE, SIZE, () -> "MelonClient dungeon map");
         }
         if (lastColors != null && Arrays.equals(lastColors, d.colors)) return;
         lastColors = d.colors.clone();
-        NativeImage px = texture.getPixels();
+        NativeImage px = texture.pixels();
         if (px == null) return;
         for (int y = 0; y < SIZE; y++)
             for (int x = 0; x < SIZE; x++) px.setPixel(x, y, MapColor.getColorFromPackedId(d.colors[x + y * SIZE]));

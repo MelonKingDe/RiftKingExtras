@@ -7,7 +7,6 @@ import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.renderer.RenderPipelines;
-import net.minecraft.client.renderer.texture.DynamicTexture;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 
@@ -250,7 +249,7 @@ public class WardrobeScreen extends Screen {
                     for (int y = 0; y < h; y++)
                         for (int x = 0; x < w; x++) img.setPixel(x, y, px[y * w + x]);
                     Identifier id = Identifier.fromNamespaceAndPath(RiftKingExtrasClient.MOD_ID, "wardrobe_" + t);
-                    Minecraft.getInstance().getTextureManager().register(id, new DynamicTexture(() -> "MelonClient wardrobe " + t, img));
+                    de.example.riftkingextras.compat.Textures.register(id, img, () -> "MelonClient wardrobe " + t);
                     ATLAS[t] = id;
                     ATLAS_W[t] = w;
                     ATLAS_H[t] = h;

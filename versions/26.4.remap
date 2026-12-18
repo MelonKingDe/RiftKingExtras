@@ -33,8 +33,24 @@ re: \b(w|box|search|filter|multiplayer)\.visible\b => $1.isVisible()
 re: \b(?:net\.minecraft\.util\.)?Mth\.clamp\( => de.example.riftkingextras.compat.Maths.clamp(
 
 # ---- 26.4: GUI draw calls take a GuiPipeline instead of a RenderPipeline
-re: \b(?:net\.minecraft\.client\.renderer\.)?RenderPipelines\.GUI_TEXTURED\b => net.minecraft.client.gui.GuiPipeline.TEXTURED
-re: \b(?:net\.minecraft\.client\.renderer\.)?RenderPipelines\.GUI_OPAQUE_TEXTURED_BACKGROUND\b => net.minecraft.client.gui.GuiPipeline.OPAQUE_TEXTURED_BACKGROUND
+re: (?:\b[a-z]\w*\.)*RenderPipelines\.GUI_TEXTURED\b => net.minecraft.client.gui.GuiPipeline.TEXTURED
+re: (?:\b[a-z]\w*\.)*RenderPipelines\.GUI_OPAQUE_TEXTURED_BACKGROUND\b => net.minecraft.client.gui.GuiPipeline.OPAQUE_TEXTURED_BACKGROUND
 re: (blitSprite|innerBlit|blit|fill)\(Lcom/mojang/blaze3d/pipeline/RenderPipeline; => $1(Lnet/minecraft/client/gui/GuiPipeline;
 re: (GuiGraphicsExtractor \w+, )RenderPipeline (pipeline\b) => $1net.minecraft.client.gui.GuiPipeline $2
 re: (riftkingextras\$hideCoopLogo\()RenderPipeline => $1net.minecraft.client.gui.GuiPipeline
+
+# ---- 26.4: Fabric HudElement draws with (graphics) only
+re: \((graphics|guiGraphics), (tracker|deltaTracker)\) -> => ($1) ->
+re: callOriginal\(original, graphics, tracker\) => callOriginal(original, graphics, null)
+re: fun extractRenderState\((\w+): GuiGraphicsExtractor, (\w+): DeltaTracker\)(\s*)\{ => fun extractRenderState($1: GuiGraphicsExtractor)$3{ val $2 = net.minecraft.client.Minecraft.getInstance().deltaTracker;
+re: \.extractRenderState\((\w+), (?:t|mc\.deltaTracker|deltaTracker|tracker)\) => .extractRenderState($1)
+
+# ---- 26.4: misc renames
+re: (\b\w+)\.isHoveredOrFocused\(\) => ($1.isHovered() || $1.isFocused())
+re: \.visit\(\((style), (\w+)\) -> => .visitUnbounded(($1, $2) ->
+re: (substrByWidth\(c\.title\(\), cw - 12\))\.getString\(\) => $1.getString(Integer.MAX_VALUE)
+
+# ---- 26.4: ScreenEvents.afterExtract gives (screen, graphics) only
+re: (afterExtract\(\w+\)\.register\()\((\w+), (\w+), (\w+), (\w+), (\w+)\) -> \{ => $1($2, $3) -> { int $4 = $3.mouseX(); int $5 = $3.mouseY(); float $6 = $3.partialTicks();
+re: hooks\.chatRender\(new Mc26Canvas\(guiGraphics\), client\.font, scr, mouseX, mouseY\) => hooks.chatRender(new Mc26Canvas(guiGraphics), client.font, scr, guiGraphics.mouseX(), guiGraphics.mouseY())
+re: (afterExtract\(\w+\)\.register\()\((\w+), (\w+), (\w+), (\w+), (\w+)\) ->$ => $1($2, $3) ->

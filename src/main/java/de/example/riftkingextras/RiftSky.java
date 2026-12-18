@@ -12,7 +12,9 @@ import com.mojang.blaze3d.vertex.DefaultVertexFormat;
 import com.mojang.blaze3d.vertex.MeshData;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.RenderPipelines;
+//#if MC < 26.4
 import net.minecraft.client.renderer.texture.AbstractTexture;
+//#endif
 import net.minecraft.resources.Identifier;
 import org.joml.Matrix4f;
 import org.joml.Vector4f;
@@ -178,6 +180,13 @@ public final class RiftSky {
         return m;
     }
 
+    //#if MC >= 26.4
+    //$ // 26.4 draws the sky with new sky pipelines; the rift sky is not ported there yet
+    //$ private static void draw(RenderTarget target, Identifier texId, Matrix4f modelView, float r, float g, float b, float a) {
+    //$     broken = true;
+    //$ }
+    //$
+    //#else
     private static void draw(RenderTarget target, Identifier texId, Matrix4f modelView, float r, float g, float b, float a) {
         if (a <= 0.005f) return;
         AbstractTexture texture = Minecraft.getInstance().getTextureManager().getTexture(texId);
@@ -212,6 +221,7 @@ public final class RiftSky {
         pass.setIndexBuffer(indexBuffer, indices.type());
         pass.drawIndexed(indexCount, 1, 0, 0, 0);
     }
+    //#endif
 
     /** A sphere around the camera with equirectangular texture coordinates; every quad twice (both sides). */
     private static void buildSphere() {

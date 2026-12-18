@@ -62,7 +62,9 @@ public class SkyRendererMixin {
         //#else
         state.skyColor = 0xFFB4B4B4;
         //#endif
+        //#if MC < 26.4
         state.shouldRenderDarkDisc = false;
+        //#endif
         RiftSky.forced = true;
     }
 }

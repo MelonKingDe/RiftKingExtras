@@ -3,7 +3,6 @@ package de.example.riftkingextras;
 import com.mojang.blaze3d.platform.NativeImage;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.player.AbstractClientPlayer;
-import net.minecraft.client.renderer.texture.DynamicTexture;
 import net.minecraft.core.ClientAsset;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.PlayerSkin;
@@ -83,7 +82,7 @@ public final class Capes {
             NativeImage img = new NativeImage(w, h, false);
             for (int y = 0; y < h; y++)
                 for (int x = 0; x < w; x++) img.setPixel(x, y, px[y * w + x]);
-            Minecraft.getInstance().getTextureManager().register(hdTexture(i), new DynamicTexture(() -> "MelonClient cape " + i, img));
+            de.example.riftkingextras.compat.Textures.register(hdTexture(i), img, () -> "MelonClient cape " + i);
             READY.put(i, true);
             LOADED.remove(i);
             LOADED.addLast(i);
@@ -93,7 +92,7 @@ public final class Capes {
                 if (old == null) break;
                 LOADED.remove(old);
                 READY.remove(old);
-                Minecraft.getInstance().getTextureManager().release(hdTexture(old));
+                de.example.riftkingextras.compat.Textures.release(hdTexture(old));
             }
         } catch (Throwable e) {
             org.slf4j.LoggerFactory.getLogger("MelonClient").warn("[MelonClient] Could not upload cape {}", i, e);

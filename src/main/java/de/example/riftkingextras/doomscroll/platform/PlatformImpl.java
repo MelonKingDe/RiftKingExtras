@@ -15,7 +15,6 @@ import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.screens.ChatScreen;
 import net.minecraft.client.gui.screens.Screen;
-import net.minecraft.client.renderer.texture.DynamicTexture;
 import net.minecraft.resources.Identifier;
 
 final class PlatformImpl implements McPlatform {
@@ -35,8 +34,7 @@ final class PlatformImpl implements McPlatform {
 			}
 		}
 		Identifier id = Identifier.fromNamespaceAndPath(DoomscrollingClient.MOD_ID, name);
-		DynamicTexture tex = new DynamicTexture(() -> "doomscrolling_" + name, image);
-		Minecraft.getInstance().getTextureManager().register(id, tex);
+		de.example.riftkingextras.compat.Textures.register(id, image, () -> "doomscrolling_" + name);
 		TextureRegistry.putPixels(id, width, height, argbPixels);
 		return id;
 	}

@@ -92,7 +92,11 @@ public final class ScoreboardHud {
                     }
                 }
             }
-            if (hudElementMethod != null) hudElementMethod.invoke(original, graphics, deltaTracker);
+            if (hudElementMethod != null) {
+                // the draw method has (graphics, deltaTracker) up to 26.3 and (graphics) from 26.4 on
+                if (hudElementMethod.getParameterCount() == 1) hudElementMethod.invoke(original, graphics);
+                else hudElementMethod.invoke(original, graphics, deltaTracker);
+            }
         } catch (Throwable ignored) {
             // if the vanilla element cannot be drawn, it simply stays hidden
         }

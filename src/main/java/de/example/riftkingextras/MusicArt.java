@@ -2,7 +2,6 @@ package de.example.riftkingextras;
 
 import com.mojang.blaze3d.platform.NativeImage;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.texture.DynamicTexture;
 import net.minecraft.resources.Identifier;
 
 import javax.imageio.ImageIO;
@@ -79,7 +78,7 @@ final class MusicArt {
                         pending = false;
                         return;
                     }
-                    mc.getTextureManager().register(ID, new DynamicTexture(() -> "riftkingextras music cover", image));
+                    de.example.riftkingextras.compat.Textures.register(ID, image, () -> "riftkingextras music cover");
                     accent = prepared.accent();
                     ready = true;
                     pending = false;

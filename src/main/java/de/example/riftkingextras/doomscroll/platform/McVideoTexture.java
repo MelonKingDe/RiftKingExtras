@@ -6,7 +6,12 @@ import com.mojang.blaze3d.textures.FilterMode;
 import com.mojang.blaze3d.textures.GpuTexture;
 import com.mojang.blaze3d.textures.GpuTextureView;
 import net.minecraft.client.Minecraft;
+//#if MC >= 26.4
+//$ import net.minecraft.client.renderer.texture.TextureHandle;
+//$ import com.mojang.renderpearl.api.textures.GpuSampler;
+//#else
 import net.minecraft.client.renderer.texture.AbstractTexture;
+//#endif
 import net.minecraft.resources.Identifier;
 
 import java.nio.ByteBuffer;
@@ -25,7 +30,24 @@ final class McVideoTexture extends BaseVideoTexture {
 		}
 	}
 
+	//#if MC >= 26.4
+	//$ private static final class FrameTexture implements TextureHandle {
+	//$ 	private GpuTexture texture;
+	//$ 	private GpuTextureView textureView;
+	//$ 	private GpuSampler sampler;
+	//$
+	//$ 	@Override
+	//$ 	public GpuTextureView textureView() {
+	//$ 		return textureView;
+	//$ 	}
+	//$
+	//$ 	@Override
+	//$ 	public GpuSampler sampler() {
+	//$ 		return sampler;
+	//$ 	}
+	//#else
 	private static final class FrameTexture extends AbstractTexture {
+	//#endif
 		private final Deque<Retired> retired = new ArrayDeque<>();
 
 		void write(ByteBuffer rgba, int w, int h) {
@@ -55,17 +77,31 @@ final class McVideoTexture extends BaseVideoTexture {
 			sampler = RenderSystem.getSamplerCache().getClampToEdge(FilterMode.LINEAR);
 		}
 
+		GpuTextureView textureViewOrNull() {
+			return textureView;
+		}
+
 		void closeRetired(boolean all) {
 			while (!retired.isEmpty() && (all || System.nanoTime() - retired.peek().sinceNanos > RETIRE_NANOS)) {
 				retired.poll().close();
 			}
 		}
 
+		//#if MC >= 26.4
+		//$ public void close() {
+		//$ 	closeRetired(true);
+		//$ 	if (textureView != null) textureView.close();
+		//$ 	if (texture != null) texture.close();
+		//$ 	textureView = null;
+		//$ 	texture = null;
+		//$ }
+		//#else
 		@Override
 		public void close() {
 			closeRetired(true);
 			super.close();
 		}
+		//#endif
 	}
 
 	private final Identifier identifier;
@@ -92,9 +128,20 @@ final class McVideoTexture extends BaseVideoTexture {
 	protected void upload(ByteBuffer rgba, int width, int height) {
 		if (frameTexture == null) {
 			frameTexture = new FrameTexture();
+			//#if MC < 26.4
 			Minecraft.getInstance().getTextureManager().register(identifier, frameTexture);
+			//#endif
 		}
+		boolean first = frameTexture.textureViewOrNull() == null;
 		frameTexture.write(rgba, width, height);
+		//#if MC >= 26.4
+		//$ if (first) {
+		//$ 	FrameTexture handle = frameTexture;
+		//$ 	Minecraft.getInstance().getTextureManager().registerProvider(identifier,
+		//$ 			new net.minecraft.client.renderer.texture.ExternalTextureProvider(handle,
+		//$ 					(net.minecraft.client.renderer.texture.ExternalTextureProvider.Dumper) null));
+		//$ }
+		//#endif
 	}
 
 	@Override
@@ -108,6 +155,9 @@ final class McVideoTexture extends BaseVideoTexture {
 			if (mc.getTextureManager().getTexture(identifier) == old) {
 				mc.getTextureManager().release(identifier);
 			}
+			//#if MC >= 26.4
+			//$ old.close();
+			//#endif
 		}));
 	}
 }

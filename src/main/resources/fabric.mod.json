@@ -8,8 +8,7 @@
   "environment": "client",
   "mixins": [
     "riftkingextras.mixins.json",
-    "riftkingextras-dyes.mixins.json",
-    "riftkingextras-blendframes.mixins.json"
+    "riftkingextras-dyes.mixins.json"${blendMixins}
   ],
   "entrypoints": {
     "preLaunch": [

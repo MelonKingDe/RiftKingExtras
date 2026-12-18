@@ -323,7 +323,12 @@ public final class FrameBlender {
 		var scene = reproject ? Reprojection.scene() : null;
 		var nearest = RenderSystem.getSamplerCache().getClampToEdge(FilterMode.NEAREST);
 		var linear = RenderSystem.getSamplerCache().getClampToEdge(FilterMode.LINEAR);
+		//#if MC >= 26.4
+		//$ if (true) return false; // not ported to 26.4 yet
+		//$ try (RenderPass pass = encoder.createRenderPass(() -> "Blend Frames", null, blendFrame.getColorTextureView(), Optional.empty())) {
+		//#else
 		try (RenderPass pass = encoder.createRenderPass(() -> "Blend Frames", blendFrame.getColorTextureView(), Optional.empty())) {
+		//#endif
 			Gfx.setPipeline(pass, PIPELINE, pipeline);
 			pass.setUniform("ReprojectInfo", buffer);
 			Gfx.bindSampler(pass, "PrevFinal", prev, nearest);

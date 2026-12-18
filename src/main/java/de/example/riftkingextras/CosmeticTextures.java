@@ -2,7 +2,6 @@ package de.example.riftkingextras;
 
 import com.mojang.blaze3d.platform.NativeImage;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.texture.DynamicTexture;
 import net.minecraft.resources.Identifier;
 
 import java.util.Iterator;
@@ -56,7 +55,7 @@ final class CosmeticTextures {
             NativeImage img = new NativeImage(w, h, false);
             for (int y = 0; y < h; y++)
                 for (int x = 0; x < w; x++) img.setPixel(x, y, px[y * w + x]);
-            Minecraft.getInstance().getTextureManager().register(id(d), new DynamicTexture(() -> "MelonClient " + d.name(), img));
+            de.example.riftkingextras.compat.Textures.register(id(d), img, () -> "MelonClient " + d.name());
             READY.put(k, System.currentTimeMillis());
             long now = System.currentTimeMillis();
             Iterator<Map.Entry<String, Long>> it = READY.entrySet().iterator();
@@ -64,7 +63,7 @@ final class CosmeticTextures {
                 Map.Entry<String, Long> e = it.next();
                 if (now - e.getValue() < 5000) break;
                 it.remove();
-                Minecraft.getInstance().getTextureManager().release(Identifier.fromNamespaceAndPath(RiftKingExtrasClient.MOD_ID, "textures/cosmetic/" + e.getKey() + ".png"));
+                de.example.riftkingextras.compat.Textures.release(Identifier.fromNamespaceAndPath(RiftKingExtrasClient.MOD_ID, "textures/cosmetic/" + e.getKey() + ".png"));
             }
         } catch (Throwable e) {
             org.slf4j.LoggerFactory.getLogger("MelonClient").warn("[MelonClient] Could not upload {}", d.name(), e);

@@ -7,7 +7,6 @@ import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.client.renderer.RenderPipelines;
-import net.minecraft.client.renderer.texture.DynamicTexture;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 
@@ -64,7 +63,7 @@ public class ScreenshotGallery extends Screen {
             full.close();
             sizes.put(p, new int[]{img.getWidth(), img.getHeight()});
             id = Identifier.fromNamespaceAndPath(RiftKingExtrasClient.MOD_ID, "gallery/" + Integer.toHexString(p.toString().hashCode()) + "_" + loaded.size());
-            this.minecraft.getTextureManager().register(id, new DynamicTexture(() -> "MelonClient screenshot", img));
+            de.example.riftkingextras.compat.Textures.register(id, img, () -> "MelonClient screenshot");
             loaded.put(p, id);
             return id;
         } catch (Exception e) {
@@ -75,7 +74,7 @@ public class ScreenshotGallery extends Screen {
 
     @Override
     public void removed() {
-        for (Identifier id : loaded.values()) if (id != null) this.minecraft.getTextureManager().release(id);
+        for (Identifier id : loaded.values()) if (id != null) de.example.riftkingextras.compat.Textures.release(id);
         loaded.clear();
     }
 
@@ -171,7 +170,7 @@ public class ScreenshotGallery extends Screen {
                     Path p = files.remove(open);
                     Files.deleteIfExists(p);
                     Identifier id = loaded.remove(p);
-                    if (id != null) this.minecraft.getTextureManager().release(id);
+                    if (id != null) de.example.riftkingextras.compat.Textures.release(id);
                 } catch (Exception ignored) {
                 }
                 if (files.isEmpty()) open = -1;

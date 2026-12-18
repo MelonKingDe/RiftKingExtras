@@ -255,7 +255,7 @@ public final class MoreFun {
         float dt = lastFx == 0 ? 0.016f : Math.min(0.05f, (now - lastFx) / 1000f);
         lastFx = now;
         Minecraft mc = Minecraft.getInstance();
-        boolean down = mc.mouseHandler.isLeftPressed();
+        boolean down = de.example.riftkingextras.compat.Input.mouseDown(0);
         if (FunConfig.c.clickSparkles && down && !wasDown)
             for (int i = 0; i < 10; i++) {
                 double a = R.nextDouble() * Math.PI * 2, sp = 30 + R.nextDouble() * 50;

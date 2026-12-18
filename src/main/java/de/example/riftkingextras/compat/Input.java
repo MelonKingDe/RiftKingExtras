@@ -61,7 +61,13 @@ public final class Input {
     /** Cursor position in window coordinates, or null. */
     public static double[] cursor() {
         try {
-            //#if MC >= 26.3
+            //#if MC >= 26.4
+            //$ try (org.lwjgl.system.MemoryStack stack = org.lwjgl.system.MemoryStack.stackPush()) {
+            //$     java.nio.FloatBuffer x = stack.mallocFloat(1), y = stack.mallocFloat(1);
+            //$     org.lwjgl.sdl.SDLMouse.SDL_GetMouseState(x, y);
+            //$     return new double[]{x.get(0), y.get(0)};
+            //$ }
+            //#elif MC >= 26.3
             //$ var mh = Minecraft.getInstance().mouseHandler;
             //$ return new double[]{mh.xpos(), mh.ypos()};
             //#else
@@ -72,6 +78,17 @@ public final class Input {
         } catch (RuntimeException | LinkageError e) {
             return null;
         }
+    }
+
+    /** Cursor x in window coordinates (0 if unknown). */
+    public static double cursorX() {
+        double[] c = cursor();
+        return c == null ? 0 : c[0];
+    }
+
+    public static double cursorY() {
+        double[] c = cursor();
+        return c == null ? 0 : c[1];
     }
 
     public static void setCursor(double x, double y) {

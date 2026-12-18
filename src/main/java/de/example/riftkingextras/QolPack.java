@@ -550,8 +550,8 @@ public final class QolPack {
 
     private static Slot hovered(AbstractContainerScreen<?> cs) {
         Minecraft mc = Minecraft.getInstance();
-        double mx = mc.mouseHandler.xpos() * mc.getWindow().getGuiScaledWidth() / mc.getWindow().getScreenWidth();
-        double my = mc.mouseHandler.ypos() * mc.getWindow().getGuiScaledHeight() / mc.getWindow().getScreenHeight();
+        double mx = de.example.riftkingextras.compat.Input.cursorX() * mc.getWindow().getGuiScaledWidth() / mc.getWindow().getScreenWidth();
+        double my = de.example.riftkingextras.compat.Input.cursorY() * mc.getWindow().getGuiScaledHeight() / mc.getWindow().getScreenHeight();
         return slotAt(cs, mx, my);
     }
 

@@ -35,7 +35,15 @@ public final class MixinAudit implements PreLaunchEntrypoint {
         ClassLoader loader = MixinAudit.class.getClassLoader();
         Set<String> targets = new LinkedHashSet<>();
         List<String> problems = new ArrayList<>();
-        for (String config : CONFIGS) {
+        List<String> configs = new ArrayList<>();
+        try (InputStream in = java.nio.file.Files.newInputStream(net.fabricmc.loader.api.FabricLoader.getInstance()
+                .getModContainer("riftkingextras").orElseThrow().findPath("fabric.mod.json").orElseThrow())) {
+            JsonObject mod = JsonParser.parseReader(new InputStreamReader(in, StandardCharsets.UTF_8)).getAsJsonObject();
+            for (JsonElement e : mod.getAsJsonArray("mixins")) configs.add(e.getAsString());
+        } catch (Exception e) {
+            configs.addAll(List.of(CONFIGS));
+        }
+        for (String config : configs) {
             try (InputStream in = loader.getResourceAsStream(config)) {
                 if (in == null) {
                     problems.add(config + ": not found");

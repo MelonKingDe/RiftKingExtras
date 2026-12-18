@@ -313,8 +313,8 @@ public class GuiEditorScreen extends Screen {
         if (dx != 0 || dy != 0) {
             Item target = selected;
             if (target == null) {
-                double mx = this.minecraft.mouseHandler.xpos() * this.width / Math.max(1, this.minecraft.getWindow().getScreenWidth());
-                double my = this.minecraft.mouseHandler.ypos() * this.height / Math.max(1, this.minecraft.getWindow().getScreenHeight());
+                double mx = de.example.riftkingextras.compat.Input.cursorX() * this.width / Math.max(1, this.minecraft.getWindow().getScreenWidth());
+                double my = de.example.riftkingextras.compat.Input.cursorY() * this.height / Math.max(1, this.minecraft.getWindow().getScreenHeight());
                 target = at(mx, my);
             }
             if (target != null) {
