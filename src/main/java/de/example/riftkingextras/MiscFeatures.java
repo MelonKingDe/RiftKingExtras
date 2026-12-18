@@ -385,7 +385,7 @@ public final class MiscFeatures {
         if (volume <= 0) return;
         mc.execute(() -> {
             try {
-                mc.getSoundManager().play(SimpleSoundInstance.forUI(sound, 1.0f, volume));
+                mc.getSoundManager().play(de.example.riftkingextras.compat.Sounds.forUI(sound, 1.0f, volume));
             } catch (RuntimeException ignored) {
                 // no sound then
             }

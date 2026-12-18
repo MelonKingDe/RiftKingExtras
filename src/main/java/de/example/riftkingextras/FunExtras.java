@@ -46,7 +46,7 @@ public final class FunExtras {
             case 5 -> SoundEvents.NOTE_BLOCK_CHIME.value();
             case 6 -> SoundEvents.SLIME_SQUISH_SMALL;
             case 7 -> SoundEvents.ANVIL_LAND;
-            case 8 -> SoundEvents.GLASS_BREAK;
+            case 8 -> de.example.riftkingextras.compat.Sounds.event("block.glass.break");
             case 9 -> SoundEvents.ITEM_PICKUP;
             default -> SoundEvents.NOTE_BLOCK_HAT.value();
         };

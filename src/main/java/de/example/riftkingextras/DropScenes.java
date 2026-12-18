@@ -168,13 +168,13 @@ public final class DropScenes {
     static void beat(Scene s, int beat) {
         float p = 0.8f + beat * 0.07f;
         switch (s) {
-            case GRAVE -> Drops.sound(SoundEvents.ROOTED_DIRT_BREAK, 0.7f + beat * 0.05f, 0.8f);
+            case GRAVE -> Drops.sound(de.example.riftkingextras.compat.Sounds.event("block.rooted_dirt.break"), 0.7f + beat * 0.05f, 0.8f);
             case COCOON -> Drops.sound(SoundEvents.SPIDER_STEP, 0.9f + beat * 0.06f, 0.7f);
             case HELLION -> Drops.sound(beat % 2 == 0 ? SoundEvents.BLAZE_SHOOT : SoundEvents.FIRECHARGE_USE, 0.8f + beat * 0.05f, 0.45f);
             case HOWL -> Drops.sound(SoundEvents.NOTE_BLOCK_BASS.value(), 0.5f + beat * 0.06f, 0.8f);
             case VOID, END -> Drops.sound(SoundEvents.ENDERMAN_TELEPORT, 0.6f + beat * 0.07f, 0.35f);
             case RIFT, VAMPIRE -> Drops.sound(SoundEvents.AMETHYST_BLOCK_CHIME, 0.6f + beat * 0.09f, 0.9f);
-            case GEODE -> Drops.sound(SoundEvents.STONE_HIT, 0.7f + beat * 0.06f, 0.9f);
+            case GEODE -> Drops.sound(de.example.riftkingextras.compat.Sounds.event("block.stone.hit"), 0.7f + beat * 0.06f, 0.9f);
             case CATCH -> Drops.sound(SoundEvents.FISHING_BOBBER_SPLASH, 0.9f + beat * 0.05f, 0.35f);
             case LAVA -> Drops.sound(SoundEvents.LAVA_POP, 0.7f + beat * 0.06f, 0.8f);
             case TREASURE -> Drops.sound(SoundEvents.SHOVEL_FLATTEN, 0.8f + beat * 0.05f, 0.8f);
@@ -192,8 +192,8 @@ public final class DropScenes {
             case HELLION, LAVA -> Drops.sound(SoundEvents.BLAZE_DEATH, 1.0f, 0.5f);
             case HOWL -> Drops.sound(SoundEvents.PLAYER_ATTACK_SWEEP, 0.8f, 0.8f);
             case VOID, END -> Drops.sound(SoundEvents.ENDER_EYE_DEATH, 0.9f, 0.9f);
-            case RIFT, VAMPIRE -> Drops.sound(SoundEvents.AMETHYST_BLOCK_BREAK, 0.8f, 1.0f);
-            case GEODE -> Drops.sound(SoundEvents.AMETHYST_CLUSTER_BREAK, 0.9f, 1.0f);
+            case RIFT, VAMPIRE -> Drops.sound(de.example.riftkingextras.compat.Sounds.event("block.amethyst_block.break"), 0.8f, 1.0f);
+            case GEODE -> Drops.sound(de.example.riftkingextras.compat.Sounds.event("block.amethyst_cluster.break"), 0.9f, 1.0f);
             case CATCH -> Drops.sound(SoundEvents.PLAYER_SPLASH_HIGH_SPEED, 1.1f, 0.6f);
             case TREASURE -> Drops.sound(SoundEvents.CHEST_OPEN, 0.9f, 0.8f);
             case HARVEST -> Drops.sound(SoundEvents.CROP_BREAK, 0.8f, 1.0f);

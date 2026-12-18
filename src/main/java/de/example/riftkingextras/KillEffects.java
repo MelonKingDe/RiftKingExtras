@@ -104,7 +104,7 @@ public final class KillEffects {
             BURSTS.add(new double[]{x, y, z, System.currentTimeMillis(), style - CLASSIC.length});
             if (BURSTS.size() > 20) BURSTS.remove(0);
             if (MiscConfig.killEffectSound) try {
-                mc.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.AMETHYST_BLOCK_CHIME, 0.9f + RNG.nextFloat() * 0.3f, 0.4f));
+                mc.getSoundManager().play(de.example.riftkingextras.compat.Sounds.forUI(SoundEvents.AMETHYST_BLOCK_CHIME, 0.9f + RNG.nextFloat() * 0.3f, 0.4f));
             } catch (Throwable ignored) {
             }
             return;
@@ -144,7 +144,7 @@ public final class KillEffects {
             case 3 -> SoundEvents.FIREWORK_ROCKET_BLAST;
             case 4 -> SoundEvents.SOUL_ESCAPE.value();
             case 5 -> SoundEvents.TRIDENT_HIT;
-            case 7 -> SoundEvents.AMETHYST_CLUSTER_BREAK;
+            case 7 -> de.example.riftkingextras.compat.Sounds.event("block.amethyst_cluster.break");
             case 8 -> SoundEvents.PUFFER_FISH_BLOW_UP;
             case 9 -> SoundEvents.WITCH_CELEBRATE;
             case 10 -> SoundEvents.GENERIC_EXPLODE.value();
@@ -153,7 +153,7 @@ public final class KillEffects {
             default -> SoundEvents.NOTE_BLOCK_BELL.value();
         };
         try {
-            mc.getSoundManager().play(SimpleSoundInstance.forUI(s, 0.9f + RNG.nextFloat() * 0.3f, 0.35f));
+            mc.getSoundManager().play(de.example.riftkingextras.compat.Sounds.forUI(s, 0.9f + RNG.nextFloat() * 0.3f, 0.35f));
         } catch (Throwable ignored) {
         }
     }

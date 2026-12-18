@@ -42,9 +42,9 @@ public final class Arcade {
             return false;
         }
 
-        void sound(SoundEvent e, float pitch) {
+        void sound(Object e, float pitch) {
             try {
-                this.minecraft.getSoundManager().play(SimpleSoundInstance.forUI(e, pitch, 0.5f));
+                this.minecraft.getSoundManager().play(de.example.riftkingextras.compat.Sounds.forUI(e, pitch, 0.5f));
             } catch (Throwable ignored) {
             }
         }

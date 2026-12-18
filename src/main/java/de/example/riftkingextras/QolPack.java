@@ -431,7 +431,7 @@ public final class QolPack {
                         return false;
                     }
                     case "title" -> Titles.show("rule", plain.length() > 60 ? plain.substring(0, 60) + "..." : plain, 0xFFFFFF55, 2500, true);
-                    case "sound" -> Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.NOTE_BLOCK_PLING.value(), 1.2f, 1f));
+                    case "sound" -> Minecraft.getInstance().getSoundManager().play(de.example.riftkingextras.compat.Sounds.forUI(SoundEvents.NOTE_BLOCK_PLING.value(), 1.2f, 1f));
                     default -> {
                     }
                 }
@@ -477,7 +477,7 @@ public final class QolPack {
         if (!m.find()) return;
         int n = Integer.parseInt(m.group(1));
         if (lastSecrets >= 0 && n > lastSecrets)
-            Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.AMETHYST_BLOCK_CHIME, 1.6f, 1f));
+            Minecraft.getInstance().getSoundManager().play(de.example.riftkingextras.compat.Sounds.forUI(SoundEvents.AMETHYST_BLOCK_CHIME, 1.6f, 1f));
         lastSecrets = n;
     }
 

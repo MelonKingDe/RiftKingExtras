@@ -58,7 +58,7 @@ public final class ChatCore {
             if (sound && System.currentTimeMillis() - lastSound > 300) {
                 lastSound = System.currentTimeMillis();
                 try {
-                    Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.EXPERIENCE_ORB_PICKUP, 1.4f));
+                    Minecraft.getInstance().getSoundManager().play(de.example.riftkingextras.compat.Sounds.forUI(SoundEvents.EXPERIENCE_ORB_PICKUP, 1.4f));
                 } catch (Throwable ignored) {
                 }
             }

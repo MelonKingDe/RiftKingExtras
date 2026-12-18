@@ -20,7 +20,7 @@ public final class FunCommands {
 
     static void coin() {
         boolean heads = R.nextBoolean();
-        FunEffects.sound(SoundEvents.CHAIN_PLACE, 1.6f, 0.6f);
+        FunEffects.sound(de.example.riftkingextras.compat.Sounds.event("block.chain.place"), 1.6f, 0.6f);
         Titles.show("fun", heads ? "Heads!" : "Tails!", 0xFFFFD84A, 1500, false);
         out("You flipped a coin: §e" + (heads ? "Heads" : "Tails"));
     }
@@ -36,7 +36,7 @@ public final class FunCommands {
             sum += v;
             sb.append(DIE[v - 1]).append(' ');
         }
-        FunEffects.sound(SoundEvents.BONE_BLOCK_PLACE, 1.4f, 0.6f);
+        FunEffects.sound(de.example.riftkingextras.compat.Sounds.event("block.bone_block.place"), 1.4f, 0.6f);
         Titles.show("fun", n == 1 ? String.valueOf(sum) : sum + " (" + sb.toString().trim() + ")", 0xFFFFFFFF, 1800, false);
         out("You rolled " + n + (n == 1 ? " die" : " dice") + ": §f" + sb + (n > 1 ? "§7= §e" + sum : ""));
     }

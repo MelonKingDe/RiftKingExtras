@@ -30,7 +30,7 @@ public final class QuiverWarning {
         text = s;
         until = System.currentTimeMillis() + 3000;
         try {
-            Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.NOTE_BLOCK_PLING.value(), 0.5f, 1f));
+            Minecraft.getInstance().getSoundManager().play(de.example.riftkingextras.compat.Sounds.forUI(SoundEvents.NOTE_BLOCK_PLING.value(), 0.5f, 1f));
         } catch (Throwable ignored) {
         }
     }

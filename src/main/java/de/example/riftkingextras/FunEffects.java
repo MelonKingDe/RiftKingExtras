@@ -24,9 +24,9 @@ public final class FunEffects {
 
     private static final Random R = new Random();
 
-    static void sound(SoundEvent e, float pitch, float vol) {
+    static void sound(Object e, float pitch, float vol) {
         try {
-            Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(e, pitch, vol));
+            Minecraft.getInstance().getSoundManager().play(de.example.riftkingextras.compat.Sounds.forUI(e, pitch, vol));
         } catch (Throwable ignored) {
         }
     }

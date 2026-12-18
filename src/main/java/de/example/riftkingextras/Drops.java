@@ -377,14 +377,10 @@ public final class Drops {
         if (age > buildMs() + showMs()) finish();
     }
 
-    /** Some versions hand out sound events as holders. */
-    static void sound(net.minecraft.core.Holder<SoundEvent> ev, float pitch, float vol) {
-        sound(ev.value(), pitch, vol);
-    }
-
-    static void sound(SoundEvent ev, float pitch, float vol) {
+    /** ev: a SoundEvent or a Holder (differs between versions). */
+    static void sound(Object ev, float pitch, float vol) {
         try {
-            Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(ev, pitch, vol * MiscConfig.dropsVolume / 100f));
+            Minecraft.getInstance().getSoundManager().play(de.example.riftkingextras.compat.Sounds.forUI(ev, pitch, vol * MiscConfig.dropsVolume / 100f));
         } catch (Throwable ignored) {
         }
     }

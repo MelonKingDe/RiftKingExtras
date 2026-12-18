@@ -572,7 +572,7 @@ public final class Arcade2 {
             int c = (int) Math.floor((e.x() - x0) / s);
             if (c < 0 || c > 6 || b[0][c] != 0) return super.mouseClicked(e, dbl);
             drop(b, c, 1);
-            sound(SoundEvents.STONE_PLACE, 1.4f);
+            sound(de.example.riftkingextras.compat.Sounds.event("block.stone.place"), 1.4f);
             result = win(b);
             if (result == 0) { cpu(); result = win(b); }
             if (result == 1) { FunConfig.c.c4Wins++; FunConfig.save(); sound(SoundEvents.PLAYER_LEVELUP, 1.3f); }
@@ -679,7 +679,7 @@ public final class Arcade2 {
             if (x < 0 || y < 0 || x > 3 || y > 3) return super.mouseClicked(e, dbl);
             if (slide(y * 4 + x)) {
                 moves++;
-                sound(SoundEvents.WOOD_PLACE, 1.4f);
+                sound(de.example.riftkingextras.compat.Sounds.event("block.wood.place"), 1.4f);
                 if (solved()) {
                     sound(SoundEvents.PLAYER_LEVELUP, 1.3f);
                     if (FunConfig.c.puzzleBest == 0 || moves < FunConfig.c.puzzleBest) { FunConfig.c.puzzleBest = moves; FunConfig.save(); }

@@ -52,7 +52,7 @@ public final class FunFeatures {
     private static void startTransition() {
         transitionStart = System.currentTimeMillis();
         try {
-            Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.AMETHYST_BLOCK_CHIME, 0.6f, 1.0f));
+            Minecraft.getInstance().getSoundManager().play(de.example.riftkingextras.compat.Sounds.forUI(SoundEvents.AMETHYST_BLOCK_CHIME, 0.6f, 1.0f));
         } catch (RuntimeException ignored) {
         }
     }
@@ -184,7 +184,7 @@ public final class FunFeatures {
 
     private static void note(Minecraft mc, float pitch, float volume) {
         try {
-            mc.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.NOTE_BLOCK_BASS.value(), pitch, volume));
+            mc.getSoundManager().play(de.example.riftkingextras.compat.Sounds.forUI(SoundEvents.NOTE_BLOCK_BASS.value(), pitch, volume));
         } catch (RuntimeException ignored) {
         }
     }
@@ -192,8 +192,8 @@ public final class FunFeatures {
     private static void celebrate(Minecraft mc) {
         celebrateUntil = System.currentTimeMillis() + 4000;
         try {
-            mc.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.FIREWORK_ROCKET_LARGE_BLAST, 1.0f, 1.0f));
-            mc.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.FIREWORK_ROCKET_TWINKLE, 1.0f, 0.8f));
+            mc.getSoundManager().play(de.example.riftkingextras.compat.Sounds.forUI(SoundEvents.FIREWORK_ROCKET_LARGE_BLAST, 1.0f, 1.0f));
+            mc.getSoundManager().play(de.example.riftkingextras.compat.Sounds.forUI(SoundEvents.FIREWORK_ROCKET_TWINKLE, 1.0f, 0.8f));
         } catch (RuntimeException ignored) {
         }
         // a few bursts above you

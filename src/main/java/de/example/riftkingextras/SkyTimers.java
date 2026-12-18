@@ -128,7 +128,7 @@ public final class SkyTimers {
             if (FunConfig.c.forgeNotify) {
                 Titles.show("forge", p[0] + " is ready in the Forge", 0xFFFFAA00, 3000, true);
                 try {
-                    Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.ANVIL_USE, 1.4f, 0.5f));
+                    Minecraft.getInstance().getSoundManager().play(de.example.riftkingextras.compat.Sounds.forUI(SoundEvents.ANVIL_USE, 1.4f, 0.5f));
                 } catch (Throwable ignored) {
                 }
             }

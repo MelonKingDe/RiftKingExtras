@@ -273,7 +273,7 @@ public final class Achievements {
         if (!MiscConfig.achievementPopups) return;
         TOASTS.add(new Toast(a, System.currentTimeMillis()));
         try {
-            Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, 1.0f, 0.8f));
+            Minecraft.getInstance().getSoundManager().play(de.example.riftkingextras.compat.Sounds.forUI(SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, 1.0f, 0.8f));
         } catch (Throwable ignored) {
         }
         Companion.cheer("Achievement: " + a.name() + "!");

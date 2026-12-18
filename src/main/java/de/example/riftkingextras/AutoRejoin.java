@@ -99,7 +99,7 @@ final class AutoRejoin {
     private static void sound(Minecraft mc) {
         if (!RkeConfig.rejoinSound) return;
         try {
-            mc.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.PLAYER_LEVELUP, 1.0f));
+            mc.getSoundManager().play(de.example.riftkingextras.compat.Sounds.forUI(SoundEvents.PLAYER_LEVELUP, 1.0f));
         } catch (RuntimeException ignored) {
             // no sound then
         }

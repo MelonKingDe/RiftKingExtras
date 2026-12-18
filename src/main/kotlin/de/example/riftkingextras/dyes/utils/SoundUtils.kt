@@ -49,7 +49,7 @@ object SoundUtils {
     fun playSound(sound: SoundEvent = SoundEvents.EXPERIENCE_ORB_PICKUP, pitch: Float = 1.0f, volume: Float = 1.0f) {
         if (!General.soundMode) return
 
-        mc.soundManager.play(SimpleSoundInstance.forUI(sound, pitch, volume))
+        mc.soundManager.play(de.example.riftkingextras.compat.Sounds.forUI(sound, pitch, volume))
     }
 
     fun playCustomSound(fileName: String?, pitch: Float = 1.0f, volume: Float = 1.0f) {

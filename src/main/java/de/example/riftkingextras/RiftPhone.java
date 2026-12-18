@@ -94,7 +94,7 @@ public final class RiftPhone {
 
     private static void sound(Minecraft mc, float pitch) {
         try {
-            mc.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.NOTE_BLOCK_BELL.value(), pitch, 0.7f));
+            mc.getSoundManager().play(de.example.riftkingextras.compat.Sounds.forUI(SoundEvents.NOTE_BLOCK_BELL.value(), pitch, 0.7f));
         } catch (RuntimeException ignored) {
         }
     }

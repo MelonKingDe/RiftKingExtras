@@ -135,7 +135,7 @@ public final class Extras {
         for (int i = 0; i < 45; i++)
             MELONS.add(new float[]{RNG.nextFloat() * w, -10 - RNG.nextFloat() * 160, 50 + RNG.nextFloat() * 70, RNG.nextFloat() * 6, 1 + RNG.nextInt(2)});
         try {
-            mc.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.SLIME_SQUISH_SMALL, 1.2f, 0.6f));
+            mc.getSoundManager().play(de.example.riftkingextras.compat.Sounds.forUI(SoundEvents.SLIME_SQUISH_SMALL, 1.2f, 0.6f));
         } catch (Throwable ignored) {
         }
     }
@@ -176,7 +176,7 @@ public final class Extras {
                     (left ? 1 : -1) * (80 + RNG.nextFloat() * 220), -(160 + RNG.nextFloat() * 220), COLORS[RNG.nextInt(COLORS.length)], RNG.nextFloat() * 6});
         }
         try {
-            mc.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.FIREWORK_ROCKET_TWINKLE, 1.0f, 0.6f));
+            mc.getSoundManager().play(de.example.riftkingextras.compat.Sounds.forUI(SoundEvents.FIREWORK_ROCKET_TWINKLE, 1.0f, 0.6f));
         } catch (Throwable ignored) {
         }
     }

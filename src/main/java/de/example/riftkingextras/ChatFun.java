@@ -130,7 +130,7 @@ public final class ChatFun {
         if (now - lastPing > 1500) {
             lastPing = now;
             try {
-                mc.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.NOTE_BLOCK_PLING.value(), 1.6f, 0.6f));
+                mc.getSoundManager().play(de.example.riftkingextras.compat.Sounds.forUI(SoundEvents.NOTE_BLOCK_PLING.value(), 1.6f, 0.6f));
             } catch (Throwable ignored) {
             }
         }

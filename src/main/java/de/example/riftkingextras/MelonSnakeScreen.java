@@ -58,9 +58,9 @@ public class MelonSnakeScreen extends Screen {
         }
     }
 
-    private void sound(net.minecraft.sounds.SoundEvent e, float pitch) {
+    private void sound(Object e, float pitch) {
         try {
-            this.minecraft.getSoundManager().play(SimpleSoundInstance.forUI(e, pitch, 0.5f));
+            this.minecraft.getSoundManager().play(de.example.riftkingextras.compat.Sounds.forUI(e, pitch, 0.5f));
         } catch (Throwable ignored) {
         }
     }

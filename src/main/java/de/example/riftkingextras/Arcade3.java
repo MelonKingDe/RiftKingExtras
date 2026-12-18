@@ -723,7 +723,7 @@ public final class Arcade3 {
             blocks.add(new float[]{l, r - l});
             w = r - l;
             x = dir > 0 ? 0 : 200 - w;
-            sound(perfect ? SoundEvents.NOTE_BLOCK_PLING.value() : SoundEvents.STONE_PLACE, perfect ? 1.8f : 1.2f);
+            sound(perfect ? SoundEvents.NOTE_BLOCK_PLING.value() : de.example.riftkingextras.compat.Sounds.event("block.stone.place"), perfect ? 1.8f : 1.2f);
         }
 
         @Override public boolean keyPressed(KeyEvent e) {

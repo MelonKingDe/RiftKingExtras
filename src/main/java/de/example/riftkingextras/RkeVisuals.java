@@ -87,7 +87,7 @@ public final class RkeVisuals {
     public static boolean uiClick(SoundManager sounds) {
         if (!MiscConfig.uiSounds) return false;
         try {
-            sounds.play(SimpleSoundInstance.forUI(SoundEvents.AMETHYST_BLOCK_CHIME, 1.35f + (float) Math.random() * 0.25f, 0.8f));
+            sounds.play(de.example.riftkingextras.compat.Sounds.forUI(SoundEvents.AMETHYST_BLOCK_CHIME, 1.35f + (float) Math.random() * 0.25f, 0.8f));
             return true;
         } catch (Throwable t) {
             return false;

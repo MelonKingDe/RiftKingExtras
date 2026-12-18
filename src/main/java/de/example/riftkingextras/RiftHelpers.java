@@ -139,7 +139,7 @@ public final class RiftHelpers {
         healNow = MiscConfig.riftHealWarning && chateau && mc.player.getHealth() <= MiscConfig.riftHealHearts * 2f;
         if (healNow && System.currentTimeMillis() - lastHealSound > 2000) {
             lastHealSound = System.currentTimeMillis();
-            mc.getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.NOTE_BLOCK_PLING.value(), 0.6f, 0.9f));
+            mc.getSoundManager().play(de.example.riftkingextras.compat.Sounds.forUI(SoundEvents.NOTE_BLOCK_PLING.value(), 0.6f, 0.9f));
         }
     }
 

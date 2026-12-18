@@ -24,7 +24,7 @@ public final class Titles {
         ACTIVE.put(key, new Entry(text, color, System.currentTimeMillis() + ms));
         if (sound && (old == null || old.until < System.currentTimeMillis())) {
             try {
-                Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.NOTE_BLOCK_PLING.value(), 1.4f, 1f));
+                Minecraft.getInstance().getSoundManager().play(de.example.riftkingextras.compat.Sounds.forUI(SoundEvents.NOTE_BLOCK_PLING.value(), 1.4f, 1f));
             } catch (Throwable ignored) {
             }
         }

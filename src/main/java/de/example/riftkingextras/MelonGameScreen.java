@@ -56,9 +56,9 @@ public class MelonGameScreen extends Screen {
         newBest = false;
     }
 
-    private void sound(net.minecraft.sounds.SoundEvent e, float pitch) {
+    private void sound(Object e, float pitch) {
         try {
-            this.minecraft.getSoundManager().play(SimpleSoundInstance.forUI(e, pitch, 0.6f));
+            this.minecraft.getSoundManager().play(de.example.riftkingextras.compat.Sounds.forUI(e, pitch, 0.6f));
         } catch (Throwable ignored) {
         }
     }

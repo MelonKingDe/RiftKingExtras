@@ -16,3 +16,25 @@ com.mojang.blaze3d.textures.GpuSampler => com.mojang.renderpearl.api.textures.Gp
 com.mojang.blaze3d.textures.GpuTexture => com.mojang.renderpearl.api.textures.GpuTexture
 com.mojang.blaze3d.textures.GpuTextureView => com.mojang.renderpearl.api.textures.GpuTextureView
 net.minecraft.client.renderer.RenderPipelines => net.minecraft.client.renderer.pipeline.RenderPipelines
+
+# ---- 26.4: GUI drawing methods lost mouseX / mouseY / partialTick (they are on GuiGraphicsExtractor now)
+re: (void (?:extractRenderState|extractBackground|extractWidgetRenderState|extractContents))\(((?:@\w+ )?(?:final )?GuiGraphicsExtractor) (\w+), int (\w+), int (\w+), float (\w+)\)(\s*)\{ => $1($2 $3)$7{ int $4 = $3.mouseX(); int $5 = $3.mouseY(); float $6 = $3.partialTicks();
+re: (void (?:extractRenderState|extractBackground|extractWidgetRenderState|extractContents))\(((?:@\w+ )?(?:final )?GuiGraphicsExtractor) (\w+), int (\w+), int (\w+), float (\w+)\)(\s*);  => $1($2 $3)$7;
+re: (void extractLabels)\(((?:@\w+ )?(?:final )?GuiGraphicsExtractor) (\w+), int (\w+), int (\w+)\)(\s*)\{ => $1($2 $3)$6{ int $4 = $3.mouseX(); int $5 = $3.mouseY();
+re: fun (extractRenderState|extractBackground|extractWidgetRenderState|extractContents)\((\w+): GuiGraphicsExtractor, (\w+): Int, (\w+): Int, (\w+): Float\)(\s*)\{ => fun $1($2: GuiGraphicsExtractor)$6{ val $3 = $2.mouseX(); val $4 = $2.mouseY(); val $5 = $2.partialTicks();
+re: ((?:\b\w+\.)?)(extractRenderState|extractBackground|extractWidgetRenderState|extractContents)\((\w+), [^,()]+(?:\([^()]*\))?, [^,()]+(?:\([^()]*\))?, [^,()]+(?:\([^()]*\))?\) => $1$2($3)
+re: ((?:\b\w+\.)?)(extractLabels)\((\w+), [^,()]+(?:\([^()]*\))?, [^,()]+(?:\([^()]*\))?\) => $1$2($3)
+
+# ---- 26.4: AbstractWidget.visible is protected
+re: \b(w|box|search|filter|multiplayer)\.visible = ([^;]+); => $1.setVisible($2);
+re: \b(w|box|search|filter|multiplayer)\.visible\b => $1.isVisible()
+
+# ---- 26.4: Mth.clamp is gone
+re: \b(?:net\.minecraft\.util\.)?Mth\.clamp\( => de.example.riftkingextras.compat.Maths.clamp(
+
+# ---- 26.4: GUI draw calls take a GuiPipeline instead of a RenderPipeline
+re: \b(?:net\.minecraft\.client\.renderer\.)?RenderPipelines\.GUI_TEXTURED\b => net.minecraft.client.gui.GuiPipeline.TEXTURED
+re: \b(?:net\.minecraft\.client\.renderer\.)?RenderPipelines\.GUI_OPAQUE_TEXTURED_BACKGROUND\b => net.minecraft.client.gui.GuiPipeline.OPAQUE_TEXTURED_BACKGROUND
+re: (blitSprite|innerBlit|blit|fill)\(Lcom/mojang/blaze3d/pipeline/RenderPipeline; => $1(Lnet/minecraft/client/gui/GuiPipeline;
+re: (GuiGraphicsExtractor \w+, )RenderPipeline (pipeline\b) => $1net.minecraft.client.gui.GuiPipeline $2
+re: (riftkingextras\$hideCoopLogo\()RenderPipeline => $1net.minecraft.client.gui.GuiPipeline

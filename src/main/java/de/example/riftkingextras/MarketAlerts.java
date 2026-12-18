@@ -66,7 +66,7 @@ public final class MarketAlerts {
     private static void alert(String text, int color) {
         Titles.show("market", text, color, 3500, false);
         try {
-            Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.EXPERIENCE_ORB_PICKUP, 1.2f, 0.8f));
+            Minecraft.getInstance().getSoundManager().play(de.example.riftkingextras.compat.Sounds.forUI(SoundEvents.EXPERIENCE_ORB_PICKUP, 1.2f, 0.8f));
         } catch (Throwable ignored) {
         }
     }
