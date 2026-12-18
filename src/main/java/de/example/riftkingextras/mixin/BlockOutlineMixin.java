@@ -34,7 +34,9 @@ public abstract class BlockOutlineMixin {
             int glow = RiftVisuals.glowColor();
             BlockOutlineRenderState state = levelState.blockOutlineRenderState;
             if (glow != 0 && state != null) {
+                //#if MC < 26.4
                 this.submitHitOutline(pose, collector, RenderTypes.secondaryBlockOutline(), state, glow, 7.0f, state.isTranslucent());
+                //#endif
             }
         } catch (RuntimeException ignored) {
         }
