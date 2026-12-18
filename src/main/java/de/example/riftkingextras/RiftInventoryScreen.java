@@ -200,7 +200,10 @@ public class RiftInventoryScreen extends AbstractContainerScreen<InventoryMenu> 
         TrackerHud.rrect(g, l + 56, t + 18, l + 124, t + 90, 0x66000000);
         TrackerHud.border(g, l + 56, t + 18, l + 124, t + 90, 0x22FFFFFF);
         if (this.minecraft != null && this.minecraft.player != null) {
-            //#if MC < 26.4
+            //#if MC >= 26.4
+            //$ net.minecraft.client.gui.screens.social.EntityPortraitWidget.extractEntityInInventoryFollowsMouse(
+            //$         g, l + 56, t + 18, l + 124, t + 90, 30f, 0.0625F, this.minecraft.player);
+            //#else
             InventoryScreen.extractEntityInInventoryFollowsMouse(
                     g, l + 56, t + 18, l + 124, t + 90, 30, 0.0625F, mouseX, mouseY, this.minecraft.player);
             //#endif
