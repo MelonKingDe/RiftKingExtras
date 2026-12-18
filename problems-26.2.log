@@ -1,0 +1,3 @@
+MIXIN AUDIT FAILED (1)
+MIXIN PROBLEM ChatTextAccessMixin -> ChatComponent$ClickableTextOnlyGraphicsAccess: @ModifyArgs riftkingextras$text (optional): no INVOKE of Lnet/minecraft/client/gui/ActiveTextCollector;accept(Lnet/minecraft/client/gui/TextAlignment;IILnet/minecraft/client/gui/ActiveTextCollector$Parameters;Lnet/minecraft/util/FormattedCharSequence;)V
+mixin audit: 62 of 62 target classes fine
