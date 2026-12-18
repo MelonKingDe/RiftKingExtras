@@ -34,7 +34,10 @@ public abstract class BlockOutlineMixin {
             int glow = RiftVisuals.glowColor();
             BlockOutlineRenderState state = levelState.blockOutlineRenderState;
             if (glow != 0 && state != null) {
-                //#if MC < 26.4
+                //#if MC >= 26.4
+                //$ // 26.4 has no secondary outline type any more: translucent lines without depth write come closest
+                //$ this.submitHitOutline(pose, collector, RenderTypes.linesTranslucentNoDepthWrite(), state, glow, 7.0f, true);
+                //#else
                 this.submitHitOutline(pose, collector, RenderTypes.secondaryBlockOutline(), state, glow, 7.0f, state.isTranslucent());
                 //#endif
             }

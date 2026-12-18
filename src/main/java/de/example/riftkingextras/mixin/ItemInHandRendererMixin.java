@@ -28,24 +28,37 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 //$     @org.spongepowered.asm.mixin.Unique
 //$     private boolean riftkingextras$pushed;
 //$
-//$     /** 26.3+: the item and the hand are drawn in submitArmWithItem; move, turn and scale both there. */
+//$     /** The empty hand (option "Apply to hand"): same offset, size and rotation as an item. */
 //$     @Inject(method = "submitArmWithItem", at = @At("HEAD"), require = 0)
 //$     private void riftkingextras$start(PlayerRenderState player, FirstPersonHandsAndItemsRenderState state, float frameInterp,
 //$                                       float xRot, InteractionHand hand, float attack, ItemStack stack, float inverseArmHeight,
 //$                                       PoseStack pose, SubmitNodeCollector collector, int light, CallbackInfo ci) {
 //$         riftkingextras$pushed = false;
+//$         if (!stack.isEmpty() || hand != InteractionHand.MAIN_HAND) return;
+//$         try {
+//$             net.minecraft.client.Minecraft mc = net.minecraft.client.Minecraft.getInstance();
+//$             if (mc.player == null) return;
+//$             pose.pushPose();
+//$             riftkingextras$pushed = true;
+//$             Viewmodel.applyHand(pose, mc.player.getMainArm() == HumanoidArm.LEFT);
+//$         } catch (RuntimeException ignored) {
+//$         }
+//$     }
+//$
+//$     /** A held item: moved, turned and scaled right after vanilla placed it in the hand (like renderItem on 26.2). */
+//$     @Inject(method = "submitArmWithItem", at = @At(value = "INVOKE", shift = At.Shift.AFTER,
+//$             target = "Lnet/minecraft/client/renderer/FirstPersonHandsAndItemsRenderer;applyItemArmTransform(Lcom/mojang/blaze3d/vertex/PoseStack;Lnet/minecraft/world/entity/HumanoidArm;F)V"),
+//$             require = 0)
+//$     private void riftkingextras$item(PlayerRenderState player, FirstPersonHandsAndItemsRenderState state, float frameInterp,
+//$                                      float xRot, InteractionHand hand, float attack, ItemStack stack, float inverseArmHeight,
+//$                                      PoseStack pose, SubmitNodeCollector collector, int light, CallbackInfo ci) {
+//$         if (stack.isEmpty()) return;
 //$         try {
 //$             net.minecraft.client.Minecraft mc = net.minecraft.client.Minecraft.getInstance();
 //$             if (mc.player == null) return;
 //$             boolean rightMain = mc.player.getMainArm() == HumanoidArm.RIGHT;
 //$             boolean left = (hand == InteractionHand.MAIN_HAND) != rightMain;
-//$             pose.pushPose();
-//$             riftkingextras$pushed = true;
-//$             if (stack.isEmpty()) {
-//$                 if (hand == InteractionHand.MAIN_HAND) Viewmodel.applyHand(pose, left);
-//$             } else {
-//$                 Viewmodel.apply(mc.player, stack, pose, left);
-//$             }
+//$             Viewmodel.apply(mc.player, stack, pose, left);
 //$         } catch (RuntimeException ignored) {
 //$         }
 //$     }

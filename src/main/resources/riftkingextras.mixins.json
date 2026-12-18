@@ -8,6 +8,7 @@
     "ClientPacketListenerMixin",
     "GuiGraphicsExtractorAccessor",
     "ItemInHandRendererMixin",
+    "HandsAndItemsTickMixin",
     "LivingEntitySwingMixin",
     "RecipeBookComponentAccessor",
     "AbstractRecipeBookScreenMixin",

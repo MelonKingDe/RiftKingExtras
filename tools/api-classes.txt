@@ -164,3 +164,11 @@ com.mojang.renderpearl.api.commands.RenderPass
 com.mojang.blaze3d.vertex.DefaultVertexFormat
 com.mojang.blaze3d.vertex.BufferBuilder
 net.minecraft.client.renderer.state.level.LevelRenderState
+net.minecraft.client.renderer.DynamicGpuData
+net.minecraft.client.renderer.SkyRenderer$SkyElement
+com.mojang.renderpearl.api.pipeline.BindGroupLayout$UniformDescription
+net.minecraft.client.renderer.texture.ExternalTextureProvider$Dumper
+net.minecraft.client.renderer.ProjectionMatrixBuffer
+com.mojang.blaze3d.vertex.MeshData
+net.minecraft.client.renderer.ShaderManager
+com.mojang.blaze3d.pipeline.PipelineCache
