@@ -41,7 +41,11 @@ public abstract class GameRendererMixin {
 	}
 
 	/** The world is complete; the depth clear for the hand comes next (26.1 / 26.2 have no render3dHud). */
+	//#if MC >= 26.3
+	//$ @Inject(method = "render3dHud", at = @At("HEAD"))
+	//#else
 	@Inject(method = "renderLevel", at = @At(value = "INVOKE", target = "Lcom/mojang/blaze3d/systems/CommandEncoder;clearDepthTexture(Lcom/mojang/blaze3d/textures/GpuTexture;D)V", ordinal = 0))
+	//#endif
 	private void blendframes$snapshotWorld(CallbackInfo ci) {
 		ReprojectionHooks.snapshotWorld();
 	}
